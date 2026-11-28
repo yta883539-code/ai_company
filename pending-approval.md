@@ -12,6 +12,30 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-28 19:00 UTC
+venture: ventures/course-set-pasha/(・リポジトリ全体の運用メモ)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(WordPressフォームビルダープラグイン「Super Forms –
+Drag & Drop Form Builder」の未認証任意ファイルアップロード脆弱性〈CVE-2026-14894、
+CVSS9.8、6.3.313以前が対象、Wordfence集計で25万件超の実際の攻撃試行が報告〉対応
+「スーパーフォームズのっとられパシャっと」、小規模・自動起業可能、重複なし初出確認済み)。
+投資版presentations追記は見送り(単一チャット/フォームとLLM APIで完結する一次診断規模の
+ため)。7venture中最も更新が止まっていたcourse-set-pashaをフェーズ414として前進させ、
+個別design.mdファイル陳腐化棚卸しを継続(subscription-plan-change-design.md・
+text-image-bundling-design.md・stripe-liff-integration-sequence-design.md・
+webhook-sync-reply-timeout-root-cause-review.mdの4ファイル読み直し、いずれも陳腐化なし・
+是正不要)。既存テスト933件・schema検証22件いずれもパス(回帰なし)を実行確認した。実LLM/
+LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま止まっている件)は、直前のフェーズ(aircon-pashaフェーズ424・2026-11-28
+18:00 UTC)で丸24時間経過に基づく直接プッシュ通知が既に実施済みであり、本時刻はそこから
+1時間未満・状況不変のため、本時刻は再通知を見送った(リポジトリ内記載のみでの承認済みと
+みなした実行は行っていない)。次回以降の定例更新で前回再通知(2026-11-28 18:00 UTC)から
+24時間を超えた場合は再度オーナーへ直接通知(push notification)を検討する。
+
+---
+
 日時: 2026-11-28 16:00 UTC
 venture: ventures/event-komiguai-pasha/(・リポジトリ全体の運用メモ)
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

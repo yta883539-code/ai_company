@@ -7774,3 +7774,31 @@
   (4)stripe-event-id-store-firestore-adapter-design.md「4. 残課題・次回候補」が指摘する
   Firestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)はいずれも
   未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
+- フェーズ414(2026-11-28 19:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ413・2026-11-28 12:00 UTC、約7時間)を選定。フェーズ413次回候補(2)
+  に沿い、個別design.mdファイル陳腐化棚卸しを継続し、今回はsubscription-plan-change-
+  design.md・text-image-bundling-design.md・stripe-liff-integration-sequence-design.md・
+  webhook-sync-reply-timeout-root-cause-review.mdの4ファイルを読み直した。いずれも記録と
+  実態の不整合(陳腐化)は見つからず、未解決項目は全て実Stripe/実LINE API接続(オーナー
+  承認待ち)後の課題として正しく保留されているか、既に解消済み注記・取消線が付与済みで
+  あることを確認した(今回は是正不要)。あわせてideas.mdに新規アイデア1件を追加した
+  (WordPressフォームビルダープラグイン「Super Forms – Drag & Drop Form Builder」の
+  未認証任意ファイルアップロード脆弱性〈CVE-2026-14894、CVSS9.8、6.3.313以前が対象、
+  Wordfence集計で25万件超の実際の攻撃試行が報告〉対応「スーパーフォームズのっとられ
+  パシャっと」、小規模・自動起業可能、ideas.md内検索〈「Super Forms」「スーパーフォーム
+  ズ」「14894」〉で重複なし初出確認済み)。投資版presentations追記は見送り(単一チャット/
+  フォームとLLM APIで完結する一次診断規模のため)。既存テスト933件(`python3 -I -m
+  unittest discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I
+  schema/validate_test_cases.py`)いずれも変更なしでパス(回帰なし)を確認した。実LLM/
+  LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  2026-11-08 08:00 UTC記載の運営方針確認は、前回フェーズ(aircon-pashaフェーズ424・
+  2026-11-28 18:00 UTC)で丸24時間経過に基づく再通知が実施済みであり、本時刻はそこから
+  1時間未満かつ状況不変のため、本時刻はpending-approval.mdへの状況記録のみとし、
+  push notificationの再送は行わない(次回以降、前回再通知〈2026-11-28 18:00 UTC〉から
+  24時間を超えた場合に再度検討する)。
+  次回候補: (1)運営方針判断が引き続き未回答のため、得られた場合はその着手を最優先、
+  (2)個別design.mdファイルの「残課題・次回候補」陳腐化棚卸しの継続(本フェーズで読み直した
+  4ファイル分は完了として除外)、(3)他venture・アイデア領域の前進、(4)stripe-event-id-
+  store-firestore-adapter-design.mdが指摘するFirestoreアダプタ横展開先(aircon-pasha・
+  forklift-pasha・event-komiguai-pasha)はいずれも未着手のため、当該3ventureのいずれかが
+  次に選ばれた際に対応する。
