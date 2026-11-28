@@ -696,13 +696,46 @@ def main():
     )
     results.append(_check("invoice.payment_succeeded: cleared=True", succeeded_result.cleared, True))
     results.append(_check(
-        "invoice.payment_succeeded: 猶予期間中(7日未満)の解消はresolved_within_grace_period",
+        "invoice.payment_succeeded: 猶予期間中(7日未満)・リマインド未送信の解消は"
+        "resolved_within_grace_period_silent(フェーズ274、2分岐→3分岐)",
         succeeded_result.recovery_kind,
-        "resolved_within_grace_period",
+        "resolved_within_grace_period_silent",
     ))
     results.append(_check(
         "invoice.payment_succeeded: payment_failure_detected_atがクリアされる",
         store12.get_payment_failure_detected_at("internal-12"),
+        None,
+    ))
+
+    # --- フェーズ274次回候補: 猶予期間中・リマインド送信済み後の解消は
+    # resolved_within_grace_period_notified ---
+    store12b = InMemoryFleetOperatorStore()
+    handle_checkout_session_completed(
+        _checkout_event(internal_id="internal-12b", stripe_customer_id="cus_pf_1b", plan="light"),
+        store12b,
+    )
+    now12b = datetime(2026, 10, 17, tzinfo=timezone.utc)
+    handle_invoice_payment_failed(
+        _invoice_event("invoice.payment_failed", stripe_customer_id="cus_pf_1b"),
+        store12b,
+        now=now12b,
+    )
+    store12b.set_payment_failure_reminder_sent_at("internal-12b", now12b + timedelta(days=3))
+    succeeded_result_notified = handle_invoice_payment_succeeded(
+        _invoice_event("invoice.payment_succeeded", stripe_customer_id="cus_pf_1b"),
+        store12b,
+        now=now12b + timedelta(days=5),
+    )
+    results.append(_check(
+        "invoice.payment_succeeded: 猶予期間中・リマインド送信済み後の解消は"
+        "resolved_within_grace_period_notified(フェーズ274)",
+        succeeded_result_notified.recovery_kind,
+        "resolved_within_grace_period_notified",
+    ))
+    results.append(_check(
+        "invoice.payment_succeeded: リマインド送信済みでもpayment_failure_reminder_sent_at"
+        "はクリア後にNoneになる",
+        store12b.get_payment_failure_reminder_sent_at("internal-12b"),
         None,
     ))
 

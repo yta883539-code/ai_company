@@ -96,14 +96,19 @@ payment-failure-dunning-design.md(決済失敗検知〜猶予期間〜制限モ�
 
 ### 決済成功による復旧時
 
-kura-pashaと同じ理由(3日前リマインド送信済みフラグを本フェーズでは持たないため、
-猶予期間中の解消と制限モードからの復旧を区別する情報が無い)で、本フェーズのMVPは
-以下の2分岐のみとする。
+**(2026-11-28 13:00 UTC追記・フェーズ273で陳腐化発見、フェーズ274で対応)** 本節は
+当初2分岐のみとしていたが、payment-failure-reminder-scheduler-design.md
+(フェーズ169〜171)で`payment_failure_reminder_sent_at`フラグが追加済みとなった
+ことを受け、aircon-pashaのclassify_payment_recovery()と同じ考え方で3分岐に精緻化した。
+aircon-pashaが持つ`payment_failure_detection_notified_at`(検知時通知送信済みフラグ、
+フェーズ274追加)相当のフラグは本ventureには存在しないため、aircon-pashaの4分類では
+なく3分類とする。
 
 | 分岐 | 判定条件 | 文言 |
 |---|---|---|
 | 1. 制限モードからの復旧 | 経過日数 ≧ 7日だった | 「再開しました」 |
-| 2. 猶予期間中の解消 | 経過日数 < 7日だった | 通知なし、状態のみクリア |
+| 2. 猶予期間中の解消(通知済み) | 経過日数 < 7日 かつ `payment_failure_reminder_sent_at`設定済み | 「解消しました」(「再開」とは書かない。生成自体は止まっていないため) |
+| 3. 猶予期間中の解消(無通知) | 経過日数 < 7日 かつ `payment_failure_reminder_sent_at`未設定 | 通知なし、状態のみクリア |
 
 ```
 【フォークリフトパシャっと】お支払いを確認しました
@@ -111,6 +116,17 @@ kura-pashaと同じ理由(3日前リマインド送信済みフラグを本フ�
 お支払い手続きが完了しました。ご不便をおかけしました。
 点検記録簿の整形・期限リマインドの生成を再開しましたので、引き続きよろしく
 お願いします。
+```
+
+分岐2(猶予期間中の解消・通知済み)の文言は以下(`PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE`、
+`prototype/payment_failure.py`フェーズ274追加):
+
+```
+【フォークリフトパシャっと】お支払いを確認しました
+
+お支払い手続きが完了しました。ご不便をおかけしました。
+点検記録簿の整形・期限リマインドの生成は止まっておりませんので、このまま
+引き続きよろしくお願いします。
 ```
 
 ## 5. 実装方針
@@ -138,7 +154,13 @@ kura-pashaと同じ理由(3日前リマインド送信済みフラグを本フ�
   `run_due_payment_suspension_owner_notifications()`、`cloud_function_send_payment_failure_
   reminders.py`。検知時・復旧時メールの実送信配線は同ファイルの`EmailSenderClient`再利用
   設計で対応済み〉。4節「決済成功による復旧時」の3分岐化〈`payment_failure_reminder_sent_at`
-  の有無での精緻化〉は未反映のままのため、下記に次回候補として残す。)
+  の有無での精緻化〉は(解消済み 2026-11-28 20:00頃・フェーズ274:
+  `classify_payment_recovery()`に`reminder_sent_at`引数を追加して3分岐化、
+  `handle_invoice_payment_succeeded()`から`store.get_payment_failure_reminder_sent_at()`を
+  渡すよう配線し、新文言`PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE`を追加した。実際の
+  メール送信クライアントへの新文言の配線〈`cloud_function_send_payment_failure_
+  reminders.py`等、"resolved_within_grace_period_notified"時に実送信する処理〉は
+  未着手のため次回候補として残す)。)
 - 猶予期間7日という値は、他venture共通で実測データの無い暫定値のまま。
 - 実際のWebhook受信・状態保存・メール送信配線(実Stripe/メール送信サービス接続)は
   引き続きオーナー承認待ち(pending-approval.md参照)。

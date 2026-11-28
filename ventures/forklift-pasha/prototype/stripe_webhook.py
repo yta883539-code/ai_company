@@ -633,8 +633,9 @@ def handle_invoice_payment_succeeded(
     (payment-failure-dunning-design.md 5節)。`payment_failure_detected_at`が未設定
     (通常の毎月課金成功)の場合は`cleared=False`・`recovery_kind=None`のまま何もしない。
     設定済みの場合は`clear_payment_failure_on_success()`でクリアする前に
-    `classify_payment_recovery()`で2分岐(design 4節)を判定してから書き込む
-    (判定には消去前の`detected_at`が必要なため、クリアより先に呼ぶ順序を守る)。
+    `classify_payment_recovery()`で3分岐(design 4節、フェーズ274で2分岐から3分岐に
+    精緻化)を判定してから書き込む(判定には消去前の`detected_at`・
+    `payment_failure_reminder_sent_at`が必要なため、クリアより先に呼ぶ順序を守る)。
     実メール送信配線は本フェーズの対象外(design 6節「残課題」)。
 
     `event_time`(payment-failure-event-order-guard-design.md、フェーズ216で追加)は
@@ -666,7 +667,10 @@ def handle_invoice_payment_succeeded(
         return InvoicePaymentSucceededResult(cleared=False, internal_id=internal_id)
 
     resolved_now = now if now is not None else datetime.now(timezone.utc)
-    recovery_kind = classify_payment_recovery(detected_at, resolved_now)
+    reminder_sent_at = store.get_payment_failure_reminder_sent_at(internal_id)
+    recovery_kind = classify_payment_recovery(
+        detected_at, resolved_now, reminder_sent_at
+    )
     cleared = clear_payment_failure_on_success(store, internal_id)
     _record_payment_failure_event_time(store, internal_id, event_time)
 

@@ -12,6 +12,30 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-28 20:00 UTC
+venture: ventures/forklift-pasha/(・リポジトリ全体の運用メモ)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(WordPress連携プラグイン「Fediverse Embeds」の未認証
+SSRF脆弱性〈CVE-2026-12516、CWE-918、1.5.8未満が対象、修正版1.5.8、深刻度評価はWordfence
+7.2〈High〉・NVD系5.3〈Medium〉で情報源間で分かれる〉対応「フェディバースのっとられ
+パシャっと」、小規模・自動起業可能、重複なし初出確認済み)。7venture中最も更新が止まって
+いたforklift-pashaをフェーズ274として前進させ、フェーズ273次回候補(3)
+payment-failure-dunning-design.md4節「決済成功による復旧時」の3分岐精緻化
+(`payment_failure_reminder_sent_at`の有無による区別)を実コード化した
+(`classify_payment_recovery()`の2分岐→3分岐化、`handle_invoice_payment_succeeded()`への
+配線、新規テスト3件追加)。既存テスト121件・run_all_tests27ファイル・schema検証11件
+いずれもパス(回帰なし)。実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま止まっている件)は、直前の直接プッシュ通知(aircon-pashaフェーズ424・
+2026-11-28 18:00 UTC)から約2時間・24時間未満かつ状況不変のため、本時刻は再通知を見送った
+(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。次回以降の定例更新で
+前回通知(2026-11-28 18:00 UTC)から24時間を超えた場合は再度オーナーへ直接通知
+(push notification)することを検討する。
+
+---
+
 日時: 2026-11-28 19:00 UTC
 venture: ventures/course-set-pasha/(・リポジトリ全体の運用メモ)
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

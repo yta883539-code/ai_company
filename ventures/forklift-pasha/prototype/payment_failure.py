@@ -47,6 +47,9 @@ class PaymentFailureStoreProtocol(Protocol):
     def get_canceled_at(self, internal_id: str) -> Optional[datetime]:
         ...
 
+    def get_payment_failure_reminder_sent_at(self, internal_id: str) -> Optional[datetime]:
+        ...
+
     def set_payment_failure_reminder_sent_at(
         self, internal_id: str, value: Optional[datetime]
     ) -> None:
@@ -115,16 +118,27 @@ def is_payment_suspended(
 def classify_payment_recovery(
     detected_at: datetime,
     succeeded_at: datetime,
+    reminder_sent_at: Optional[datetime] = None,
 ) -> str:
-    """design 4節「決済成功による復旧時」の2分岐判定。`clear_payment_failure_on_success()`
-    でクリアする"前"の`detected_at`を使って判定すること(呼び出し順序は
-    `handle_invoice_payment_succeeded()`参照)。戻り値は"recovered_from_suspension"
-    (制限モードからの復旧、通知あり)または"resolved_within_grace_period"
-    (猶予期間中の解消、通知なし)。
+    """design 4節「決済成功による復旧時」の3分岐判定(フェーズ274、
+    aircon-pashaのclassify_payment_recovery()と同じ考え方で3分岐化。
+    `payment_failure_detection_notified_at`相当のフラグは本ventureに無いため、
+    aircon-pashaの4分類のうち検知時通知フラグに関する分岐は採用せず、design 6節
+    「残課題」記載どおり`payment_failure_reminder_sent_at`の有無のみで区別する)。
+    `clear_payment_failure_on_success()`でクリアする"前"の`detected_at`・
+    `reminder_sent_at`を使って判定すること(呼び出し順序は
+    `handle_invoice_payment_succeeded()`参照)。戻り値は
+    "recovered_from_suspension"(制限モードからの復旧、通知あり、「再開しました」)、
+    "resolved_within_grace_period_notified"(猶予期間中だが既にリマインドを受け取って
+    いた後の解消、通知あり、「解消しました」)、
+    "resolved_within_grace_period_silent"(猶予期間中・リマインド未送信のまま解消、
+    通知なし・状態のみクリア)のいずれか。
     """
     if succeeded_at >= detected_at + timedelta(days=PAYMENT_FAILURE_GRACE_PERIOD_DAYS):
         return "recovered_from_suspension"
-    return "resolved_within_grace_period"
+    if reminder_sent_at is not None:
+        return "resolved_within_grace_period_notified"
+    return "resolved_within_grace_period_silent"
 
 
 # design 4節「決済失敗検知時(猶予期間開始)」。
@@ -151,4 +165,15 @@ PAYMENT_RECOVERED_EMAIL_NOTICE = (
     "お支払い手続きが完了しました。ご不便をおかけしました。\n"
     "点検記録簿の整形・期限リマインドの生成を再開しましたので、引き続きよろしく"
     "お願いします。"
+)
+
+# design 4節「決済成功による復旧時」。"resolved_within_grace_period_notified"
+# (猶予期間中だが既にリマインドを受け取っていた後の解消)の場合のみ送信する。生成自体は
+# 止まっていないため「再開」ではなく「解消」と表現する(aircon-pashaのPAYMENT_CONFIRMED_
+# IN_GRACE_MESSAGEと同じ考え方)。
+PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE = (
+    "【フォークリフトパシャっと】お支払いを確認しました\n\n"
+    "お支払い手続きが完了しました。ご不便をおかけしました。\n"
+    "点検記録簿の整形・期限リマインドの生成は止まっておりませんので、このまま"
+    "引き続きよろしくお願いします。"
 )

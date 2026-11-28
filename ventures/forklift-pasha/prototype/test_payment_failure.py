@@ -112,15 +112,26 @@ def main() -> int:
         None,
     ))
 
-    # --- classify_payment_recovery() ---
+    # --- classify_payment_recovery()(フェーズ274、2分岐→3分岐) ---
     results.append(_check(
-        "猶予期間中の解消はresolved_within_grace_period",
+        "猶予期間中・リマインド未送信の解消はresolved_within_grace_period_silent",
         classify_payment_recovery(NOW, NOW + timedelta(days=6)),
-        "resolved_within_grace_period",
+        "resolved_within_grace_period_silent",
     ))
     results.append(_check(
-        "猶予期間終了後の復旧はrecovered_from_suspension",
-        classify_payment_recovery(NOW, NOW + timedelta(days=PAYMENT_FAILURE_GRACE_PERIOD_DAYS)),
+        "猶予期間中・リマインド送信済み後の解消はresolved_within_grace_period_notified",
+        classify_payment_recovery(
+            NOW, NOW + timedelta(days=6), reminder_sent_at=NOW + timedelta(days=3)
+        ),
+        "resolved_within_grace_period_notified",
+    ))
+    results.append(_check(
+        "猶予期間終了後の復旧はrecovered_from_suspension(リマインド有無に関わらず)",
+        classify_payment_recovery(
+            NOW,
+            NOW + timedelta(days=PAYMENT_FAILURE_GRACE_PERIOD_DAYS),
+            reminder_sent_at=NOW + timedelta(days=3),
+        ),
         "recovered_from_suspension",
     ))
 

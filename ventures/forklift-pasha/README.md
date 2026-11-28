@@ -6274,3 +6274,43 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   payment-failure-reminder-scheduler-design.md〈フェーズ169〜171〉で既に解消済みだった
   陳腐化記載を発見・是正。ドキュメントのみの更新でコード変更なし、既存テスト121件・
   schema検証11件・run_all_tests27ファイルいずれもパス、回帰なし)
+
+- フェーズ274(2026-11-28 20:00 UTC定例更新)。ideas.mdに新規アイデア1件を追加した
+  (WordPress連携プラグイン「Fediverse Embeds」の未認証SSRF脆弱性〈CVE-2026-12516、
+  CWE-918、1.5.8未満が対象、修正版1.5.8、深刻度評価はWordfence7.2〈High〉・NVD系5.3
+  〈Medium〉で情報源間で分かれる〉対応「フェディバースのっとられパシャっと」、
+  小規模・自動起業可能、ideas.md内「Fediverse Embeds」「CVE-2026-12516」「12516」検索
+  いずれも0件、重複なし初出確認済み)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ273・2026-11-28 13:00 UTC、約7時間)を選定し、フェーズ273
+  次回候補(3)「payment-failure-dunning-design.md4節『決済成功による復旧時』の3分岐
+  精緻化(`payment_failure_reminder_sent_at`の有無による区別、他venture4件と同じ形へ
+  揃える)」に対応して実コード化した。`prototype/payment_failure.py`の
+  `classify_payment_recovery()`に`reminder_sent_at`引数を追加して2分岐→3分岐化し
+  (制限モードからの復旧/猶予期間中・リマインド送信済み後の解消〈新設
+  `PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE`で「解消しました」と案内〉/猶予期間中・
+  リマインド未送信のまま解消〈通知なし〉)、`stripe_webhook.py`の
+  `handle_invoice_payment_succeeded()`から`store.get_payment_failure_reminder_sent_at()`
+  を渡すよう配線した(aircon-pashaの`classify_payment_recovery()`と同じ考え方だが、
+  aircon-pashaが持つ`payment_failure_detection_notified_at`相当のフラグは本ventureに
+  無いため4分岐ではなく3分岐とした)。詳細はpayment-failure-dunning-design.md4節・6節
+  (更新)に記録。新規テスト3件を追加(`test_payment_failure.py`に2件・
+  `test_stripe_webhook.py`に1件)。既存テスト(`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`)121件変更なし(両ファイルはunittest discoverではなく
+  `run_all_tests.py`配下の独自`_check()`形式のため件数は不変)・
+  `python3 -I prototype/run_all_tests.py`27ファイル・schema検証
+  (`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/
+  Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切
+  行っていない。運営方針確認は前回直接通知2026-11-28 18:00 UTCから約2時間・24時間
+  未満のため再通知は見送り、pending-approval.mdには状況記録のみ追記。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)新設した"resolved_within_grace_period_notified"分岐の実際の
+  メール送信クライアントへの配線(`cloud_function_send_payment_failure_reminders.py`等)
+  は未着手のため実装候補として残す。(4)他ファイルの「残課題」「今後の課題」節の陳腐化
+  棚卸しを継続(未確認多数)。(5)承認待ち事項がオーナーから承認された場合はその着手を
+  最優先。
+- 最終更新: 2026-11-28 20:00 UTC(フェーズ274: 詳細は上記。payment-failure-dunning-
+  design.md4節「決済成功による復旧時」を2分岐→3分岐化し、`classify_payment_recovery()`・
+  `handle_invoice_payment_succeeded()`を実装。新規テスト3件追加、既存テスト121件・
+  run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)
