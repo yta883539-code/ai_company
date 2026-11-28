@@ -23,6 +23,12 @@ set_is_following の4メソッド、対象ドキュメントはuser_profile/{use
 読み取ってクライアント側で`unlinked_at`の有無を判定する(deletion-candidate-query-
 consolidation-decision.md同様、実運用規模が大きくなった場合は複合インデックスを使う
 単一クエリへの統合が将来の最適化候補として残る)。
+
+フェーズ続き342: 削除候補最終確認(member_deletion_candidate_final_confirmation.py)
+向けの`member_deletion_confirmation_sent_at`・`member_deletion_confirmation_
+unreachable_at`・`member_deletion_confirmation_unreachable_reason`の読み書きを
+追加した(deletion_candidate_final_confirmation.pyのworkshop版と対になる
+user_profile版のフィールド)。
 """
 
 from __future__ import annotations
@@ -95,3 +101,37 @@ class FirestoreUserProfileProvider:
 
     def set_is_following(self, user_id: str, is_following: bool) -> None:
         self._doc_ref(user_id).set({"is_following": is_following}, merge=True)
+
+    def get_member_deletion_confirmation_sent_at(self, user_id: str) -> Optional[datetime]:
+        return self._get_doc(user_id).get("member_deletion_confirmation_sent_at")
+
+    def set_member_deletion_confirmation_sent_at(
+        self, user_id: str, sent_at: Optional[datetime]
+    ) -> None:
+        self._doc_ref(user_id).set(
+            {"member_deletion_confirmation_sent_at": sent_at}, merge=True
+        )
+
+    def get_member_deletion_confirmation_unreachable_at(
+        self, user_id: str
+    ) -> Optional[datetime]:
+        return self._get_doc(user_id).get("member_deletion_confirmation_unreachable_at")
+
+    def set_member_deletion_confirmation_unreachable_at(
+        self, user_id: str, unreachable_at: Optional[datetime]
+    ) -> None:
+        self._doc_ref(user_id).set(
+            {"member_deletion_confirmation_unreachable_at": unreachable_at}, merge=True
+        )
+
+    def get_member_deletion_confirmation_unreachable_reason(
+        self, user_id: str
+    ) -> Optional[str]:
+        return self._get_doc(user_id).get("member_deletion_confirmation_unreachable_reason")
+
+    def set_member_deletion_confirmation_unreachable_reason(
+        self, user_id: str, value: Optional[str]
+    ) -> None:
+        self._doc_ref(user_id).set(
+            {"member_deletion_confirmation_unreachable_reason": value}, merge=True
+        )

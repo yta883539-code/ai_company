@@ -320,9 +320,33 @@ def test_run_daily_workshop_checks_wires_all_four_notification_kinds():
         and result.deletion_candidate_final_confirmations.marked_unreachable == [],
     )
     check(
+        "除外メンバー向け削除候補最終確認は対象無し(除外メンバーが存在しない)",
+        result.member_deletion_candidate_final_confirmations.sent == []
+        and result.member_deletion_candidate_final_confirmations.marked_unreachable == [],
+    )
+    check(
         "契約者向け(トライアル到達)1件+オーナー向け1件の計2件が送信される"
         "(w2は既に猶予期間超過済みのためリマインド対象外)",
         len(push.sent) == 2,
+    )
+
+
+def test_run_daily_workshop_checks_wires_member_deletion_candidate_final_confirmation():
+    store = _make_store()
+    push = InMemoryLinePushClient()
+    user_profile_store = InMemoryUserProfileStore()
+    user_profile_store.link("u9", "w9")
+    user_profile_store.unlink("u9", unlinked_at=NOW - timedelta(days=366))  # 削除候補化済み
+
+    result = run_daily_workshop_checks(NOW, store, user_profile_store, push)
+
+    check(
+        "除外メンバー向け削除候補最終確認が送信される",
+        result.member_deletion_candidate_final_confirmations.sent == ["u9"],
+    )
+    check(
+        "member_deletion_confirmation_sent_atが書き込まれる",
+        user_profile_store.get_member_deletion_confirmation_sent_at("u9") == NOW,
     )
 
 
@@ -365,6 +389,7 @@ if __name__ == "__main__":
     test_send_payment_failure_reminders_delivery_failure_is_not_marked_sent()
     test_run_daily_workshop_checks_wires_all_four_notification_kinds()
     test_run_daily_workshop_checks_wires_deletion_candidate_final_confirmation()
+    test_run_daily_workshop_checks_wires_member_deletion_candidate_final_confirmation()
 
     print(f"\n{PASS} passed, {FAIL} failed")
     if FAIL:

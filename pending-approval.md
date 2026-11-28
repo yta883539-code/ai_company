@@ -12,6 +12,34 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-28 22:00 UTC
+venture: ventures/kura-pasha/(・リポジトリ全体の運用メモ)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(WordPressアクセス解析/ヒートマッププラグイン
+「QA Assistants」の未認証リモートコード実行脆弱性〈CVE-2026-87112、CVSS8.8、5.3.0以前が
+対象、修正版5.3.0.2、エックスサーバーが自社ホスティング環境での実攻撃を確認・公表〉対応
+「キューエーアシスタンツのっとられパシャっと」、小規模・自動起業可能、重複なし初出確認済み)。
+7venture中最も更新が止まっていたkura-pashaをフェーズ続き342として前進させ、フェーズ続き341
+次回候補(1)「`list_member_deletion_candidates()`を日次バッチへ配線し最終確認通知へつなげる
+処理」を実コード化した(新規モジュールmember_deletion_candidate_final_confirmation.py、
+daily_scheduler.pyへの配線、UserProfileStoreProtocolへの関連フィールド追加)。あわせて
+test_usage_counter_workshop.pyの既存テスト3件(フェーズ続き340・341で追加済みのunlinked_at
+関連テスト)が`__main__`の呼び出しリストから漏れており実際には一度も実行されていなかった
+陳腐化(隠れたテスト未実行)を発見・是正した。新規テストファイル1件・新規テスト7件追加、
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)347件→362件・
+run_all_tests27→28ファイル・schema検証(`python3 -I schema/validate_test_cases.py`)32件
+いずれもパス(回帰なし、__main__リスト修正後の3件含め全件再確認済み)。実LINE/Stripe/GCP/
+Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま止まっている件)は、直前の直接プッシュ通知(aircon-pashaフェーズ424・
+2026-11-28 18:00 UTC)から約4時間・24時間未満かつ状況不変のため、本時刻は再通知を見送った
+(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。次回以降の定例更新で
+前回通知(2026-11-28 18:00 UTC)から24時間を超えた場合は再度オーナーへ直接通知
+(push notification)することを検討する。
+
+---
+
 日時: 2026-11-28 21:00 UTC
 venture: ventures/oshien-pasha/(・リポジトリ全体の運用メモ)
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

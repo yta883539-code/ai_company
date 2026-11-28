@@ -333,6 +333,41 @@ class UserProfileStoreProtocol(Protocol):
     def set_is_following(self, user_id: str, is_following: bool) -> None:
         ...
 
+    def get_member_deletion_confirmation_sent_at(self, user_id: str) -> Optional[datetime]:
+        """フェーズ続き342: member-user-profile-deletion-candidate-design.md 5節で
+        設計した、除外メンバーuser_profile向け削除候補最終確認(deletion_candidate_
+        final_confirmation.pyのworkshop版と対になるuser_profile版)が送達済みかどうかを
+        示す。未送達・未対象のuser_idにはNoneを返す。"""
+        ...
+
+    def set_member_deletion_confirmation_sent_at(
+        self, user_id: str, sent_at: Optional[datetime]
+    ) -> None:
+        ...
+
+    def get_member_deletion_confirmation_unreachable_at(
+        self, user_id: str
+    ) -> Optional[datetime]:
+        """フェーズ続き342: LINEブロック中等で最終確認を送達できず「連絡不能」扱いに
+        なった時刻。deletion_candidate_final_confirmation.pyのworkshop版と同じ
+        「安全側に倒し、ブロック解除で自動的に再送対象へ戻す」方針を踏襲する。"""
+        ...
+
+    def set_member_deletion_confirmation_unreachable_at(
+        self, user_id: str, unreachable_at: Optional[datetime]
+    ) -> None:
+        ...
+
+    def get_member_deletion_confirmation_unreachable_reason(
+        self, user_id: str
+    ) -> Optional[str]:
+        ...
+
+    def set_member_deletion_confirmation_unreachable_reason(
+        self, user_id: str, value: Optional[str]
+    ) -> None:
+        ...
+
 
 # craftsman-profile-collection-design.md 3節(フェーズ続き316)の3問シーケンス進行管理用
 # 状態機械の4値(フェーズ続き318、cloud_function_webhook.py側の分岐配線で使うため定数化)。
@@ -791,6 +826,9 @@ class InMemoryUserProfileStore:
         self._workshop_id_by_user: dict[str, str] = {}
         self._is_following_by_user: dict[str, bool] = {}
         self._unlinked_at_by_user: dict[str, datetime] = {}
+        self._member_deletion_confirmation_sent_at_by_user: dict[str, datetime] = {}
+        self._member_deletion_confirmation_unreachable_at_by_user: dict[str, datetime] = {}
+        self._member_deletion_confirmation_unreachable_reason_by_user: dict[str, str] = {}
 
     def link(self, user_id: str, workshop_id: str) -> None:
         self._workshop_id_by_user[user_id] = workshop_id
@@ -819,6 +857,43 @@ class InMemoryUserProfileStore:
 
     def set_is_following(self, user_id: str, is_following: bool) -> None:
         self._is_following_by_user[user_id] = is_following
+
+    def get_member_deletion_confirmation_sent_at(self, user_id: str) -> Optional[datetime]:
+        return self._member_deletion_confirmation_sent_at_by_user.get(user_id)
+
+    def set_member_deletion_confirmation_sent_at(
+        self, user_id: str, sent_at: Optional[datetime]
+    ) -> None:
+        if sent_at is None:
+            self._member_deletion_confirmation_sent_at_by_user.pop(user_id, None)
+        else:
+            self._member_deletion_confirmation_sent_at_by_user[user_id] = sent_at
+
+    def get_member_deletion_confirmation_unreachable_at(
+        self, user_id: str
+    ) -> Optional[datetime]:
+        return self._member_deletion_confirmation_unreachable_at_by_user.get(user_id)
+
+    def set_member_deletion_confirmation_unreachable_at(
+        self, user_id: str, unreachable_at: Optional[datetime]
+    ) -> None:
+        if unreachable_at is None:
+            self._member_deletion_confirmation_unreachable_at_by_user.pop(user_id, None)
+        else:
+            self._member_deletion_confirmation_unreachable_at_by_user[user_id] = unreachable_at
+
+    def get_member_deletion_confirmation_unreachable_reason(
+        self, user_id: str
+    ) -> Optional[str]:
+        return self._member_deletion_confirmation_unreachable_reason_by_user.get(user_id)
+
+    def set_member_deletion_confirmation_unreachable_reason(
+        self, user_id: str, value: Optional[str]
+    ) -> None:
+        if value is None:
+            self._member_deletion_confirmation_unreachable_reason_by_user.pop(user_id, None)
+        else:
+            self._member_deletion_confirmation_unreachable_reason_by_user[user_id] = value
 
 
 class InMemoryWorkshopStore:

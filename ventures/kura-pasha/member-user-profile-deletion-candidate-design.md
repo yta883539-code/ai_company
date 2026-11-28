@@ -75,17 +75,40 @@ user_idを返す(`deletion_candidate.list_deletion_candidates()`のuser_profile�
   既存テスト(unittest discover 337件→347件、run_all_tests.py 26→27ファイル、
   schema検証32件)とあわせて全件パス確認済み。
 
-## 5. 未着手・次回候補
+## 5. 最終確認通知への配線(フェーズ続き342で実コード化)
 
-- `list_member_deletion_candidates()`を日次バッチ(daily-scheduler-design.md)へ
-  配線し、`deletion_candidate_final_confirmation.py`相当の最終確認通知(LINE push、
-  不達時はメール代替)へつなげる処理。data-retention-policy.md「削除候補化後の
-  最終確認」節の仕組みを流用する想定(workshop版のdeletion_candidate_final_
-  confirmation.pyをuser_profile向けに翻案するか、共通化できるかの検討を含む)。
+`list_member_deletion_candidates()`を日次バッチへ配線する際、workshop版
+`deletion_candidate_final_confirmation.py`をuser_profile向けにそのまま翻案するのではなく
+新規モジュール`member_deletion_candidate_final_confirmation.py`として追加した。理由:
+workshop版は削除候補がworkshop_id単位であり`contractor_user_id`を解決する手順が必要だが、
+本ケースの削除候補はもともとuser_id単位(`list_member_deletion_candidates()`の返り値が
+そのままuser_id)であり、送信先解決の手順自体が不要になるため、関数シグネチャが
+workshop版と素直には共通化できない(経路判定ロジック`route_deletion_candidate_
+confirmation()`・連絡不能理由コード`UNREACHABLE_REASON_NOT_FOLLOWING`自体は
+workshop版からそのまま再importし、判定ロジックの単一のソースは保っている)。
+
+送信先・既読管理は`UserProfileStoreProtocol`に追加した
+`get/set_member_deletion_confirmation_sent_at`・
+`get/set_member_deletion_confirmation_unreachable_at`・
+`get/set_member_deletion_confirmation_unreachable_reason`で管理する
+(`InMemoryUserProfileStore`・`FirestoreUserProfileProvider`両方に実装済み)。
+`daily_scheduler.run_daily_workshop_checks()`から
+`run_due_member_deletion_candidate_final_confirmations(user_profile_store, now,
+push_client)`を呼び出す1行を追加し(`RunDailyWorkshopChecksResult`に
+`member_deletion_candidate_final_confirmations`フィールドを追加)、Cloud Function G
+本体に組み込んだ。
+
+## 6. 未着手・次回候補
+
 - 実Firestore接続・実データでの`all_unlinked_user_ids`の挙動確認はオーナー承認待ちの
   範囲(pending-approval.md参照)で未実施。
+- 代替のメール経路(LINEブロック済みの場合の代替送達手段)は他venture共通の未着手課題の
+  ため実装しない方針を踏襲(5節参照、workshop版と同じ)。
 - 2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
   ボトルネックとして残っている(pending-approval.md参照)。
 
-最終更新: 2026-11-28 15:00 UTC(フェーズ続き341: 新規作成。除外メンバーuser_profileの
-削除候補化〈unlinked_at記録・洗い出しロジック〉を実コード化)
+最終更新: 2026-11-28 22:00 UTC(フェーズ続き342: 削除候補最終確認〈member_deletion_
+candidate_final_confirmation.py、daily_scheduler.pyへの配線〉を実コード化。
+あわせてtest_usage_counter_workshop.pyの既存テスト3件(フェーズ続き340・341で追加済みの
+unlinked_at関連テスト)が`__main__`の呼び出しリストから漏れており実際には一度も実行
+されていなかった陳腐化〈隠れたテスト未実行〉を発見・是正)

@@ -37,6 +37,10 @@ from deletion_candidate_final_confirmation import (
     SendDeletionCandidateFinalConfirmationsResult,
     run_due_deletion_candidate_final_confirmations,
 )
+from member_deletion_candidate_final_confirmation import (
+    SendMemberDeletionCandidateFinalConfirmationsResult,
+    run_due_member_deletion_candidate_final_confirmations,
+)
 from payment_suspension_owner_notification import (
     OWNER_LINE_USER_ID_PLACEHOLDER,
     SendPaymentSuspensionOwnerNotificationsResult,
@@ -333,6 +337,9 @@ class RunDailyWorkshopChecksResult:
     payment_failure_reminders: SendResult
     payment_suspension_owner_notifications: SendPaymentSuspensionOwnerNotificationsResult
     deletion_candidate_final_confirmations: SendDeletionCandidateFinalConfirmationsResult
+    member_deletion_candidate_final_confirmations: (
+        SendMemberDeletionCandidateFinalConfirmationsResult
+    )
 
 
 def run_daily_workshop_checks(
@@ -346,10 +353,12 @@ def run_daily_workshop_checks(
 
     2)(B)トライアル30日到達報告→3)決済失敗3日前リマインド→4)制限モード移行時の
     オーナー通知(payment_suspension_owner_notification.py、フェーズ116)→5)削除候補化後の
-    最終確認(deletion_candidate_final_confirmation.py、フェーズ233)の順に呼び出す
-    (design 2節の順序どおり)。4)・5)は選定ロジック・送信配線とも当該モジュール側で完結済み
-    のため、本関数からはそのまま呼び出す1行の追加で足りる(daily-scheduler-design.md
-    フェーズ117追記、deletion-candidate-final-confirmation-design.md 6節と同じ考え方)。
+    最終確認(deletion_candidate_final_confirmation.py、フェーズ233)→6)除外メンバー
+    user_profile向け削除候補最終確認(member_deletion_candidate_final_confirmation.py、
+    フェーズ続き342)の順に呼び出す(design 2節の順序どおり)。4)・5)・6)は選定ロジック・
+    送信配線とも当該モジュール側で完結済みのため、本関数からはそのまま呼び出す1行の追加で
+    足りる(daily-scheduler-design.mdフェーズ117追記、deletion-candidate-final-
+    confirmation-design.md 6節と同じ考え方)。
     """
 
     trial_end_result = send_trial_end_reports(now, workshop_store, push_client)
@@ -360,9 +369,13 @@ def run_daily_workshop_checks(
     deletion_confirmation_result = run_due_deletion_candidate_final_confirmations(
         workshop_store, user_profile_store, now, push_client
     )
+    member_deletion_confirmation_result = run_due_member_deletion_candidate_final_confirmations(
+        user_profile_store, now, push_client
+    )
     return RunDailyWorkshopChecksResult(
         trial_end_reports=trial_end_result,
         payment_failure_reminders=payment_failure_result,
         payment_suspension_owner_notifications=owner_notification_result,
         deletion_candidate_final_confirmations=deletion_confirmation_result,
+        member_deletion_candidate_final_confirmations=member_deletion_confirmation_result,
     )

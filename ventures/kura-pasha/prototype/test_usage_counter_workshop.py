@@ -374,6 +374,53 @@ def test_relink_after_unlink_clears_unlinked_at():
     check("再リンク後はunlinked_atがクリアされる", profiles.get_unlinked_at("MEMBER2") is None)
 
 
+def test_member_deletion_confirmation_sent_at_defaults_to_none_and_can_be_set():
+    """フェーズ続き342: member_deletion_candidate_final_confirmation.pyが使う
+    member_deletion_confirmation_sent_atの読み書きを確認する(deletion_candidate_
+    final_confirmation.pyのworkshop版get/set_deletion_confirmation_sent_atと対称)。"""
+    profiles, _, _ = make_stores()
+    check(
+        "未設定時はNone",
+        profiles.get_member_deletion_confirmation_sent_at("MEMBER2") is None,
+    )
+    profiles.set_member_deletion_confirmation_sent_at("MEMBER2", MAR)
+    check(
+        "設定後はその値が読める",
+        profiles.get_member_deletion_confirmation_sent_at("MEMBER2") == MAR,
+    )
+    profiles.set_member_deletion_confirmation_sent_at("MEMBER2", None)
+    check(
+        "Noneを渡すとクリアされる",
+        profiles.get_member_deletion_confirmation_sent_at("MEMBER2") is None,
+    )
+
+
+def test_member_deletion_confirmation_unreachable_fields_default_to_none_and_can_be_set():
+    """フェーズ続き342: member_deletion_confirmation_unreachable_at/_reasonの読み書きを
+    確認する(deletion_candidate_final_confirmation.pyのworkshop版と対称)。"""
+    profiles, _, _ = make_stores()
+    check(
+        "未設定時はいずれもNone",
+        profiles.get_member_deletion_confirmation_unreachable_at("MEMBER2") is None
+        and profiles.get_member_deletion_confirmation_unreachable_reason("MEMBER2") is None,
+    )
+    profiles.set_member_deletion_confirmation_unreachable_at("MEMBER2", MAR)
+    profiles.set_member_deletion_confirmation_unreachable_reason("MEMBER2", "not_following")
+    check(
+        "設定後はその値が読める",
+        profiles.get_member_deletion_confirmation_unreachable_at("MEMBER2") == MAR
+        and profiles.get_member_deletion_confirmation_unreachable_reason("MEMBER2")
+        == "not_following",
+    )
+    profiles.set_member_deletion_confirmation_unreachable_at("MEMBER2", None)
+    profiles.set_member_deletion_confirmation_unreachable_reason("MEMBER2", None)
+    check(
+        "Noneを渡すといずれもクリアされる",
+        profiles.get_member_deletion_confirmation_unreachable_at("MEMBER2") is None
+        and profiles.get_member_deletion_confirmation_unreachable_reason("MEMBER2") is None,
+    )
+
+
 def test_pending_reduction_without_user_profile_store_skips_unlink():
     """user_profile_storeを省略した既存呼び出し(フェーズ30〜339までのテスト)との
     後方互換を確認する。省略時は例外にならずworkshop_id側の更新も行わない。
@@ -1327,6 +1374,11 @@ if __name__ == "__main__":
     test_pending_reduction_specified_name_matches_contractor()
     test_pending_reduction_specified_name_mismatch_notes_and_keeps_default()
     test_pending_reduction_already_single_member_clears_flag_only()
+    test_pending_reduction_records_unlinked_at_for_removed_members()
+    test_relink_after_unlink_clears_unlinked_at()
+    test_pending_reduction_without_user_profile_store_skips_unlink()
+    test_member_deletion_confirmation_sent_at_defaults_to_none_and_can_be_set()
+    test_member_deletion_confirmation_unreachable_fields_default_to_none_and_can_be_set()
     test_ensure_member_is_active_allows_contractor_and_current_members()
     test_ensure_member_is_active_raises_for_removed_member()
     test_process_generation_request_normal_case_no_pending_reduction()

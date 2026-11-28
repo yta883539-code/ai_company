@@ -8112,3 +8112,41 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   保留。(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の
   最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
   場合はその着手を最優先。(4)他venture・アイデア領域の前進。
+
+- フェーズ続き342(2026-11-28 22:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き341・2026-11-28 15:00 UTC)を選定。フェーズ続き341次回候補(1)
+  「`list_member_deletion_candidates()`を日次バッチへ配線し最終確認通知へつなげる処理」を
+  実コード化した。新規モジュール`member_deletion_candidate_final_confirmation.py`
+  (workshop版`deletion_candidate_final_confirmation.py`の経路判定`route_deletion_
+  candidate_confirmation()`・連絡不能理由コードはそのまま再import、削除候補が最初から
+  user_id単位のため送信先解決の手順自体が不要という差分のみ)を追加し、
+  `UserProfileStoreProtocol`に`get/set_member_deletion_confirmation_sent_at`・
+  `get/set_member_deletion_confirmation_unreachable_at`・`_unreachable_reason`を追加
+  (`InMemoryUserProfileStore`・`FirestoreUserProfileProvider`両方に実装)。
+  `daily_scheduler.run_daily_workshop_checks()`から`run_due_member_deletion_candidate_
+  final_confirmations()`を呼び出す配線を追加し(`RunDailyWorkshopChecksResult`に
+  フィールド追加)、詳細設計はmember-user-profile-deletion-candidate-design.md5節に
+  追記した。作業中、test_usage_counter_workshop.pyの既存テスト3件(フェーズ続き340・341で
+  追加済みのunlinked_at関連テスト`test_pending_reduction_records_unlinked_at_for_
+  removed_members`等)が`__main__`の呼び出しリストから漏れており、`python3
+  test_usage_counter_workshop.py`実行時には一度も実行されていなかった陳腐化(隠れた
+  テスト未実行)を発見・是正した(呼び出しリストへの追加のみ、テスト本体に変更なし)。
+  新規テストファイル1件(test_member_deletion_candidate_final_confirmation.py)・新規
+  テスト追加(test_usage_counter_workshop.py 4件、test_firestore_user_profile_
+  adapter.py 2件、test_daily_scheduler.py 1件)。既存テスト(`python3 -I -m unittest
+  discover -s prototype -p "test_*.py"`)347件→362件・`python3 -I prototype/
+  run_all_tests.py`27→28ファイル・schema検証(`python3 -I schema/validate_test_
+  cases.py`)32件いずれもパス(回帰なし、__main__リスト修正後の3件含め全件再確認済み)。
+  実LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切
+  行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.md
+  への新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接
+  プッシュ通知〈2026-11-28 18:00 UTC〉から約4時間・24時間未満かつ状況不変のため、本時刻は
+  再通知を見送り状況記録のみpending-approval.mdに追記する)。
+  次回候補: (1)代替のメール経路(LINEブロック済みの場合の代替送達手段)は他venture共通の
+  未着手課題のため継続保留。(2)実Firestore接続・実データでの`all_unlinked_user_ids`の
+  挙動確認はオーナー承認待ちの範囲のため未着手。(3)他ventureの check()/PASS/FAILパターン
+  テストファイルについても、本フェーズで見つかった「`__main__`呼び出しリストからの漏れ」
+  という陳腐化パターン(終了コード欠落とは別種)がないか横断確認する余地がある(本venture
+  分は是正済み)。(4)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
+  7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
+  オーナーから得られた場合はその着手を最優先。(5)他venture・アイデア領域の前進。

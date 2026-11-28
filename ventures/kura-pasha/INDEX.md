@@ -64,7 +64,8 @@
   上記deletion_candidate.pyと対になる、余剰メンバー解除〈downgrade-excess-member-
   handling-design.md〉で除外されたuser_profile単位の削除候補化。`unlink()`への
   `unlinked_at`記録・`member_user_profile_deletion_candidate.list_member_deletion_
-  candidates()`を実コード化。日次バッチへの配線は未着手)
+  candidates()`を実コード化。フェーズ続き342で日次バッチへの配線
+  〈member_deletion_candidate_final_confirmation.py、daily_scheduler.py〉も完了)
 
 ## インフラ・運用
 - tech-stack.md / firebase.json / firestore.rules / firestore.indexes.json

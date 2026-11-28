@@ -179,6 +179,36 @@ class FirestoreUserProfileProviderTest(unittest.TestCase):
         provider = FirestoreUserProfileProvider(_RaisingFirestoreClient())
         self.assertTrue(provider.get_is_following("user-1"))
 
+    def test_member_deletion_confirmation_sent_at_round_trip(self) -> None:
+        # フェーズ続き342: member_deletion_candidate_final_confirmation.py参照。
+        from datetime import datetime, timezone
+
+        now = datetime(2026, 11, 28, 22, 0, tzinfo=timezone.utc)
+        self.assertIsNone(self.provider.get_member_deletion_confirmation_sent_at("user-1"))
+        self.provider.set_member_deletion_confirmation_sent_at("user-1", now)
+        self.assertEqual(
+            self.provider.get_member_deletion_confirmation_sent_at("user-1"), now
+        )
+
+    def test_member_deletion_confirmation_unreachable_fields_round_trip(self) -> None:
+        from datetime import datetime, timezone
+
+        now = datetime(2026, 11, 28, 22, 0, tzinfo=timezone.utc)
+        self.assertIsNone(
+            self.provider.get_member_deletion_confirmation_unreachable_at("user-1")
+        )
+        self.provider.set_member_deletion_confirmation_unreachable_at("user-1", now)
+        self.provider.set_member_deletion_confirmation_unreachable_reason(
+            "user-1", "not_following"
+        )
+        self.assertEqual(
+            self.provider.get_member_deletion_confirmation_unreachable_at("user-1"), now
+        )
+        self.assertEqual(
+            self.provider.get_member_deletion_confirmation_unreachable_reason("user-1"),
+            "not_following",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
