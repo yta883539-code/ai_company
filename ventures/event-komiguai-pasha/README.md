@@ -3511,8 +3511,49 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   からとする、(3)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
   (4)他の設計ドキュメントの「今後の課題」節の陳腐化点検を次回以降も継続する(本フェーズで
   1件確認・是正、残り多数未確認)。
-- 最終更新: 2026-11-28 16:00 UTC(フェーズ151: firestore-security-rules-draft.mdの
+- 最終更新(旧): 2026-11-28 16:00 UTC(フェーズ151: firestore-security-rules-draft.mdの
   エミュレーター検証に関する陳腐化記載〈約3週間放置、実際はfirestore-security-rules-
   emulator-verification.mdで解消済み〉を発見・是正〈取消線化+相互参照、ドキュメントのみ、
   コード変更なし〉。ideas.mdに新規アイデア1件追加〈auでんき法人向け電気料金改定対応〉。
   既存テスト184件・schema検証22件いずれもパス、回帰なし)
+- フェーズ152(2026-11-28 23:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ151・2026-11-28 16:00 UTC、約7時間)を選定。runtime-dependency-
+  switching-design.md(フェーズ64)4節の残課題「本venture用Firestoreアダプタ設計(kura-pashaの
+  workshop-store-firestore-adapter-design.mdに相当する文書が本ventureにはまだ無い、
+  `one_time_draft`・`inquiry`の2コレクション分が必要)」に対応し、新規文書
+  one-time-draft-and-inquiry-store-firestore-adapter-design.mdを作成した。
+  OneTimeDraftStoreProtocol(5メソッド)・InquiryCollectionProtocol(1メソッド)の実Firestore
+  接続アダプタを一括設計し(両Protocolとも小規模なため、kura-pasha方式のようなグループ
+  分割は不要と判断)、`expires_at`→`expireAt`等のFirestore側camelCaseフィールド名
+  マッピングをdata-retention-policy.md・idempotency_key_index既存アダプタの命名規則と
+  整合させた。本venture初のFirestoreアダプタ設計文書であり、INDEX.mdのインフラ・運用節に
+  追記した。机上設計のみ、実コード化・実GCPプロジェクト接続はオーナー承認待ちのため
+  行っていない。ideas.mdに新規アイデア1件を追加した(NTTドコモビジネス〈旧NTT
+  コミュニケーションズ〉「ナビダイヤル」〈0570番号〉携帯発信通話料改定〈2026年10月1日
+  適用、携帯発信20秒11円→30秒22円・1分33円→44円への実質値上げ、固定電話発信は対象外。
+  正式告知文書は本実行環境のネットワーク制約により一次情報での確認はできておらず、複数の
+  二次報道〈ITmedia NEWS等〉を根拠とする〉対応、0570番号を顧客窓口として利用する中小事業者
+  向け影響一次診断&代替窓口切替検討チェックリスト下書き生成「ナビダイヤルねあがりパシャ
+  っと」、小規模・自動起業可能、ideas.md内を「ナビダイヤル」「0570」で検索した結果、無関係な
+  1件〈コールセンター電話番号の引用〉のみで重複なし初出確認済み。投資版presentations追記は
+  見送り)。既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)184件・
+  schema検証(`python3 -I schema/validate_test_cases.py`)22件いずれも変更なしでパス
+  (回帰なし、本フェーズはドキュメントのみの追加でコード変更なし)。実LLM/Stripe/GCP API
+  接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+  アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし(2026-11-08
+  08:00 UTC記載の運営方針確認は、直前の直接プッシュ通知〈aircon-pashaフェーズ424・
+  2026-11-28 18:00 UTC〉から約5時間・24時間未満かつ状況不変のため、本時刻は状況記録のみ
+  追記し再通知は見送る。本venture側READMEの旧記載「前回直接通知2026-11-27 18:00 UTC」は
+  全venture共通の最新通知時刻〈18:00 UTC・同日〉に追従できていなかった陳腐化のため、
+  本フェーズで併せて是正した)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから
+  承認された場合はその着手を最優先、(2)本書4節1点目「一時的な接続エラー時の安全側
+  フォールバック方針」の検討(kura-pasha 23節のような統一方針が本venture内にまだ存在しない
+  ため最初の対象候補)、(3)候補5・JANUS系3店舗の層3候補開拓はWebSearchのスニペット範囲
+  では行き詰まっており、再着手は公式サイトへの直接アクセス手段が得られてからとする、
+  (4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)他の設計
+  ドキュメントの「今後の課題」節の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-11-28 23:00 UTC(フェーズ152: 詳細は上記。one-time-draft-and-inquiry-
+  store-firestore-adapter-design.mdを新規作成〈本venture初のFirestoreアダプタ設計〉。
+  ideas.mdに新規アイデア1件追加〈ナビダイヤル携帯発信通話料改定対応〉。既存テスト184件・
+  schema検証22件いずれもパス、回帰なし。運営方針確認を再通知)

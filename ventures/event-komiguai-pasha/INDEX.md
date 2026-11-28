@@ -58,6 +58,7 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - tech-stack.md / firebase.json / firestore.rules
 - firestore-security-rules-draft.md / firestore-security-rules-emulator-verification.md
 - runtime-dependency-switching-design.md / cloud-monitoring-alert-policy-design.md
+- one-time-draft-and-inquiry-store-firestore-adapter-design.md
 - data-retention-policy.md / vendor-breach-key-rotation-runbook.md / ci-setup.md
 - billing-budget-cap-safeguard-design.md
 - launch-readiness-checklist.md
