@@ -8415,7 +8415,50 @@ LINE公式アカウント上でお客様とのやり取りをAIが解釈し、�
   1〜4)がオーナーから承認・回答された場合はその着手を最優先、(3)2026-11-08 08:00 UTC記載の
   運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
-- 最終更新: 2026-11-28 10:00 UTC(フェーズ続き419: 詳細は上記。customer-interview-design.md・
+- 最終更新(旧): 2026-11-28 10:00 UTC(フェーズ続き419: 詳細は上記。customer-interview-design.md・
   interview-rehearsal-script.mdに残っていたLINE料金改定再確認の陳腐化した未解消タスク表記2件を
   取消線化・相互参照に是正。ドキュメントのみの更新でコード変更なし、既存テスト1077件・
   schema検証28件いずれもパス、回帰なし)
+
+- フェーズ続き420(2026-11-28 17:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き419・2026-11-28 10:00 UTC、約7時間)を選定した。フェーズ続き419
+  次回候補(1)「他の個別design.mdファイルについて、日付・バージョン番号等の陳腐化点検を継続」
+  に対応し、まず「LINE料金改定」関連の既知の陳腐化フレーズ(フェーズ続き416〜419で
+  line-api-pricing.md・tone-and-manner-guideline.md・reminder-timing-and-resend-rules.md・
+  pricing-plan.md・customer-interview-design.md・interview-rehearsal-script.mdの計6ファイルで
+  順次発見・是正してきたもの)が venture全体に他に残っていないかgrepで横断確認したところ、
+  一致するのはline-price-revision-2026-check.md(是正済みの一次情報ファイル自体)と上記6ファイル
+  (いずれも既に取消線化・相互参照済み)のみであり、このフレーズのクラスは本フェーズで解消済みと
+  確認した。続いて未点検のまま残っていたdesign.mdファイルのうち7件
+  (payment-gateway-fee-estimate.md・support-cost-estimate.md・message-tone-variants.md・
+  chatbot-first-response-architecture-comparison.md・unfollow-billing-faq.md・
+  double-booking-prevention.md・notification-log-classification-labels.md)の「残課題」
+  「今後の課題」節を個別に読み直したが、いずれも(a)既に「(解消済み 20XX-XX-XX...)」の
+  形式で結論・相互参照が明記済み、または(b)実Stripe/LINE API接続・実店舗獲得後の実測データが
+  なければ検証できない前提付きの未検証事項(例: payment-gateway-fee-estimate.mdのStripe手数料
+  4.3%参照値の最終確認、support-cost-estimate.mdの時給換算・対応時間の仮定)であり、いずれも
+  現時点で是正すべき陳腐化や矛盾は見つからなかった(是正不要)。なお、README.md本体の
+  フェーズ続き33(2026年8月頃の記録)に残る「EU AI法第50条(2026-08-02本格適用予定)」という
+  記述は、それ自体が過去フェーズ時点の状態を記録した履歴ログであり、実際の対象文書
+  (legal-notices-draft.md)側はフェーズ続き416で既に「適用開始済み」に是正済みであることを
+  確認したため、履歴ログ側は変更せずそのまま残す(他venture・他フェーズの履歴ログと同様の扱い)。
+  ドキュメントのみの確認作業でコード変更なし。既存テスト`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`1077件・`python3 -I schema/validate_test_cases.py`28件を再実行し、
+  いずれも変更なしでパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は前回
+  オーナーへの直接プッシュ通知〈2026-11-27 18:00 UTC〉から約23時間・24時間未満かつ状況不変の
+  ため、本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する。次回定例更新時点では
+  24時間を超えるため再通知を検討する)。
+  次回候補: (1)「LINE料金改定」フレーズのクラスは解消済みのため、他の一般的な日付依存表現
+  (「予定され」「○年○月に実施」等)について未点検のまま残っているdesign.mdファイル(本フェーズで
+  7件を追加点検、残りは概ね20件程度と推定)の棚卸しを継続、(2)承認待ち事項
+  (launch-readiness-checklist.md記載の1〜4)がオーナーから承認・回答された場合はその着手を
+  最優先、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の
+  最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先。
+- 最終更新: 2026-11-28 17:00 UTC(フェーズ続き420: 詳細は上記。「LINE料金改定」陳腐化フレーズの
+  クラスがventure全体で解消済みであることを横断grepで確認し、未点検の個別design.md7件
+  〈payment-gateway-fee-estimate.md等〉を読み直したが是正を要する陳腐化は見つからなかった
+  〈是正不要〉。ドキュメントのみの確認作業でコード変更なし、既存テスト1077件・schema検証28件
+  いずれもパス、回帰なし)
