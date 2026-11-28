@@ -154,10 +154,37 @@ def test_ambiguity_watchlist_yokohama_buntai() -> None:
     )
     check(
         "yokohama buntai ambiguous input note warns about the two distinct facilities",
-        "別施設" in result["nearest_station_note"],
+        "横浜BUNTAI" in result["nearest_station_note"]
+        and "横浜武道館" in result["nearest_station_note"],
     )
     check(
         "yokohama buntai ambiguous input does not get a confident matched_canonical_name",
+        result["matched_canonical_name"] is None,
+    )
+
+
+def test_ambiguity_watchlist_aichi_taiikukan() -> None:
+    master = _load_master()
+    watchlist = _load_watchlist()
+    # 「愛知」単独は、どの会場のcanonical_name/aliasにも完全一致しない(愛知県体育館の
+    # canonical_nameは「愛知県体育館」、IGアリーナのaliasは「愛知国際アリーナ」であり、
+    # いずれも「愛知」単体より長い)。venue-master.jsonのverification_note(フェーズ18・20)
+    # では両施設を「将来の混同リスク候補」と記録していたが、ambiguity-watchlist.jsonへの
+    # 反映自体は漏れていた(2026-11-28フェーズで追加)。混同注意リスト照合(手順3.5)がなければ
+    # 部分一致フォールバックにも流れずに「会場名を確認できなかった」という無案内の結果に
+    # なってしまう入力で、本フェーズ追加分が機能することを確認する。
+    result = match_venue("愛知", master, watchlist)
+    check(
+        "aichi ambiguous input stays venue_matched=False (no overconfident guess)",
+        result["venue_matched"] is False,
+    )
+    check(
+        "aichi ambiguous input note warns about the predecessor/successor facilities",
+        "IGアリーナ" in result["nearest_station_note"]
+        and "愛知県体育館" in result["nearest_station_note"],
+    )
+    check(
+        "aichi ambiguous input does not get a confident matched_canonical_name",
         result["matched_canonical_name"] is None,
     )
 
@@ -359,6 +386,7 @@ if __name__ == "__main__":
     test_ambiguity_watchlist_ariake()
     test_ambiguity_watchlist_osakajo()
     test_ambiguity_watchlist_yokohama_buntai()
+    test_ambiguity_watchlist_aichi_taiikukan()
     test_partial_match_fallback_is_tentative()
     test_partial_match_fallback_with_multiple_candidates()
     test_no_match()
@@ -373,3 +401,5 @@ if __name__ == "__main__":
     test_station_note_falls_back_to_walk_minutes_note_without_access_note()
     test_station_note_default_access_mode_is_unaffected()
     print(f"PASS={PASS} FAIL={FAIL}")
+    if FAIL:
+        raise SystemExit(1)

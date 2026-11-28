@@ -183,3 +183,5 @@ if __name__ == "__main__":
     test_reissue_access_token_invalidates_old_token()
     test_unknown_internal_id_operations_raise()
     print(f"PASS={PASS} FAIL={FAIL}")
+    if FAIL:
+        raise SystemExit(1)

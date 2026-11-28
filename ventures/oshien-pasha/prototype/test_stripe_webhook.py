@@ -248,3 +248,5 @@ if __name__ == "__main__":
     test_ignored_event_type()
     test_receive_stripe_webhook_end_to_end()
     print(f"PASS={PASS} FAIL={FAIL}")
+    if FAIL:
+        raise SystemExit(1)

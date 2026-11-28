@@ -4149,3 +4149,44 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   運営方針判断が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(4)他
   venture・アイデア領域の前進。
+- フェーズ172(2026-11-28 21:00 UTC定例更新): フェーズ171次回候補(1)に対応し、WebSearchで
+  混同注意リストの他候補を探索した。その過程で、venue-master.json「愛知県体育館」
+  レコードのverification_note(フェーズ18・20、名古屋圏の老朽化施設)に「なお愛知県体育館は
+  『IGアリーナ』の旧来施設にあたる後継関係にあり、これも将来の混同リスク候補として記録する」
+  と自ら記していたにもかかわらず、実際にはambiguity-watchlist.jsonへの反映が一度も行われて
+  いなかった陳腐化(フェーズ18から約1ヶ月放置)を発見した。両施設は最寄り駅がいずれも
+  地下鉄名城線「名城公園駅」圏であり、愛知県体育館はoperational_status=closed(IGアリーナへ
+  機能移転済み)であるため、利用者が旧称のみで入力すると案内が得られない空白を埋める目的で
+  `ambiguous_input_pattern: "愛知"`のエントリをambiguity-watchlist.jsonに新規追加した
+  (是正・新規データ追加、コード変更なし)。prototype/test_venue_matcher.pyに新規テスト
+  `test_ambiguity_watchlist_aichi_taiikukan`を追加する過程で、同ファイル内の既存テスト
+  `test_ambiguity_watchlist_yokohama_buntai`が「別施設」という文字列の有無を検証していたが
+  実際のwatchlistのnote文言は「2施設に分かれました」であり一致しておらず、本来FAILしていた
+  ことを発見した。さらに調査したところ、test_venue_matcher.py・test_fan_pass_store.py・
+  test_stripe_webhook.pyの3ファイルがいずれも`if __name__ == "__main__"`ブロック末尾で
+  `PASS`/`FAIL`集計を表示するのみでFAIL件数に応じた`SystemExit(1)`を発行しておらず、
+  prototype/run_all_tests.py(個別プロセスの終了コードのみで合否判定する実装)から見ると
+  アサーション失敗があっても常に`[OK]`と誤報告される状態になっていたことが分かった
+  (test_usage_counter.py・test_itinerary_draft_postprocessor.pyの2ファイルは既に
+  `if FAIL: raise SystemExit(1)`を実装済みで問題なし)。該当3ファイルに同じ2行
+  (`if FAIL: raise SystemExit(1)`)を追加して是正し、あわせてyokohama_buntaiテストの
+  アサーションを実際のnote文言(「横浜BUNTAI」「横浜武道館」双方を含むことの確認)に修正した。
+  venue-master-draft.mdの「愛知県体育館」「IGアリーナ」の2行にも、venue-master.json側の
+  operational_status=closed・後継関係・混同注意の記載内容を反映し陳腐化を解消した(ドキュメント
+  のみ)。新規テスト1件追加、既存テスト(`python3 -I prototype/run_all_tests.py`)11ファイル・
+  schema検証(`python3 -I validate_test_cases.py`)9フィクスチャいずれもパス(回帰なし。今回の
+  終了コード修正後に全ファイルで再確認済み)。実LLM/Stripe/GCP/Firestore接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生して
+  いない(2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  〈2026-11-28 18:00 UTC〉から約3時間・24時間未満かつ状況不変のため、本時刻は再通知を見送り
+  状況記録のみpending-approval.mdに追記する)。
+  次回候補: (1)本venture内のcheck()/PASS/FAILパターンのテストファイルは今回5ファイル全件を
+  確認済みだが、kura-pasha・forklift-pasha・course-set-pasha等、同じprototype/run_all_tests.py
+  形式(個別プロセスの終了コードのみで合否判定する実装)を採用している他ventureについても
+  同種の終了コード欠落がないか横断確認する、(2)混同注意リストの他候補
+  (他地域の同一地名・改称/分割施設群)の探索を継続する、(3)宮崎県体育館・宮崎市総合体育館・
+  大分県立総合体育館の徒歩分数・最寄り駅は本実行環境のネットワーク制約下では確証が得られ
+  ないため、オーナーのネットワーク許可拡大が得られた場合に再試行、(4)2026-11-08 08:00 UTC
+  記載の運営方針判断が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(5)他
+  venture・アイデア領域の前進。
