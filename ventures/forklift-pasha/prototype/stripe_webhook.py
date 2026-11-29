@@ -49,7 +49,9 @@ from payment_failure import (
     clear_payment_failure_on_success,
     classify_payment_recovery,
     mark_payment_failure_detected,
+    send_payment_recovery_notice,
 )
+from trial_end_email_scheduler import EmailSenderClient, InMemoryEmailSenderClient
 from plan_id_resolution import (
     sync_plan_id_on_subscription_event,
     write_plan_id_from_checkout_session_metadata,
@@ -628,15 +630,27 @@ def handle_invoice_payment_succeeded(
     *,
     now: Optional[datetime] = None,
     event_time: Optional[datetime] = None,
+    email_client: Optional[EmailSenderClient] = None,
 ) -> InvoicePaymentSucceededResult:
     """`invoice.payment_succeeded`イベントから`payment_failure_detected_at`をクリアする
     (payment-failure-dunning-design.md 5節)。`payment_failure_detected_at`が未設定
     (通常の毎月課金成功)の場合は`cleared=False`・`recovery_kind=None`のまま何もしない。
-    設定済みの場合は`clear_payment_failure_on_success()`でクリアする前に
-    `classify_payment_recovery()`で3分岐(design 4節、フェーズ274で2分岐から3分岐に
-    精緻化)を判定してから書き込む(判定には消去前の`detected_at`・
-    `payment_failure_reminder_sent_at`が必要なため、クリアより先に呼ぶ順序を守る)。
-    実メール送信配線は本フェーズの対象外(design 6節「残課題」)。
+    設定済みの場合は`classify_payment_recovery()`で3分岐(design 4節、フェーズ274で2分岐
+    から3分岐に精緻化)を判定してから、`send_payment_recovery_notice()`
+    (payment_failure.py、フェーズ275で新設)で復旧通知メールを送信し、送信成功後に初めて
+    `clear_payment_failure_on_success()`で状態をクリアする(判定・送信いずれも消去前の
+    `detected_at`・`payment_failure_reminder_sent_at`が必要なため、クリアより先に呼ぶ
+    順序を守る)。
+
+    `email_client`省略時(`None`)は`send_payment_recovery_notice()`が送信自体をスキップし
+    常にTrueを返すため、既存呼び出し元(フェーズ274までの挙動)は変わらない
+    (実メール送信手段の確定〈オーナー承認待ち〉前の既定動作)。送信に失敗した場合
+    (`EmailDeliveryError`)は状態をクリアせず`error="send_failed"`を返す。Stripe側の
+    Webhook再送で同じ分岐に再度入り、状態がそのまま残っているため再送信が自然に再試行される
+    (aircon-pasha/course-set-pashaの`handle_payment_succeeded()`と同じ設計。本venture・
+    `receive_stripe_webhook()`は現時点で全イベント種別を常に200で受理するため、Stripe側の
+    自動リトライを促すには呼び出し側が本`error`を見てステータスコードを変える配線が別途
+    必要であり、未着手のまま次回候補として残す)。
 
     `event_time`(payment-failure-event-order-guard-design.md、フェーズ216で追加)は
     `handle_invoice_payment_failed()`と同一の`payment_failure_event_time`キーを共有する。
@@ -671,6 +685,15 @@ def handle_invoice_payment_succeeded(
     recovery_kind = classify_payment_recovery(
         detected_at, resolved_now, reminder_sent_at
     )
+
+    if not send_payment_recovery_notice(internal_id, recovery_kind, store, email_client):
+        return InvoicePaymentSucceededResult(
+            cleared=False,
+            internal_id=internal_id,
+            recovery_kind=recovery_kind,
+            error="send_failed",
+        )
+
     cleared = clear_payment_failure_on_success(store, internal_id)
     _record_payment_failure_event_time(store, internal_id, event_time)
 
@@ -704,6 +727,7 @@ def receive_stripe_webhook(
     store: FleetOperatorStoreProtocol,
     event_id_store: Optional[StripeEventIdStoreProtocol] = None,
     now: Optional[datetime] = None,
+    email_client: Optional[EmailSenderClient] = None,
 ) -> StripeWebhookReceiverResult:
     """Cloud Functionの本体エントリポイント。生のリクエストボディ(bytes)を受け取り、
     署名検証(verify_stripe_signature)・JSONパース・`checkout.session.completed`の
@@ -724,6 +748,10 @@ def receive_stripe_webhook(
     一切行わない(既存呼び出し経路への後方互換措置)。本venture未着手のイベント種別
     (いずれのハンドラも呼ばれない分岐)は処理済み記録を行わない(aircon-pashaと同じ
     「ハンドラ呼び出し後にのみmark_processed()する」方針)。
+
+    `email_client`(フェーズ275追加)は`invoice.payment_succeeded`受信時の復旧通知メール
+    送信にのみ使う(`handle_invoice_payment_succeeded()`へそのまま渡す)。省略時(`None`)は
+    送信をスキップする既定動作(後方互換、`send_payment_recovery_notice()`参照)。
     """
     resolved_now = now if now is not None else datetime.now(timezone.utc)
     if not verify_stripe_signature(
@@ -798,7 +826,11 @@ def receive_stripe_webhook(
 
     if event_type == "invoice.payment_succeeded":
         invoice_payment_succeeded_result = handle_invoice_payment_succeeded(
-            parsed, store, now=resolved_now, event_time=_event_time_from_created(parsed)
+            parsed,
+            store,
+            now=resolved_now,
+            event_time=_event_time_from_created(parsed),
+            email_client=email_client,
         )
         if check_idempotency:
             event_id_store.mark_processed(event_id)
@@ -821,8 +853,17 @@ def get_stripe_runtime_dependencies() -> dict:
     `event_id_store`(フェーズ215追加): `InMemoryStripeEventIdStore()`を`store`とは
     独立に1つ生成する(stripe-event-idempotency-design.md 2節、`event_id`と
     `internal_id`はキーの性質が異なるため使い回さない、aircon-pashaと同じ理由)。
+
+    `email_client`(フェーズ275追加): 実メール送信API接続は実メール送信手段の確定
+    (オーナー承認待ち、pending-approval.md参照)後でなければ構築できないため、
+    cloud_function_send_payment_failure_reminders.pyの`get_payment_failure_reminder_
+    runtime_dependencies()`と同じ考え方で検証用の`InMemoryEmailSenderClient()`を返す。
     """
-    return {"store": InMemoryFleetOperatorStore(), "event_id_store": InMemoryStripeEventIdStore()}
+    return {
+        "store": InMemoryFleetOperatorStore(),
+        "event_id_store": InMemoryStripeEventIdStore(),
+        "email_client": InMemoryEmailSenderClient(),
+    }
 
 
 def main(request, *, runtime_dependencies: Optional[dict] = None):

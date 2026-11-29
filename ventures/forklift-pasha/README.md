@@ -6314,3 +6314,60 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   design.md4節「決済成功による復旧時」を2分岐→3分岐化し、`classify_payment_recovery()`・
   `handle_invoice_payment_succeeded()`を実装。新規テスト3件追加、既存テスト121件・
   run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)
+
+- フェーズ275(2026-11-29 03:00 UTC定例更新)。ideas.mdに新規アイデア1件を追加した
+  (freee予約の新プラン体系への改定〈2027年1月適用予定。現行プラン体系から無料プラン・
+  「チーム」プランを新設した4プラン体系へ移行し、現行有償ユーザーの多くが該当するとみられる
+  「スタータープラン」は料金が改定される一方、「ビジネスプラン」は価格・機能とも変更なし
+  とされる。具体的な料金額・発表日は本実行環境のネットワーク制約によりfreee公式ヘルプ
+  ページ本文への直接到達ができず、WebSearch経由の要約情報の範囲でしか確認できていない〉を
+  踏まえた、利用中小事業者向けプラン該当性一次診断&新プラン移行チェックリスト下書き生成
+  「フリーよやくぷらんかいていパシャっと」、小規模・自動起業可能、ideas.md内「freee予約」
+  検索0件、既出のマネーフォワード・freee会計関連の料金改定アイデア群とは対象サービスが
+  異なり重複なし初出確認済み)。7venture中最も更新が止まっていた本venture(前回最終更新
+  フェーズ274・
+  2026-11-28 20:00 UTC、約7時間)を選定し、フェーズ274次回候補(3)「新設した
+  "resolved_within_grace_period_notified"分岐の実際のメール送信クライアントへの配線」に
+  対応して実コード化した。調査の過程で、実は`PAYMENT_RECOVERED_EMAIL_NOTICE`
+  (制限モードからの復旧、2分岐時代からの既存文言)自体もどこからも送信されていない
+  (定義されているだけで未配線)ことが判明したため、3分岐すべての実送信配線を一度に
+  完成させることとした。`prototype/payment_failure.py`に`send_payment_recovery_notice()`
+  を新設(`PaymentFailureStoreProtocol`に`get_email()`を追加、`trial_end_email_scheduler.
+  EmailSenderClient`/`EmailDeliveryError`を再利用)し、"resolved_within_grace_period_silent"
+  は送信不要・`email_client`未指定または宛先email未設定時は送信スキップ(いずれもTrueを
+  返す、`payment_failure_reminder_scheduler.py`の`skipped_no_email`と同じ考え方)・送信
+  失敗時(`EmailDeliveryError`)はFalseを返す、という契約にした。`stripe_webhook.py`の
+  `handle_invoice_payment_succeeded()`に`email_client`引数を追加し、
+  `clear_payment_failure_on_success()`でクリアする"前"に`send_payment_recovery_notice()`を
+  呼ぶよう配線(送信失敗時は状態をクリアせず`error="send_failed"`を返し、Webhook再送での
+  再試行に委ねる、aircon-pasha/course-set-pashaの`handle_payment_succeeded()`と同じ設計)。
+  `receive_stripe_webhook()`・`get_stripe_runtime_dependencies()`まで`email_client`を配線し、
+  既定値は`InMemoryEmailSenderClient()`(実メール送信手段の確定はオーナー承認待ち、
+  pending-approval.md参照)。ただし本venture・`receive_stripe_webhook()`は現時点で全イベント
+  種別を常に200で受理するため、`error="send_failed"`を実際にStripe側の自動リトライへ
+  繋げる(5xxを返す)ステータスコード配線は未着手のまま次回候補として残した。
+  payment-failure-dunning-design.md6節「残課題」を更新。新規テスト(`_check()`形式の
+  検証シナリオ)を`test_payment_failure.py`に6件・`test_stripe_webhook.py`に3件追加
+  (`email_client`省略時の後方互換・3分岐それぞれの送信内容・送信失敗時の状態保持を
+  個別に検証)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)121件変更なし(両ファイルはunittest discoverではなく`run_all_tests.py`
+  配下の独自`_check()`形式のため件数は不変)・`python3 -I prototype/run_all_tests.py`
+  27ファイル・schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス
+  (回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない(`InMemoryEmailSenderClient`によるテスト用の記録のみ)。承認が必要な
+  新規アクションは今回発生していない(運営方針確認は前回直接通知2026-11-28 18:00 UTCから
+  約9時間・24時間未満のため再通知は見送り、pending-approval.mdには状況記録のみ追記)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)`error="send_failed"`を`receive_stripe_webhook()`の実際の
+  ステータスコード(5xx)へ繋げる配線(Stripe側の自動リトライを実際に促すため)は未着手
+  のため実装候補として残す。(4)`handle_invoice_payment_failed()`(決済失敗検知時〈段階1〉)
+  の実メール送信配線も本フェーズと同様に未着手のまま(design 6節参照、`PAYMENT_FAILURE_
+  DETECTED_EMAIL_NOTICE`も同じく未配線)、次回以降の実装候補として残す。(5)他ファイルの
+  「残課題」「今後の課題」節の陳腐化棚卸しを継続(未確認多数)。(6)承認待ち事項がオーナー
+  から承認された場合はその着手を最優先。
+- 最終更新: 2026-11-29 03:00 UTC(フェーズ275: 詳細は上記。`send_payment_recovery_notice()`
+  を新設し、`classify_payment_recovery()`の3分岐すべての実メール送信配線を完成させた。
+  新規テスト9シナリオ追加、既存テスト121件・run_all_tests27ファイル・schema検証11件
+  いずれもパス、回帰なし)

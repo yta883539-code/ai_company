@@ -10,11 +10,15 @@ from datetime import datetime, timedelta, timezone
 
 from payment_failure import (
     PAYMENT_FAILURE_GRACE_PERIOD_DAYS,
+    PAYMENT_RECOVERED_EMAIL_NOTICE,
+    PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE,
     classify_payment_recovery,
     clear_payment_failure_on_success,
     is_payment_suspended,
     mark_payment_failure_detected,
+    send_payment_recovery_notice,
 )
+from trial_end_email_scheduler import EmailDeliveryError, InMemoryEmailSenderClient
 from trial_management import InMemoryFleetOperatorStore
 
 NOW = datetime(2026, 10, 17, tzinfo=timezone.utc)
@@ -133,6 +137,81 @@ def main() -> int:
             reminder_sent_at=NOW + timedelta(days=3),
         ),
         "recovered_from_suspension",
+    ))
+
+    # --- send_payment_recovery_notice()(フェーズ275、design 6節「残課題」対応) ---
+    store6 = InMemoryFleetOperatorStore()
+    store6.set_email("op-6", "owner6@example.com")
+    client6 = InMemoryEmailSenderClient()
+    results.append(_check(
+        "resolved_within_grace_period_silentは送信不要でTrueを返す",
+        send_payment_recovery_notice(
+            "op-6", "resolved_within_grace_period_silent", store6, client6
+        ),
+        True,
+    ))
+    results.append(_check("silent時は送信されない", len(client6.sent), 0))
+
+    store7 = InMemoryFleetOperatorStore()
+    store7.set_email("op-7", "owner7@example.com")
+    client7 = InMemoryEmailSenderClient()
+    results.append(_check(
+        "recovered_from_suspensionは送信してTrueを返す",
+        send_payment_recovery_notice("op-7", "recovered_from_suspension", store7, client7),
+        True,
+    ))
+    results.append(_check("送信件数は1件", len(client7.sent), 1))
+    results.append(_check(
+        "recovered_from_suspensionはPAYMENT_RECOVERED_EMAIL_NOTICEを送る",
+        client7.sent[0][2],
+        PAYMENT_RECOVERED_EMAIL_NOTICE,
+    ))
+
+    store8 = InMemoryFleetOperatorStore()
+    store8.set_email("op-8", "owner8@example.com")
+    client8 = InMemoryEmailSenderClient()
+    results.append(_check(
+        "resolved_within_grace_period_notifiedは送信してTrueを返す",
+        send_payment_recovery_notice(
+            "op-8", "resolved_within_grace_period_notified", store8, client8
+        ),
+        True,
+    ))
+    results.append(_check(
+        "resolved_within_grace_period_notifiedはPAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICEを送る",
+        client8.sent[0][2],
+        PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE,
+    ))
+
+    store9 = InMemoryFleetOperatorStore()  # emailを未設定のまま
+    client9 = InMemoryEmailSenderClient()
+    results.append(_check(
+        "email未設定時は送信をスキップしTrueを返す",
+        send_payment_recovery_notice("op-9", "recovered_from_suspension", store9, client9),
+        True,
+    ))
+    results.append(_check("email未設定時は送信されない", len(client9.sent), 0))
+
+    store10 = InMemoryFleetOperatorStore()
+    store10.set_email("op-10", "owner10@example.com")
+    results.append(_check(
+        "email_client未指定(None)時は送信をスキップしTrueを返す(既存呼び出し元との後方互換)",
+        send_payment_recovery_notice("op-10", "recovered_from_suspension", store10, None),
+        True,
+    ))
+
+    class _FailingEmailClient:
+        def send_email(self, to_email, subject, body):
+            raise EmailDeliveryError("boom")
+
+    store11 = InMemoryFleetOperatorStore()
+    store11.set_email("op-11", "owner11@example.com")
+    results.append(_check(
+        "送信失敗(EmailDeliveryError)時はFalseを返す",
+        send_payment_recovery_notice(
+            "op-11", "recovered_from_suspension", store11, _FailingEmailClient()
+        ),
+        False,
     ))
 
     passed = sum(1 for r in results if r)

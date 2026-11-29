@@ -23,6 +23,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Optional, Protocol
 
+from trial_end_email_scheduler import EmailDeliveryError, EmailSenderClient
+
 PAYMENT_FAILURE_GRACE_PERIOD_DAYS = 7  # design 3節、他venture4件と同じ暫定値
 
 
@@ -58,6 +60,9 @@ class PaymentFailureStoreProtocol(Protocol):
     def set_payment_suspension_owner_notified_at(
         self, internal_id: str, value: Optional[datetime]
     ) -> None:
+        ...
+
+    def get_email(self, internal_id: str) -> Optional[str]:
         ...
 
 
@@ -177,3 +182,47 @@ PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE = (
     "点検記録簿の整形・期限リマインドの生成は止まっておりませんので、このまま"
     "引き続きよろしくお願いします。"
 )
+
+PAYMENT_RECOVERY_EMAIL_SUBJECT = "【フォークリフトパシャっと】お支払いを確認しました"
+
+
+def send_payment_recovery_notice(
+    internal_id: str,
+    recovery_kind: Optional[str],
+    store: PaymentFailureStoreProtocol,
+    email_client: Optional[EmailSenderClient],
+) -> bool:
+    """design 6節「残課題」に残っていた、`classify_payment_recovery()`の判定結果に応じた
+    復旧通知メールの実送信配線(フェーズ275)。`handle_invoice_payment_succeeded()`
+    (stripe_webhook.py)から、`clear_payment_failure_on_success()`で状態をクリアする
+    "前"に呼ぶ想定(送信失敗時に状態を残し、Webhook再送時の再試行に委ねるため)。
+
+    - `recovery_kind`が`None`または"resolved_within_grace_period_silent"の場合は送信
+      対象外のためTrueを返す(design 4節のとおり、猶予期間中・リマインド未送信のまま解消した
+      場合は通知しない)。
+    - `email_client`が未指定(`None`)の場合は、実メール送信手段の確定(オーナー承認待ち、
+      pending-approval.md参照)前の既定動作としてTrueを返す(送信をスキップするのみで
+      エラーにはしない、既存呼び出し元〈email_client省略〉との後方互換を保つ)。
+    - `store.get_email()`が未設定の場合も、`payment_failure_reminder_scheduler.py`の
+      `skipped_no_email`と同じ考え方でTrueを返す(通知先がないため送信自体を諦める)。
+    - 送信自体に失敗した場合(`EmailDeliveryError`)のみFalseを返す。呼び出し側は状態を
+      クリアせずに終えることで、次の`invoice.payment_succeeded`再送時に再試行されるように
+      する(aircon-pasha/course-set-pashaの`handle_payment_succeeded()`と同じ設計方針)。
+    """
+    if recovery_kind is None or recovery_kind == "resolved_within_grace_period_silent":
+        return True
+    if email_client is None:
+        return True
+    to_email = store.get_email(internal_id)
+    if not to_email:
+        return True
+    notice = (
+        PAYMENT_RECOVERED_EMAIL_NOTICE
+        if recovery_kind == "recovered_from_suspension"
+        else PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE
+    )
+    try:
+        email_client.send_email(to_email, PAYMENT_RECOVERY_EMAIL_SUBJECT, notice)
+    except EmailDeliveryError:
+        return False
+    return True

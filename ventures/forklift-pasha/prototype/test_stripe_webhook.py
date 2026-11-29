@@ -26,6 +26,8 @@ from stripe_webhook import (
     verify_stripe_signature,
 )
 from stripe_webhook import main as stripe_webhook_main
+from payment_failure import PAYMENT_RECOVERED_EMAIL_NOTICE, PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE
+from trial_end_email_scheduler import EmailDeliveryError, InMemoryEmailSenderClient
 from trial_management import InMemoryFleetOperatorStore
 
 SECRET = "whsec_test_secret"
@@ -737,6 +739,105 @@ def main():
         "はクリア後にNoneになる",
         store12b.get_payment_failure_reminder_sent_at("internal-12b"),
         None,
+    ))
+
+    # --- フェーズ275: email_client指定時、復旧通知メールが実際に送信される ---
+    store12c = InMemoryFleetOperatorStore()
+    handle_checkout_session_completed(
+        _checkout_event(internal_id="internal-12c", stripe_customer_id="cus_pf_1c", plan="light"),
+        store12c,
+    )
+    store12c.set_email("internal-12c", "owner12c@example.com")
+    now12c = datetime(2026, 10, 17, tzinfo=timezone.utc)
+    handle_invoice_payment_failed(
+        _invoice_event("invoice.payment_failed", stripe_customer_id="cus_pf_1c"),
+        store12c,
+        now=now12c,
+    )
+    client12c = InMemoryEmailSenderClient()
+    succeeded_result_emailed = handle_invoice_payment_succeeded(
+        _invoice_event("invoice.payment_succeeded", stripe_customer_id="cus_pf_1c"),
+        store12c,
+        now=now12c + timedelta(days=8),
+        email_client=client12c,
+    )
+    results.append(_check(
+        "email_client指定時もcleared=True(フェーズ275)",
+        succeeded_result_emailed.cleared,
+        True,
+    ))
+    results.append(_check(
+        "猶予期間終了後の復旧(recovered_from_suspension)はメールが1件送信される",
+        len(client12c.sent),
+        1,
+    ))
+    results.append(_check(
+        "送信文言はPAYMENT_RECOVERED_EMAIL_NOTICE",
+        client12c.sent[0][2],
+        PAYMENT_RECOVERED_EMAIL_NOTICE,
+    ))
+
+    store12d = InMemoryFleetOperatorStore()
+    handle_checkout_session_completed(
+        _checkout_event(internal_id="internal-12d", stripe_customer_id="cus_pf_1d", plan="light"),
+        store12d,
+    )
+    store12d.set_email("internal-12d", "owner12d@example.com")
+    now12d = datetime(2026, 10, 17, tzinfo=timezone.utc)
+    handle_invoice_payment_failed(
+        _invoice_event("invoice.payment_failed", stripe_customer_id="cus_pf_1d"),
+        store12d,
+        now=now12d,
+    )
+    store12d.set_payment_failure_reminder_sent_at("internal-12d", now12d + timedelta(days=3))
+    client12d = InMemoryEmailSenderClient()
+    succeeded_result_grace_emailed = handle_invoice_payment_succeeded(
+        _invoice_event("invoice.payment_succeeded", stripe_customer_id="cus_pf_1d"),
+        store12d,
+        now=now12d + timedelta(days=5),
+        email_client=client12d,
+    )
+    results.append(_check(
+        "猶予期間中・リマインド送信済み後の解消はPAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICEが"
+        "送信される(フェーズ275)",
+        client12d.sent[0][2] if client12d.sent else None,
+        PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE,
+    ))
+
+    # --- フェーズ275: 送信失敗時は状態をクリアせずerror="send_failed"を返す ---
+    store12e = InMemoryFleetOperatorStore()
+    handle_checkout_session_completed(
+        _checkout_event(internal_id="internal-12e", stripe_customer_id="cus_pf_1e", plan="light"),
+        store12e,
+    )
+    store12e.set_email("internal-12e", "owner12e@example.com")
+    now12e = datetime(2026, 10, 17, tzinfo=timezone.utc)
+    handle_invoice_payment_failed(
+        _invoice_event("invoice.payment_failed", stripe_customer_id="cus_pf_1e"),
+        store12e,
+        now=now12e,
+    )
+
+    class _FailingEmailClient:
+        def send_email(self, to_email, subject, body):
+            raise EmailDeliveryError("boom")
+
+    succeeded_result_failed = handle_invoice_payment_succeeded(
+        _invoice_event("invoice.payment_succeeded", stripe_customer_id="cus_pf_1e"),
+        store12e,
+        now=now12e + timedelta(days=8),
+        email_client=_FailingEmailClient(),
+    )
+    results.append(_check(
+        "送信失敗時はcleared=False", succeeded_result_failed.cleared, False
+    ))
+    results.append(_check(
+        "送信失敗時はerror=send_failed", succeeded_result_failed.error, "send_failed"
+    ))
+    results.append(_check(
+        "送信失敗時はpayment_failure_detected_atがクリアされず残る(次回再送で再試行)",
+        store12e.get_payment_failure_detected_at("internal-12e"),
+        now12e,
     ))
 
     noop_succeeded_result = handle_invoice_payment_succeeded(

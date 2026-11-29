@@ -160,7 +160,21 @@ aircon-pashaが持つ`payment_failure_detection_notified_at`(検知時通知送�
   渡すよう配線し、新文言`PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE`を追加した。実際の
   メール送信クライアントへの新文言の配線〈`cloud_function_send_payment_failure_
   reminders.py`等、"resolved_within_grace_period_notified"時に実送信する処理〉は
-  未着手のため次回候補として残す)。)
+  未着手のため次回候補として残す)。)(解消済み 2026-11-29 02:00頃・フェーズ275:
+  `prototype/payment_failure.py`に`send_payment_recovery_notice()`を新設し、
+  `classify_payment_recovery()`の3分岐すべて〈"recovered_from_suspension"は
+  `PAYMENT_RECOVERED_EMAIL_NOTICE`、"resolved_within_grace_period_notified"は
+  `PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE`、"resolved_within_grace_period_silent"は
+  送信なし〉の実送信配線を完成させた。`handle_invoice_payment_succeeded()`
+  (stripe_webhook.py)が`clear_payment_failure_on_success()`でクリアする"前"に本関数を
+  呼び、送信成功時のみクリアする(送信失敗時は`error="send_failed"`を返し状態を残す、
+  aircon-pasha/course-set-pashaの`handle_payment_succeeded()`と同じ「送信失敗時は状態を
+  変えず次のWebhook再送に委ねる」設計)。`email_client`は`receive_stripe_webhook()`/
+  `get_stripe_runtime_dependencies()`まで配線し、デフォルトは
+  `InMemoryEmailSenderClient()`(実メール送信手段の確定はオーナー承認待ち)。ただし
+  本venture・`receive_stripe_webhook()`は現時点で全イベント種別を常に200で受理するため、
+  `error="send_failed"`を実際にStripe側の自動リトライへ繋げる(5xxを返す)ステータス
+  コード配線は未着手のまま次回候補として残す)。
 - 猶予期間7日という値は、他venture共通で実測データの無い暫定値のまま。
 - 実際のWebhook受信・状態保存・メール送信配線(実Stripe/メール送信サービス接続)は
   引き続きオーナー承認待ち(pending-approval.md参照)。
