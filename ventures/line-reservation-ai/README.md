@@ -8527,6 +8527,41 @@ LINE公式アカウント上でお客様とのやり取りをAIが解釈し、�
   場合はその着手を最優先、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
   7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナー
   から得られた場合はその着手を最優先。
-- 最終更新: 2026-11-29 08:00 UTC(フェーズ続き422: 詳細は上記。予約枠の確保・キャンセル・変更
+- 最終更新(旧): 2026-11-29 08:00 UTC(フェーズ続き422: 詳細は上記。予約枠の確保・キャンセル・変更
   という中核フローに直結する未点検design.md7件を読み直し、いずれも是正不要を確認。ドキュメント
   のみの確認作業でコード変更なし、既存テスト1077件・schema検証28件いずれもパス、回帰なし)
+
+- フェーズ続き423(2026-11-29 15:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き422・2026-11-29 08:00 UTC、約7時間)を選定した。フェーズ続き422
+  次回候補(1)「『未解決』『今後の課題』『残課題』等の一般的な表現についてまだ未点検の
+  design.mdファイル(残り約97ファイルと推定)の棚卸しを継続」に対応し、
+  `grep -rl "残課題\|今後の課題\|未検討事項" --include="*.md" .`で該当115ファイルを抽出、
+  フェーズ続き422で既に点検済みの7ファイルを除外した上で、アルファベット順で次の7ファイル
+  (ad-hoc-closed-dates-support.md・automated-test-suite.md・
+  availability-closed-weekday-support.md・billing-budget-cap-safeguard-design.md・
+  business-hours-lunch-break.md・business-hours-raw-to-searcher-assembly-design.md・
+  candidate-buffer-analysis.md)を読み直した。いずれも(a)残っていた課題が既に
+  「(解消済み YYYY-MM-DD...)」形式で結論・相互参照が明記済み(ad-hoc-closed-dates-support.md・
+  availability-closed-weekday-support.md・business-hours-lunch-break.md)、(b)設計のみで
+  実行自体がオーナー承認(実GCPプロジェクト作成・課金設定)待ちである旨が明記済み
+  (billing-budget-cap-safeguard-design.md)、(c)ホスティング基盤確定後・実装進行に応じて
+  追記していく運用方針が明記済み(automated-test-suite.md)、(d)実運用データが無ければ検証
+  できない前提付きの未検証事項(business-hours-raw-to-searcher-assembly-design.md)、または
+  (e)本試算自体がオーナーへの相談事項として明記済み(candidate-buffer-analysis.md)であり、
+  是正を要する陳腐化や矛盾は見つからなかった(是正不要、ドキュメントのみの確認作業でコード
+  変更なし)。既存テスト`python3 -I -m unittest discover -s prototype -p "test_*.py"`1077件・
+  `python3 -I schema/validate_test_cases.py`28件を再実行し、いずれも変更なしでパス(回帰なし)。
+  実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし
+  (2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知〈2026-11-28
+  18:00 UTC〉から約21時間・24時間未満のため、本時刻は再通知を見送り状況記録のみ
+  pending-approval.mdに追記する)。
+  次回候補: (1)「未解決」「今後の課題」「残課題」等の一般的な表現についてまだ未点検の
+  design.mdファイル(本フェーズで7件を追加点検、残り約90ファイルと推定)の棚卸しを継続、
+  (2)承認待ち事項(launch-readiness-checklist.md記載の1〜4)がオーナーから承認・回答された
+  場合はその着手を最優先、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
+  7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナー
+  から得られた場合はその着手を最優先。
+- 最終更新: 2026-11-29 15:00 UTC(フェーズ続き423: 詳細は上記。「残課題」等の一般的な表現の
+  棚卸しを7ファイル追加で実施し、いずれも是正不要を確認。ドキュメントのみの確認作業でコード
+  変更なし、既存テスト1077件・schema検証28件いずれもパス、回帰なし)

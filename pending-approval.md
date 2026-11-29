@@ -4371,3 +4371,31 @@ schema検証(`python3 -I validate_test_cases.py`)9フィクスチャいずれも
 未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
 (2026-11-28 18:00 UTC)から約20時間・24時間未満かつ状況不変のため、本時刻は再通知を
 見送った(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。
+
+---
+
+日時: 2026-11-29 15:00 UTC
+venture: ventures/line-reservation-ai/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(キャッシュ系プラグイン「WP Fastest Cache」のHTTPホスト
+ヘッダー経由・未認証格納型XSS脆弱性〈CVE-2026-19760、NVD/OpenCVE側はCVE-2026-74932として別ID
+管理、CVSS7.2〜7.5〉への一次診断チェックリスト下書き生成(2026-11-08付の同プラグイン向け
+speculativeテンプレートを実在CVEに基づき具体化)、WordPressテーマ「Lenxel WP」のパスワード
+リセット処理における未認証アカウント乗っ取り脆弱性〈CVE-2026-12586、CVSS8.1〉への一次診断
+チェックリスト下書き生成(既出venture群では初のテーマ〈プラグインではない〉カテゴリ)、いずれも
+小規模・自動起業可能、重複なし初出確認済み)。投資版presentations追記は見送り(いずれも単一
+チャット/フォームとLLM APIで完結する一次診断規模のため)。7venture中最も更新が止まっていた
+line-reservation-aiをフェーズ続き423として前進させ、`grep -rl "残課題\|今後の課題\|未検討事項"`
+で抽出した未点検design.md群のうち次の7ファイル(ad-hoc-closed-dates-support.md・
+automated-test-suite.md・availability-closed-weekday-support.md・
+billing-budget-cap-safeguard-design.md・business-hours-lunch-break.md・
+business-hours-raw-to-searcher-assembly-design.md・candidate-buffer-analysis.md)を読み直し、
+いずれも是正を要する陳腐化や矛盾は見つからなかった(是正不要、ドキュメントのみの確認作業で
+コード変更なし)。既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+1077件・schema検証(`python3 -I schema/validate_test_cases.py`)28件いずれもパス(回帰なし)。
+実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-11-28 18:00 UTC)から約21時間・24時間未満かつ状況不変のため、本時刻は再通知を
+見送った(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。
