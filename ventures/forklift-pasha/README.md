@@ -6367,7 +6367,34 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   DETECTED_EMAIL_NOTICE`も同じく未配線)、次回以降の実装候補として残す。(5)他ファイルの
   「残課題」「今後の課題」節の陳腐化棚卸しを継続(未確認多数)。(6)承認待ち事項がオーナー
   から承認された場合はその着手を最優先。
-- 最終更新: 2026-11-29 03:00 UTC(フェーズ275: 詳細は上記。`send_payment_recovery_notice()`
-  を新設し、`classify_payment_recovery()`の3分岐すべての実メール送信配線を完成させた。
-  新規テスト9シナリオ追加、既存テスト121件・run_all_tests27ファイル・schema検証11件
-  いずれもパス、回帰なし)
+- フェーズ276(2026-11-29 11:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ275・2026-11-29 03:00 UTC、約8時間)を選定し、フェーズ275次回候補
+  (3)「`error="send_failed"`を`receive_stripe_webhook()`の実際のステータスコード(5xx)へ
+  繋げる配線」に対応して実コード化した。`receive_stripe_webhook()`の`invoice.payment_
+  succeeded`分岐で、`handle_invoice_payment_succeeded()`の戻り値が`error="send_failed"`
+  (復旧通知メール送信失敗)の場合は200ではなく500を返すよう変更した。合わせて、この場合
+  `event_id_store.mark_processed()`を呼ばないようにした(送信失敗時はあえて状態を残して
+  いるのに処理済みとマークしてしまうと、Stripe側の再送が`has_processed()`で弾かれ再送信が
+  一度も実行されなくなるという矛盾に気づいたため)。payment-failure-dunning-design.md6節
+  「残課題」を更新。新規テスト(`receive_stripe_webhook()`経由、猶予期間超過後の解消で実際
+  にメール送信を試みて失敗させるシナリオ)を`test_stripe_webhook.py`に4件追加(500が返る・
+  errorが引き継がれる・状態が残る・再送がduplicateにならず再度ハンドラが呼ばれる、をそれぞれ
+  個別に検証)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)121件変更なし・`python3 -I prototype/run_all_tests.py`27ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。
+  実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していない(運営方針確認は前回直接通知2026-11-28
+  18:00 UTCから約17時間・24時間未満のため再通知は見送り、pending-approval.mdには状況記録
+  のみ追記)。
+  次回候補: (1)`handle_invoice_payment_failed()`(決済失敗検知時〈段階1〉)の実メール送信
+  配線は本フェーズでも未着手のまま(design 6節参照、`PAYMENT_FAILURE_DETECTED_EMAIL_NOTICE`
+  も同じく未配線、こちらも送信失敗時に`receive_stripe_webhook()`側で5xxへ繋げる配線が
+  必要になる見込み)。(2)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認
+  待ち)を踏まえた6.3決定の再検証。(3)`<form>`の実際のaction配線・送信ボタン有効化は実
+  バックエンド未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-
+  readiness-checklist.md参照)。(4)他ファイルの「残課題」「今後の課題」節の陳腐化棚卸しを
+  継続(未確認多数)。(5)承認待ち事項がオーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-11-29 11:00 UTC(フェーズ276: 詳細は上記。`receive_stripe_webhook()`の
+  `invoice.payment_succeeded`分岐で送信失敗時に500を返すよう配線し、mark_processed()を
+  スキップするようにした。新規テスト4件追加、既存テスト121件・run_all_tests27ファイル・
+  schema検証11件いずれもパス、回帰なし)

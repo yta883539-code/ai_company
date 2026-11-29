@@ -12,6 +12,33 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-29 11:00 UTC
+venture: ventures/forklift-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(WordPressポップアップ作成プラグイン「Popup Maker」の
+未認証格納型XSS脆弱性〈CVE-2026-28177〉対応「ポップアップメーカーのぞかれパシャっと」、
+フォーム作成プラグイン「Everest Forms」の未認証設定変更・メール送信トリガー脆弱性
+〈CVE-2026-12270、既出の同プラグイン向け3件とはCVE番号が異なる別件〉対応
+「エベレストフォームズのっとられパシャっと」、いずれも小規模・自動起業可能、ideas.md内の
+既出アイデアとの重複なし初出確認済み)。投資版presentations追記は見送り(いずれも単一
+チャット/フォームとLLM APIで完結する一次診断規模のため)。7venture中最も更新が止まっていた
+forklift-pashaをフェーズ276として前進させ、payment-failure-dunning-design.md6節
+「残課題」に残っていた「`error="send_failed"`を`receive_stripe_webhook()`の実際の
+ステータスコード(5xx)へ繋げる配線」に対応して実コード化した。送信失敗時は200ではなく500を
+返し、かつ`event_id_store.mark_processed()`を呼ばないようにした(Stripe側の自動リトライを
+促し、再送がべき等性チェックで弾かれないようにするため)。新規テスト4件追加、既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)121件・
+`python3 -I prototype/run_all_tests.py`27ファイル・schema検証
+(`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/Stripe/GCP
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。2026-11-08付記載の
+運営方針確認(7venture共通、実アカウント作成の承認、または当面保留の明示を求める二択)は、
+前回オーナーへの直接プッシュ通知〈2026-11-28 18:00 UTC〉から約17時間・24時間未満のため、
+本時刻は再通知を見送り状況記録のみとする。
+理由: 承認は不要(状況記録のみ)。2026-11-08付記載の運営方針確認(7venture共通、実アカウント
+作成の承認、または当面保留の明示のいずれか)が依然未回答のまま残っている状況の記録。
+
+---
+
 日時: 2026-11-29 10:00 UTC
 venture: ventures/course-set-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

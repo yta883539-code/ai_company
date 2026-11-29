@@ -647,10 +647,9 @@ def handle_invoice_payment_succeeded(
     (実メール送信手段の確定〈オーナー承認待ち〉前の既定動作)。送信に失敗した場合
     (`EmailDeliveryError`)は状態をクリアせず`error="send_failed"`を返す。Stripe側の
     Webhook再送で同じ分岐に再度入り、状態がそのまま残っているため再送信が自然に再試行される
-    (aircon-pasha/course-set-pashaの`handle_payment_succeeded()`と同じ設計。本venture・
-    `receive_stripe_webhook()`は現時点で全イベント種別を常に200で受理するため、Stripe側の
-    自動リトライを促すには呼び出し側が本`error`を見てステータスコードを変える配線が別途
-    必要であり、未着手のまま次回候補として残す)。
+    (aircon-pasha/course-set-pashaの`handle_payment_succeeded()`と同じ設計。呼び出し側の
+    `receive_stripe_webhook()`は本`error`を見て500を返し、Stripe側の自動リトライを促す
+    〈フェーズ276〉)。
 
     `event_time`(payment-failure-event-order-guard-design.md、フェーズ216で追加)は
     `handle_invoice_payment_failed()`と同一の`payment_failure_event_time`キーを共有する。
@@ -751,7 +750,10 @@ def receive_stripe_webhook(
 
     `email_client`(フェーズ275追加)は`invoice.payment_succeeded`受信時の復旧通知メール
     送信にのみ使う(`handle_invoice_payment_succeeded()`へそのまま渡す)。省略時(`None`)は
-    送信をスキップする既定動作(後方互換、`send_payment_recovery_notice()`参照)。
+    送信をスキップする既定動作(後方互換、`send_payment_recovery_notice()`参照)。送信に
+    失敗した場合(`error="send_failed"`)は200ではなく500を返し、`event_id_store`にも
+    `mark_processed()`しない(フェーズ276、Stripe側の自動リトライを促し、かつ再送が
+    べき等性チェックで弾かれないようにするため)。
     """
     resolved_now = now if now is not None else datetime.now(timezone.utc)
     if not verify_stripe_signature(
@@ -832,6 +834,16 @@ def receive_stripe_webhook(
             event_time=_event_time_from_created(parsed),
             email_client=email_client,
         )
+        # フェーズ276: 復旧通知メール送信に失敗した場合(error="send_failed")は、
+        # 状態を残したままStripe側の自動リトライを促すため500を返す(design 6節)。
+        # この場合はevent_id_storeにもmark_processedしない。マークしてしまうと
+        # Stripeが同じevent.idで再送しても`has_processed()`がTrueのまま弾いてしまい、
+        # 再送信が一度も実行されなくなるため(状態を残す目的と矛盾する)。
+        if invoice_payment_succeeded_result.error == "send_failed":
+            return StripeWebhookReceiverResult(
+                status_code=500,
+                invoice_payment_succeeded_result=invoice_payment_succeeded_result,
+            )
         if check_idempotency:
             event_id_store.mark_processed(event_id)
         return StripeWebhookReceiverResult(

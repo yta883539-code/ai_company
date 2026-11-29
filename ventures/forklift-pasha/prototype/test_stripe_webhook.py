@@ -974,6 +974,72 @@ def main():
         None,
     ))
 
+    # --- receive_stripe_webhook: invoice.payment_succeeded送信失敗時は500を返し、
+    # event_id_storeにもmark_processedしない(フェーズ276、payment-failure-dunning-
+    # design.md6節。Stripe側の自動リトライを促し、かつ再送が重複排除で弾かれないため) ---
+    store13b = InMemoryFleetOperatorStore()
+    event_id_store13b = InMemoryStripeEventIdStore()
+    handle_checkout_session_completed(
+        _checkout_event(internal_id="internal-13b", stripe_customer_id="cus_pf_3", plan="light"),
+        store13b,
+    )
+    store13b.set_email("internal-13b", "owner13b@example.com")
+    pf3_body = json.dumps(
+        _invoice_event("invoice.payment_failed", stripe_customer_id="cus_pf_3")
+    ).encode("utf-8")
+    pf3_ts = int(time.time())
+    pf3_now = datetime.fromtimestamp(pf3_ts, tz=timezone.utc)
+    receive_stripe_webhook(
+        pf3_body, _sign(pf3_body, pf3_ts), SECRET, store=store13b,
+        event_id_store=event_id_store13b,
+        now=pf3_now,
+    )
+    # 猶予期間(7日)超過後の解消("recovered_from_suspension")にして、実際に復旧通知
+    # メールが送信されるシナリオにする(猶予期間中・リマインド未送信の解消は送信自体が
+    # スキップされ、送信失敗を再現できないため)。
+    ps3_body = json.dumps(
+        _invoice_event("invoice.payment_succeeded", stripe_customer_id="cus_pf_3")
+    ).encode("utf-8")
+    ps3_now = pf3_now + timedelta(days=8)
+    ps3_ts = int(ps3_now.timestamp())
+    ps3_dispatch_result = receive_stripe_webhook(
+        ps3_body, _sign(ps3_body, ps3_ts), SECRET, store=store13b,
+        event_id_store=event_id_store13b,
+        now=ps3_now,
+        email_client=_FailingEmailClient(),
+    )
+    results.append(_check(
+        "復旧通知メール送信失敗時、invoice.payment_succeededディスパッチは500",
+        ps3_dispatch_result.status_code,
+        500,
+    ))
+    results.append(_check(
+        "送信失敗時もinvoice_payment_succeeded_result.error=send_failedが引き継がれる",
+        ps3_dispatch_result.invoice_payment_succeeded_result.error,
+        "send_failed",
+    ))
+    results.append(_check(
+        "送信失敗時はpayment_failure_detected_atが残る(storeに反映)",
+        store13b.get_payment_failure_detected_at("internal-13b") is not None,
+        True,
+    ))
+    ps3_retry_result = receive_stripe_webhook(
+        ps3_body, _sign(ps3_body, ps3_ts), SECRET, store=store13b,
+        event_id_store=event_id_store13b,
+        now=ps3_now,
+    )
+    results.append(_check(
+        "送信失敗時はevent_id_storeにmark_processedされないため、同一event.idの再送でも"
+        "duplicateにならず再度ハンドラが呼ばれる",
+        ps3_retry_result.duplicate,
+        False,
+    ))
+    results.append(_check(
+        "再送(今回はemail_client省略=送信スキップ)で正常にクリアされる",
+        store13b.get_payment_failure_detected_at("internal-13b"),
+        None,
+    ))
+
     # --- receive_stripe_webhook: customer.subscription.deletedを正しくディスパッチする ---
     store8 = InMemoryFleetOperatorStore()
     handle_checkout_session_completed(

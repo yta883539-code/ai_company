@@ -174,7 +174,12 @@ aircon-pashaが持つ`payment_failure_detection_notified_at`(検知時通知送�
   `InMemoryEmailSenderClient()`(実メール送信手段の確定はオーナー承認待ち)。ただし
   本venture・`receive_stripe_webhook()`は現時点で全イベント種別を常に200で受理するため、
   `error="send_failed"`を実際にStripe側の自動リトライへ繋げる(5xxを返す)ステータス
-  コード配線は未着手のまま次回候補として残す)。
+  コード配線は未着手のまま次回候補として残す)。(解消済み 2026-11-29 11:00頃・
+  フェーズ276: `receive_stripe_webhook()`の`invoice.payment_succeeded`分岐で、
+  `invoice_payment_succeeded_result.error == "send_failed"`の場合は200ではなく500を
+  返すよう配線した。合わせて、この場合は`event_id_store.mark_processed()`を呼ばない
+  (送信失敗時は状態をわざと残しているのに、処理済みとマークしてしまうとStripeの再送が
+  `has_processed()`で弾かれ再試行されなくなる矛盾を避けるため)。)
 - 猶予期間7日という値は、他venture共通で実測データの無い暫定値のまま。
 - 実際のWebhook受信・状態保存・メール送信配線(実Stripe/メール送信サービス接続)は
   引き続きオーナー承認待ち(pending-approval.md参照)。
