@@ -8565,3 +8565,47 @@ LINE公式アカウント上でお客様とのやり取りをAIが解釈し、�
 - 最終更新: 2026-11-29 15:00 UTC(フェーズ続き423: 詳細は上記。「残課題」等の一般的な表現の
   棚卸しを7ファイル追加で実施し、いずれも是正不要を確認。ドキュメントのみの確認作業でコード
   変更なし、既存テスト1077件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き424(2026-11-29 22:00 UTC)
+
+7venture中最も更新が止まっていた(前回フェーズ423が15:00 UTC)本ventureを前進させた。
+`grep -rl "残課題\|今後の課題\|未検討事項\|未解決"`で抽出した対象のうち、前回フェーズ423
+までに未点検だった次の7ファイルを読み直した: cancel-intent-handling-design.md・
+candidate-longlist-draft.md・candidates-expired-notification-design.md・
+change-intent-handling-design.md・channel-agnostic-session-id.md・
+chatbot-first-response-architecture-comparison.md・ci-setup.md。
+
+いずれも(a)残課題が既に取消線+「対応済み(YYYY-MM-DD...)」形式で結論・相互参照が明記済み
+(change-intent-handling-design.md・candidates-expired-notification-design.md)、
+(b)将来のチャネル追加(Web版チャット等)が具体化していないため意図的に未着手のまま残して
+いる設計方針メモであると明記済み(channel-agnostic-session-id.md)、(c)WebFetch遮断という
+本実行環境のネットワーク制約により裏付け確認ができないことが明記された候補調査の申し送り
+(candidate-longlist-draft.md)、(d)他venture(kura-pasha)からの申し送りに対し既存実装
+(intent-to-flow-mapping.md)で対応済みであることの確認記録(chatbot-first-response-
+architecture-comparison.md)、(e)実LLM/実LINE API/実Cloud Scheduler接続(オーナー承認待ち)
+が実現した時点で検討する旨を明記済みの将来課題(ci-setup.md)であり、是正を要する陳腐化や
+矛盾は見つからなかった(是正不要)。
+
+あわせてcandidates-expired-notification-design.mdが「設問21として追加し、質問総数は
+16問→20問→21問になった」と記載している点について、customer-interview-design.md本文の
+設問番号(1〜21)と89行目の「質問項目数(21問)」記載を実際に数え直して照合し、記載どおり
+21問で一致していること(陳腐化なし)を確認した。
+
+ドキュメントのみの確認作業でコード変更なし。既存テスト`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`1077件・`python3 -I schema/validate_test_cases.py`28件を再実行し、
+いずれも変更なしでパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+pending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は前回
+オーナーへの直接プッシュ通知〈2026-11-29 18:00 UTC〉から約4時間・24時間未満のため、本時刻は
+再通知を見送り状況記録のみpending-approval.mdに追記する)。
+
+次回候補: (1)「未解決」「今後の課題」「残課題」等の一般的な表現についてまだ未点検の
+design.mdファイル(本フェーズで7件を追加点検、残り約83ファイルと推定)の棚卸しを継続、
+(2)承認待ち事項(launch-readiness-checklist.md記載の1〜4)がオーナーから承認・回答された
+場合はその着手を最優先、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
+7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナー
+から得られた場合はその着手を最優先。
+- 最終更新: 2026-11-29 22:00 UTC(フェーズ続き424: 詳細は上記。「残課題」等の一般的な表現の
+  棚卸しを7ファイル追加で実施し、いずれも是正不要を確認。customer-interview-design.mdの
+  設問数表記(21問)の照合も実施し陳腐化なしを確認。ドキュメントのみの確認作業でコード
+  変更なし、既存テスト1077件・schema検証28件いずれもパス、回帰なし)
