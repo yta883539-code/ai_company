@@ -8201,3 +8201,31 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
   残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
   (5)他venture・アイデア領域の前進。
+
+- フェーズ続き344(2026-11-29 12:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き343・2026-11-29 05:00 UTC)を選定。フェーズ続き343次回候補(1)は
+  oshien-pasha選定時に対応すべき項目のため本フェーズの対象外、(2)(3)はオーナー承認・
+  実運用データ待ちで継続保留のため、本venture固有の既存ドキュメントの陳腐化点検を実施した。
+  INDEX.md「LINE連携・会員/職人まわり」節のcraftsman-profile-collection-design.md注記が
+  「モックスクリプトのみ未着手」のままだったが、craftsman-profile-collection-design.md
+  4節(残課題)を確認したところ、該当のステップ1・2モックスクリプトはフェーズ続き320で
+  `step1-2-linking-and-profile-collection-mock-script.md`として既に対応済み(作成日
+  2026-11-20 17:00 UTC)であり、INDEX.mdの注記が陳腐化していたことを発見・是正した
+  (INDEX.md側のみの記載修正、design.md・コード本体の変更は不要)。既存テスト
+  (`python3 -I prototype/run_all_tests.py`)28ファイル・schema検証
+  (`python3 -I schema/validate_test_cases.py`)32件いずれもパス(回帰なし、ドキュメントのみの
+  変更のため当然の結果)。実LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-11-28 18:00 UTC〉から約18時間・24時間未満のため、
+  本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する)。
+  次回候補: (1)oshien-pashaの`test_itinerary_draft_postprocessor.py`に残る
+  `__main__`呼び出し漏れ9件(フェーズ続き343発見分、oshien-pasha選定時に優先対応)。
+  (2)代替のメール経路(LINEブロック済みの場合の代替送達手段)は他venture共通の未着手課題の
+  ため継続保留。(3)実Firestore接続・実データでの`all_unlinked_user_ids`の挙動確認は
+  オーナー承認待ちの範囲のため未着手。(4)INDEX.md他節(事業・市場/LLM・チャットボット/
+  課金・Stripe/インフラ・運用/顧客向け文面・法務)についても同種の陳腐化記載がないか
+  横断点検する余地がある(本フェーズはLINE連携・会員/職人まわり節のみ点検)。(5)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
+  (6)他venture・アイデア領域の前進。
