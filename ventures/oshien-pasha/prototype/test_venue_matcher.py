@@ -75,6 +75,17 @@ def test_alias_match() -> None:
     )
 
 
+def test_alias_match_bellunadome_old_name() -> None:
+    master = _load_master()
+    result = match_venue("西武ドーム", master)
+    check("alias match (old name): venue_matched is True", result["venue_matched"] is True)
+    check("alias match (old name): confidence is alias", result["match_confidence"] == "alias")
+    check(
+        "alias match (old name): resolves to canonical name ベルーナドーム",
+        result["matched_canonical_name"] == "ベルーナドーム",
+    )
+
+
 def test_ambiguity_watchlist_takes_precedence_over_partial_match() -> None:
     master = _load_master()
     watchlist = _load_watchlist()

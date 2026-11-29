@@ -129,6 +129,21 @@
       "operational_status": "active"
     },
     {
+      "canonical_name": "ベルーナドーム",
+      "aliases": [
+        "西武ドーム",
+        "メットライフドーム"
+      ],
+      "region": "東京圏",
+      "nearest_station": "西武狭山線 西武球場前駅",
+      "walk_minutes_note": "駅を出てすぐ(複数情報源で徒歩1〜2分程度と案内されるが、公式の正確な分数は本実行環境からは確認できていません)",
+      "naming_rights": true,
+      "last_verified_date": "2026-11-29",
+      "naming_rights_review_due": "2027-02-28",
+      "verification_note": "フェーズ175(2026-11-29 08:00 UTC)で新規追加。所在地は埼玉県所沢市上山口。命名権者ベルーナ株式会社との契約は2022年3月1日〜2027年2月28日の5年間で、直前の名称は「メットライフドーム」(メットライフ生命、2017年3月〜2022年2月)。本件は既存のGMOアリーナさいたま(旧さいたまスーパーアリーナ)と同様、naming_rights_review_dueが2027年2月28日と約3ヶ月後に迫っている点を特に記録する。あわせて2026年9月開催の『INKIGAYO LIVE in Tokyo』が実際の会場は東京ではなく本会場(埼玉県所沢市)であったことをWebSearchで確認した。これは既存のambiguity-watchlist.jsonが対象とする『同一名称・類似名称の別施設』型の混同とは異なり、『イベント名に含まれる地名と実際の開催都道府県が一致しない』という別種の混同リスクであり、本venueのverification_noteに記録するに留め、ambiguity-watchlist.jsonへの追加は見送る(手順3.5の`ambiguous_input_pattern`は入力された会場名文字列への部分一致を前提とした設計であり、イベント名と会場名は別概念のため既存の仕組みでは扱えない。将来的に対応する場合はinput-form-ui-ux-design.md側でイベント名と会場名入力欄が混同されていないかの検討が必要になる点を次回候補として残す)。",
+      "operational_status": "active"
+    },
+    {
       "canonical_name": "京セラドーム大阪",
       "aliases": [
         "大阪ドーム"
