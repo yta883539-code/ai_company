@@ -3553,7 +3553,45 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   では行き詰まっており、再着手は公式サイトへの直接アクセス手段が得られてからとする、
   (4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)他の設計
   ドキュメントの「今後の課題」節の陳腐化点検を次回以降も継続する。
-- 最終更新: 2026-11-28 23:00 UTC(フェーズ152: 詳細は上記。one-time-draft-and-inquiry-
+- 最終更新(旧): 2026-11-28 23:00 UTC(フェーズ152: 詳細は上記。one-time-draft-and-inquiry-
   store-firestore-adapter-design.mdを新規作成〈本venture初のFirestoreアダプタ設計〉。
   ideas.mdに新規アイデア1件追加〈ナビダイヤル携帯発信通話料改定対応〉。既存テスト184件・
   schema検証22件いずれもパス、回帰なし。運営方針確認を再通知)
+- フェーズ153(2026-11-29 06:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ152・2026-11-28 23:00 UTC、約7時間)を選定。フェーズ152次回候補(2)
+  「一時的な接続エラー時の安全側フォールバック方針」の検討に対応し、
+  one-time-draft-and-inquiry-store-firestore-adapter-design.mdに5節を追加した。kura-pasha
+  workshop-store-firestore-adapter-design.md 23節が確立した統一方針(認可・決済ゲートに
+  直接使われない読み取りは安全側デフォルトへfail-open、「拒否」を意味するデフォルトしか
+  ない場合はfail-closed)を本venture`OneTimeDraftStoreProtocol`へ横展開し、`get(draft_id)`は
+  顧客向け結果表示の「not found」分岐にしか使われないためfail-open(接続エラーを捕捉し
+  `None`へ合流)、`mark_payment_confirmed`・`mark_expired_after_payment`・
+  `mark_generation_result`の内部`.get()`はStripe Webhookの決済確定等を静かに取り落とす
+  リスクを避けるためfail-closed(例外を伝播させ、Stripeの自動再送によるリトライに委ねる)
+  と確定した。いずれもコード例・既存コードは元々この方針どおりの実装であり、コード変更は
+  不要(設計ドキュメントのみの追加)。ideas.mdに新規アイデア1件を追加した(WordPress
+  予約管理プラグイン「Amelia」の未認証認証バイパス脆弱性〈CVE-2026-135930、2.4.14以前が
+  対象、CVSS9.1、修正版2.4.15、公表から約1日のためWebSearch経由の二次情報源の範囲での
+  確認にとどまる〉対応「アメリアのっとられパシャっと」、小規模・自動起業可能、ideas.md内を
+  「Amelia」「CVE-2026-135930」で検索した結果いずれも0件、既出の「ブックリーのっとられ
+  パシャっと」〈Bookly〉とは対象プラグインが異なり重複なし初出確認済み。投資版
+  presentations追記は見送り)。既存テスト(`python3 -I -m unittest discover -s prototype
+  -p "test_*.py"`)184件・schema検証(`python3 -I schema/validate_test_cases.py`)22件
+  いずれも変更なしでパス(回帰なし、本フェーズはドキュメントのみの追加でコード変更なし)。
+  実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼
+  はなし(2026-11-08 08:00 UTC記載の運営方針確認は、前回オーナーへの直接プッシュ通知
+  〈2026-11-28 18:00 UTC〉から約12時間・24時間未満かつ状況不変のため、本時刻は状況記録
+  のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから
+  承認された場合はその着手を最優先、(2)本書の設計をruntime-dependency-switching-
+  design.md 4節が前提としていた`_firestore_enabled()`・各`get_.*_runtime_dependencies()`
+  の実コード化に反映する(承認後の結合実装フェーズに持ち越す方針どおり)、(3)候補5・
+  JANUS系3店舗の層3候補開拓はWebSearchのスニペット範囲では行き詰まっており、再着手は
+  公式サイトへの直接アクセス手段が得られてからとする、(4)候補1(奈良NEVER LAND)を
+  最優先ヒアリング対象とする方針に変更なし、(5)他の設計ドキュメントの「今後の課題」節の
+  陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-11-29 06:00 UTC(フェーズ153: 詳細は上記。
+  one-time-draft-and-inquiry-store-firestore-adapter-design.mdに5節〈一時的な接続エラー時の
+  安全側フォールバック方針の確定〉を追加。ideas.mdに新規アイデア1件追加〈Amelia未認証認証
+  バイパス対応〉。既存テスト184件・schema検証22件いずれもパス、回帰なし)

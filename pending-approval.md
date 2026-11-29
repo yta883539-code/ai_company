@@ -4147,3 +4147,27 @@ GCP/Firestore API接続・支払い・アカウント作成・外部公開・送
 見送った(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。次回定例更新が
 前回通知から24時間を超えた時点で、再度オーナーへ直接通知(push notification)することを
 検討する。
+
+
+---
+
+日時: 2026-11-29 06:00 UTC
+venture: ventures/event-komiguai-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(WordPress予約管理プラグイン「Amelia」の未認証認証
+バイパス脆弱性〈CVE-2026-135930、2.4.14以前が対象、CVSS9.1、修正版2.4.15〉対応「アメリア
+のっとられパシャっと」、小規模・自動起業可能、重複なし初出確認済み)。投資版presentations
+追記は見送り(単一チャット/フォームとLLM APIで完結する一次診断規模のため)。7venture中
+最も更新が止まっていたevent-komiguai-pashaをフェーズ153として前進させ、
+one-time-draft-and-inquiry-store-firestore-adapter-design.mdに5節を追加し、kura-pasha
+23節の統一方針を横展開して`OneTimeDraftStoreProtocol`の一時的な接続エラー時の安全側
+フォールバック方針(`get`はfail-open、Stripe Webhook経由の`mark_*`3メソッドはfail-closed)を
+確定した(設計ドキュメントのみ、コード変更は不要)。既存テスト(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)184件・schema検証(`python3 -I
+schema/validate_test_cases.py`)22件いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-11-28 18:00 UTC)から約12時間・24時間未満かつ状況不変のため、本時刻は再通知を
+見送った(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。

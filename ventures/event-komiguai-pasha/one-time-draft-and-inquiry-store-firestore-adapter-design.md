@@ -192,21 +192,87 @@ class FirestoreInquiryCollection:
   設定しない(TTLポリシーの対象外)方針が既に確定している。本アダプタの`add()`も
   `document`dictにTTLフィールドを補わずそのまま書き込むため、この方針と矛盾しない。
 
-## 4. 残課題・次回候補
+## 5. 一時的な接続エラー時の安全側フォールバック方針の確定(フェーズ153)
 
-1. 2.1節で指摘した、一時的な接続エラー時の安全側フォールバック方針(読み取り系メソッドが
-   接続エラーをどう扱うか)の検討。kura-pasha 23節のような統一方針が本venture内にはまだ
-   存在しないため、本書が最初の対象候補になる。
+### 5.1. 背景
+
+2.1節・3.1節で「本書では未検討」として先送りしてきた論点(Firestoreの`.get()`呼び出し自体が
+タイムアウト・5xx・ネットワーク断等で例外を送出する場合、各メソッドはその例外を安全側
+デフォルト値に合流させるべきか、それとも呼び出し元へ伝播させるべきか)を、kura-pasha
+workshop-store-firestore-adapter-design.md 23節が確立した統一方針(「読み取り系は認可・決済
+ゲートに直接使われない限り安全側デフォルトへ合流〈fail-open〉、認可・決済ゲートに直接使われ
+かつ既存デフォルト値側が『拒否』を意味する場合は伝播〈fail-closed〉」)を横展開して確定する。
+
+対象は`OneTimeDraftStoreProtocol`の4メソッド(`get`・`mark_payment_confirmed`・
+`mark_expired_after_payment`・`mark_generation_result`)。`create_draft`は既存ドキュメントの
+読み取りを伴わないため対象外、`InquiryCollectionProtocol.add`も同様に対象外(3.1節の通り
+読み取りを行わない新規書き込みのみ)。
+
+### 5.2. `get(draft_id)`: fail-open(安全側デフォルトへ合流)
+
+`get`は`get-result-page-http-entry-point-design.md`(3節)の結果表示エンドポイントから呼ばれ、
+戻り値`None`は「draft_idが存在しない(TTL失効済み、または無効なdraft_id)」として、顧客向けに
+専用の案内文言を返す分岐に使われる。本メソッドは認可・決済ゲートの判定には使われておらず、
+`None`側のデフォルトも「拒否」ではなく「見つからない旨の案内表示」を意味するにとどまる。
+接続エラーを`None`に合流させても、誤って決済・認可を通過させてしまうリスク(fail-openで
+問題になるケース)は生じない。一時的な接続障害時に例外を伝播させて顧客を素の500エラーに
+晒すより、既存の「not found」案内分岐に合流させる方が利用者体験上も安全側である。
+
+```python
+def get(self, draft_id: str) -> Optional[OneTimeDraft]:
+    try:
+        snapshot = self._doc_ref(draft_id).get()
+    except Exception:
+        return None
+    if not snapshot.exists:
+        return None
+    ...
+```
+
+### 5.3. `mark_payment_confirmed`・`mark_expired_after_payment`・`mark_generation_result`: fail-closed(伝播)
+
+この3メソッドはいずれも内部で`snapshot = self._doc_ref(draft_id).get()`を行い、
+`snapshot.exists`が偽の場合のみ「無言で何もしない」(2.1節)という既存契約を持つ。この
+`.get()`が接続エラーで例外を送出した場合に、同じ「無言で何もしない」側へ合流させてしまうと、
+実際にはdraftが存在するにもかかわらず一時的な接続障害を「draft未発見」と誤認し、
+Stripe Webhookが伝えた決済確定・期限切れ・生成結果の反映を静かに取り落とす
+(fail-openがそのまま顧客への案件取り落としになる)リスクが生じる。
+
+3メソッドはいずれもStripe Webhookハンドラ(`handle_checkout_session_completed`等)から
+呼ばれ、Stripe側は2xx以外の応答に対して自動的にWebhookを再送する仕組みを持つ
+(forklift-pasha payment-failure-dunning-design.md・course-set-pashaの既存設計が前提とする
+Stripe標準動作と同じ)。したがって、`.get()`の例外をそのまま伝播させてWebhookハンドラ全体を
+異常終了させる方が、Stripeの再送による後続リトライに委ねられる分、安全側(fail-closed)である。
+kura-pasha 23.3節の`get_contractor_user_id`・`get_plan_id`が「安全側のデフォルト値という概念
+自体が成立しない」ため伝播を選んだのと同じ理由(ここでは「存在確認の一時的な失敗を安全側に
+倒す先=『成功した』と『失敗した』のどちらでもない第三の状態が存在しない」)により、3メソッド
+とも`.get()`の例外は捕捉せず伝播させる(コード変更は不要、2節のコード例は元々例外を
+捕捉していないため、本確定事項に忠実な実装のまま)。
+
+### 5.4. 動作確認
+
+本節は設計ドキュメントのみの変更であり、実コード(`stripe_webhook.py`の
+`InMemoryOneTimeDraftStore`)への変更は発生していない(実Firestore接続アダプタ自体は実装
+未着手、オーナー承認待ち)。`python3 -I -m unittest discover -s prototype -p "test_*.py"`
+184件・`python3 -I schema/validate_test_cases.py`22件をいずれも再実行し、変更なしでパス
+することを確認した。
+
+- **承認待ちアクション**: 本フェーズは設計文書の変更のみで、支払い・アカウント作成・
+  外部公開・送信等は発生していないためpending-approval.mdへの追記なし。
+
+## 6. 残課題・次回候補(5節分)
+
+1. `OneTimeDraftStoreProtocol`の一時的な接続エラー時の安全側フォールバック方針は本節で
+   確定した。次回は、承認後の結合実装フェーズに備え、本書の設計を
+   runtime-dependency-switching-design.md 4節が前提としていた`_firestore_enabled()`・
+   各`get_.*_runtime_dependencies()`の実コード化に反映する(同design 4節記載の「承認後の
+   結合実装フェーズに持ち越す」方針どおり、実コード化自体はオーナー承認後)。
 2. 実`google-cloud-firestore`導入・結合実装自体は実GCPプロジェクト作成(オーナー承認待ち、
    pending-approval.md参照)後の課題として残る(本書は机上設計のみ)。
-3. 本書の設計をruntime-dependency-switching-design.md 4節が前提としていた
-   `_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化に反映する
-   (同design 4節記載の「承認後の結合実装フェーズに持ち越す」方針どおり、実コード化自体は
-   オーナー承認後)。
-4. 承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認された場合は
+3. 承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認された場合は
    その着手を最優先。
-5. 他の設計ドキュメントの「今後の課題」節の陳腐化点検を次回以降も継続する。
-6. 他venture・アイデア領域の前進。
+4. 他の設計ドキュメントの「今後の課題」節の陳腐化点検を次回以降も継続する。
+5. 他venture・アイデア領域の前進。
 
 最終更新: 2026-11-28 23:00 UTC(新規作成。OneTimeDraftStoreProtocol〈5メソッド〉・
 InquiryCollectionProtocol〈1メソッド〉の実Firestore接続アダプタを一括設計し、本venture初の
