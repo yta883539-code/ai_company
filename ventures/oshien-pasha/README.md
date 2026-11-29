@@ -4272,3 +4272,29 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   08:00 UTC記載の運営方針判断が引き続き未回答のまま7venture共通の最大のボトルネックとして
   残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
   (6)他venture・アイデア領域の前進。
+- フェーズ176(2026-11-29 21:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ175・2026-11-29 14:00 UTC)を選定し、フェーズ175次回候補(2)に
+  対応するため、naming-rights-review-due-reconfirmation-rule.mdの「確認済みレコード表」
+  および「再確認リードタイム基準」節にベルーナドーム(`naming_rights_review_due:
+  2027-02-28`)が未反映のままだったことを発見し是正した。満了日まで本フェーズ実行
+  日時(2026-11-29)基準で約3ヶ月であり、フェーズ142のリードタイム基準(満了日まで
+  概ね6ヶ月以内)に当てはめると追加時点で既にリードタイム基準の対象内だが、
+  `last_verified_date`が同日(2026-11-29)のため本フェーズでの追加の再確認は見送り、
+  次回確認目安を2027-01頃と記録した。あわせて、schema/venue-master.jsonのフェーズ175
+  verification_noteに残っていた時刻の誤記(「2026-11-29 08:00 UTC」、実際のコミット
+  時刻は14:06:29 UTC・commit 884b41a)を「2026-11-29 14:00 UTC定例更新」に修正した
+  (`naming_rights_review_due`等の値自体は変更なし)。詳細はnaming-rights-review-due-
+  reconfirmation-rule.mdフェーズ176参照。既存テスト(`python3 -I prototype/
+  run_all_tests.py`)11ファイル・会場マスタparityチェック(`python3 -I schema/
+  check_venue_master_parity.py`、57件/57件差分なし)いずれもパス(回帰なし)。実LLM/
+  Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  (2026-11-29 18:00 UTC)から約3時間・24時間未満かつ状況不変のため、本時刻は再通知を
+  見送り状況記録のみpending-approval.mdに追記する。
+  次回候補: (1)2027-01頃にベルーナドームの命名権契約変更報道の有無をWebSearchで
+  再確認する、(2)九州圏の残り(大分・宮崎・佐賀)や中国圏・四国圏の会場マスタさらなる
+  拡充、(3)イベント名と実際の開催地の不一致という新種の混同リスクへの対応方針を
+  input-form-ui-ux-design.md側で検討する(フェーズ175から継続)、(4)2026-11-08
+  08:00 UTC記載の運営方針判断が引き続き未回答のまま7venture共通の最大のボトルネック
+  として残っている(pending-approval.md参照)ため、オーナーから得られた場合はその
+  着手を最優先、(5)他venture・アイデア領域の前進。
