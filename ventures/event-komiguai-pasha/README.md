@@ -3625,10 +3625,39 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   WebSearchのスニペット範囲では行き詰まっており、再着手は公式サイトへの直接アクセス手段が
   得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
   (5)残り30件の「残課題」節(本フェーズで読み直した5件を除く)の陳腐化点検を次回以降も継続する。
-- 最終更新: 2026-11-29 13:00 UTC(フェーズ154: 詳細は上記。
-  billing-budget-cap-safeguard-design.md・cross-venture-inquiry-collection-naming-parity-
-  review.md・stripe-event-idempotency-design.md・idempotency-key-write-conflict-control-
-  design.md・idempotency-key-duplicate-detection-firestore-query-design.mdの5件を読み直したが
-  是正不要。ideas.mdに新規アイデア2件追加〈Advance Guest Post未認証ファイルアップロード/削除
-  対応・オクトパスエナジー電気料金改定対応〉。既存テスト184件・schema検証22件いずれもパス、
-  回帰なし)
+- フェーズ155(2026-11-29 20:00 UTC): フェーズ154次回候補(5)「残り30件の『残課題』節
+  (本フェーズで読み直した5件を除く)の陳腐化点検を次回以降も継続する」に対応し、未点検の
+  7ファイル(admin-search-ui-necessity-design.md・checkout-session-success-cancel-url-
+  design.md・ci-setup.md・competitor-comparison.md・custom-domain-vs-default-url-decision.md・
+  customer-email-normalization-design.md・data-retention-policy.md)を新たに読み直した。
+  いずれも「未検証・残課題」「今後の課題」節の記載が現状の設計・承認待ち状況と整合しており、
+  是正を要する陳腐化は見つからなかった(是正不要、ドキュメントのみの確認作業でコード変更
+  なし)。ideas.mdに新規アイデア2件を追加した(家電量販店「ノジマ」ECサイト会員管理システム
+  への不正アクセス〈2026年11月1日検知・第2報2026年11月18日、ノジマオンライン会員
+  7,162,082名分〈退会者除く〉対象、氏名・住所・ログインID・暗号化パスワード等漏えい〉対応
+  「ノジマオンラインのぞかれパシャっと」、格安SIM「y.u mobile」全プラン月額基本料改定
+  〈2026年12月1日利用分から適用、ギガ倍増特典終了と実質データ容量1GB増量を伴う複合改定〉
+  対応「ワイユーモバイルねあがりパシャっと」、いずれも小規模・自動起業可能、WebSearchで
+  実在確認のうえideas.md内検索により重複なし初出確認済み)。投資版presentations追記は見送り
+  (いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)184件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)22件いずれも変更なしでパス(回帰なし、本フェーズ
+  はドキュメントのみの追加でコード変更なし)。実LLM/Stripe/GCP API接続・支払い・アカウント
+  作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は、直近の
+  オーナーへの直接プッシュ通知〈2026-11-29 18:00 UTC〉から約2時間・24時間未満かつ状況不変の
+  ため、本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)本書の設計をruntime-dependency-switching-design.md 4節が
+  前提としていた`_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化に反映
+  する(承認後の結合実装フェーズに持ち越す方針どおり)、(3)候補5・JANUS系3店舗の層3候補開拓は
+  WebSearchのスニペット範囲では行き詰まっており、再着手は公式サイトへの直接アクセス手段が
+  得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
+  (5)残り23件の「残課題」節(フェーズ154・本フェーズで読み直した計12件を除く)の陳腐化点検を
+  次回以降も継続する。
+- 最終更新: 2026-11-29 20:00 UTC(フェーズ155: 詳細は上記。admin-search-ui-necessity-
+  design.md・checkout-session-success-cancel-url-design.md・ci-setup.md・competitor-
+  comparison.md・custom-domain-vs-default-url-decision.md・customer-email-normalization-
+  design.md・data-retention-policy.mdの7件を読み直したが是正不要。ideas.mdに新規アイデア2件
+  追加〈ノジマオンライン不正アクセス対応・y.u mobile料金改定対応〉。既存テスト184件・
+  schema検証22件いずれもパス、回帰なし)
