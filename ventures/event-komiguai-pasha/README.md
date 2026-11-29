@@ -3591,7 +3591,44 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   公式サイトへの直接アクセス手段が得られてからとする、(4)候補1(奈良NEVER LAND)を
   最優先ヒアリング対象とする方針に変更なし、(5)他の設計ドキュメントの「今後の課題」節の
   陳腐化点検を次回以降も継続する。
-- 最終更新: 2026-11-29 06:00 UTC(フェーズ153: 詳細は上記。
-  one-time-draft-and-inquiry-store-firestore-adapter-design.mdに5節〈一時的な接続エラー時の
-  安全側フォールバック方針の確定〉を追加。ideas.mdに新規アイデア1件追加〈Amelia未認証認証
-  バイパス対応〉。既存テスト184件・schema検証22件いずれもパス、回帰なし)
+- フェーズ154(2026-11-29 13:00 UTC): フェーズ153次回候補(5)「他の設計ドキュメントの
+  『今後の課題』節の陳腐化点検を次回以降も継続する」に対応し、本venture内で「残課題」「今後の
+  課題」節を持つ35ファイルのうちREADME.mdフェーズログでの言及頻度が低い5件
+  (billing-budget-cap-safeguard-design.md・cross-venture-inquiry-collection-naming-parity-
+  review.md・stripe-event-idempotency-design.md・idempotency-key-write-conflict-control-
+  design.md・idempotency-key-duplicate-detection-firestore-query-design.md)を新たに読み直した。
+  billing-budget-cap-safeguard-design.mdは「7venture横展開はフェーズ68時点で全完了」の記載
+  どおり現状と整合、cross-venture-inquiry-collection-naming-parity-review.mdの命名・構造整合
+  結論(フェーズ16)も現状のコレクション設計(one-time-draft-and-inquiry-store-firestore-
+  adapter-design.md)と齟齬なし、stripe-event-idempotency-design.md・両idempotency設計文書は
+  いずれも「実Firestore接続後(オーナー承認待ち)の検証課題として残す」という記載がkura-pasha
+  workshop-store-firestore-adapter-design.md 23節の統一方針(フェーズ153で本venture
+  one-time-draft-and-inquiry-store-firestore-adapter-design.mdへ横展開済み)と矛盾しないことを
+  確認し、是正を要する陳腐化は見つからなかった(是正不要、ドキュメントのみ、コード変更なし)。
+  ideas.mdに新規アイデア2件を追加した(WordPress投稿受付プラグイン「Advance Guest Post」の
+  未認証任意ファイルアップロード&任意ファイル削除脆弱性〈CVE-2026-118064、公式パッチ現時点
+  なし〉対応「アドバンスゲストポストのっとられパシャっと」、電力小売事業者「オクトパスエナジー」
+  の2026年12月1日・12月15日2段階電気料金改定〈値上げ幅約2〜11%〉対応「オクトパスでんきねあ
+  がりパシャっと」、いずれも小規模・自動起業可能、ideas.md内検索により重複なし初出確認済み)。
+  投資版presentations追記は見送り(いずれも単一チャット/フォームとLLM APIで完結する一次診断
+  規模のため)。既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+  184件・schema検証(`python3 -I schema/validate_test_cases.py`)22件いずれも変更なしでパス
+  (回帰なし、本フェーズはドキュメントのみの追加でコード変更なし)。実LLM/Stripe/GCP API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の
+  運営方針確認は、前回オーナーへの直接プッシュ通知〈2026-11-28 18:00 UTC〉から約19時間・
+  24時間未満のため、本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)本書の設計をruntime-dependency-switching-design.md 4節が
+  前提としていた`_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化に反映
+  する(承認後の結合実装フェーズに持ち越す方針どおり)、(3)候補5・JANUS系3店舗の層3候補開拓は
+  WebSearchのスニペット範囲では行き詰まっており、再着手は公式サイトへの直接アクセス手段が
+  得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
+  (5)残り30件の「残課題」節(本フェーズで読み直した5件を除く)の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-11-29 13:00 UTC(フェーズ154: 詳細は上記。
+  billing-budget-cap-safeguard-design.md・cross-venture-inquiry-collection-naming-parity-
+  review.md・stripe-event-idempotency-design.md・idempotency-key-write-conflict-control-
+  design.md・idempotency-key-duplicate-detection-firestore-query-design.mdの5件を読み直したが
+  是正不要。ideas.mdに新規アイデア2件追加〈Advance Guest Post未認証ファイルアップロード/削除
+  対応・オクトパスエナジー電気料金改定対応〉。既存テスト184件・schema検証22件いずれもパス、
+  回帰なし)
