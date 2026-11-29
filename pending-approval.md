@@ -4113,3 +4113,37 @@ cases.py`)9フィクスチャいずれもパス(回帰なし)。実LLM/Stripe/GC
 見送った(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。次回定例更新が
 前回通知から24時間を超えた時点で、再度オーナーへ直接通知(push notification)することを
 検討する。
+
+---
+
+日時: 2026-11-29 05:00 UTC
+venture: ventures/kura-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加((1)キャッシュ系プラグイン「WP Rocket」の未認証任意PHP
+コード実行脆弱性(CVE-2026-125812、実悪用確認済み)対応「ロケットのっとられパシャっと」、
+(2)WordPressテーマ構築フレームワーク「Sneeit Framework」の未認証任意PHP関数実行脆弱性
+(CVE-2026-106125、CVSS9.8)対応「スニートフレームワークのっとられパシャっと」、いずれも
+小規模・自動起業可能、重複なし初出確認済み)。投資版presentations追記は見送り(いずれも
+単一チャット/フォームとLLM APIで完結する一次診断規模のため)。7venture中最も更新が止まって
+いたkura-pashaをフェーズ続き343として前進させ、フェーズ続き342次回候補(3)の横展開確認
+(7venture全181 test_*.pyファイルを対象とした`__main__`呼び出しリスト漏れの機械的棚卸し)を
+実施した。本venture自身に残存(test_cloud_function_webhook.py 22件・test_stripe_webhook.py
+2件・test_usage_counter_workshop.py 2件、計26件)が見つかったため是正し(oshien-pashaの
+test_itinerary_draft_postprocessor.py 9件は選定venture外のため次回候補として記録、未着手)、
+是正後に初めて実行されるようになったテストの中から実際のFAIL(test_process_message_event_
+memo_processing_request_falls_through_and_appends_followup_hint)を発見した。原因は
+フィクスチャ`_linked_contractor_event()`がフェーズ178/179で追加されたFIRST_GENERATION_
+NOTICE_MESSAGE便乗付記(FAQ折り返し文言より後に連結される)への対応漏れだったテスト側の
+陳腐化であり、`set_first_generation_notice_sent("W_LINKED")`の追加で是正した(コード本体の
+変更は不要)。既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+362件・`python3 -I prototype/run_all_tests.py`28ファイル・schema検証(`python3 -I
+schema/validate_test_cases.py`)32件いずれもパス(是正後に全件OKへ回帰)。実LINE/Stripe/
+GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま止まっており、いずれか1ventureだけでも実アカウント作成等を承認いただくか、
+当面すべて保留とする旨を明示いただくかの二択を依頼した件)は、前回オーナーへの直接プッシュ
+通知(2026-11-28 18:00 UTC)から約11時間・24時間未満かつ状況不変のため、本時刻は再通知を
+見送った(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。次回定例更新が
+前回通知から24時間を超えた時点で、再度オーナーへ直接通知(push notification)することを
+検討する。

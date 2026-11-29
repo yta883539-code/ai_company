@@ -8150,3 +8150,54 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   分は是正済み)。(4)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
   7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
   オーナーから得られた場合はその着手を最優先。(5)他venture・アイデア領域の前進。
+
+- フェーズ続き343(2026-11-29 05:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き342・2026-11-28 22:00 UTC)を選定。フェーズ続き342次回候補(3)
+  「他ventureのcheck()/PASS/FAILパターンテストファイルについても、`__main__`呼び出し
+  リストからの漏れという陳腐化パターンがないか横断確認する」に対応するため、7venture
+  全181 test_*.pyファイルを対象に、ファイル内で定義された`test_`関数名と`if __name__ ==
+  "__main__":`ブロック内で実際に呼び出されている関数名を機械的に比較するスクリプトで
+  棚卸しした。結果、本venture(kura-pasha)自身に残存が見つかった
+  (`test_cloud_function_webhook.py`22件、`test_stripe_webhook.py`2件、
+  `test_usage_counter_workshop.py`2件、計26件の定義済みテストが`python3
+  test_*.py`直接実行時には一度も実行されていなかった)ため、本フェーズではこの3ファイルの
+  是正を実施した(他venture分、特にoshien-pashaの`test_itinerary_draft_postprocessor.py`
+  9件は、本venture選定ターンの範囲外のため是正せず次回候補として記録する)。是正は
+  `__main__`ブロックの呼び出しリストを、ファイル内の関数定義順と完全一致する形で再生成する
+  方式で行った(手動での抜け漏れ再発を防ぐため)。
+  是正後に実行した結果、新たに実行されるようになった`test_cloud_function_webhook.py`内の
+  `test_process_message_event_memo_processing_request_falls_through_and_appends_
+  followup_hint`が実際にFAILすることを発見した。原因を追跡し、本物の陳腐化バグ(テスト
+  フィクスチャ側)であることを特定した: 共有フィクスチャ`_linked_contractor_event()`は
+  フェーズ69作成時のコメントで「生涯最初の生成完了時のトライアル終了通知・上限接近通知の
+  便乗付記がFAQ折り返し文言判定のテストへ混入しないよう、既にトライアル生成実績ありの
+  状態にしておく」という対策(`set_trial_generation_used`)を講じていたが、その後
+  first-generation-self-check-notification-design.md(フェーズ178設計・フェーズ179実装)で
+  追加された「workshop最初のstatus=generated成功時のみ付記される確認案内」
+  (FIRST_GENERATION_NOTICE_MESSAGE、FAQ折り返し文言よりも後に連結される)は当時存在せず
+  対策対象外だったため、本フィクスチャを使う全テストで同種の便乗付記が未対応のまま残って
+  いた。このため`result.reply_text.endswith(MEMO_PROCESSING_FAQ_FOLLOWUP_HINT)`という
+  末尾一致判定が、実際には末尾がFIRST_GENERATION_NOTICE_MESSAGEになるため常にFalseと
+  なる欠陥を抱えていたが、フェーズ続き342是正までこのテスト自体が`__main__`から漏れて
+  一度も実行されておらず、欠陥は長期間未発覚だった。是正として`_linked_contractor_event()`
+  に`workshops.set_first_generation_notice_sent("W_LINKED")`を追加し、既存の
+  `set_trial_generation_used`と同じ考え方で本フィクスチャを「既にonboarding済みの
+  workshop」として一貫させた(design.md等のコード本体側の変更は不要、テストフィクスチャの
+  是正のみ)。既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+  362件(件数変更なし、unittest discoverは元々`__main__`リストに依存せず全件実行していた
+  ため)・`python3 -I prototype/run_all_tests.py`28ファイルいずれもパス(是正前は
+  `test_cloud_function_webhook.py`が今回新たに実行されるようになったテストの一部でFAILし、
+  是正後に全件OKへ回帰)・schema検証(`python3 -I schema/validate_test_cases.py`)32件
+  いずれもパス。実LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-11-28 18:00 UTC〉から約11時間・24時間未満かつ
+  状況不変のため、本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する)。
+  次回候補: (1)oshien-pashaの`test_itinerary_draft_postprocessor.py`に残る同種の
+  `__main__`呼び出し漏れ9件(本棚卸しで発見、本venture選定ターンの範囲外のため未着手)の
+  是正をoshien-pasha選定時に優先対応。(2)代替のメール経路(LINEブロック済みの場合の
+  代替送達手段)は他venture共通の未着手課題のため継続保留。(3)実Firestore接続・実データでの
+  `all_unlinked_user_ids`の挙動確認はオーナー承認待ちの範囲のため未着手。(4)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
+  (5)他venture・アイデア領域の前進。

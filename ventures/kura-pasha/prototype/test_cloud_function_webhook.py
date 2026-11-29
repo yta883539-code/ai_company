@@ -2265,6 +2265,15 @@ def _linked_contractor_event(text, *, user_id="U_LINKED"):
     # 既にトライアル生成実績ありの状態にしておく(test_process_memo_event_allows_
     # generation_when_subscription_active_despite_trial_overと同じ考え方)。
     workshops.set_trial_generation_used("W_LINKED", True)
+    # フェーズ続き343是正: 上記と同じ理由で、first-generation-self-check-notification-
+    # design.md(フェーズ178設計・フェーズ179実装)による「そのworkshop最初のstatus=
+    # generated成功時のみ付記される確認案内」(FIRST_GENERATION_NOTICE_MESSAGE)も
+    # 本fixture作成時点(フェーズ69)には存在せず上記コメントの対象外だったため未対応
+    # だったが、実際には同種の便乗付記としてFAQ折り返し文言判定テストの末尾一致判定に
+    # 混入していた(test_process_message_event_memo_processing_request_falls_through_
+    # and_appends_followup_hintが`__main__`呼び出しリストから漏れて一度も実行されて
+    # いなかったため、フェーズ続き342是正までこの不整合は未発覚だった)。
+    workshops.set_first_generation_notice_sent("W_LINKED")
     linking_store = InMemoryLinkingCodeStore()
     return _make_event(text, user_id=user_id), profiles, workshops, counters, linking_store
 
@@ -3998,6 +4007,7 @@ if __name__ == "__main__":
     test_process_unfollow_event_of_an_unlinked_user_does_not_touch_profile_store()
     test_process_follow_event_of_a_linked_user_resets_is_following_to_true()
     test_process_follow_event_of_a_linked_user_clears_blocked_but_billing_owner_notified_at()
+    test_process_follow_event_of_a_linked_user_clears_deletion_confirmation_unreachable_at()
     test_process_follow_event_without_workshop_store_does_not_raise()
     test_process_follow_event_of_an_unlinked_user_does_not_touch_profile_store()
     test_process_memo_event_ignores_non_text_message()
@@ -4023,6 +4033,12 @@ if __name__ == "__main__":
     test_process_memo_event_checkout_intent_rejects_non_contractor()
     test_process_memo_event_checkout_intent_rejects_when_already_subscribed()
     test_process_memo_event_pricing_inquiry_does_not_issue_checkout_session()
+    test_process_memo_event_workshop_invite_request_issues_real_invite_code_when_connected()
+    test_process_memo_event_workshop_invite_request_requires_linking_when_unlinked_with_store_connected()
+    test_process_memo_event_workshop_invite_request_rejects_non_contractor()
+    test_process_memo_event_workshop_invite_request_requires_upgrade_for_standard_plan()
+    test_process_memo_event_workshop_invite_request_rejects_when_member_limit_reached()
+    test_process_memo_event_workshop_invite_request_unclear_does_not_issue_code_when_connected()
     test_process_memo_event_contractor_transfer_expired_notice_returns_body()
     test_process_memo_event_retries_once_on_validation_error_then_succeeds()
     test_process_memo_event_falls_back_after_second_validation_error()
@@ -4067,6 +4083,21 @@ if __name__ == "__main__":
     test_process_message_event_contractor_faq_trigger_returns_menu_without_llm_call()
     test_process_message_event_contractor_faq_item_code_returns_answer_without_llm_call()
     test_process_message_event_non_contractor_member_faq_trigger_falls_back_to_generation()
+    test_process_message_event_without_chatbot_intent_classifier_behavior_is_unchanged()
+    test_process_message_event_faq_cancel_returns_q3_answer_without_llm_call()
+    test_process_message_event_faq_plan_returns_menu_without_llm_call()
+    test_process_message_event_other_needs_human_notifies_owner_and_returns_customer_reply()
+    test_process_message_event_other_needs_human_without_push_client_skips_notification_safely()
+    test_process_message_event_memo_processing_request_falls_through_and_appends_followup_hint()
+    test_process_message_event_chatbot_intent_classification_retries_once_then_succeeds()
+    test_process_message_event_chatbot_intent_classification_falls_through_to_generation_after_retry_fails()
+    test_process_message_event_async_sends_memo_generation_via_push_instead_of_reply()
+    test_process_message_event_async_event_without_reply_token_key_is_accepted()
+    test_process_message_event_async_push_failure_retries_once_then_gives_up()
+    test_process_message_event_async_faq_route_still_handled_via_push()
+    test_process_message_event_async_drops_quick_reply_without_error()
+    test_push_backed_reply_client_reply_ignores_quick_reply_argument()
+    test_push_backed_reply_client_reply_wraps_push_delivery_error_as_reply_api_error()
     test_process_message_event_creates_workshop_on_valid_linking_code()
     test_process_message_event_replies_linking_required_on_invalid_text()
     test_process_message_event_replies_linking_required_when_user_id_missing()
@@ -4140,6 +4171,7 @@ if __name__ == "__main__":
     test_receive_webhook_rejects_missing_events_key()
     test_receive_webhook_dispatches_message_event_on_success()
     test_receive_webhook_dispatches_postback_event_on_success()
+    test_receive_webhook_forwards_invite_store_to_dispatch()
     test_receive_webhook_with_all_dependencies_none_does_not_raise()
     print(f"PASS={PASS} FAIL={FAIL}")
     if FAIL:
