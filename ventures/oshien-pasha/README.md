@@ -4190,3 +4190,30 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   記載の運営方針判断が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(5)他
   venture・アイデア領域の前進。
+- フェーズ173(2026-11-29 04:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ172・2026-11-28 21:00 UTC)を選定。フェーズ172次回候補(1)の前段として、
+  まず自身のtest_*.pyファイル群を再点検した結果、フェーズ172で発見・是正した「PASS/FAIL集計を
+  表示するのみでFAIL件数に応じたSystemExit(1)を発行しない」パターンが、フェーズ172で確認した
+  3ファイル(test_venue_matcher.py・test_fan_pass_store.py・test_stripe_webhook.py)以外にも
+  `test_access_url_resend_handler.py`(`unittest.TextTestRunner`使用、`failed`件数を集計表示
+  するのみで`_run()`内に終了コード分岐が無かった)・`test_one_time_pass_store.py`
+  (check()/PASS/FAILパターン、`if FAIL: raise SystemExit(1)`が無かった)の2ファイルに残存して
+  いたことを発見した(フェーズ172の棚卸しは「新規追加した1ファイル+既存4ファイル」の計5ファイル
+  のみを対象とし、本venture配下の全8 test_*.pyファイルを網羅していなかったための見落とし)。
+  両ファイルに`test_usage_counter.py`・`test_itinerary_draft_postprocessor.py`と同じ
+  `if FAIL/failed: raise SystemExit(1)`を追加して是正し、これで本venture配下の全8
+  test_*.pyファイルがFAIL時に非0終了コードを返すことを確認した(是正前はこの2ファイルで
+  アサーション失敗があっても`prototype/run_all_tests.py`から常に`[OK]`と誤報告される状態
+  だった)。コード変更は上記2ファイルの終了コード分岐追加のみ(アサーション内容自体の変更
+  なし)。既存テスト(`python3 -I prototype/run_all_tests.py`)11ファイル・schema検証
+  (`python3 -I validate_test_cases.py`)9フィクスチャいずれも全件パスを確認した(回帰なし)。
+  実LLM/Stripe/GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していない(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-11-28 18:00 UTC〉から約10時間・24時間未満かつ
+  状況不変のため、本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する)。
+  次回候補: (1)フェーズ172次回候補(1)(混同注意リストの他候補〈他地域の同一地名・改称/分割
+  施設群〉の探索)に戻る、(2)宮崎県体育館・宮崎市総合体育館・大分県立総合体育館の徒歩分数・
+  最寄り駅は本実行環境のネットワーク制約下では確証が得られないため、オーナーのネットワーク
+  許可拡大が得られた場合に再試行、(3)2026-11-08 08:00 UTC記載の運営方針判断が引き続き
+  未回答のまま7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)
+  ため、オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。

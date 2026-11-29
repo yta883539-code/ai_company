@@ -177,6 +177,8 @@ def _run() -> None:
     total = result.testsRun
     failed = len(result.failures) + len(result.errors)
     print(f"PASS={total - failed} FAIL={failed}")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

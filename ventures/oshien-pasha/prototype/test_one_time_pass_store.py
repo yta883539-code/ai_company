@@ -117,3 +117,5 @@ if __name__ == "__main__":
     test_mark_consumed_twice_raises()
     test_unknown_internal_id_operations_raise()
     print(f"PASS={PASS} FAIL={FAIL}")
+    if FAIL:
+        raise SystemExit(1)
