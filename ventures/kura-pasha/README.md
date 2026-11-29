@@ -8229,3 +8229,36 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
   残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
   (6)他venture・アイデア領域の前進。
+
+- フェーズ続き345(2026-11-29 19:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き344・2026-11-29 12:00 UTC)を選定。フェーズ続き344次回候補(4)
+  「INDEX.md他節(事業・市場/LLM・チャットボット/課金・Stripe/インフラ・運用/顧客向け文面・
+  法務)の横断点検」のうち、まず「事業・市場」節配下7ファイル(market-research.md・
+  mvp-flow-draft.md・pricing-plan.md・unit-economics-estimate.md・support-cost-estimate.md・
+  support-cost-selfservice-reduction.md・billing-budget-cap-safeguard-design.md等)と
+  「課金・Stripe」節の一部(cross-venture-support-cost-comparison.md・cross-venture-
+  support-selfservice-reduction-comparison.md)の「残課題」「今後の課題」「未検討事項」節を
+  読み直した。billing-budget-cap-safeguard-design.mdの2026-11-16 20:00 UTC追記
+  (フェーズ続き311「残る横展開先はoshien-pashaのみ」)自体が、書かれた時点で既に陳腐化
+  していたことを発見した。oshien-pasha/launch-readiness-checklist.mdを確認したところ、
+  同venture側の数値閾値付き運用手順反映は「フェーズ133(2026-11-16 08:00 UTC定例更新)」で
+  完了済みであり、これは本venture側の追記(2026-11-16 20:00 UTC)より12時間早い。つまり
+  当該追記が書かれた瞬間には既に7venture全ての横展開が完了していたにもかかわらず、本
+  venture側ではその事実を把握できていなかった。billing-budget-cap-safeguard-design.mdに
+  再訂正の追記を加え、是正した(是正不要と判定した他ファイルはドキュメントのみの確認作業
+  でコード変更なし)。既存テスト(`python3 -I prototype/run_all_tests.py`)28ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)32件いずれもパス(回帰なし、
+  ドキュメントのみの変更のため当然の結果)。実LINE/Stripe/GCP/Firestore API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の
+  運営方針確認は前回オーナーへの直接プッシュ通知〈2026-11-28 18:00 UTC〉から約25時間が
+  経過したが、直近〈2026-11-29 18:00 UTC〉に再通知済みのため、本時刻の再通知は見送り
+  状況記録のみpending-approval.mdに追記する)。
+  次回候補: (1)INDEX.md横断点検の残り(LLM・チャットボット/インフラ・運用/顧客向け文面・
+  法務の各節、および課金・Stripe節の残り大部分)を継続する。(2)oshien-pashaの
+  `test_itinerary_draft_postprocessor.py`の`__main__`呼び出し漏れ9件(フェーズ続き343
+  発見分、oshien-pasha選定時に優先対応、本フェーズでは未着手)。(3)代替のメール経路・
+  (4)実Firestore接続確認はオーナー承認待ちの範囲のため未着手。(5)2026-11-08 08:00 UTC
+  記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。(6)他venture・
+  アイデア領域の前進。

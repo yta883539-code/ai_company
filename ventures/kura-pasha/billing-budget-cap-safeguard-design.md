@@ -69,9 +69,23 @@ line-reservation-aiのbilling-budget-cap-safeguard-design.md(2026-11-11 04:00 UT
   ため、この項目は陳腐化記載として取り消し線に変更。残る横展開先は、数値閾値付きの
   「運用手順(launch-readiness-checklist.md反映)」のうちoshien-pashaのみ(forklift-pashaは
   自身のフェーズ241で反映済み)。詳細はREADME.mdフェーズ続き311参照。)
+  ~~
+  (2026-11-29 19:00 UTC追記で再訂正: 上記2026-11-16 20:00 UTC追記自体が、書かれた時点で
+  既に陳腐化していたことを発見した。oshien-pasha/launch-readiness-checklist.mdを確認した
+  ところ、同venture側の運用手順反映は「フェーズ133(2026-11-16 08:00 UTC定例更新)」で
+  完了済みであり、これは本venture側の上記追記〈2026-11-16 20:00 UTC〉より12時間早い。
+  すなわち「残る横展開先はoshien-pashaのみ」という記載は、追記を書いた時点で既に実態と
+  食い違っていた。oshien-pasha/launch-readiness-checklist.md「運用手順」節の末尾には
+  「7venture横展開が全て完了した(aircon-pasha・course-set-pasha・kura-pasha・
+  forklift-pasha・event-komiguai-pasha・oshien-pasha・line-reservation-ai)」との記載が
+  既にあり、本venture側のみこの完了状況を把握していなかった。本追記により正式に
+  「数値閾値付き運用手順の7venture横展開は全て完了済み」と訂正する。コード変更なし、
+  ドキュメントのみの是正。)
 
 最終更新: 2026-11-13 13:00 UTC(新規作成: line-reservation-aiのbilling-budget-cap-
 safeguard-design.mdをkura-pasha向けに横展開。実行〈GCPプロジェクト作成・課金設定・Budget
 作成〉は一切行っていない。)
 追記: 2026-11-16 20:00 UTC(フェーズ続き311: 上記「未確定・今後の課題」の陳腐化項目を
 是正。コード変更なし。)
+追記: 2026-11-29 19:00 UTC(フェーズ続き345: 2026-11-16 20:00 UTC追記自体の陳腐化〈詳細は
+上記「未確定・今後の課題」節末尾〉を発見・再訂正。コード変更なし。)
