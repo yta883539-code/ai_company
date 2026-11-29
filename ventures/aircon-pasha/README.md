@@ -8643,7 +8643,39 @@
   (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
   ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
   その着手を最優先、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-11-28 18:00 UTC(フェーズ424: 詳細は上記。blocked-but-billing-owner-
-  notification-design.md等4ファイルの「今後の課題」「残課題」節を読み直し、陳腐化なしを
-  確認(是正不要)。ideas.mdに新規アイデア1件追加〈大阪ガスでんき料金改定対応〉。既存テスト
-  844件・schema検証25件いずれもパス、回帰なし。運営方針確認の再通知を実施)
+- フェーズ425(2026-11-29 01:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ424・2026-11-28 18:00 UTC、約7時間)を選定した。フェーズ424次回
+  候補(1)に沿い、resolved-mark有無によらない「今後の課題」「残課題」節の個別読み直しを
+  継続し、未確認7ファイル(trial-end-condition-a-cta-design.md・payment-suspension-owner-
+  notification-design.md・owner-operation-self-service-faq.md・limit-approaching-
+  notification-design.md・owner-faq-routing-design.md・trial-end-notification-design.md・
+  subscription-cancellation-notification-design.md)を読み直した(trial-end-condition-a-
+  cta-design.md・owner-operation-self-service-faq.mdの2件は該当節自体が存在しないことを
+  確認)。いずれも記録と実態の不整合(陳腐化)は見つからなかった(残存する未解決項目は
+  実Firestore/実LINE API接続〈オーナー承認待ち〉後の課題として正しく保留されており、
+  解消済み項目は取消線+対応フェーズの参照先が現状と整合していることを確認。今回は
+  是正不要)。あわせてideas.mdに新規アイデア2件を追加した((1)火葬後の遺骨を郵送・宅配便で
+  菩提寺・霊園等へ送る「送骨」サービスの選定支援チェックリスト下書き生成「そうこつえらび
+  パシャっと」、(2)OpenAI「ChatGPT Business」のPremiumシート導入後のシート構成見直し
+  一次診断「チャットジーピーティーシートみなおしパシャっと」、いずれも小規模・自動起業
+  可能、ideas.md内の既出アイデアとの重複なし初出確認済み)。投資版presentations追記は
+  見送り(いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)844件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)25件いずれも変更なしでパス(回帰なし)を
+  確認した。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切
+  行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.mdへの
+  新規承認依頼なし。2026-11-08 08:00 UTC記載の運営方針確認は前回直接通知2026-11-28 18:00
+  UTCから約7時間・24時間未満かつ状況不変のため、本時刻はオーナーへの再通知(push
+  notification)を見送り、pending-approval.mdには状況記録のみ追記する。
+  次回候補: (1)resolved-mark有無によらない「今後の課題」「残課題」節の個別読み直しを
+  他のファイルにも継続する(今回7ファイル確認、残り約30ファイルが未確認)、
+  (2)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureはまだLINE Webhookの
+  `webhookEventId`べき等性対策が未対応のため、それぞれが選ばれた回での横展開、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-11-29 01:00 UTC(フェーズ425: 詳細は上記。trial-end-condition-a-cta-
+  design.md等7ファイルの「今後の課題」「残課題」節を読み直し、陳腐化なしを確認(是正
+  不要)。ideas.mdに新規アイデア2件追加〈送骨サービス選定支援、ChatGPT Businessシート
+  構成見直し〉。既存テスト844件・schema検証25件いずれもパス、回帰なし。運営方針確認は
+  24時間未満のため再通知見送り)
