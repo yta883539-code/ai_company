@@ -12,6 +12,36 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-29 10:00 UTC
+venture: ventures/course-set-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(WordPressバックアップ・移行プラグイン「WPvivid —
+Backup, Migration & Staging」の未認証パストラバーサル脆弱性〈CVE-2026-19725、
+`send_to_site_connect`機能経由のCWE-22、既出の同プラグイン向けアイデア〈CVE-2026-1357、
+任意PHPファイルアップロード〉とは別件〉対応「ダブリューピーヴィヴィッドのぞかれパシャっと」、
+メール配信サービス「アララメッセージ」への不正アクセス〈2026年10月28日確認、契約企業最大
+約380社、メールアドレス等最大81,329,467件流出、11月6日最新発表〉を受けた契約企業向け
+影響確認&顧客通知文面下書き生成「アララメッセージのっとられパシャっと」、いずれも小規模・
+自動起業可能、ideas.md内の既出アイデアとの重複なし初出確認済み)。投資版presentations追記は
+見送り(いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。7venture中
+最も更新が止まっていたcourse-set-pashaをフェーズ続きとして前進させ、
+stripe-customer-id-linking-design.mdの「残課題」節に残っていた「`user_profile`をFirestore版に
+差し替える作業(フェーズ96からの持ち越し)」という記載が、実際にはフェーズ323〜330で
+`firestore-provider-adapter-design.md`6節として設計・`FirestoreUserProfileStore`
+(`prototype/firestore_user_profile_adapter.py`)として実コード化済みだった陳腐化記載である
+ことを発見し、解消済みとして是正注記を追記した(ドキュメントのみ、コード変更なし)。
+既存テスト(`python3 -m unittest discover -s prototype -p "test_*.py"`)933件・schema検証
+(`python3 schema/validate_test_cases.py`)22件いずれもパス(回帰なし)。実LLM/Stripe/GCP API
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。2026-11-08 08:00 UTC記載の
+運営方針確認(7venture共通、実GCP/Firestore/Stripeアカウント作成の承認、または当面保留の
+明示を求める二択)は、前回オーナーへの直接プッシュ通知〈2026-11-28 18:00 UTC〉から
+約16時間・24時間未満かつ状況不変のため、本時刻は再通知を見送り状況記録のみとする。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実アカウント作成の承認、または当面保留の明示のいずれか)が依然未回答のまま最大の
+ボトルネックとして残っている。
+
+---
+
 日時: 2026-11-29 09:00 UTC
 venture: ventures/aircon-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

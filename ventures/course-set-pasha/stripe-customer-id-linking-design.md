@@ -71,7 +71,16 @@ stripe-webhook-cloud-function-entry-point-design.md(フェーズ96)「残課題�
   `client_reference_id`へ内部`user_id`を設定する導線を`checkout-initiation-flow-design.md`
   として設計し、`build_checkout_session_params()`(`prototype/checkout_session.py`)として
   実装済み。)
-- `user_profile`をFirestore版に差し替える作業(フェーズ96からの持ち越し)。
+- (解消済み・フェーズ323〜330: `user_profile`のFirestore版差し替えは
+  `firestore-provider-adapter-design.md`6節〈Stripe顧客IDグループ〉として設計され、
+  `FirestoreUserProfileStore`〈`prototype/firestore_user_profile_adapter.py`〉の
+  `set_stripe_customer_id`/`get_stripe_customer_id`/`get_user_id_by_stripe_customer_id`
+  として実コード化済み(付け替え時の旧逆引きエントリ削除〈同設計17節、フェーズ286〉も
+  反映済み)。本節冒頭に記載された「`user_profile`をFirestore版に差し替える作業
+  (フェーズ96からの持ち越し)」という記述は2026-11-29時点で陳腐化していたため本記録で
+  更新した。ただし実Firestoreプロジェクトへの接続自体はpending-approval.md記載の通り
+  オーナー承認待ちのままであり、`get_stripe_runtime_dependencies()`が実際に
+  `FirestoreUserProfileStore`を使うよう切り替える配線はオーナー承認後の対応として残る。)
 - 本設計の導入前に決済済みだった既存顧客(もしいた場合)の`stripe_customer_id`は
   遡って紐付けられない。実運用開始前(実Stripeアカウント接続はオーナー承認待ち)の
   設計段階であるため現時点では影響なし。
