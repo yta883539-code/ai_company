@@ -134,8 +134,14 @@ Cloud Schedulerの`retry_config`パラメータ(`retry_count`・`min_backoff_dur
   依存クライアントは現状InMemory実装(実Firestore/LINE接続は実GCPプロジェクト・実
   LINE公式アカウント開設後、オーナー承認待ち)である点は4.1〜4.2節の記載と整合して
   いるため、実装自体に追加作業は不要。]
-  (`stripe_webhook.get_stripe_runtime_dependencies()`と同じ「依存組み立てを1箇所に
-  集約する」ファクトリ関数の追加が必要になる見込み)。
+  ~~(`stripe_webhook.get_stripe_runtime_dependencies()`と同じ「依存組み立てを1箇所に
+  集約する」ファクトリ関数の追加が必要になる見込み)。~~
+  [フェーズ428で記載是正: この括弧内の記載自体も、直前のフェーズ409是正時点から既に
+  陳腐化していた。`prototype/cloud_function_send_deletion_candidate_final_confirmations.py`
+  には`get_deletion_candidate_final_confirmation_runtime_dependencies()`
+  (`cloud_function_webhook.get_runtime_dependencies()`・`stripe_webhook.
+  get_stripe_runtime_dependencies()`と同型のファクトリ関数)が既に実装されている
+  (同ファイル50行目)ことをコードで確認した。追加のファクトリ関数は不要。]
 - 実際のCloud Scheduler実行環境の構築(GCPプロジェクトの課金設定を伴う)は
   オーナー承認待ちの範囲(pending-approval.md参照、2026-09-27 10:00 UTC記載の
   「trial_end_scheduler.py・payment_suspension_scheduler.py・payment_failure_

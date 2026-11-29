@@ -8750,8 +8750,50 @@
   (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
   ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
   その着手を最優先、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-11-29 16:00 UTC(フェーズ427: 詳細は上記。restricted-mode-cancellation-
-  message-copy-review.md等7ファイルの「今後の課題」「残課題」節を読み直し、陳腐化なしを
-  確認(是正不要)。ideas.mdに新規アイデア2件追加〈Database for Contact Form 7等CVE-2026-
-  14872対応/ESET法人向け価格改定対応〉。既存テスト844件・schema検証25件いずれもパス、
-  回帰なし。運営方針確認は24時間未満のため再通知見送り)
+- フェーズ428(2026-11-29 23:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ427・2026-11-29 16:00 UTC、約7時間)を選定した。フェーズ427次回
+  候補(1)に沿い、resolved-mark有無によらない「今後の課題」「残課題」節の個別読み直しを
+  継続し、未確認ファイルのうち本README.md内での言及回数が少ない7件(deletion-candidate-
+  final-confirmation-scheduler-design.md・line-webhook-event-id-idempotency-design.md・
+  payment-suspension-owner-notification-design.md・subscription-cancellation-scheduled-
+  message-suspension-consistency-design.md・firestore-runtime-dependency-failure-form-
+  submission-response-design.md・stripe-webhook-signature-verification-design.md・
+  full-scan-to-indexed-query-threshold-decision.md)を読み直した。このうち
+  deletion-candidate-final-confirmation-scheduler-design.md「5. 今後の課題」1項目で
+  陳腐化を発見・是正した。フェーズ409で「エントリポイント自体は実装済み」と記載是正
+  済みだったにもかかわらず、その直後に続く括弧内注記「`stripe_webhook.get_stripe_
+  runtime_dependencies()`と同じファクトリ関数の追加が必要」という記載だけがフェーズ409
+  是正時点で見落とされ陳腐化したまま残っていた。実際には`prototype/cloud_function_send_
+  deletion_candidate_final_confirmations.py`の`get_deletion_candidate_final_
+  confirmation_runtime_dependencies()`(同ファイル50行目)として既に実装済みであることを
+  コードで確認し、取消線+是正注記を追記した。残り6ファイルはいずれも記録と実態の不整合は
+  見つからなかった(是正不要。line-webhook-event-id-idempotency-design.mdの
+  Function A/B分割対応は解消済み注記が現状と整合、他5件も同様)。あわせてideas.mdに
+  新規アイデア2件を追加した(ニトリホールディングスが運営する「ニトリネット」「ニトリ
+  公式ショップ」等会員管理システムへの不正アクセス〈2026年11月9日公表、最大約3,762万件、
+  ログインパスワード・クレジットカード情報は対象外〉対応「ニトリのぞかれパシャっと」、
+  NTTドコモの「ドコモオンラインショップ」「My docomo」への不正アクセス〈2026年11月4日
+  検知、最大約30万件、本人確認書類番号・法定代理人情報等を含む可能性〉対応「ドコモ
+  オンラインショップのぞかれパシャっと」、いずれも小規模・自動起業可能、WebSearchで
+  実在確認のうえideas.md内検索で重複なし初出確認済み)。投資版presentations追記は見送り
+  (いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)844件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)25件いずれもパス(回帰なし、ドキュメント
+  修正のみでコード変更なしのため当然の結果)。実LLM/LINE/Stripe/GCP API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdへの新規承認依頼なし。2026-11-08 08:00 UTC記載の
+  運営方針確認は前回直接通知2026-11-29 18:00 UTCから約5時間・24時間未満のため、本時刻は
+  オーナーへの再通知(push notification)を見送り、pending-approval.mdには状況記録のみ
+  追記する。
+  次回候補: (1)resolved-mark有無によらない「今後の課題」「残課題」節の個別読み直しを
+  他のファイルにも継続する(今回7ファイル確認、残り約9ファイルが未確認)、
+  (2)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureはまだLINE Webhookの
+  `webhookEventId`べき等性対策が未対応のため、それぞれが選ばれた回での横展開、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-11-29 23:00 UTC(フェーズ428: 詳細は上記。deletion-candidate-final-
+  confirmation-scheduler-design.md等7ファイルの「今後の課題」「残課題」節を読み直し、
+  1件の陳腐化〈ファクトリ関数は実装済み〉を発見・是正。ideas.mdに新規アイデア2件追加
+  〈ニトリ不正アクセス対応/ドコモオンラインショップ不正アクセス対応〉。既存テスト844件・
+  schema検証25件いずれもパス、回帰なし。運営方針確認は24時間未満のため再通知見送り)
