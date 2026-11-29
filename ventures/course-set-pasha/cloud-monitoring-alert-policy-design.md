@@ -111,10 +111,10 @@ aircon-pashaフェーズ344・forklift-pashaフェーズ192と同型の設計を
   の具体的なリソースラベル値は実プロジェクト作成後(各エントリポイントのデプロイ後)
   でなければ確定できないため、2節と同様引き続き要確認として残す。
   ログ出力側(runtime-dependency-switching-design.md 5.2節の擬似コード内`logger.
-  exception(...)`)は現状メッセージ文字列のみで`event`キーを持たないため、結合実装
-  フェーズで`logger.exception(..., extra={"json_fields": {"event": "firestore_
-  runtime_dependency_construction_failed"}})`相当の構造化ログに揃える必要がある
-  (本フェーズは設計のみ、`.py`実装への反映は次回候補)。
+  exception(...)`)は、フェーズ417で`extra={"json_fields": {"event": "firestore_
+  runtime_dependency_construction_failed"}})`相当の構造化ログに揃える反映を
+  完了した(擬似コード段階の反映のみ。実Cloud Functionsへの結合実装自体は
+  GCPプロジェクト作成後の課題として引き続き残る)。
 - severityを意図分類失敗(WARNING)と区別しERRORとする理由: kura-pashaフェーズ265・
   aircon-pashaフェーズ344と同一。本事象は「フラグON時に実Firestore接続が必要な場面で
   接続できていない」という設定・権限上の不具合であり、顧客影響(チェックアウト失敗・

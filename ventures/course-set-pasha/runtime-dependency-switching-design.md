@@ -173,10 +173,21 @@ def get_checkout_runtime_dependencies() -> dict:
         logger.exception(
             "COURSE_SET_PASHA_FIRESTORE_ENABLED=1 but Firestore client "
             "construction failed; re-raising instead of falling back "
-            "to InMemory to avoid silently losing persistence."
+            "to InMemory to avoid silently losing persistence.",
+            extra={
+                "json_fields": {
+                    "event": "firestore_runtime_dependency_construction_failed",
+                }
+            },
         )
         raise
 ```
+
+(フェーズ417: cloud-monitoring-alert-policy-design.md 5.1節が「次回候補」として残していた、
+本擬似コードへの`event`キー付与〈構造化ログ化〉を反映。同ドキュメントのログベース指標
+フィルタ`jsonPayload.event="firestore_runtime_dependency_construction_failed"`が実際に
+マッチする形に揃えた。結合実装〈実Cloud Functionsへの反映〉はGCPプロジェクト作成後の
+課題として引き続き残る。)
 
 `get_runtime_dependencies()`(webhook)・`get_portal_runtime_dependencies()`・
 `get_stripe_runtime_dependencies()`・ライフサイクル通知系5関数も同様に、
