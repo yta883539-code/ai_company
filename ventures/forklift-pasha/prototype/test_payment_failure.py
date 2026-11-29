@@ -9,6 +9,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from payment_failure import (
+    PAYMENT_FAILURE_DETECTED_EMAIL_NOTICE,
     PAYMENT_FAILURE_GRACE_PERIOD_DAYS,
     PAYMENT_RECOVERED_EMAIL_NOTICE,
     PAYMENT_RESOLVED_IN_GRACE_EMAIL_NOTICE,
@@ -16,6 +17,7 @@ from payment_failure import (
     clear_payment_failure_on_success,
     is_payment_suspended,
     mark_payment_failure_detected,
+    send_payment_failure_detected_notice,
     send_payment_recovery_notice,
 )
 from trial_end_email_scheduler import EmailDeliveryError, InMemoryEmailSenderClient
@@ -211,6 +213,47 @@ def main() -> int:
         send_payment_recovery_notice(
             "op-11", "recovered_from_suspension", store11, _FailingEmailClient()
         ),
+        False,
+    ))
+
+    # --- send_payment_failure_detected_notice()(フェーズ277、design 6節「残課題」対応) ---
+    store12 = InMemoryFleetOperatorStore()
+    store12.set_email("op-12", "owner12@example.com")
+    client12 = InMemoryEmailSenderClient()
+    results.append(_check(
+        "送信成功時はTrueを返す",
+        send_payment_failure_detected_notice("op-12", store12, client12),
+        True,
+    ))
+    results.append(_check("送信件数は1件", len(client12.sent), 1))
+    results.append(_check(
+        "PAYMENT_FAILURE_DETECTED_EMAIL_NOTICEを送る",
+        client12.sent[0][2],
+        PAYMENT_FAILURE_DETECTED_EMAIL_NOTICE,
+    ))
+
+    store13 = InMemoryFleetOperatorStore()  # emailを未設定のまま
+    client13 = InMemoryEmailSenderClient()
+    results.append(_check(
+        "email未設定時は送信をスキップしTrueを返す",
+        send_payment_failure_detected_notice("op-13", store13, client13),
+        True,
+    ))
+    results.append(_check("email未設定時は送信されない", len(client13.sent), 0))
+
+    store14 = InMemoryFleetOperatorStore()
+    store14.set_email("op-14", "owner14@example.com")
+    results.append(_check(
+        "email_client未指定(None)時は送信をスキップしTrueを返す(既存呼び出し元との後方互換)",
+        send_payment_failure_detected_notice("op-14", store14, None),
+        True,
+    ))
+
+    store15 = InMemoryFleetOperatorStore()
+    store15.set_email("op-15", "owner15@example.com")
+    results.append(_check(
+        "送信失敗(EmailDeliveryError)時はFalseを返す",
+        send_payment_failure_detected_notice("op-15", store15, _FailingEmailClient()),
         False,
     ))
 

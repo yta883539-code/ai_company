@@ -179,7 +179,19 @@ aircon-pashaが持つ`payment_failure_detection_notified_at`(検知時通知送�
   `invoice_payment_succeeded_result.error == "send_failed"`の場合は200ではなく500を
   返すよう配線した。合わせて、この場合は`event_id_store.mark_processed()`を呼ばない
   (送信失敗時は状態をわざと残しているのに、処理済みとマークしてしまうとStripeの再送が
-  `has_processed()`で弾かれ再試行されなくなる矛盾を避けるため)。)
+  `has_processed()`で弾かれ再試行されなくなる矛盾を避けるため)。)(解消済み
+  2026-11-29 18:00頃・フェーズ277: 決済失敗検知時〈`invoice.payment_failed`受信時〉の
+  実送信配線を完成させた。`prototype/payment_failure.py`に`send_payment_failure_detected_
+  notice()`を新設し、`PAYMENT_FAILURE_DETECTED_EMAIL_NOTICE`を実送信する。
+  `handle_invoice_payment_failed()`(stripe_webhook.py)から`mark_payment_failure_
+  detected()`で状態を記録した"後"に呼ぶ(`handle_invoice_payment_succeeded()`と異なり
+  取り消す対象の状態変更が無いため、状態記録自体は送信結果に関わらず先に確定させる)。
+  送信失敗時は`error="send_failed"`を返し、`receive_stripe_webhook()`側で500を返して
+  `event_id_store.mark_processed()`もスキップする(フェーズ276で`invoice.payment_
+  succeeded`側に配線した設計と同じ)。`email_client`は`receive_stripe_webhook()`まで
+  配線済み(`get_stripe_runtime_dependencies()`の既定値`InMemoryEmailSenderClient()`を
+  再利用)。これで`invoice.payment_failed`/`invoice.payment_succeeded`いずれも実送信
+  配線・Stripe自動リトライ連動が完成した。)
 - 猶予期間7日という値は、他venture共通で実測データの無い暫定値のまま。
 - 実際のWebhook受信・状態保存・メール送信配線(実Stripe/メール送信サービス接続)は
   引き続きオーナー承認待ち(pending-approval.md参照)。

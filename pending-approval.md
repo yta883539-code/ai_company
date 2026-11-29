@@ -12,6 +12,36 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-29 18:00 UTC
+venture: ventures/forklift-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(美容師・サロン向けプラットフォーム「ELESTYLE」管理
+システムへの不正アクセス〈2026年10月29日発表、加盟店登録情報7,162件が対象〉対応「エレ
+スタイルのぞかれパシャっと」、WordPressバックアッププラグイン「BackWPup」5.6.6以前の
+ローカルファイルインクルード脆弱性〈CVE-2026-6227、CVSS7.2、修正版5.6.7〉対応「バック
+ワップのぞかれパシャっと」、いずれも小規模・自動起業可能、WebSearchで実在確認のうえ
+ideas.md内の既出アイデアとの重複なし初出確認済み)。投資版presentations追記は見送り
+(いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。7venture中最も
+更新が止まっていたforklift-pashaをフェーズ277として前進させ、フェーズ276次回候補(1)
+「handle_invoice_payment_failed()(決済失敗検知時)の実メール送信配線」に対応して実装した。
+prototype/payment_failure.pyにsend_payment_failure_detected_notice()を新設し、
+handle_invoice_payment_failed()(stripe_webhook.py)から状態記録後に呼ぶよう配線、送信
+失敗時はreceive_stripe_webhook()が500を返しmark_processed()をスキップするよう配線した
+(invoice.payment_succeeded側・フェーズ276と同じ設計)。新規テスト8件追加、既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)121件・
+`python3 -I prototype/run_all_tests.py`27ファイル・schema検証
+(`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/Stripe/
+GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない(InMemoryEmail
+SenderClientによるテスト用の記録のみ)。2026-11-08付記載の運営方針確認(7venture共通、
+実アカウント作成の承認、または当面保留の明示を求める二択)は、前回オーナーへの直接プッシュ
+通知〈2026-11-28 18:00 UTC〉から約24時間経過し状況に変化がないため、本時刻は直接通知
+(プッシュ通知)を再送した。
+理由: 承認は不要(状況記録のみ)。2026-11-08付記載の運営方針確認(7venture共通、実アカウント
+作成の承認、または当面保留の明示のいずれか)が約3週間、依然未回答のまま残っている状況の記録
+(前回直接通知から24時間が経過したため、本時刻の再通知を実施)。
+
+---
+
 日時: 2026-11-29 17:00 UTC
 venture: ventures/course-set-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

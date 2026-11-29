@@ -1040,6 +1040,56 @@ def main():
         None,
     ))
 
+    # --- receive_stripe_webhook: invoice.payment_failed送信失敗時は500を返し、
+    # event_id_storeにもmark_processedしない(フェーズ277、payment-failure-dunning-
+    # design.md6節。invoice.payment_succeeded側〈フェーズ276〉と同じ理由) ---
+    store13c = InMemoryFleetOperatorStore()
+    event_id_store13c = InMemoryStripeEventIdStore()
+    handle_checkout_session_completed(
+        _checkout_event(internal_id="internal-13c", stripe_customer_id="cus_pf_4", plan="light"),
+        store13c,
+    )
+    store13c.set_email("internal-13c", "owner13c@example.com")
+    pf4_body = json.dumps(
+        _invoice_event("invoice.payment_failed", stripe_customer_id="cus_pf_4")
+    ).encode("utf-8")
+    pf4_ts = int(time.time())
+    pf4_dispatch_result = receive_stripe_webhook(
+        pf4_body, _sign(pf4_body, pf4_ts), SECRET, store=store13c,
+        event_id_store=event_id_store13c,
+        email_client=_FailingEmailClient(),
+    )
+    results.append(_check(
+        "検知通知メール送信失敗時、invoice.payment_failedディスパッチは500",
+        pf4_dispatch_result.status_code,
+        500,
+    ))
+    results.append(_check(
+        "送信失敗時もinvoice_payment_failed_result.error=send_failedが引き継がれる",
+        pf4_dispatch_result.invoice_payment_failed_result.error,
+        "send_failed",
+    ))
+    results.append(_check(
+        "送信失敗時もpayment_failure_detected_atは記録済み(状態記録は送信結果と独立)",
+        store13c.get_payment_failure_detected_at("internal-13c") is not None,
+        True,
+    ))
+    pf4_retry_result = receive_stripe_webhook(
+        pf4_body, _sign(pf4_body, pf4_ts), SECRET, store=store13c,
+        event_id_store=event_id_store13c,
+    )
+    results.append(_check(
+        "送信失敗時はevent_id_storeにmark_processedされないため、同一event.idの再送でも"
+        "duplicateにならず再度ハンドラが呼ばれる",
+        pf4_retry_result.duplicate,
+        False,
+    ))
+    results.append(_check(
+        "再送(今回はemail_client省略=送信スキップ)は200を返す",
+        pf4_retry_result.status_code,
+        200,
+    ))
+
     # --- receive_stripe_webhook: customer.subscription.deletedを正しくディスパッチする ---
     store8 = InMemoryFleetOperatorStore()
     handle_checkout_session_completed(

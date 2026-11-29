@@ -157,6 +157,46 @@ PAYMENT_FAILURE_DETECTED_EMAIL_NOTICE = (
     "ご案内した画面からご確認いただけます)。"
 )
 
+PAYMENT_FAILURE_DETECTED_EMAIL_SUBJECT = "【フォークリフトパシャっと】お支払いの確認をお願いします"
+
+
+def send_payment_failure_detected_notice(
+    internal_id: str,
+    store: PaymentFailureStoreProtocol,
+    email_client: Optional[EmailSenderClient],
+) -> bool:
+    """design 6節「残課題」に残っていた、決済失敗検知時(`invoice.payment_failed`受信時)
+    の実送信配線(フェーズ277)。`handle_invoice_payment_failed()`(stripe_webhook.py)から、
+    `mark_payment_failure_detected()`で状態を記録した"後"に呼ぶ想定(`send_payment_recovery_
+    notice()`と異なり、ここでは取り消す対象の状態変更が無いため、記録自体は送信結果に
+    関わらず先に確定させてよい。複数回の失敗連続通知〈design 2節〉のたびに毎回呼ばれ、
+    Stripe再送時も同じ内容を再送するだけで副作用上の問題はない)。
+
+    - `email_client`が未指定(`None`)の場合は、実メール送信手段の確定(オーナー承認待ち、
+      pending-approval.md参照)前の既定動作としてTrueを返す(`send_payment_recovery_notice()`
+      と同じ後方互換方針)。
+    - `store.get_email()`が未設定の場合も送信対象がないためTrueを返す。
+    - 送信自体に失敗した場合(`EmailDeliveryError`)のみFalseを返す。呼び出し側はこれを
+      `error="send_failed"`として返し、`receive_stripe_webhook()`側で5xxを返すことで
+      Stripe側の自動リトライに再送信を委ねる(`handle_invoice_payment_succeeded()`と
+      同じ設計方針、フェーズ276参照)。
+    """
+    if email_client is None:
+        return True
+    to_email = store.get_email(internal_id)
+    if not to_email:
+        return True
+    try:
+        email_client.send_email(
+            to_email,
+            PAYMENT_FAILURE_DETECTED_EMAIL_SUBJECT,
+            PAYMENT_FAILURE_DETECTED_EMAIL_NOTICE,
+        )
+    except EmailDeliveryError:
+        return False
+    return True
+
+
 # design 4節「制限モード移行時」。生成リクエストへの応答として返す文言。
 PAYMENT_SUSPENDED_NOTICE = (
     "お支払い手続きが確認できないため、点検記録簿の整形・期限リマインドの生成を"

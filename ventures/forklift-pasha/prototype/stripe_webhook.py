@@ -49,6 +49,7 @@ from payment_failure import (
     clear_payment_failure_on_success,
     classify_payment_recovery,
     mark_payment_failure_detected,
+    send_payment_failure_detected_notice,
     send_payment_recovery_notice,
 )
 from trial_end_email_scheduler import EmailSenderClient, InMemoryEmailSenderClient
@@ -576,11 +577,24 @@ def handle_invoice_payment_failed(
     *,
     now: Optional[datetime] = None,
     event_time: Optional[datetime] = None,
+    email_client: Optional[EmailSenderClient] = None,
 ) -> InvoicePaymentFailedResult:
     """`invoice.payment_failed`イベントから`payment_failure_detected_at`を記録する
     (payment-failure-dunning-design.md 5節)。`customer`から`internal_id`を逆引きする
     (既存3ハンドラと同じパターン)。逆引きできない場合は`error="unknown_customer"`として
-    記録を行わない。実メール送信配線は本フェーズの対象外(design 6節「残課題」)。
+    記録を行わない。
+
+    状態記録後、`send_payment_failure_detected_notice()`(payment_failure.py、フェーズ277で
+    新設)で検知通知メールを送信する(design 6節「残課題」対応)。`clear_payment_failure_
+    on_success()`のような取り消し可能な状態変更が無いため、`handle_invoice_payment_succeeded()`
+    と異なり状態記録自体は送信結果に関わらず先に確定させる。送信に失敗した場合
+    (`EmailDeliveryError`)のみ`error="send_failed"`を返す(`detected=True`のまま)。
+    呼び出し側の`receive_stripe_webhook()`は本`error`を見て500を返し、Stripe側の
+    自動リトライを促す(フェーズ276で`invoice.payment_succeeded`側に配線した設計と同じ)。
+
+    `email_client`省略時(`None`)は`send_payment_failure_detected_notice()`が送信自体を
+    スキップし常にTrueを返すため、既存呼び出し元(フェーズ276までの挙動)は変わらない
+    (実メール送信手段の確定〈オーナー承認待ち〉前の既定動作)。
 
     `event_time`(payment-failure-event-order-guard-design.md、フェーズ216で追加)は、
     決済成功後に遅延配信された古い`invoice.payment_failed`が、既に解決済みのdunning状態を
@@ -608,6 +622,11 @@ def handle_invoice_payment_failed(
     resolved_now = now if now is not None else datetime.now(timezone.utc)
     mark_payment_failure_detected(store, internal_id, resolved_now)
     _record_payment_failure_event_time(store, internal_id, event_time)
+
+    if not send_payment_failure_detected_notice(internal_id, store, email_client):
+        return InvoicePaymentFailedResult(
+            detected=True, internal_id=internal_id, error="send_failed"
+        )
 
     return InvoicePaymentFailedResult(detected=True, internal_id=internal_id)
 
@@ -818,8 +837,22 @@ def receive_stripe_webhook(
 
     if event_type == "invoice.payment_failed":
         invoice_payment_failed_result = handle_invoice_payment_failed(
-            parsed, store, now=resolved_now, event_time=_event_time_from_created(parsed)
+            parsed,
+            store,
+            now=resolved_now,
+            event_time=_event_time_from_created(parsed),
+            email_client=email_client,
         )
+        # フェーズ277: 検知通知メール送信に失敗した場合(error="send_failed")は、
+        # invoice.payment_succeeded側(フェーズ276)と同じ理由でevent_id_storeに
+        # mark_processedせず500を返し、Stripe側の自動リトライで再送信を促す。
+        # 状態(payment_failure_detected_at)自体は既に記録済みのため、再試行は
+        # 通知メールの再送のみを意味する(上書きで安全、design 6節参照)。
+        if invoice_payment_failed_result.error == "send_failed":
+            return StripeWebhookReceiverResult(
+                status_code=500,
+                invoice_payment_failed_result=invoice_payment_failed_result,
+            )
         if check_idempotency:
             event_id_store.mark_processed(event_id)
         return StripeWebhookReceiverResult(

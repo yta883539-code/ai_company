@@ -6394,7 +6394,41 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   バックエンド未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-
   readiness-checklist.md参照)。(4)他ファイルの「残課題」「今後の課題」節の陳腐化棚卸しを
   継続(未確認多数)。(5)承認待ち事項がオーナーから承認された場合はその着手を最優先。
-- 最終更新: 2026-11-29 11:00 UTC(フェーズ276: 詳細は上記。`receive_stripe_webhook()`の
-  `invoice.payment_succeeded`分岐で送信失敗時に500を返すよう配線し、mark_processed()を
-  スキップするようにした。新規テスト4件追加、既存テスト121件・run_all_tests27ファイル・
-  schema検証11件いずれもパス、回帰なし)
+- フェーズ277(2026-11-29 18:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ276・2026-11-29 11:00 UTC、約7時間)を選定し、フェーズ276次回候補
+  (1)「`handle_invoice_payment_failed()`(決済失敗検知時〈段階1〉)の実メール送信配線」に
+  対応して実コード化した。`prototype/payment_failure.py`に`send_payment_failure_detected_
+  notice()`を新設し(`send_payment_recovery_notice()`と同じ後方互換方針:
+  `email_client`未指定・email未設定時はTrueを返して送信スキップ、送信失敗
+  〈`EmailDeliveryError`〉時のみFalse)、`PAYMENT_FAILURE_DETECTED_EMAIL_NOTICE`を実送信
+  する。`handle_invoice_payment_failed()`(stripe_webhook.py)から`mark_payment_failure_
+  detected()`で状態を記録した"後"にこの関数を呼ぶよう配線した(`handle_invoice_payment_
+  succeeded()`と異なり、ここには取り消す対象の状態変更が無いため、状態記録自体は送信
+  結果に関わらず先に確定させる設計とした)。送信失敗時は`error="send_failed"`を返し、
+  `receive_stripe_webhook()`の`invoice.payment_failed`分岐で200ではなく500を返し、
+  `event_id_store.mark_processed()`もスキップするよう配線した(フェーズ276で
+  `invoice.payment_succeeded`側に配線した設計と同一)。`email_client`は
+  `receive_stripe_webhook()`まで配線済み(`get_stripe_runtime_dependencies()`の既定値
+  `InMemoryEmailSenderClient()`を再利用、実メール送信手段の確定は引き続きオーナー承認待ち)。
+  payment-failure-dunning-design.md6節「残課題」を更新。新規テストを`test_payment_
+  failure.py`に4件(送信成功・email未設定時スキップ・email_client未指定時スキップ・送信
+  失敗時False)、`test_stripe_webhook.py`に4件(送信失敗時500・errorが引き継がれる・
+  状態は記録済みのまま残る・mark_processedされないため再送でduplicateにならず再度
+  ハンドラが呼ばれ再送時は200を返す)追加。既存テスト(`python3 -I -m unittest discover
+  -s prototype -p "test_*.py"`)121件変更なし・`python3 -I prototype/run_all_tests.py`
+  27ファイル・schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス
+  (回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない(`InMemoryEmailSenderClient`によるテスト用の記録のみ)。承認が必要な
+  新規アクションは今回発生していない(運営方針確認は前回直接通知2026-11-28 18:00 UTCから
+  約24時間経過かつ状況不変のため、本時刻は直接通知〈プッシュ通知〉を再送した。詳細は
+  pending-approval.md参照)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)他ファイルの「残課題」「今後の課題」節の陳腐化棚卸しを継続
+  (未確認多数)。(4)承認待ち事項がオーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-11-29 18:00 UTC(フェーズ277: 詳細は上記。`invoice.payment_failed`
+  受信時の決済失敗検知通知メールの実送信配線を完成させ、送信失敗時は
+  `receive_stripe_webhook()`が500を返しmark_processed()をスキップするよう配線した。
+  新規テスト8件追加、既存テスト121件・run_all_tests27ファイル・schema検証11件いずれも
+  パス、回帰なし)
