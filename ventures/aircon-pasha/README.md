@@ -8711,8 +8711,47 @@
   (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
   ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
   その着手を最優先、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-11-29 09:00 UTC(フェーズ426: 詳細は上記。daily-checks-and-deletion-
-  candidate-final-confirmation-dependency-failure-response-design.md等7ファイルの
-  「今後の課題」「残課題」節を読み直し、陳腐化なしを確認(是正不要)。ideas.mdに新規
-  アイデア1件追加〈Polylang投稿者権限機微情報露出CVE-2026-65458対応〉。既存テスト844件・
-  schema検証25件いずれもパス、回帰なし。運営方針確認は24時間未満のため再通知見送り)
+- フェーズ427(2026-11-29 16:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ426・2026-11-29 09:00 UTC、約7時間)を選定した。フェーズ426次回
+  候補(1)に沿い、resolved-mark有無によらない「今後の課題」「残課題」節の個別読み直しを
+  継続し、未確認ファイルのうち本README.md内での言及回数が少ない(=見直し頻度が低いと
+  推定される)7件(restricted-mode-cancellation-message-copy-review.md・
+  checkout-session-completed-event-order-guard-design.md・portal-session-provider-
+  design.md・step3-trial-generation-mock-script.md・checkout-intent-6b-iii-chitchat-
+  status-mapping-review.md・step1-application-form-mock-script.md・stripe-cancellation-
+  deletion-candidate-trigger-design.md)を読み直した。いずれも記録と実態の不整合
+  (陳腐化)は見つからなかった(portal-session-provider-design.mdが前提とする
+  `prototype/portal_session.py`・`user_id_linking.get_stripe_customer_id()`、
+  checkout-session-completed-event-order-guard-design.mdが前提とする`stripe_webhook.py`の
+  `_is_stale_checkout_session_completed_event()`等、stripe-cancellation-deletion-
+  candidate-trigger-design.mdが前提とする`prototype/deletion_candidate.py`の存在を
+  それぞれ実コードで確認し、記載通りであることを検証した。今回は是正不要)。あわせて
+  ideas.mdに新規アイデア2件を追加した(WordPressフォーム連携プラグイン「Database for
+  Contact Form 7, WPforms, Elementor forms」の未認証SQLインジェクション脆弱性
+  〈CVE-2026-14872、1.5.4以前が対象、修正版1.5.5〉対応「コンタクトフォームエントリーズ
+  のぞかれパシャっと」、セキュリティソフト「ESET」法人向け製品の代理店(キヤノン
+  マーケティングジャパン)経由価格改定〈2026年12月1日適用、2026年11月30日までの受注分
+  のみ現行価格適用という期限付き〉対応「イーセットねあがりパシャっと」、いずれも
+  小規模・自動起業可能。本件はWebSearchでWordfence・WPScan・NVD・INCIBE-CERT(前者)、
+  canon.jp公式製品ページ(後者)の複数情報源を確認した上でideas.md内を「14872」「ESET」
+  等で検索し0件・初出確認済み)。投資版presentations追記は見送り(単一チャット/フォームと
+  LLM APIで完結する一次診断規模のため、既出の個別脆弱性・価格改定対応venture群と同型)。
+  既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)844件・
+  schema検証(`python3 -I schema/validate_test_cases.py`)25件いずれも変更なしでパス
+  (回帰なし)を確認した。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼なし。2026-11-08 08:00 UTC記載の運営方針確認は
+  前回直接通知2026-11-28 18:00 UTCから約22時間・24時間未満のため、本時刻はオーナーへの
+  再通知(push notification)を見送り、pending-approval.mdには状況記録のみ追記する。
+  次回候補: (1)resolved-mark有無によらない「今後の課題」「残課題」節の個別読み直しを
+  他のファイルにも継続する(今回7ファイル確認、残り約16ファイルが未確認)、
+  (2)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureはまだLINE Webhookの
+  `webhookEventId`べき等性対策が未対応のため、それぞれが選ばれた回での横展開、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-11-29 16:00 UTC(フェーズ427: 詳細は上記。restricted-mode-cancellation-
+  message-copy-review.md等7ファイルの「今後の課題」「残課題」節を読み直し、陳腐化なしを
+  確認(是正不要)。ideas.mdに新規アイデア2件追加〈Database for Contact Form 7等CVE-2026-
+  14872対応/ESET法人向け価格改定対応〉。既存テスト844件・schema検証25件いずれもパス、
+  回帰なし。運営方針確認は24時間未満のため再通知見送り)
