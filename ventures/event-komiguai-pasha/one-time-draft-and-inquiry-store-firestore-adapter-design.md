@@ -262,19 +262,42 @@ kura-pasha 23.3節の`get_contractor_user_id`・`get_plan_id`が「安全側の�
 
 ## 6. 残課題・次回候補(5節分)
 
-1. `OneTimeDraftStoreProtocol`の一時的な接続エラー時の安全側フォールバック方針は本節で
+1. ~~`OneTimeDraftStoreProtocol`の一時的な接続エラー時の安全側フォールバック方針は本節で
    確定した。次回は、承認後の結合実装フェーズに備え、本書の設計を
    runtime-dependency-switching-design.md 4節が前提としていた`_firestore_enabled()`・
    各`get_.*_runtime_dependencies()`の実コード化に反映する(同design 4節記載の「承認後の
-   結合実装フェーズに持ち越す」方針どおり、実コード化自体はオーナー承認後)。
-2. 実`google-cloud-firestore`導入・結合実装自体は実GCPプロジェクト作成(オーナー承認待ち、
-   pending-approval.md参照)後の課題として残る(本書は机上設計のみ)。
+   結合実装フェーズに持ち越す」方針どおり、実コード化自体はオーナー承認後)。~~
+   2026-11-30 19:00 UTCフェーズで対応: forklift-pasha
+   (firestore_fleet_operator_adapter.py)と同じ判断により、本書2節・3節のコード例自体は
+   `firestore_client`に対するダックタイピング設計(実`google-cloud-firestore`を直接
+   importしない)のため、実GCPプロジェクト・実Firestore接続のオーナー承認を待たずに
+   実装・テスト可能と判断し、`prototype/firestore_one_time_draft_adapter.py`
+   (`FirestoreOneTimeDraftStore`、5メソッド、5節のfail-open/fail-closed方針を反映)・
+   `prototype/firestore_inquiry_adapter.py`(`FirestoreInquiryCollection`、1メソッド)として
+   先行実装し、軽量フェイク(test_firestore_idempotency_key_index_adapter.pyと同型)による
+   テスト12件を追加した(接続エラー時のfail-open/fail-closedの振る舞いを含む)。
+   `_firestore_enabled()`自体の実装・`get_.*_runtime_dependencies()`への本アダプタの配線
+   (実行時切り替え)は、実`google-cloud-firestore`ライブラリの導入とセットで行うのが安全
+   なため、引き続き承認後の結合実装フェーズに持ち越す(本フェーズはアダプタ単体の実装・
+   テストのみ、実Firestore接続・配線は行っていない)。
+2. 実`google-cloud-firestore`導入・結合実装(`_firestore_enabled()`・
+   `get_.*_runtime_dependencies()`への配線)自体は実GCPプロジェクト作成(オーナー承認待ち、
+   pending-approval.md参照)後の課題として残る。
 3. 承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認された場合は
    その着手を最優先。
 4. 他の設計ドキュメントの「今後の課題」節の陳腐化点検を次回以降も継続する。
 5. 他venture・アイデア領域の前進。
 
-最終更新: 2026-11-28 23:00 UTC(新規作成。OneTimeDraftStoreProtocol〈5メソッド〉・
+最終更新: 2026-11-30 19:00 UTC(6節1番目の残課題に対応し、
+`FirestoreOneTimeDraftStore`・`FirestoreInquiryCollection`を実コード化〈実SDK非依存の
+ダックタイピング設計のため承認不要と判断〉。テスト12件追加、既存テスト184件・schema検証
+22件と合わせて計196件・22件いずれもパス〈回帰なし〉。`_firestore_enabled()`自体の実装・
+実Firestore接続・配線は引き続きオーナー承認待ちで次回以降。実LLM/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない)
+
+---
+
+旧最終更新: 2026-11-28 23:00 UTC(新規作成。OneTimeDraftStoreProtocol〈5メソッド〉・
 InquiryCollectionProtocol〈1メソッド〉の実Firestore接続アダプタを一括設計し、本venture初の
 Firestoreアダプタ設計文書とした。机上設計のみ、実コード化・実GCPプロジェクト接続は
 オーナー承認待ちのため次回以降。既存テスト184件・schema検証22件に変更なし〈回帰なし、

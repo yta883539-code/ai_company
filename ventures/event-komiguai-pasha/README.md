@@ -3773,3 +3773,49 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   〈runtime-dependency-switching-design.md・pricing-plan.md〉。ideas.mdに新規アイデア1件
   追加〈Francfrancのぞかれパシャっと〉。既存テスト184件・schema検証22件いずれもパス、
   回帰なし)
+- フェーズ159(2026-11-30 19:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ158・2026-11-30 12:00 UTC、約7時間)を選定。one-time-draft-and-
+  inquiry-store-firestore-adapter-design.md(フェーズ153)6節の残課題1番目「
+  `_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化は承認後の結合
+  実装フェーズに持ち越す」について、forklift-pashaフェーズ280
+  (firestore_fleet_operator_adapter.py)と同じ判断基準(アダプタのコード例自体が実
+  `google-cloud-firestore`を直接importしないダックタイピング設計であり、実GCPプロジェクト・
+  実Firestore接続のオーナー承認を待たずに単体実装・テスト可能)を適用し、design.md 2節・
+  3節の設計をそのまま`prototype/firestore_one_time_draft_adapter.py`
+  (`FirestoreOneTimeDraftStore`、5メソッド、design.md 5節のfail-open〈`get`〉・
+  fail-closed〈`mark_payment_confirmed`・`mark_expired_after_payment`・
+  `mark_generation_result`〉方針を反映)・`prototype/firestore_inquiry_adapter.py`
+  (`FirestoreInquiryCollection`、1メソッド)として実装し、test_firestore_idempotency_key_
+  index_adapter.pyと同型の軽量フェイクFirestoreクライアントによるテストを12件
+  (前者9件・後者3件)追加した。`_firestore_enabled()`自体の実装・実行時切り替えへの配線・
+  実Firestore接続は、実`google-cloud-firestore`ライブラリ導入とセットで行うのが安全なため
+  引き続き承認後の結合実装フェーズに持ち越す(本フェーズはアダプタ単体の実装・テストのみ、
+  実Firestore接続・配線は行っていない)。design.md 6節を是正(取消線化+対応内容を追記)。
+  ideas.mdに新規アイデア1件を追加した(京王電鉄グループ〈京王百貨店・京王プラザホテル等
+  48社〉が2026年11月24日に公表した、2026年9月26日検知のランサムウェア攻撃調査結果に基づく
+  最大約1,063万人分の個人情報漏えい〈パスポートの写し約160万件・京王クレジットカード番号
+  約2万件・不動産本人確認書類約4.6万件等、漏えいカテゴリが複数にまたがる点が既出の
+  「のぞかれパシャっと」群と異なる〉対応「けいおうのぞかれパシャっと」、小規模・自動起業
+  可能。WebSearchで@IT・ITmedia NEWS・Impress Watch等複数の情報源により実在確認、ideas.md
+  内を「京王」で検索した結果0件で初出を確認した)。同事案を発展させた投資版構想
+  「グループろうえいダッシュボード」(グループ会社・事業セグメント横断の大規模漏えい対応
+  統合ダッシュボードSaaS)をpresentations.mdに追記した。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)184件+新規12件=196件・
+  schema検証(`python3 -I schema/validate_test_cases.py`)22件いずれもパス(回帰なし)。
+  実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼
+  はなし(2026-11-08 08:00 UTC記載の運営方針確認は、直近のオーナーへの直接プッシュ通知
+  〈2026-11-30 18:00 UTC、kura-pashaフェーズで24時間周期の定期リマインドとして実施済み〉
+  から約1時間・24時間未満のため、本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・本フェーズで追加した2アダプタの`get_.*_runtime_dependencies()`への配線は、承認後の
+  結合実装フェーズに持ち越す、(3)候補5・JANUS系3店舗の層3候補開拓はWebSearchのスニペット
+  範囲では行き詰まっており、再着手は公式サイトへの直接アクセス手段が得られてからとする、
+  (4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)他の設計
+  ドキュメントの「今後の課題」節の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-11-30 19:00 UTC(フェーズ159: 詳細は上記。one-time-draft-and-inquiry-
+  store-firestore-adapter-design.mdの設計をFirestoreOneTimeDraftStore・
+  FirestoreInquiryCollectionとして実装、テスト12件追加。ideas.mdに新規アイデア1件追加
+  〈けいおうのぞかれパシャっと〉、presentations.mdに投資版1件追加〈グループろうえい
+  ダッシュボード〉。既存テスト196件・schema検証22件いずれもパス、回帰なし)
