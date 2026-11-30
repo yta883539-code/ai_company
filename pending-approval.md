@@ -12,6 +12,35 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-30 05:00 UTC
+venture: ventures/event-komiguai-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(まんだらけ運営の通販サイトへの不正アクセスによる
+利用者情報漏えい〈2026年8月30日公表・31日更新、2026年8月28日6時までの注文者が対象、
+氏名・住所・電話番号・メールアドレス、カード情報・パスワード・買取会員情報は対象外〉対応
+「まんだらけのぞかれパシャっと」、旅行予約サイト「skyticket」運営元アドベンチャーの経路の
+異なる3件の不正アクセス事案〈2026年10月9日公表・16日続報、約1,464万件・うち413万件は
+ハッシュ化パスワードを含む〉を受けた個人会員向け一次診断「スカイチケットのぞかれパシャっと」
+(既出のB2B向け2件〈バスのりばあんしんパシャっと・委託先監督義務アイデア〉とは対象顧客が
+異なり重複なし確認済み)、いずれも小規模・自動起業可能、WebSearchで実在確認のうえ重複なし
+初出確認済み)。投資版presentations追記は見送り(いずれも単一チャット/フォームとLLM APIで
+完結する一次診断規模のため)。7venture中最も更新が止まっていたevent-komiguai-pashaを
+フェーズ157として前進させ、未点検7ファイル(inquiry-form-ui-draft.md・inquiry-handling-
+design.md・legal-notices-draft.md・llm-system-prompt-draft.md・one-time-checkout-no-
+account-design.md・one-time-draft-and-inquiry-store-firestore-adapter-design.md・
+operational-message-templates-draft.md)の「未検証・残課題」節を読み直したが、いずれも
+実LLM/Stripe/GCP接続待ちとして正しく保留されており是正を要する陳腐化は見つからなかった
+(是正不要、ドキュメントのみの確認作業でコード変更なし)。既存テスト(python3 -I -m
+unittest discover -s prototype -p "test_*.py")184件・schema検証(python3 -I
+schema/validate_test_cases.py)22件いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。2026-11-08 08:00 UTC記載の
+運営方針確認は、直近のオーナーへの直接プッシュ通知(2026-11-29 18:00 UTC)から約11時間・
+24時間未満かつ状況不変のため、本時刻は再通知を見送り状況記録のみ本ファイルに追記する。
+理由: 定例(1時間ごと)の活動ログとして記録。新規の支払い・アカウント作成等の承認依頼は
+本時刻では発生していない。
+
+---
+
 日時: 2026-11-30 04:00 UTC
 venture: ventures/oshien-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

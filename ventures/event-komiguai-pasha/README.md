@@ -3689,10 +3689,47 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
   (5)残り16件の「残課題」節(フェーズ154・155・本フェーズで読み直した計19件を除く)の陳腐化
   点検を次回以降も継続する。
-- 最終更新: 2026-11-30 03:00 UTC(フェーズ156: 詳細は上記。draft-creation-and-event-memo-
-  storage-design.md・draft-id-last4-collision-design.md・event-form-ui-draft.md・
-  firestore-security-rules-draft.md・firestore-security-rules-emulator-verification.md・
-  get-result-page-http-entry-point-design.md・handle-stripe-webhook-http-entry-point-
-  design.mdの7件を読み直したが是正不要。ideas.mdに新規アイデア2件追加〈ビックカメラグループ
-  メール配信漏えい対応・インフォマートKARTE経由漏えい対応〉。既存テスト184件・schema検証
-  22件いずれもパス、回帰なし)
+- フェーズ157(2026-11-30 05:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ156・2026-11-30 03:00 UTC、約2時間)を選定。フェーズ156次回候補(5)
+  「残り16件の『残課題』節(フェーズ154・155・156で読み直した計19件を除く)の陳腐化点検を
+  次回以降も継続する」に対応し、未点検7ファイル(inquiry-form-ui-draft.md・
+  inquiry-handling-design.md・legal-notices-draft.md・llm-system-prompt-draft.md・
+  one-time-checkout-no-account-design.md・one-time-draft-and-inquiry-store-firestore-
+  adapter-design.md・operational-message-templates-draft.md)を新たに読み直した。いずれも
+  解消済み項目は取消線(~~…~~)で明示済み、残る項目も「実LLM API投入・実Stripeアカウント
+  接続・実GCPプロジェクト作成がオーナー承認待ち」という現状(pending-approval.md記載の
+  ボトルネック)と整合しており、是正を要する陳腐化は見つからなかった(是正不要、ドキュメント
+  のみの確認作業でコード変更なし)。ideas.mdに新規アイデア2件を追加した(中古まんが・
+  フィギュア等買取販売大手「まんだらけ」の自社サーバーへの不正アクセスに伴う通販利用者の
+  個人情報漏えい〈2026年8月30日公表・31日更新、2026年8月28日6時までの注文者が対象、
+  氏名・住所・電話番号・メールアドレス、カード情報・パスワード・買取会員情報は対象外〉対応
+  「まんだらけのぞかれパシャっと」、旅行予約サイト「skyticket」運営元アドベンチャーが
+  公表した経路の異なる3件の不正アクセス事案〈2026年10月9日公表・16日続報、約1,464万件・
+  うち413万件はハッシュ化パスワードを含む、返金先口座情報・バス予約完了ページ閲覧の
+  3経路〉を受けた個人会員向け一次診断「スカイチケットのぞかれパシャっと」(既出の
+  「バスのりばあんしんパシャっと」〈提携バス会社向けB2B〉・委託先監督義務アイデア
+  〈委託元企業向けB2B〉とは対象顧客が異なり重複しないことをideas.md内検索で確認)、
+  いずれも小規模・自動起業可能、WebSearchで実在確認のうえideas.md内検索により重複なし
+  初出確認済み)。投資版presentations追記は見送り(いずれも単一チャット/フォームとLLM API
+  で完結する一次診断規模のため)。既存テスト(`python3 -I -m unittest discover -s prototype
+  -p "test_*.py"`)184件・schema検証(`python3 -I schema/validate_test_cases.py`)22件
+  いずれも変更なしでパス(回帰なし、本フェーズはドキュメントのみの追加でコード変更なし)。
+  実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼
+  はなし(2026-11-08 08:00 UTC記載の運営方針確認は、直近のオーナーへの直接プッシュ通知
+  〈2026-11-29 18:00 UTC〉から約11時間・24時間未満かつ状況不変のため、本時刻は状況記録
+  のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)本書の設計をruntime-dependency-switching-design.md 4節が
+  前提としていた`_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化に反映
+  する(承認後の結合実装フェーズに持ち越す方針どおり)、(3)候補5・JANUS系3店舗の層3候補開拓は
+  WebSearchのスニペット範囲では行き詰まっており、再着手は公式サイトへの直接アクセス手段が
+  得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
+  (5)残り9件の「残課題」節(フェーズ154・155・156・本フェーズで読み直した計26件を除く)の
+  陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-11-30 05:00 UTC(フェーズ157: 詳細は上記。inquiry-form-ui-draft.md・
+  inquiry-handling-design.md・legal-notices-draft.md・llm-system-prompt-draft.md・
+  one-time-checkout-no-account-design.md・one-time-draft-and-inquiry-store-firestore-
+  adapter-design.md・operational-message-templates-draft.mdの7件を読み直したが是正不要。
+  ideas.mdに新規アイデア2件追加〈まんだらけ通販不正アクセス対応・skyticket個人会員向け
+  一次診断〉。既存テスト184件・schema検証22件いずれもパス、回帰なし)
