@@ -111,11 +111,19 @@ course-set-pashaは契約単位が`user_id`(1人=1契約)であるため、「�
   (onboarding-guide.md「未検証の仮説」2点目〈代表者以外の職人が実際にどの程度自分で
   送信するか〉と関連する論点であり、customer-interview-design.mdのヒアリングで
   実運用の傾向を確認してから、追加職人向けの簡易案内の要否を再検討する)。
-- 実装自体(`WorkshopStoreProtocol`への2メソッド追加、`process_memo_event()`側の配線、
+- ~~実装自体(`WorkshopStoreProtocol`への2メソッド追加、`process_memo_event()`側の配線、
   統合テスト追加)は本フェーズでは行わず、次フェーズ以降の課題とする
   (course-set-pashaもonboarding-settings-and-self-check-design.md作成〈2026-08-16〉から
-  実装〈フェーズ73〜75〉まで複数フェーズを要した)。
+  実装〈フェーズ73〜75〉まで複数フェーズを要した)。~~ → フェーズ179で実装済み
+  (`WorkshopStoreProtocol`への`get_first_generation_notice_sent`/
+  `set_first_generation_notice_sent`追加、`prototype/firestore_workshop_adapter.py`への
+  反映、`process_memo_event()`への`FIRST_GENERATION_NOTICE_MESSAGE`便乗配線、
+  `test_cloud_function_webhook.py`への統合テスト追加まで完了している。本節のみ
+  「次フェーズ以降の課題」のまま記載が取り残されていたため、本フェーズ(続き346)で発見・訂正した)。
 
+最終更新: 2026-11-30 02:00 UTC(フェーズ続き346: 5節の実装状況に関する記載が、実際には
+フェーズ179で実装完了済みであるにもかかわらず「次フェーズ以降の課題」のまま取り残されて
+いた陳腐化を発見・訂正した。コード変更は無くドキュメント訂正のみ)
 最終更新: 2026-09-25 15:00 UTC(フェーズ178: 新規作成。onboarding-guide.mdが次のステップ
 候補としていたcourse-set-pasha相当のセルフチェック案内フォールバック設計を本venture向けに
 検討。workshop単位契約の構造上、判定基準を「ユーザー単位」ではなく「workshop単位」の
