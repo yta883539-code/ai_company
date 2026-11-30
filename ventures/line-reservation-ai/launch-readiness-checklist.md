@@ -17,10 +17,11 @@
   入れ替わりガード(subscription側・dunning側・checkout.session.completed側すべて):
   フェーズ続き282〜285で対応完了。他venture(aircon-pasha・course-set-pasha・kura-pasha)
   との横断確認も済み。
-- venture全体`python3 -m unittest discover -s prototype -p "test_*.py"`900件・
-  schema検証28件(`python3 schema/validate_test_cases.py`)いずれもパス(2026-10-02 10:00 UTC
-  再確認時点。フェーズ続き286時点では891件だったが、その後の横展開・ガード追加分も反映され
-  9件増加している)。
+- venture全体`python3 -I -m unittest discover -s prototype -p "test_*.py"`1077件・
+  schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれもパス(2026-11-30 20:00 UTC
+  フェーズ続き427再確認時点。2026-10-02 10:00 UTC時点では900件だったが、その後の機能追加・
+  横展開分も反映され177件増加している。この間のテスト件数の推移はREADME.mdの各フェーズログを
+  参照)。
 - 想定顧客ヒアリング候補選定(美容室・整体院・パーソナルジム・学習塾、候補ロングリスト
   第一弾〜第二十一弾)・連絡文面ドラフト(初回コンタクト依頼文面草案)・LP文言草案
   (landing-page-copy-draft.md)・特定商取引法表記/プライバシーポリシー草案
