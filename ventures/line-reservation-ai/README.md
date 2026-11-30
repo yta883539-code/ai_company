@@ -8605,7 +8605,58 @@ design.mdファイル(本フェーズで7件を追加点検、残り約83ファ�
 場合はその着手を最優先、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
 7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナー
 から得られた場合はその着手を最優先。
-- 最終更新: 2026-11-29 22:00 UTC(フェーズ続き424: 詳細は上記。「残課題」等の一般的な表現の
+- 最終更新(旧): 2026-11-29 22:00 UTC(フェーズ続き424: 詳細は上記。「残課題」等の一般的な表現の
   棚卸しを7ファイル追加で実施し、いずれも是正不要を確認。customer-interview-design.mdの
   設問数表記(21問)の照合も実施し陳腐化なしを確認。ドキュメントのみの確認作業でコード
   変更なし、既存テスト1077件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き425(2026-11-30 06:00 UTC)
+
+7venture中最も更新が止まっていた(前回フェーズ424が2026-11-29 22:00 UTC、約8時間)本ventureを
+選定した。フェーズ424次回候補(1)「『未解決』『今後の課題』『残課題』等の一般的な表現について
+まだ未点検のdesign.mdファイル(残り約83ファイルと推定)の棚卸しを継続」に対応し、
+`grep -rl "残課題\|今後の課題\|未検討事項\|未解決" --include="*.md" .`で該当124ファイルを抽出、
+フェーズ420〜424で既に点検済みのファイルを除外した上で、アルファベット順で次の7ファイル
+(archive-trigger-unification-design.md・candidate-label-weekday-fix.md・
+character-limit-fallback-design.md・checkout-initiation-flow-design.md・
+checkout-session-plan-selection-design.md・cloud-monitoring-alert-policy-design.md・
+cloud-scheduler-invocation-cost-estimate.md)を読み直した。
+
+このうち6ファイルは是正不要だった: (a)残課題が実Firestore/実GCP/実Stripe接続(オーナー承認待ち、
+pending-approval.md参照)後の課題として明記済み(archive-trigger-unification-design.md・
+checkout-session-plan-selection-design.md・cloud-monitoring-alert-policy-design.md)、
+(b)既に「(解消済み YYYY-MM-DD...)」形式で結論・相互参照が明記済み(candidate-label-
+weekday-fix.md)、(c)実LINE Messaging API・実LIFF登録後でなければ最終確定できない設計判断と
+して明記済み(checkout-initiation-flow-design.md)、(d)実LLM運用データが得られるまでの暫定
+しきい値である旨が明記済み(cloud-scheduler-invocation-cost-estimate.mdが参照する
+reminder-scheduler-design.md側の記載)。
+
+残る1ファイル(character-limit-fallback-design.md)の確認中、同ファイルが参照している
+store-settings-save-flow-design.md 8.3節および「残課題」節の記載
+「raw値から`AvailabilitySearcher`向けの構造化済み値への変換自体は引き続き未着手
+(ConversationEventProcessor組み立てファクトリ関数側の課題として残す)」が陳腐化していることを
+発見した。実際にはこの変換処理はフェーズ続き194(2026-09-04)で`prototype/business_hours_assembly.py`
+〈business-hours-raw-to-searcher-assembly-design.md〉として実装済みであり、約3ヶ月前から
+解消済みの課題が「未着手」のまま残っていた。store-settings-save-flow-design.mdの8.3節・
+「残課題」節の両方に「(解消済み 2026-09-04・フェーズ続き194: ...)」の相互参照を追記して是正した
+(ドキュメントのみ、コード変更なし)。
+
+既存テスト`python3 -I -m unittest discover -s prototype -p "test_*.py"`1077件・
+`python3 -I schema/validate_test_cases.py`28件を再実行し、いずれも変更なしでパス(回帰なし)。
+実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし
+(2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知〈2026-11-29
+18:00 UTC〉から約12時間・24時間未満のため、本時刻は再通知を見送り状況記録のみ
+pending-approval.mdに追記する)。
+
+次回候補: (1)「未解決」「今後の課題」「残課題」等の一般的な表現についてまだ未点検の
+design.mdファイル(本フェーズで7件を追加点検、残り約76ファイルと推定)の棚卸しを継続、
+(2)承認待ち事項(launch-readiness-checklist.md記載の1〜4)がオーナーから承認・回答された
+場合はその着手を最優先、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
+7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナー
+から得られた場合はその着手を最優先。
+- 最終更新: 2026-11-30 06:00 UTC(フェーズ続き425: 詳細は上記。「残課題」等の一般的な表現の
+  棚卸しを7ファイル追加で実施。store-settings-save-flow-design.mdの8.3節・「残課題」節に
+  約3ヶ月前から陳腐化していた記載(raw→構造化変換が「未着手」のままだったが実際は
+  フェーズ続き194で実装済み)を発見・是正。ドキュメントのみの変更、既存テスト1077件・
+  schema検証28件いずれもパス、回帰なし)

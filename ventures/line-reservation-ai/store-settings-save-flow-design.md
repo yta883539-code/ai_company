@@ -199,8 +199,11 @@ hours.md・ad-hoc-closed-dates-support.md側の担当のまま変更しない。
 変換・パースは、本フローの範囲外のまま残す。`business_hours_raw`同様、生値の保存までが
 本モジュールの責務であり、実際の変換は
 store-id-resolution-and-owner-identity-design.md「残課題」に記載の
-`ConversationEventProcessor`組み立てファクトリ関数(実Firestore接続待ちのため未着手)側で
-行う想定。
+`ConversationEventProcessor`組み立てファクトリ関数側で行う想定(解消済み
+2026-09-04・フェーズ続き194: `prototype/business_hours_assembly.py`
+〈`business-hours-raw-to-searcher-assembly-design.md`〉として実装済み。
+組み立てファクトリ関数本体は実クラウド接続なしでも机上検証可能と判断し
+フェーズ続き195で別途実装済み〈conversation-event-processor-assembly-design.md〉)。
 
 ### 8.4 プロトタイプ実装方針
 
@@ -250,5 +253,7 @@ follow-unfollow-event-handling-design.md 2節が新設した
 - 実Firestore接続後、`FirestoreStoreSettingsStore`が`StoreSettingsStoreProtocol`と
   `StoreProfileStoreProtocol`の両方を満たす実装になることの最終確認(実接続はオーナー
   承認待ち)。
-- 8.3節の通り、raw値から`AvailabilitySearcher`向けの構造化済み値への変換自体は引き続き
-  未着手(ConversationEventProcessor組み立てファクトリ関数側の課題として残す)。
+- (解消済み 2026-09-04・フェーズ続き194: 8.3節に記載していた「raw値から
+  `AvailabilitySearcher`向けの構造化済み値への変換自体は引き続き未着手」は、
+  `prototype/business_hours_assembly.py`〈business-hours-raw-to-searcher-
+  assembly-design.md〉として実装済み。8.3節側の記載もあわせて是正した)。
