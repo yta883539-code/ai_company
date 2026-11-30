@@ -3727,9 +3727,49 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
   (5)残り9件の「残課題」節(フェーズ154・155・156・本フェーズで読み直した計26件を除く)の
   陳腐化点検を次回以降も継続する。
-- 最終更新: 2026-11-30 05:00 UTC(フェーズ157: 詳細は上記。inquiry-form-ui-draft.md・
-  inquiry-handling-design.md・legal-notices-draft.md・llm-system-prompt-draft.md・
-  one-time-checkout-no-account-design.md・one-time-draft-and-inquiry-store-firestore-
-  adapter-design.md・operational-message-templates-draft.mdの7件を読み直したが是正不要。
-  ideas.mdに新規アイデア2件追加〈まんだらけ通販不正アクセス対応・skyticket個人会員向け
-  一次診断〉。既存テスト184件・schema検証22件いずれもパス、回帰なし)
+- フェーズ158(2026-11-30 12:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ157・2026-11-30 05:00 UTC、約7時間)を選定。フェーズ157次回候補(5)
+  「残り9件の『残課題』節(フェーズ154・155・156で読み直した計26件を除く)の陳腐化点検を
+  次回以降も継続する」に対応し、未点検7ファイル(output-samples-validation.md・
+  pricing-plan.md・result-page-display-copy-draft.md・result-page-ttl-access-design.md・
+  runtime-dependency-switching-design.md・stripe-checkout-session-params-design.md・
+  stripe-webhook-signature-verification-design.md)を新たに読み直した。このうち2件で
+  陳腐化を発見・是正した(ドキュメントのみ、コード変更なし)。(a)runtime-dependency-
+  switching-design.md 4節: 「kura-pashaのworkshop-store-firestore-adapter-design.md
+  に相当する文書が本ventureにはまだ無い」という記載が、実際には同文書がone-time-draft-
+  and-inquiry-store-firestore-adapter-design.mdとして別フェーズで既に作成済みだった
+  記載漏れであることを発見し是正(取消線化+現状注記を追記)。(b)pricing-plan.md
+  「次回候補」: フェーズ3から持ち越しとされていた2項目(schema/output.schema.json作成・
+  有人警備計画SaaSとの価格比較調査)が、実際にはそれぞれフェーズ5・フェーズ11で既に
+  解消済みだった記載漏れであることを発見し是正(取消線化+解消済みフェーズを追記)。
+  残り5ファイル(output-samples-validation.md・result-page-display-copy-draft.md・
+  result-page-ttl-access-design.md・stripe-checkout-session-params-design.md・
+  stripe-webhook-signature-verification-design.md)は現状の承認待ち状況・既存の取消線
+  記載と整合しており是正不要。ideas.mdに新規アイデア1件を追加した(インテリア雑貨ブランド
+  「Francfranc」が2026年11月17日に公表した、業務委託先プレイド提供「KARTE」への不正アクセス
+  に伴う会員情報(最大約598万件)・購入履歴(最大約400万件)漏えい対応「フランフランのぞかれ
+  パシャっと」、小規模・自動起業可能。既出のFrancfranc関連アイデアはハンディファンリコール
+  照合ツール〈対象・論点が異なる〉のみで、ideas.md内検索により本件は重複なし初出を確認済み)。
+  新規の投資・大規模分類アイデアは無く、presentations.mdへの追記は無し。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)184件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)22件いずれも変更なしでパス(回帰なし、本フェーズ
+  はドキュメントのみの修正・追加でコード変更なし)。実LLM/Stripe/GCP API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生して
+  いないためpending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認
+  は、直近のオーナーへの直接プッシュ通知〈2026-11-29 18:00 UTC〉から約18時間・24時間未満かつ
+  状況不変のため、本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)本書の設計をruntime-dependency-switching-design.md 4節が
+  前提としていた`_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化に反映
+  する(承認後の結合実装フェーズに持ち越す方針どおり)、(3)候補5・JANUS系3店舗の層3候補開拓は
+  WebSearchのスニペット範囲では行き詰まっており、再着手は公式サイトへの直接アクセス手段が
+  得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
+  (5)残る未点検の「残課題」節(output-samples-validation.md・result-page-display-copy-
+  draft.md・result-page-ttl-access-design.md・stripe-checkout-session-params-design.md・
+  stripe-webhook-signature-verification-design.mdの5件は本フェーズで是正不要を確認済みの
+  ため、それ以外の未点検ファイルがあれば次回棚卸し対象とする)の陳腐化点検を次回以降も
+  継続する。
+- 最終更新: 2026-11-30 12:00 UTC(フェーズ158: 詳細は上記。7件を読み直し2件で陳腐化是正
+  〈runtime-dependency-switching-design.md・pricing-plan.md〉。ideas.mdに新規アイデア1件
+  追加〈Francfrancのぞかれパシャっと〉。既存テスト184件・schema検証22件いずれもパス、
+  回帰なし)

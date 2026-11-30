@@ -90,10 +90,14 @@ inquiry-handling-design.mdフェーズ15・1節の類型1〜2で必要)の両方
 
 - `_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化は、実
   `google-cloud-firestore`ライブラリの導入・本venture用Firestoreアダプタ設計
-  (kura-pashaのworkshop-store-firestore-adapter-design.mdに相当する文書が本
-  ventureにはまだ無い、`one_time_draft`・`inquiry`の2コレクション分が必要)と
-  セットで行うのが安全なため、承認後の結合実装フェーズに持ち越す(本フェーズは
-  コード変更を行わない)。
+  (kura-pashaのworkshop-store-firestore-adapter-design.mdに相当する文書、
+  `one_time_draft`・`inquiry`の2コレクション分)とセットで行うのが安全なため、
+  承認後の結合実装フェーズに持ち越す(本フェーズはコード変更を行わない)。
+  ~~なお本節執筆時点では上記アダプタ設計文書が本ventureにまだ無かったが、~~
+  当該文書はone-time-draft-and-inquiry-store-firestore-adapter-design.md
+  として別フェーズで新規作成済み(本節は陳腐化していたため是正、2026-11-30
+  05:00 UTC台フェーズで発見)。実コード化自体は依然、実GCPプロジェクト・実
+  Firestore接続のオーナー承認待ち。
 - cloud-monitoring-alert-policy-design.md(フェーズ62)1節で先取りして定義した
   ログベース指標名(`event_komiguai_pasha_firestore_runtime_dependency_
   construction_failure_count`)・フィルタ条件は、本節で確定した4関数
