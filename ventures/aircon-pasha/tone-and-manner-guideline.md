@@ -141,8 +141,16 @@ user-account-linking-design.md 3節「未検証・残課題」に残っていた
 
 - 上記「未検証の仮説」2点目を、customer-interview-design.mdのヒアリング項目
   (C. 内容・体験の検証、質問8〜10)に追加する形で反映する。
-- `check_message_length_within_line_limit()`のprototype/post_generation_checks.pyへの
+- ~~`check_message_length_within_line_limit()`のprototype/post_generation_checks.pyへの
   実装・配線(character-limit-fallback-design.md「残課題」3点目、実LLM・実LINE API接続
-  待ちのため引き続き未着手)。
+  待ちのため引き続き未着手)。~~ → (陳腐化記載・2026-11-30 21:00 UTC是正、フェーズ431:
+  本項目は本ドキュメント作成〈フェーズ104〉より後のフェーズ105で既に実装・配線済み
+  (character-limit-fallback-design.md「残課題」参照、純粋なテキスト処理・分岐ロジックの
+  ため実LLM・実LINE API接続を待たずに着手できたと判明)であり、さらにフェーズ359・360で
+  対象フィールドを4件追加・呼び出し元ガードも拡張済みだった。実装自体は実API接続を
+  必要としなかったにもかかわらず「実LLM・実LINE API接続待ちのため未着手」という誤った
+  前提のまま本節が長期間更新されずに残っていた、本venture内で繰り返し見つかっている
+  横展開先ファイルの残課題節が追いつかないまま放置される同種のパターン(unfollow-billing-
+  faq.md等と同型)。コード変更なし、ドキュメント整理のみ。
 - 候補12関連(フランチャイズ加盟候補2・13・14の連絡チャネル確認要否整理)、またはオーナーの
   初回コンタクト承認可否を待つ間の他領域の前進。
