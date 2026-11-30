@@ -105,11 +105,15 @@ if intent_classifier is not None:
   `intent_classifier`と`escalation_push_client`は同じタイミング(実LLM接続・実LINE
   Push接続完了時)で揃って渡される想定のため、この分岐が実運用で発生する可能性は
   低い。
-- 意図分類自体の失敗(LLM API呼び出しエラー)時のフォールバックは未設計。
+- ~~意図分類自体の失敗(LLM API呼び出しエラー)時のフォールバックは未設計。
   `classify()`が例外を送出した場合にどう扱うか(post_generation_request扱いに
   倒すか、API_FAILURE_FALLBACK_MESSAGEを返すか)は、実装時に
   `_generate_with_api_retry()`と同様の即時リトライ方針を適用するかどうか含め、
-  次回以降の課題とする。
+  次回以降の課題とする。~~
+  → フェーズ246(下記「8. 意図分類自体の失敗時のフォールバック実装」参照)で解消済み。
+  本節(5節)が更新されずに古い「未設計」表記のまま残っていた記載漏れだった
+  (chatbot-first-response-feasibility.mdフェーズ248と同種のパターン、2026-11-30
+  定例更新〈フェーズ420〉で発見・訂正)。
 - `MemoProcessResult`への`chatbot_intent: Optional[str] = None`フィールド追加、
   および`test_cloud_function_webhook.py`への新規テストクラス(スタブ
   `ChatbotIntentClassifierProtocol`実装+`InMemoryLinePushClient`を用い、

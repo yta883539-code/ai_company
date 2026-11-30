@@ -7891,3 +7891,35 @@
   store-firestore-adapter-design.mdが指摘するFirestoreアダプタ横展開先(aircon-pasha・
   forklift-pasha・event-komiguai-pasha)はいずれも未着手のため、当該3ventureのいずれかが
   次に選ばれた際に対応する。
+- フェーズ420(2026-11-30 15:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ419・2026-11-30 08:00 UTC、約7時間)を選定。フェーズ419次回候補(2)
+  に沿い、INDEX.md「LLM・チャットボット・生成品質」節の8ファイル(mvp-flow-draft.md・
+  llm-system-prompt-draft.md・llm-quality-verification-plan.md・llm-quality-
+  verification-results-template.md・chatbot-first-response-feasibility.md・
+  chatbot-intent-classification-escalation-design.md・chatbot-intent-classification-
+  llm-prompt-draft.md・chatbot-intent-router-webhook-wiring-design.md)の「残課題」
+  「次の課題」等の節を読み直した。このうち2件の陳腐化記載を発見・是正した。
+  (1)llm-quality-verification-plan.mdフェーズ408(2026-11-25)の追記が「CI4〜CI7・CO4〜CO5分の
+  記録表行の追加は次回候補とする」と残していたが、実際には翌フェーズ409(2026-11-26、
+  llm-quality-verification-results-template.md側)で既に追加済みだった。
+  (2)chatbot-intent-router-webhook-wiring-design.md 5節「未解決点」が「意図分類自体の
+  失敗時のフォールバックは未設計、次回以降の課題とする」という2026-09-22フェーズ246より前の
+  記載のまま残っていたが、同ファイル8節(フェーズ246で追記済み)で実装済みだった
+  (chatbot-first-response-feasibility.mdフェーズ248と同種の記録漏れパターン)。
+  残り6ファイルはいずれも記録と実態の不整合は見つからなかった(是正不要)。いずれも
+  ドキュメントのみの是正でコード変更なし。既存テスト(`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`)933件・schema検証(`python3 -I schema/validate_test_cases.py`)
+  22件いずれも変更なしでパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生
+  していないためpending-approval.mdへの新規承認依頼なし。2026-11-08 08:00 UTC記載の
+  運営方針確認は、前回オーナーへの直接プッシュ通知(2026-11-29 18:00 UTC)から24時間未満
+  かつ状況不変のため、本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する。
+  次回候補: (1)運営方針判断が引き続き未回答のため、得られた場合はその着手を最優先、
+  (2)INDEX.md「課金・Stripe・サブスク状態管理」節の同種棚卸しに着手する、(3)他venture・
+  アイデア領域の前進、(4)stripe-event-id-store-firestore-adapter-design.mdが指摘する
+  Firestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)は
+  いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
+- 最終更新: 2026-11-30 15:00 UTC(フェーズ420: 詳細は上記。INDEX.md「LLM・チャットボット・
+  生成品質」節8ファイルを読み直し、2件の陳腐化記載〈検証結果記録表の追加漏れ記載/意図分類
+  失敗時フォールバック未設計の古い記載〉を発見・是正。既存テスト933件・schema検証22件
+  いずれもパス、回帰なし)
