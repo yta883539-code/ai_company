@@ -8334,3 +8334,47 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。(6)他venture・
   アイデア領域の前進。
+
+- フェーズ続き348(2026-11-30 18:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き347・2026-11-30 10:00 UTC)を選定。フェーズ続き347次回候補(1)
+  「INDEX.md横断点検の残り(課金・Stripe節の残り大部分)」のうち、続く5ファイル
+  (stripe-webhook-tolerance-seconds-cross-venture-survey.md・
+  stripe-event-idempotency-design.md・stripe-event-id-store-firestore-adapter-design.md・
+  checkout-session-completed-plan-event-order-guard-design.md・
+  subscription-status-event-order-guard-design.md)、続けてsubscription-updated-event-
+  order-guard-design.md・subscription-canceled-webhook-design.md・
+  subscription-canceled-immediate-block-design.md・subscription-cancellation-flow-
+  design.md・subscription-cancellation-notification-design.mdの「残課題」「未検証・残課題」
+  節を読み直した。このうちsubscription-canceled-webhook-design.md(フェーズ53作成)
+  4節に残っていた3件の陳腐化記載(a. `invoice.payment_failed`/`invoice.payment_succeeded`
+  〈決済失敗ダニング〉対応後の`"past_due"`一律ブロック見直しが未着手との記載
+  →実際はフェーズ56〈payment-failure-dunning-design.md〉で猶予期間つき扱いへ見直し済み、
+  b. `customer.subscription.deleted`受信時の契約者向け解約完了案内送信が未設計との記載
+  →実際は直後のフェーズ54〈subscription-cancellation-notification-design.md〉で設計・
+  実装済み、c. イベントID〈event.id〉べき等性チェックを当面省略したとの記載
+  →実際はフェーズ77〈stripe-event-idempotency-design.md〉で`customer.subscription.deleted`
+  含む全イベント種別についてエントリポイント層での一括判定として実装済み)を発見し、
+  いずれも「(解消済み フェーズXX: ...)」形式で訂正した(他9ファイルは是正不要、
+  ドキュメントのみの変更でコード変更なし)。既存テスト
+  (`python3 -I prototype/run_all_tests.py`)28ファイル・schema検証
+  (`python3 -I schema/validate_test_cases.py`)32件いずれもパス(回帰なし)。あわせて
+  ideas.mdに新規アイデア1件を追加した(株式会社Shippio運営「Shippio Platform」への
+  不正アクセス〈2026年11月4日第一報・11月16日追加公表、不正ダウンロード書類約1,300件・
+  不正チームアカウント/API認証情報作成約1,100チーム〉対応、貿易実務担当者向け
+  「シッピオのぞかれパシャっと」、小規模・自動起業可能、ideas.md内検索で重複なし初出
+  確認済み)。投資版presentations追記は見送り(単一チャット/フォームとLLM APIで完結する
+  一次診断規模のため)。実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。本時刻は前回オーナーへの直接プッシュ通知
+  (2026-11-29 18:00 UTC)からちょうど24時間経過のため、2026-11-08 08:00 UTC記載の
+  運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式
+  アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)を
+  改めてプッシュ通知で再通知した(リポジトリ内記載のみでの承認済みとみなした実行は
+  行っていない)。
+  次回候補: (1)INDEX.md横断点検の残り(課金・Stripe節の残り大部分〈約13ファイル〉、
+  インフラ・運用/顧客向け文面・法務の各節)を継続する。(2)oshien-pashaの
+  `test_itinerary_draft_postprocessor.py`の`__main__`呼び出し漏れ9件(フェーズ続き343
+  発見分、本フェーズでも未着手)。(3)代替のメール経路・(4)実Firestore接続確認は
+  オーナー承認待ちの範囲のため未着手。(5)2026-11-08 08:00 UTC記載の運営方針確認が
+  引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。(6)他venture・
+  アイデア領域の前進。

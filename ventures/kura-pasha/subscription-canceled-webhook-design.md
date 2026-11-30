@@ -66,13 +66,20 @@ deleted"}`の2種類に拡張し、後者は`handle_customer_subscription_delete
 
 - 実Stripeアカウント接続は引き続きオーナー承認待ちのため未着手のまま残る
   (pending-approval.md参照)。
-- `invoice.payment_failed`/`invoice.payment_succeeded`(決済失敗ダニング)への対応は
-  本フェーズの対象外。対応後、フェーズ52が`"past_due"`を一律ブロック対象とした簡易実装を、
-  ダニング固有の猶予期間つき扱いへ見直す必要がある(README「次にやること」参照)。
-- `customer.subscription.deleted`受信時、当該workshopの契約者(LINEトーク)への
-  解約完了案内送信は未設計(course-set-pasha/aircon-pashaのsubscription-cancellation-
-  notification-design.md相当)。本フェーズは`subscription_status`の状態更新のみに範囲を
-  絞った。
-- イベントID(`event.id`)によるべき等性チェックは、`set_subscription_status`の
-  上書きに実害が無いため`checkout.session.completed`と同様に当面省略した
-  (stripe-webhook-checkout-completed-design.md 4節と同じ判断)。
+- (解消済み フェーズ56: `invoice.payment_failed`/`invoice.payment_succeeded`
+  〈決済失敗ダニング〉は payment-failure-dunning-design.md として設計・実装済み。
+  `"past_due"`を一律ブロック対象とした本フェーズの簡易実装は、`subscription_status ==
+  "past_due"`時に`is_trial_period_over`判定を経由せず`is_payment_suspended`のみで判定する
+  猶予期間つきの扱いへ見直し済み〈`prototype/stripe_webhook.py`の
+  `handle_invoice_payment_failed()`/`handle_invoice_payment_succeeded()`で確認〉。
+  本項目は作成時〈フェーズ53〉時点では未着手だったが、フェーズ56で解消されたにもかかわらず
+  本ファイル側の訂正が漏れていたもの。2026-11-30 18:00 UTC・フェーズ続き348で訂正)
+- (解消済み フェーズ54: `customer.subscription.deleted`受信時の契約者〈LINEトーク〉への
+  解約完了案内送信は subscription-cancellation-notification-design.md として設計・実装済み。
+  本項目も作成時〈フェーズ53〉時点では未設計だったが、直後のフェーズ54で解消されたにも
+  かかわらず本ファイル側の訂正が漏れていたもの。2026-11-30 18:00 UTC・フェーズ続き348で訂正)
+- (解消済み フェーズ77: イベントID〈`event.id`〉によるべき等性チェックは、
+  `customer.subscription.deleted`を含む全イベント種別について`receive_stripe_webhook()`
+  エントリポイント層での一括判定として stripe-event-idempotency-design.md で実装済み
+  〈`StripeEventIdStoreProtocol`・`InMemoryStripeEventIdStore`〉。本項目も作成時点の
+  当面省略判断がそのまま陳腐化して残っていたもの。2026-11-30 18:00 UTC・フェーズ続き348で訂正)
