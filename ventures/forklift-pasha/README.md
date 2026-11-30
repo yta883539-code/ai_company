@@ -6432,3 +6432,32 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   `receive_stripe_webhook()`が500を返しmark_processed()をスキップするよう配線した。
   新規テスト8件追加、既存テスト121件・run_all_tests27ファイル・schema検証11件いずれも
   パス、回帰なし)
+- フェーズ278(2026-11-30 01:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ277・2026-11-29 18:00 UTC、約7時間)を選定し、フェーズ277次回候補
+  (3)「他ファイルの『残課題』『今後の課題』節の陳腐化棚卸しを継続」に対応して、INDEX.md
+  「アクセス・車両・削除まわり」節のうち直近フェーズで言及されていなかった7ファイル
+  (deletion-candidate-design.md・deletion-candidate-query-consolidation-decision.md・
+  deletion-candidate-unreachable-reason-design.md・deletion-confirmation-sent-
+  unreachable-firestore-adapter-design.md・fleet-operator-store-firestore-adapter-
+  design.md・fleet-operator-store-upgraded-canceled-firestore-adapter-design.md・
+  vehicle-label-duplicate-handling-design.md)の「残課題」「今後の課題」節を読み直した。
+  いずれも(a)実Firestore接続化・実コード化は承認待ちの結合実装フェーズに持ち越す旨が
+  正しく明記されたまま、または(b)フェーズ149・183・231で既に実コード化・配線済みで
+  取り消し線付きの解消済み注記が入っており、是正を要する陳腐化は見つからなかった
+  (是正不要、ドキュメントのみの確認作業でコード変更なし)。既存テスト(`python3 -I -m
+  unittest discover -s prototype -p "test_*.py"`)121件・`python3 -I prototype/
+  run_all_tests.py`27ファイル・schema検証(`python3 -I schema/validate_test_cases.py`)
+  11件いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない
+  (運営方針確認は前回直接通知2026-11-29 18:00 UTCから約7時間・24時間未満のため、本時刻は
+  再通知を見送った。詳細はpending-approval.md参照)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)他ファイルの「残課題」「今後の課題」節の陳腐化棚卸しを継続
+  (未確認多数、次回は「課金・Stripe・プラン」節のStripe系ファイル群が候補)。
+  (4)承認待ち事項がオーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-11-30 01:00 UTC(フェーズ278: 詳細は上記。INDEX.md「アクセス・車両・
+  削除まわり」節の未確認7ファイルの「残課題」「今後の課題」節を棚卸し、是正不要を確認した
+  〈ドキュメント確認のみ、コード変更なし〉。既存テスト121件・run_all_tests27ファイル・
+  schema検証11件いずれもパス、回帰なし)
