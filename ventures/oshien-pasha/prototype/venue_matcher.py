@@ -34,6 +34,13 @@ STALE_INFO_CAUTION_NOTE = (
 )
 
 
+PREFECTURE_MISMATCH_CAUTION_NOTE_TEMPLATE = (
+    "入力メモの地名表記(「{mentioned}」)と、会場マスタ上の実際の開催都道府県"
+    "(「{matched}」)が異なる可能性があります。日程・交通手段の前提が入れ違っていないか、"
+    "念のためご確認をお願いします。"
+)
+
+
 def _normalize(text):
     text = unicodedata.normalize("NFKC", text)
     text = text.replace("　", " ").strip()
@@ -122,6 +129,9 @@ def match_venue(venue_name_input, venue_master, ambiguity_watchlist=None, refere
       match_confidence: "exact" | "alias" | "partial" | "none" (内部用、スキーマ未反映)
       operational_status_note: str | None (内部用、スキーマ未反映)
       matched_canonical_name: str | None
+      matched_prefecture: str | None (schema/venue-master.jsonの`prefecture`値。venue_matched
+                          がtrueのときのみ非None。detect_prefecture_mismatch()へそのまま渡す
+                          想定、フェーズ179)
     """
     if reference_date is None:
         reference_date = datetime.date.today()
@@ -138,6 +148,7 @@ def match_venue(venue_name_input, venue_master, ambiguity_watchlist=None, refere
                 "match_confidence": "exact",
                 "operational_status_note": _operational_status_note(venue),
                 "matched_canonical_name": venue["canonical_name"],
+                "matched_prefecture": venue.get("prefecture"),
             }
 
     for venue in venues:
@@ -150,6 +161,7 @@ def match_venue(venue_name_input, venue_master, ambiguity_watchlist=None, refere
                     "match_confidence": "alias",
                     "operational_status_note": _operational_status_note(venue),
                     "matched_canonical_name": venue["canonical_name"],
+                    "matched_prefecture": venue.get("prefecture"),
                 }
 
     if ambiguity_watchlist:
@@ -162,6 +174,7 @@ def match_venue(venue_name_input, venue_master, ambiguity_watchlist=None, refere
                     "match_confidence": "none",
                     "operational_status_note": None,
                     "matched_canonical_name": None,
+                    "matched_prefecture": None,
                 }
 
     partial_candidate_names = []
@@ -184,6 +197,7 @@ def match_venue(venue_name_input, venue_master, ambiguity_watchlist=None, refere
             "match_confidence": "partial",
             "operational_status_note": None,
             "matched_canonical_name": None,
+            "matched_prefecture": None,
         }
 
     return {
@@ -193,4 +207,58 @@ def match_venue(venue_name_input, venue_master, ambiguity_watchlist=None, refere
         "match_confidence": "none",
         "operational_status_note": None,
         "matched_canonical_name": None,
+        "matched_prefecture": None,
     }
+
+
+def detect_prefecture_mismatch(free_text, matched_prefecture, prefecture_aliases):
+    """input-form-ui-ux-design.md 6節・llm-system-prompt-draft.md厳守事項2b(フェーズ177/178)
+    で方針決定した「自由記述メモ中の地名表現と会場マスタの実際の所在都道府県の不一致」検知の
+    本体ロジック(フェーズ179)。
+
+    free_text: 利用者の自由記述メモ全文(イベント名・本文を含む。venue_name_inputだけでなく
+               メモ全体を渡す想定。例:「INKIGAYO LIVE in Tokyo」というイベント名が本文中に
+               含まれるケースを拾うため)。
+    matched_prefecture: match_venue()が解決したcanonical_nameのレコードが持つ
+               schema/venue-master.jsonの`prefecture`値。venue_matched=falseのときは
+               呼び出し側でNoneを渡すこと(突き合わせ対象がないため、本関数もNoneなら
+               何もしない)。
+    prefecture_aliases: schema/prefecture-aliases.jsonをjson.loadした辞書(キー"entries"、
+               各要素は{"pattern": 地名表現, "prefecture": 都道府県}の初期版の辞書。
+               未収録の地名表現は検知対象外(false negativeのみで、収録範囲内では
+               誤って不一致ではないものを不一致と判定しない設計、false positiveを避ける
+               ことを優先する)。
+
+    戻り値: str | None。不一致の可能性がある場合のみ注記文字列(tone-and-manner-guideline.md
+    の方針に沿い断定しない表現)、該当しない場合はNone。
+
+    判定方針(design doc踏襲):
+    - free_text中で見つかった地名表現が指す都道府県の集合をmentioned_prefecturesとする。
+    - matched_prefectureがNone(venue_matched=false、または未突き合わせ)の場合は判定しない
+      (Noneを返す)。地名表現が1つも見つからない場合も判定しない。
+    - mentioned_prefecturesにmatched_prefectureが含まれる場合は、複数公演「ハシゴ」時に
+      メモ中へ開催地の異なる他会場名が併記されるケース等との誤検知を避けるため、
+      判定しない(matched_prefecture自体が言及されていれば矛盾とはみなさない、
+      README.mdの「断定しない」方針を踏襲した保守的な設計)。
+    - 上記に該当せずmentioned_prefecturesが非空の場合のみ、不一致の可能性ありとして
+      注記を返す(複数の異なる都道府県が見つかった場合は先頭の1件のみを例示する)。
+    """
+    if not matched_prefecture or not free_text:
+        return None
+
+    normalized_text = _normalize(free_text)
+    mentioned_prefectures = []
+    for entry in prefecture_aliases.get("entries", []):
+        pattern = _normalize(entry["pattern"])
+        if pattern and pattern in normalized_text:
+            if entry["prefecture"] not in mentioned_prefectures:
+                mentioned_prefectures.append(entry["prefecture"])
+
+    if not mentioned_prefectures:
+        return None
+    if matched_prefecture in mentioned_prefectures:
+        return None
+
+    return PREFECTURE_MISMATCH_CAUTION_NOTE_TEMPLATE.format(
+        mentioned=mentioned_prefectures[0], matched=matched_prefecture
+    )

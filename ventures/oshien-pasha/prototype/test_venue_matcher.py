@@ -11,7 +11,12 @@ import datetime
 import json
 from pathlib import Path
 
-from venue_matcher import _info_caution_note, _station_note, match_venue
+from venue_matcher import (
+    _info_caution_note,
+    _station_note,
+    detect_prefecture_mismatch,
+    match_venue,
+)
 
 PASS = 0
 FAIL = 0
@@ -38,6 +43,11 @@ def _load_watchlist():
         return json.load(f)
 
 
+def _load_prefecture_aliases():
+    with open(BASE_DIR / "schema" / "prefecture-aliases.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def test_exact_match() -> None:
     master = _load_master()
     result = match_venue("東京ドーム", master)
@@ -50,6 +60,60 @@ def test_exact_match() -> None:
     check(
         "exact match: nearest_station_note mentions 水道橋",
         "水道橋" in result["nearest_station_note"],
+    )
+    check(
+        "exact match: matched_prefecture is 東京都",
+        result["matched_prefecture"] == "東京都",
+    )
+
+
+def test_no_match_has_no_matched_prefecture() -> None:
+    master = _load_master()
+    result = match_venue("どこか知らない体育館", master)
+    check(
+        "no match: matched_prefecture is None",
+        result["matched_prefecture"] is None,
+    )
+
+
+def test_prefecture_mismatch_detected_for_differing_prefecture() -> None:
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch(
+        "INKIGAYO LIVE in Tokyo 遠征予定、グッズも買いたい", "大阪府", aliases
+    )
+    check("prefecture mismatch: note is returned", note is not None)
+    check("prefecture mismatch: mentions 東京都", "東京都" in note)
+    check("prefecture mismatch: mentions matched 大阪府", "大阪府" in note)
+
+
+def test_prefecture_mismatch_not_flagged_when_matched_prefecture_also_mentioned() -> None:
+    aliases = _load_prefecture_aliases()
+    # ハシゴ(複数会場)等でmatched_prefecture自体も言及されている場合は誤検知しない
+    # (detect_prefecture_mismatch()のdocstring記載の保守的な設計方針)。
+    note = detect_prefecture_mismatch(
+        "Osaka公演とTokyo公演をハシゴ予定", "大阪府", aliases
+    )
+    check(
+        "prefecture mismatch: no note when matched prefecture is also mentioned",
+        note is None,
+    )
+
+
+def test_prefecture_mismatch_not_flagged_without_place_name_mention() -> None:
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("当選しました、楽しみです", "大阪府", aliases)
+    check(
+        "prefecture mismatch: no note when no place name is mentioned",
+        note is None,
+    )
+
+
+def test_prefecture_mismatch_not_flagged_when_matched_prefecture_is_none() -> None:
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("Tokyo公演に行きます", None, aliases)
+    check(
+        "prefecture mismatch: no note when matched_prefecture is None (venue not matched)",
+        note is None,
     )
 
 
@@ -391,6 +455,11 @@ def test_station_note_default_access_mode_is_unaffected() -> None:
 
 if __name__ == "__main__":
     test_exact_match()
+    test_no_match_has_no_matched_prefecture()
+    test_prefecture_mismatch_detected_for_differing_prefecture()
+    test_prefecture_mismatch_not_flagged_when_matched_prefecture_also_mentioned()
+    test_prefecture_mismatch_not_flagged_without_place_name_mention()
+    test_prefecture_mismatch_not_flagged_when_matched_prefecture_is_none()
     test_exact_match_normalizes_fullwidth_space()
     test_alias_match()
     test_ambiguity_watchlist_takes_precedence_over_partial_match()

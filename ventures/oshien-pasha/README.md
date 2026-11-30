@@ -4347,3 +4347,32 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   運営方針判断が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(5)他
   venture・アイデア領域の前進。
+- フェーズ179(2026-11-30 17:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ178・2026-11-30 11:00 UTC)を選定し、フェーズ178次回候補(1)
+  (venue-matcher側の地名表現×実開催都道府県の不一致検知ロジック実装)に着手した。
+  着手の過程で、llm-system-prompt-draft.md・input-form-ui-ux-design.mdが既に前提として
+  記述していた`prefecture`フィールドが実際にはschema/venue-master.jsonに存在しない
+  (region〈広域グルーピング〉のみ)陳腐化を発見し、既存57件の会場に`prefecture`
+  (都道府県)を追加して是正した。schema/prefecture-aliases.json(主要都市の地名表現→
+  都道府県の初期辞書)を新規作成し、venue_matcher.pyに`detect_prefecture_mismatch()`を
+  実装(matched_prefecture自体がメモ中に併記されるハシゴ時等の誤検知を避ける保守的な
+  判定方針)、`match_venue()`の戻り値に`matched_prefecture`を追加した。詳細はvenue-
+  matcher-prefecture-mismatch-detection.md参照。apply_venue_match_postprocessing()への
+  結線(自由記述メモ全文を伝播させるデータフロー変更を伴う)は次回候補として切り出した
+  (ドキュメント更新のほか、venue-master.json・venue_matcher.pyへのコード変更あり、
+  外部サービス接続は一切行っていない)。既存テスト(`python3 -I prototype/
+  run_all_tests.py`)11ファイル・schema検証(`python3 -I validate_test_cases.py`)
+  9フィクスチャに加え、venue_matcher.py関連の新規テスト5件を含む全件パス(回帰なし)。
+  実LLM/Stripe/GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は一切行って
+  いない。2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  (2026-11-29 18:00 UTC)から24時間未満のため、本時刻は再通知を見送り状況記録のみ
+  pending-approval.mdに追記する。
+  次回候補: (1)apply_venue_match_postprocessing()への結線(自由記述メモ全文を
+  itinerary_draft生成リクエストの処理経路でどこまで保持・伝播させるかのデータフロー
+  設計を含む)、(2)不一致検知時の注記の出力先フィールド確定(venue_info_caution_note
+  への追記か新フィールドか)、(3)schema/prefecture-aliases.jsonの地方都市・別名表記の
+  拡充、(4)2027-01頃にベルーナドームの命名権契約変更報道の有無をWebSearchで再確認する、
+  (5)九州圏の残り(大分・宮崎・佐賀)や中国圏・四国圏の会場マスタさらなる拡充、
+  (6)2026-11-08 08:00 UTC記載の運営方針判断が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
+  場合はその着手を最優先、(7)他venture・アイデア領域の前進。

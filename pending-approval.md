@@ -12,6 +12,33 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-30 17:00 UTC
+venture: ventures/oshien-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(JR東海・JR西日本「のぞみ」「みずほ」指定席特急料金
+値上げ〈2026年10月16日発表、2027年7月1日購入分から適用、東京―新大阪間+700円等〉対応
+「のぞみねあがりパシャっと」、小規模・自動起業可能、WebSearchで実在確認のうえideas.md内
+検索で重複なし初出確認済み)。7venture中最も更新が止まっていたoshien-pashaをフェーズ179
+として前進させ、フェーズ178次回候補(1)(venue-matcher側の地名表現×実開催都道府県の
+不一致検知ロジック実装)に着手した。着手の過程で、llm-system-prompt-draft.md・
+input-form-ui-ux-design.mdが前提としていた`prefecture`フィールドが実際にはschema/
+venue-master.jsonに未追加のまま(陳腐化)だったことを発見し、既存57件に追加・是正した。
+schema/prefecture-aliases.json(主要都市の地名表現→都道府県の初期辞書)を新規作成し、
+venue_matcher.pyに`detect_prefecture_mismatch()`を実装、`match_venue()`の戻り値に
+`matched_prefecture`を追加した(詳細はventures/oshien-pasha/venue-matcher-prefecture-
+mismatch-detection.md参照)。apply_venue_match_postprocessing()への結線(自由記述メモ
+全文を伝播させるデータフロー変更を伴う)は次回候補として切り出した。既存テスト
+(`python3 -I prototype/run_all_tests.py`)11ファイル・schema検証(`python3 -I
+validate_test_cases.py`)9フィクスチャに加え、新規テスト5件を含め全件パス(回帰なし)。
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実アカウント作成承認/当面保留の二択)は、前回オーナーへの直接プッシュ通知
+(2026-11-29 18:00 UTC)から約23時間・24時間未満のため、本時刻は再通知を見送り状況記録
+のみ追記する。引き続き7venture共通の最大のボトルネックとして残っている。
+
+---
+
 日時: 2026-11-30 10:00 UTC
 venture: ventures/kura-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

@@ -106,9 +106,11 @@ fan-pass-store-protocol-design.md等で設計済みのデータ永続化部分)�
 ## 残課題・次回候補
 
 - 厳守事項2b(フェーズ178で追加)は「地名表現からprefectureを推定し直さない」という
-  抑制側の指示のみであり、不一致が実際に検知された場合の利用者向け注意書き生成ロジック
-  自体(venue-matcher側の不一致検知、input-form-ui-ux-design.md 6節)は未実装のまま
-  次回候補として残っている。
+  抑制側の指示だったが、フェーズ179でvenue_matcher.py側に`detect_prefecture_mismatch()`
+  (不一致検知の本体ロジック)を実装した(venue-matcher-prefecture-mismatch-detection.md
+  参照)。ただしapply_venue_match_postprocessing()への結線(自由記述メモ全文を伝播させる
+  データフロー変更を伴う)はまだ行っておらず、本プロンプトのLLM生成フローに不一致検知
+  結果が反映されるのは次回以降となる。
 - 上記はプロンプト文面の設計のみであり、実LLM呼び出しでの安定生成(特に`venue_matched`
   判定・`hashigo_check`の移動時間目安)の検証は未実施。実装着手時にllm-quality-
   verification-plan.md相当の検証計画を別途作成する必要がある(本venture未作成、

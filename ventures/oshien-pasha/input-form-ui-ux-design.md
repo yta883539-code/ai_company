@@ -137,3 +137,9 @@ venue-matcherの部分一致ロジック(手順3.5)の対象外である。
 llm-system-prompt-draft.md厳守事項2bとして、venue-master.jsonの`prefecture`を一次情報と
 し地名表現から所在地を推定し直さない旨を明記。不一致検知ロジック自体〈venue-matcher側〉
 は未実装のまま次回候補)
+
+追記: 2026-11-30 17:00 UTC(フェーズ179: 不一致検知ロジック本体〈venue_matcher.py
+detect_prefecture_mismatch()〉を実装。着手時にschema/venue-master.jsonへ`prefecture`
+フィールドが実際には未追加だった陳腐化を発見・是正〈57件〉。詳細はvenue-matcher-
+prefecture-mismatch-detection.md参照。apply_venue_match_postprocessing()への結線・
+利用者向け注意書きの出力先フィールド確定は次回候補として残る)

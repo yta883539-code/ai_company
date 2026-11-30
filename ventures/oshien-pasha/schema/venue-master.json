@@ -19,7 +19,8 @@
       "last_verified_date": "2026-10-28",
       "naming_rights_review_due": null,
       "verification_note": null,
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "東京都"
     },
     {
       "canonical_name": "日本武道館",
@@ -31,7 +32,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ23(2026-10-30 16:00 UTC)でWebSearchにより老朽化・建て替え計画の有無を再確認したが、東京・九段下の日本武道館自体に関する老朽化・建て替え・休館の情報は見つからず(検索結果は浜松市武道館・徳島県・兵庫県立武道館等、別の地方自治体施設の武道館に関するものだった)、operational_statusはactiveを維持した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "東京都"
     },
     {
       "canonical_name": "国立代々木競技場",
@@ -46,7 +48,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "国立施設であり命名権契約は確認されていない。フェーズ24(2026-10-30 16:59 UTC)でWebSearchにより2026年の改修・休館予定の有無を再確認したが、該当情報は見つからなかった(検索結果は2017〜2021年頃の過去の改修記録が中心)。2021年8月2日付で国指定重要文化財(建造物)に指定されたことも確認しており、文化財指定により今後の大規模改修は制約を受ける可能性がある点を留意事項として記録する。operational_statusはactiveを維持した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "東京都"
     },
     {
       "canonical_name": "GMOアリーナさいたま",
@@ -61,7 +64,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": "2032-03-31",
       "verification_note": "フェーズ22で発見。さいたまスーパーアリーナは大規模改修工事のため2026年1月13日から休館中(メインアリーナ・スタジアム・コミュニティアリーナが利用不可)で、リニューアルオープンは令和9年(2027年)4月予定。あわせて埼玉県・株式会社さいたまアリーナがGMOインターネットグループとネーミングライツ契約を締結し(2026年3月30日発表)、施設の愛称は令和8年4月1日〜令和14年3月31日(2026年4月1日〜2032年3月31日、6年間)の期間「GMOアリーナさいたま」(GMO ARENA saitama)となる。休館期間中(2026年度)も契約上は本名称が適用されている。既存来場者には旧名称『さいたまスーパーアリーナ』の認知が強く残るため、本venueではcanonical_nameを現行の公式愛称に更新し、旧名称をaliasesに追加した。出典: 埼玉県公式発表(news2026033001)・GMOインターネットグループ公式発表・Impress Watch記事。",
-      "operational_status": "closed"
+      "operational_status": "closed",
+      "prefecture": "埼玉県"
     },
     {
       "canonical_name": "有明アリーナ",
@@ -73,7 +77,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "東京2020大会向け整備の公共施設であり命名権契約は確認されていない。フェーズ24(2026-10-30 16:59 UTC)でWebSearchにより2026年の休館・改修情報の有無を再確認したが、検索結果は東京2020大会後の改修・令和4年(2022年)8月の再開業に関する過去情報のみで、2026年時点の休館・改修情報は見つからなかった。operational_statusはactiveを維持した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "東京都"
     },
     {
       "canonical_name": "Kアリーナ横浜",
@@ -85,7 +90,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ15で裏取り。『K』はケン・コーポレーションによるKアリーナプロジェクトの開発名称であり、企業の命名権(ネーミングライツ)契約ではないことをWebSearchで確認した(命名権スポンサーは存在しない)。別施設の横浜アリーナ(新横浜)と混同しやすいため、venue-name-normalization-design.mdの『別施設との混同』パターンの対象として要注意。 フェーズ25: 老朽化・建て替え・休館の有無をWebSearchで再確認した(2023年7月31日竣工・9月29日開業のため施設自体は新しく、2026年時点では老朽化を理由とした建て替え・休館の話題は見つからなかった)。2026年6月22日発表の英音楽業界誌『IQ Magazine』Arena Stars 2026選出、2026年上半期Pollstarアリーナランキング(集計期間2025年11月13日〜2026年5月13日)観客動員数世界1位等、好調な運営状況を示す報道のみを確認し、operational_statusはactiveを維持した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "神奈川県"
     },
     {
       "canonical_name": "幕張メッセ",
@@ -97,7 +103,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ24(2026-10-30 16:59 UTC)でWebSearchにより稼働状況を再確認した。2026年の休館・改修情報は見つからなかった一方、GMOアリーナさいたま(旧さいたまスーパーアリーナ、本ファイル内の別レコード、2026年1月13日から休館中)の代替として、同会場を例年利用してきた大型イベント「Animelo Summer Live」が2026年は幕張メッセで7月開催と発表されていることを確認した(さいたまアリーナの休館を補う会場としての実例)。operational_statusはactiveを維持した。 フェーズ126(2026-11-14 23:00 UTC)でエイリアス辞書の会場別裏取りとしてWebSearchで愛称・略称を調査したが、ファン・メディアが日常的に使う別称を示す出典は見つからず、aliasesは空のまま維持し検証実施済みの旨を追記した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "千葉県"
     },
     {
       "canonical_name": "東京ガーデンシアター",
@@ -109,7 +116,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ25: 休館・改修予定の有無をWebSearchで確認した。イープラス掲載の2026年12月1日開催分の公演受付情報から通常営業が確認でき、2026年の休館・改修情報は見つからなかった。operational_statusはactiveを維持した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "東京都"
     },
     {
       "canonical_name": "ヤマダグリーンドーム前橋",
@@ -126,7 +134,8 @@
       "last_verified_date": "2026-11-25",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ164(2026-11-25 11:00 UTC)で新規追加。所在地は群馬県前橋市岩神町1丁目2番1号(WebSearchで確認)。最寄りのJR前橋駅から徒歩で行ける距離の一次情報は見つからず、関越交通バス路線のみ確認できたため高知県立県民体育館と同じaccess_mode: car_or_busの枠組みを適用した(_station_note()の既存実装をそのまま利用、コード変更なし)。命名権者(ヤマダデンキ)の契約満了日はWebSearchでは確認できておらず、naming_rights_review_dueはnullのままとする。収容人数は情報源間で差異があり(一部資料は最大20,000人、Cvent掲載の座席数は12,596席)、岡山県総合グラウンド体育館の前例と同様に本フィールドでは採用せず記録のみ残す。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "群馬県"
     },
     {
       "canonical_name": "ベルーナドーム",
@@ -141,7 +150,8 @@
       "last_verified_date": "2026-11-29",
       "naming_rights_review_due": "2027-02-28",
       "verification_note": "フェーズ175(2026-11-29 14:00 UTC定例更新)で新規追加。所在地は埼玉県所沢市上山口。命名権者ベルーナ株式会社との契約は2022年3月1日〜2027年2月28日の5年間で、直前の名称は「メットライフドーム」(メットライフ生命、2017年3月〜2022年2月)。本件は既存のGMOアリーナさいたま(旧さいたまスーパーアリーナ)と同様、naming_rights_review_dueが2027年2月28日と約3ヶ月後に迫っている点を特に記録する。あわせて2026年9月開催の『INKIGAYO LIVE in Tokyo』が実際の会場は東京ではなく本会場(埼玉県所沢市)であったことをWebSearchで確認した。これは既存のambiguity-watchlist.jsonが対象とする『同一名称・類似名称の別施設』型の混同とは異なり、『イベント名に含まれる地名と実際の開催都道府県が一致しない』という別種の混同リスクであり、本venueのverification_noteに記録するに留め、ambiguity-watchlist.jsonへの追加は見送る(手順3.5の`ambiguous_input_pattern`は入力された会場名文字列への部分一致を前提とした設計であり、イベント名と会場名は別概念のため既存の仕組みでは扱えない。将来的に対応する場合はinput-form-ui-ux-design.md側でイベント名と会場名入力欄が混同されていないかの検討が必要になる点を次回候補として残す)。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "埼玉県"
     },
     {
       "canonical_name": "京セラドーム大阪",
@@ -155,7 +165,8 @@
       "last_verified_date": "2026-11-07",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ15で裏取り。旧名称『大阪ドーム』から2006年に京セラが命名権を取得し現名称になったことは確認できたが、現行契約の満了日・直近の更新年はWebSearchでは確認できなかった(オリックス・バファローズ公式またはオリックス不動産〈大阪シティドーム〉の公式発表の直接確認が必要)。naming_rights_review_dueは未確定のためnullとし、次回以降に裏取りを継続する。フェーズ23(2026-10-30 16:00 UTC)で改めてWebSearchを試みたが、2006年の命名権取得(当初5年契約、その後複数回更新されたとの記述のみ)以上の最新の契約満了日・更新年は今回も確認できず、依然未確定(大阪シティドーム株式会社の公式発表・プレスリリースの直接確認が必要)。 フェーズ78(2026-11-04 09:00 UTC)でWebSearchを再試行した結果、新たに大阪市建設局のPDF資料(city.osaka.lg.jp、ネーミングライツ関連資料の可能性)を候補ソースとして発見したが、本エージェントの実行環境ではcity.osaka.lg.jpへのネットワークアクセスが許可されておらずWebFetchで内容を確認できなかった(getaddrinfo ENOTFOUND)。現行契約の満了日・更新年は依然未確定のまま。次回以降、ネットワークアクセス制限が無い環境またはオーナー自身による直接確認で当該PDFを確認することを新たな確認手段の候補として記録する。 フェーズ83(2026-11-04 18:00 UTC)でWebSearchを再試行した結果、フェーズ78で発見した大阪市建設局のPDF資料は、大阪市が別途公募する都市公園内スポーツ施設(寺田町野球場等、2025年10月公募開始)のネーミングライツパートナー募集に関する資料であり、京セラドーム大阪(大阪シティドーム株式会社・オリックスグループが所有する別施設)の命名権契約とは無関係であることが判明した。したがって当該PDFは確認手段の候補から除外する。英語版Wikipediaミラーサイト経由で「初回契約は2006年7月1日締結・期間5年、その後複数回更新」という既知情報を再確認したが、直近の更新年・満了日は依然確認できず未確定のまま。次回以降は京セラドーム大阪公式サイト(kyoceradome-osaka.jp)または大阪シティドーム株式会社の直接確認を次の手段とする。 フェーズ94(2026-11-07 06:00 UTC)でWebSearchを再試行した結果、契約更新の経緯について新たな情報を確認した: 日本語版Wikipedia(大阪ドーム項目)によれば、当初契約(2006年7月1日〜2011年3月31日、5年)の後、2011年1月11日に2011年4月1日〜2014年3月31日(3年)への更新が公表され、続けて2014年4月1日〜2017年3月31日(3年)までの更新も合意されたと記載されている。2017年4月以降については公式な更新発表が見当たらず、同項目は『事実上の無期限継続更新』状態にあると記述している(ただしこれはWikipedia記述であり京セラ・大阪シティドームの公式発表そのものではない点に留意)。この情報は既知の『2006年取得・複数回更新』という記述を具体化するものだが、2017年以降の現行契約の正式な満了日という核心の疑問には引き続き答えていない。naming_rights_review_dueは未確定のためnullを維持し、次回以降もkyoceradome-osaka.jp公式サイトまたは大阪シティドーム株式会社の直接確認を次の手段として記録する。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "大阪府"
     },
     {
       "canonical_name": "大阪城ホール",
@@ -167,7 +178,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ25: 休館・改修予定の有無をWebSearchで確認した。大阪市の公開資料に稼働率がほぼ限界との記述があるが作成時期が古い可能性があり、2026年の休館・改修予定を示す最新情報は見つからなかった。座席表サイトでは2026年10月3日開催分含め通常の公演予定が複数確認でき、operational_statusはactiveを維持した。 フェーズ126(2026-11-14 23:00 UTC)でエイリアス辞書の会場別裏取りとしてWebSearchで愛称・略称を調査した結果、旅行比較サイト(tour.ne.jp)1件のみが「城ホ」「城ホール」という略称に言及していたが、チケット販売サイト・ファンコミュニティ等からの複数裏取りは取れず単一出典のみであったため、aliasesへの追加は見送り空のまま維持し検証実施済みの旨を記録した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "大阪府"
     },
     {
       "canonical_name": "なんばHatch",
@@ -179,7 +191,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ25: 休館・改修予定の有無をWebSearchで確認した。Songkick掲載の今後のコンサート予定([Alexandros]、Public Image Ltd (PiL)等)から通常営業が確認でき、2026年の休館・改修情報は見つからなかった。operational_statusはactiveを維持した。 フェーズ127(2026-11-15)で略称・愛称の有無をWebSearchで裏取りした。会場名の由来(八角形の外観から「Hatch」と呼ばれるようになった)を記す口コミサイトの記述はあったが、ファン・チケットサイト間で複数出典により確認できる略称(「ハッチ」等)は見つからず、他venueの採用基準(複数出典での裏取り)に合わせてaliasesへの追加は見送り、空のまま維持し検証実施済みの旨を記録した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "大阪府"
     },
     {
       "canonical_name": "エディオンアリーナ大阪",
@@ -193,7 +206,8 @@
       "last_verified_date": "2026-11-16",
       "naming_rights_review_due": "2028-08-31",
       "verification_note": "フェーズ13で裏取り済み。2023年4月21日付でエディオンが大阪府との契約を2023年9月1日〜2028年8月31日(年額2,100万円・税別)でさらに5年間再延長したことをエディオン公式ニュースリリース等で確認した。2026-11-16 UTC(naming-rights-review-due-reconfirmation-rule.mdに基づく定例再確認、優先順位1番目)にWebSearchで大阪府公式サイト(pref.osaka.lg.jp)の記載を確認し、愛称使用期間が2015年9月1日〜2028年8月31日(契約金額年額2,100万円・税抜、当初契約金額と同じ)であることを再確認した。名称・運営主体・所在地に変更なし。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "大阪府"
     },
     {
       "canonical_name": "バンテリンドーム ナゴヤ",
@@ -207,7 +221,8 @@
       "last_verified_date": "2026-11-04",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ10で2021年の改称(ナゴヤドーム→バンテリンドーム ナゴヤ)・2026年時点での継続使用は確認済みだが、現行契約の満了日・次回更新予定は未確認。venue-master-data-structure-design.md(フェーズ12)の構造例ではこのレコードの`naming_rights_review_due`に仮の例示値『2027-10-29』を記載していたが、これは設計ドキュメント内の説明用ダミー値であり実際の契約情報ではないため、本ファイルでは採用せずnullとした(推測日付を記入しない方針、フェーズ15で追加したルール)。 フェーズ84(2026-11-04 22:00 UTC)でWebSearchにより初回契約の正確な期間を裏取りした。東京スポーツ・ベースボールチャンネル等の報道により、興和が取得した命名権契約は『2021年1月1日〜2025年12月31日の5年間』であることを確認した(初回契約は既に満了済み)。中日ドラゴンズ公式サイト掲載のスポンサー資料(dragons.jp/sponsor/pdf/SSP2026.pdf)でも2026年時点で引き続き『バンテリンドーム ナゴヤ』の名称が使用されていることを確認し、名称自体は変更されていない(契約が更新されたか、無契約の慣用名称として継続使用されているかは不明)。しかし契約更新・延長を明示する中日ドラゴンズ・株式会社ナゴヤドームの公式発表・プレスリリースはWebSearchでは見つからず、更新後の契約満了日は依然未確定のため、naming_rights_review_dueは推測日付を記入しない方針(フェーズ15のルール)を踏襲してnullのまま維持する。次回以降、中日ドラゴンズまたは株式会社ナゴヤドームの公式発表の直接確認を次の手段とする。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "愛知県"
     },
     {
       "canonical_name": "愛知県体育館",
@@ -221,7 +236,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ18で是正。フェーズ15時点では本レコードを『日本ガイシホール(愛知県体育館の命名権付き愛称)』として記録していたが誤りであった。日本ガイシ(NGK)が命名権を保有するのは名古屋市南区にある別施設『名古屋市総合体育館』内のホールの愛称『日本ガイシホール』であり、名古屋城二の丸跡(中区)にある県立施設『愛知県体育館』はこれとは無関係の施設で、現在の通称は『ドルフィンズアリーナ』であることをWebSearchで確認した。『ドルフィンズアリーナ』が企業の命名権(ネーミングライツ)契約による愛称か、契約を伴わない通称かはWebSearchでは確認できなかったため、naming_rightsはfalseとせず確証が得られるまで保留する(推測で命名権ありと記入しない方針)。次回以降、県公式発表での裏取りが必要。なお愛知県体育館は『IGアリーナ』(2025年7月開業の愛知県新体育館)の旧来施設にあたる後継関係にあり、これも将来の混同リスク候補として記録する。 フェーズ20(2026-10-30 13:00 UTC)でWebSearch追加調査した結果、本施設(ドルフィンズアリーナ)は老朽化により2025年7月開業の後継施設『IGアリーナ』(愛知国際アリーナ、名古屋市北区名城公園内)に機能移転したことを複数の報道で確認した。プロスポーツ興行としては2025年6月29日の新日本プロレス大会が最後の開催だったとの記述があり、本施設は現在イベント会場として稼働していない可能性が高いためoperational_statusをclosedとした。ただし施設の正式な閉館日・解体/転用計画の一次情報(愛知県公式発表)は今回のWebSearchでは確認できておらず、次回以降の継続裏取り課題として残す。名古屋圏での大規模アイドル・声優・eスポーツ公演は今後IGアリーナが代替会場になる可能性が高いため、IGアリーナを新規会場レコードとして追加した。",
-      "operational_status": "closed"
+      "operational_status": "closed",
+      "prefecture": "愛知県"
     },
     {
       "canonical_name": "名古屋市総合体育館",
@@ -238,7 +254,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ18で新規追加(名古屋市公表資料・日本ガイシ公表資料でWebSearch裏取り)。名古屋市南区東又兵ヱ町に所在。2007年に日本ガイシ株式会社とネーミングライツ契約(年額1億3,200万円)を締結し『日本ガイシスポーツプラザ』、館内ホール(旧称レインボーホール)は『日本ガイシホール』の愛称で呼ばれてきたが、同社が2026年4月1日付でNGK株式会社へ商号変更するため、施設全体は『NGKスポーツプラザ』、館内ホールは『クロコくんホール』に改称予定。2026年のアジア競技大会向け改修のため2024年4月から休館していたが、2026年2月1日に再開館予定。フェーズ19(2026-10-30 10:00 UTC)で最寄り駅をWebSearch裏取りし、チケット関連サイト複数件が『日本ガイシホール』の最寄り駅をJR笠寺駅(徒歩約3分)と案内していることを確認して追記した。ただし当該WebSearch結果自体は『日本ガイシホール』表記のみに基づくもので『名古屋市総合体育館』が同一施設であることまでは当該検索単独では再確認できておらず、本レコードの別名一致(フェーズ18で名古屋市・日本ガイシ公式資料により確認済み)に基づいて適用した。愛知県体育館(別施設、通称ドルフィンズアリーナ)とは異なる施設であり、いずれも『日本ガイシ』関連の名称を帯びていた時期があるため、ambiguity-watchlist.jsonで混同注意リストとして管理する。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "愛知県"
     },
     {
       "canonical_name": "IGアリーナ",
@@ -252,7 +269,8 @@
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ20(2026-10-30 13:00 UTC)で新規追加。老朽化した愛知県体育館(ドルフィンズアリーナ、本ファイル内の別レコード、operational_status=closedに変更済み)の後継施設として2025年7月13日グランドオープン(こけら落としは大相撲名古屋場所)。所在地は名古屋市北区名城公園内(名古屋市北区名城1丁目2-22)。最大収容1.7万人。ネーミングライツはIGグループが取得(条例上の正式名称は『愛知国際アリーナ』)。運営はBリーグ『名古屋ダイヤモンドドルフィンズ』のホームアリーナとしても使用される。naming_rights_review_dueは契約満了日が今回のWebSearchでは確認できなかったためnull(推測日付を記入しない既存ルールを踏襲)。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "愛知県"
     },
     {
       "canonical_name": "ぴあアリーナMM",
@@ -264,7 +282,8 @@
       "last_verified_date": "2026-11-03",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ68: フェーズ67次回候補(2)に対応しWebSearchで最寄り駅を確認した(みなとみらい駅5番出口から徒歩6〜7分、桜木町駅から徒歩8〜9分、横浜駅から徒歩約20分。出典: 横浜市公式welcome.city.yokohama.jpブログ、Yahoo!地図)。命名権契約の有無は「ぴあアリーナMM」の『ぴあ』が運営会社ぴあ株式会社自身の社名であり外部企業への命名権販売ではないと判断しnaming_rights=falseとした(他社命名権契約の確証は未確認のため将来要再確認)。既収録のKアリーナ横浜・横浜アリーナ(いずれもみなとみらい・新高島駅圏に位置)と近接し紛らわしいため、venue-name-normalization-design.mdの混同注意対象として申し送る。 フェーズ124(2026-11-14 18:00 UTC): 次回候補「エイリアス辞書の会場別裏取り」に対応しWebSearchを実施したが、公式名称バリエーション(イベント告知で「横浜・ぴあアリーナMM」のように都市名を付記する例)以外に、ファン・メディアが日常的に使う略称・通称(例: 「ぴあMM」等)を示す出典は見つからず、別名の追加は見送った(aliasesは空のまま維持)。未確認のまま次回以降に持ち越す。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "神奈川県"
     },
     {
       "canonical_name": "横浜アリーナ",
@@ -278,7 +297,8 @@
       "last_verified_date": "2026-11-14",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ69: venue-master-draft.md(フェーズ67で追加済み)との同期ギャップを解消するためschema/venue-master.jsonに新規追加した。最寄り駅は新横浜駅(JR横浜線・東海道新幹線、横浜市営地下鉄ブルーライン)。既収録のKアリーナ横浜(新高島駅・みなとみらい駅圏)、およびぴあアリーナMM(みなとみらい駅・桜木町駅圏)とは名称が似ているが立地・最寄り駅が異なる別施設であるため、ambiguity-watchlist.jsonで取り違え注意対象としている。 フェーズ125(2026-11-14 19:00 UTC): 次回候補「エイリアス辞書の会場別裏取り」に対応しWebSearchを実施した結果、会場紹介サイト複数件(l-tike.com・ticket.co.jp)が『横アリ』の略称で親しまれていると案内していることを確認し、aliasesに「横アリ」を追加した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "神奈川県"
     },
     {
       "canonical_name": "石川県立音楽堂",
@@ -290,7 +310,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ70: venue-master-draft.mdフェーズ70で新設した北陸・甲信越圏の追加に合わせてschema側にも新規追加した。WebSearchで複数の情報源がJR金沢駅東口(兼六園口)から徒歩1分、または駅東口と直結という記載で一致していることを確認した一次情報。 フェーズ128(2026-11-15 08:00 UTC): エイリアス裏取りのためWebSearchを実施したが、施設名そのもの・「音楽堂」という呼び方以外にファン・メディアが日常的に使う愛称・略称を示す出典は見つからず、他venueと同じ採用基準(複数出典での裏取り)に合わせてaliasesは空のまま維持し検証実施済みの旨を記録した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "石川県"
     },
     {
       "canonical_name": "朱鷺メッセ(新潟コンベンションセンター)",
@@ -304,7 +325,8 @@
       "last_verified_date": "2026-11-03",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ70: venue-master-draft.mdフェーズ70で新設した北陸・甲信越圏の追加に合わせてschema側にも新規追加した。徒歩所要時間は新潟観光協会・eplus(20分)とWalkerplus(25分、2021年4月時点の情報と明記)で差があるため、現時点では範囲表記のままとし確定値は置いていない。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "新潟県"
     },
     {
       "canonical_name": "長野ビッグハット",
@@ -318,7 +340,8 @@
       "last_verified_date": "2026-11-03",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ70: venue-master-draft.mdフェーズ70で新設した北陸・甲信越圏の追加に合わせてschema側にも新規追加した。駅からの直接徒歩は口コミベースで約30分とされ現実的でないため、バス停(「ビッグハット前」または「水野美術館」)経由を代表例とした。バス乗り場番号は情報源により差があるため要再確認として残す。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "長野県"
     },
     {
       "canonical_name": "みずほPayPayドーム福岡",
@@ -334,7 +357,8 @@
       "last_verified_date": "2026-11-05",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでvenue-master-draft.mdの福岡・九州圏セクション(前フェーズまでに追加済み)をschema側に反映した(draft.md⇔JSON間のparity gapの是正)。旧称「福岡ドーム」「福岡Yahoo!JAPANドーム」「ヤフオクドーム」からの改称履歴はaliasesで把握しているが、現行ネーミングライツ契約の満了日はWebSearchでの裏取りを行っていないためnull(推測日付を記入しない既存ルールを踏襲)。 フェーズ85(2026-11-05 06:00 UTC)でWebSearchにより契約の経緯を追加裏取りした。2024年4月25日付でみずほFG・PayPay・福岡ソフトバンクホークスの3社連名契約により「福岡PayPayドーム」から現名称に改称されたこと(プロ野球1軍本拠地では国内初の連名ネーミングライツ契約)、先行するPayPay単独契約は2020年開始だったことを複数の報道(data-max.co.jp、advertimes.com等)で確認したが、現行の連名契約自体の契約期間・満了日はいずれの報道でも明示されておらず、依然未確定のまま(推測日付を記入しない方針を踏襲)。次回以降、福岡ソフトバンクホークスまたはみずほFG・PayPay各社の公式プレスリリース(2024年4月25日付)の直接確認を次の手段とする。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "福岡県"
     },
     {
       "canonical_name": "マリンメッセ福岡",
@@ -346,7 +370,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでdraft.md⇔JSON間のparity gapの是正としてschema側に新規追加した(詳細な現地裏取りは未実施)。 フェーズ128(2026-11-15 08:00 UTC): エイリアス裏取りのためWebSearchを実施したが、「マリメ」等の略称を示す出典は見つからなかった。2019年10月に「マリンメッセ福岡」から「マリンメッセ福岡A館」へ改称され2021年にB館が新設された経緯(knt.co.jp等)は確認したが、ファン・メディアが日常的に使う別の愛称・略称の複数出典は見つからず、他venueと同じ採用基準に合わせてaliasesは空のまま維持し検証実施済みの旨を記録した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "福岡県"
     },
     {
       "canonical_name": "福岡国際センター",
@@ -358,7 +383,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでdraft.md⇔JSON間のparity gapの是正としてschema側に新規追加した。マリンメッセ福岡に隣接する別施設であり、名称の取り違えに注意。 フェーズ128(2026-11-15 08:00 UTC): エイリアス裏取りのためWebSearchを実施したが、公式の愛称・略称を示す出典は見つからなかった。最寄りバス停名「国際センター」「国際会議場」が略称的に使われる場合がある旨、および隣接する別施設「福岡コンベンションセンター(FCC)」との呼称混同に注意が必要な旨は確認したが、これらは単一出典・施設名の取り違えリスクを伴うため採用基準(複数出典での裏取り)を満たさず、aliasesは空のまま維持し検証実施済みの旨を記録した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "福岡県"
     },
     {
       "canonical_name": "ESCON FIELD HOKKAIDO(北海道ボールパーク)",
@@ -372,7 +398,8 @@
       "last_verified_date": "2026-11-05",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ86(2026-11-05 23:00 UTC)でWebSearchにより裏取りした結果、命名権契約の相手「日本エスコン株式会社」は中部電力グループの連結子会社(中部電力が議決権51.3%を保有、2021年4月子会社化)であり、前フェーズまでの記載「ナイス・コーポレーション系列」は誤りと判明したため訂正した。契約締結は2020年1月29日発表・年間命名権料は国内最高額(日産スタジアムの年間4.7億円を上回る水準、北海道新聞報道では年5億円前後)まで確認できたが、契約期間・満了日は日本エスコン・北海道日本ハムファイターズいずれの公式発表でもWebSearchでは確認できず依然未確定(推測日付を記入しない既存ルール〈フェーズ15〉を踏襲し、naming_rights_review_dueはnullのまま維持)。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "北海道"
     },
     {
       "canonical_name": "真駒内セキスイハイムアイスアリーナ",
@@ -386,7 +413,8 @@
       "last_verified_date": "2026-11-06",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでdraft.md⇔JSON間のparity gapの是正としてschema側に新規追加した。「セキスイハイム」の命名権契約満了日はWebSearchでの裏取りを行っていないためnull。 フェーズ89(2026-11-06 11:00 UTC)でWebSearchにより追加裏取りした結果、北海道セキスイハイムが2007年4月1日付で命名権を取得し、旧称『真駒内屋内競技場(1972年〜2007年)』から改称したことを確認した(英語版Wikipedia系記事・日本語紹介記事)。旧称をaliasesに追加した。また、ticketjam.jp掲載の紹介記事では施設の正式名称を『道立真駒内公園屋内競技場』としており、運営主体が札幌市ではなく北海道(道)である可能性が示唆されたため、所有者の記載自体がある他レコードとの整合性確認を将来課題としてambiguity-watchlist.jsonへの追記候補として申し送る。契約の年数・契約金額・更新条件・満了日はいずれの検索結果にも含まれておらず依然未確定のため、naming_rights_review_dueは推測日付を記入しない既存ルール(フェーズ15)を踏襲してnullのまま維持する。次回以降、北海道または施設運営団体(北海道スポーツ協会)の公式発表の直接確認を次の手段とする。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "北海道"
     },
     {
       "canonical_name": "北海きたえーる",
@@ -400,7 +428,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズ(2026-11-15 09:00 UTC)で北海道圏の会場数が2件と少ないことに着目し、WebSearchで新規調査・追加した。「北海きたえーる」は北海道立総合体育センターの愛称として複数のイベント案内サイトで案内されているが、命名権(ネーミングライツ)契約の有無・契約企業名を示す出典はWebSearchでは確認できなかったため、他venue(エコパアリーナ・グランシップ等)と同じ考え方で命名権によらない施設独自の愛称とみなしnaming_rights=falseとした(将来に命名権契約の情報が見つかった場合は要再確認)。最寄り駅は地下鉄東豊線「豊平公園駅」から徒歩4分前後(駅と連絡通路で直結との記載もある)で複数の情報源が一致していることを確認した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "北海道"
     },
     {
       "canonical_name": "楽天モバイル 最強パーク宮城",
@@ -417,7 +446,8 @@
       "last_verified_date": "2026-11-16",
       "naming_rights_review_due": "2028-12-31",
       "verification_note": "フェーズ90: WebSearchで命名権契約の変遷を裏取りした。2023年1月から「楽天モバイルパーク宮城」(2023-01-01〜2025-12-31、3年契約)に改称し、2026年1月1日からは新たな3年契約(2026-01-01〜2028-12-31)により「楽天モバイル 最強パーク宮城」へ再改称していることを確認した。本フェーズ実行日(2026-11-06)時点の現行名称に合わせてcanonical_nameを更新し、旧称(楽天生命パーク宮城・楽天モバイルパーク宮城・Koboパーク宮城・宮城球場)はaliasesに保持した。naming_rights_review_dueは現行契約の満了日(2028-12-31、WebSearchで確認済みの契約期間)を設定した。フェーズ134(2026-11-16 12:00 UTC): naming-rights-review-due-reconfirmation-rule.mdの優先順位(2)に沿って再確認を実施した。宮城県公式発表(pref.miyagi.jp、2025年12月1日付プレスリリース「宮城球場のネーミングライツ契約更新のお知らせ」)および楽天野球団の発表で、契約期間2026-01-01〜2028-12-31・名称「楽天モバイル 最強パーク宮城」に変更なしであることを確認した。名称・契約満了日・運営主体いずれも既存記録と一致し、修正なし。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "宮城県"
     },
     {
       "canonical_name": "セキスイハイムスーパーアリーナ",
@@ -429,7 +459,8 @@
       "last_verified_date": "2026-11-20",
       "naming_rights_review_due": "2027-03-31",
       "verification_note": "フェーズ130(2026-11-15 19:00 UTC)で、本レコードが同一施設内の別対象のエイリアスとして扱っていた「カメイアリーナ仙台」について、WebSearchで住所・最寄り駅を追加裏取りした結果、セキスイハイムスーパーアリーナ(宮城県有施設、宮城県利府町、JR利府駅)とカメイアリーナ仙台(仙台市体育館の愛称、仙台市太白区富沢1-4-1、仙台市地下鉄南北線富沢駅徒歩5分前後)は運営主体(宮城県/仙台市)・所在地いずれも異なる別施設であることが判明したため、本フェーズで2レコードに分割した(前フェーズまでの「同一施設内の異なる対象〈施設全体/館内ホール〉を指す可能性」という仮説は誤りだったと結論)。本レコードはセキスイハイムスーパーアリーナ単独の情報に修正し、カメイアリーナ仙台は別レコードへ分離した(同schema/venue-master.json参照)。セキスイハイムスーパーアリーナの契約情報(宮城県公表資料、セキスイハイム東北株式会社、2024-04-01〜2027-03-31、年額1,000万円〈消費税別〉)は従来通りnaming_rights_review_dueに反映済み。フェーズ143(2026-11-20 06:00 UTC)で、naming-rights-review-due-reconfirmation-rule.mdのリードタイム基準(満了日まで6ヶ月以内)により本レコードが優先対象に昇格したためWebSearchで再確認した結果、宮城県公式サイト「県有スポーツ施設ネーミングライツ導入状況」(www.pref.miyagi.jp/soshiki/sports/naming.html、2025-04-01時点掲載)で総合体育館の契約企業が引き続き「セキスイハイム東北株式会社」と記載されていることをWebSearch結果の要約で確認し、名称・契約企業に変更が無いことを確認した。ただし本実行環境のWebFetchは同ドメイン(www.pref.miyagi.jp)への直接アクセスが許可網の外にあり失敗したため、契約満了日2027-03-31自体の最新の直接裏付け(更新有無)はWebSearch要約内では確認できず、既存のnaming_rights_review_dueは変更せず維持する(次回候補として直接ページ確認が必要)。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "宮城県"
     },
     {
       "canonical_name": "カメイアリーナ仙台(仙台市体育館)",
@@ -443,7 +474,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ130(2026-11-15 19:00 UTC)で、従来セキスイハイムスーパーアリーナのレコードにaliasとして混在させていた本施設(仙台市体育館の愛称、仙台市太白区富沢1-4-1、仙台市地下鉄南北線富沢駅徒歩5分前後)を、所在地・運営主体が異なる別施設と判明したため新規に独立レコード化した。命名権はカメイ株式会社が保有し、仙台市公表資料によれば過去の契約期間は令和4年7月〜令和7年7月(2022-07〜2025-07)だったが、2026年11月時点でWebSearchでは更新後の正式な契約期間・満了日を確認できなかった(仙台市の命名権施設一覧ページには依然本施設がカメイ株式会社の命名権施設として掲載されており運用自体は継続中とみられるが、更新後の契約満了日は未確認)。推測日付を記入しない既存ルール(フェーズ15)を踏襲しnaming_rights_review_dueはnullのまま維持する。次回以降、仙台市公式サイトでの契約満了日の直接確認を次の手段とする。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "宮城県"
     },
     {
       "canonical_name": "ゼビオアリーナ仙台",
@@ -457,7 +489,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズ(2026-11-15 09:00 UTC)で宮城・東北圏の会場数が2件と少ないことに着目し、WebSearchで新規調査・追加した。仙台市公式発表(city.sendai.jp、2025年3月〜4月)により、条例上の正式名称「仙台市アリーナ」(所在地: 仙台市太白区あすと長町1-4-10)の命名権者公募でゼビオホールディングス株式会社が優先交渉権者に選定され、施設名称案「ゼビオアリーナ仙台」・命名権料年額1,555万円(税別)・契約期間3年、令和7年5月下旬契約締結予定・同年7月新名称運用開始予定であることを確認した。ただしWebSearchでは契約が実際に締結され名称運用が開始された旨の確定発表(締結後のプレスリリース)までは確認できなかったため、naming_rights_review_due(契約満了日の推定)は設定せずnullのまま、要再確認の案件として次回以降に持ち越す(推測日付を記入しない既存ルール〈フェーズ15〉を踏襲)。最寄り駅はJR東北本線・仙台市地下鉄南北線「長町駅」から徒歩5分で複数の情報源が一致していることを確認した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "宮城県"
     },
     {
       "canonical_name": "Mazda Zoom-Zoom スタジアム広島",
@@ -472,7 +505,8 @@
       "last_verified_date": "2026-11-06",
       "naming_rights_review_due": "2029-03-31",
       "verification_note": "フェーズ87(2026-11-06 04:00 UTC)でWebSearchにより裏取り。広島市公式発表(city.hiroshima.lg.jp)により、マツダ株式会社との命名権契約は2024年4月1日から2029年3月31日までの5年間(年額2億2,000万円)で更新されていることを確認した(前回契約は2019年4月1日〜2024年3月31日)。naming_rights_review_dueを2029-03-31に設定した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "広島県"
     },
     {
       "canonical_name": "広島グリーンアリーナ",
@@ -484,7 +518,8 @@
       "last_verified_date": "2026-11-14",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでdraft.md⇔JSON間のparity gapの是正としてschema側に新規追加した。 フェーズ125(2026-11-14 19:00 UTC): 次回候補「エイリアス辞書の会場別裏取り」に対応しWebSearchを実施した結果、広島県公式資料(pref.hiroshima.lg.jp)で『広島県立総合体育館』の大アリーナを指す呼称として『広島グリーンアリーナ』が使われていることを確認した(つまり本venueのcanonical_name自体が上位施設〈広島県立総合体育館〉の大アリーナ部分の通称であり、ファン・メディアが日常的に使う別の略称・愛称は見つからなかった)。所在地(広島市中区基町4-1)・最寄り駅(アストラムライン県庁前駅)は資料と一致し変更なし。令和8年度から広島ドラゴンフライズ(Bリーグ)が約5年を目安にホームアリーナとして使用予定との記載も確認した。aliasesは空のまま維持し、別名の追加は見送った。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "広島県"
     },
     {
       "canonical_name": "レクザムホール(香川県県民ホール)",
@@ -499,7 +534,8 @@
       "last_verified_date": "2026-11-06",
       "naming_rights_review_due": "2031-03-31",
       "verification_note": "フェーズ92(2026-11-06 15:00 UTC)でWebSearchにより裏取りした結果、従来レコードの施設名・読みに2件の誤りがあったことが判明したため訂正した。(1)愛称は正しくは『レクザムホール』(命名権者: 株式会社レクザム)であり、『レグザムホール』は誤記(東芝ブランド『レグザ』との混同と推測)。(2)命名権の対象施設は『香川県立武道館』ではなく『香川県県民ホール』(高松市玉藻町)であり、香川県立武道館は命名権と無関係の別施設であるため誤記していた旧aliasesから削除し、誤記表記自体は利用者入力の揺れとして拾えるようaliasesに残した。契約期間は香川県公式発表に基づき令和8年(2026)4月1日〜令和13年(2031)3月31日(5年間、年額2,500万円・税別)と確認できたためnaming_rights_review_dueを確認済み満了日として設定した。最寄り駅も『高松駅からバス・タクシー利用が一般的』は誤りで、JR高松駅・ことでん高松築港駅のいずれからも徒歩5〜8分程度であることを複数のチケット販売サイトで確認し修正した。なお、施設老朽化対応の改修工事のため小ホール棟が令和9年(2027)1月〜6月頃、大ホール棟が令和9年10月〜令和11年(2029)3月頃に休館予定であることも確認したが、本フェーズ実行時点(2026-11-06)では未だ休館開始前のためoperational_statusはactiveを維持し、次回以降の定例更新で休館開始の有無を再確認する対象として留意事項に記録する。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "香川県"
     },
     {
       "canonical_name": "坊っちゃんスタジアム(愛媛県総合運動公園野球場)",
@@ -513,7 +549,8 @@
       "last_verified_date": "2026-11-03",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでdraft.md⇔JSON間のparity gapの是正としてschema側に新規追加した。「坊っちゃん」は夏目漱石の小説由来の愛称であり企業の命名権ではないためnaming_rights=falseとした。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "愛媛県"
     },
     {
       "canonical_name": "愛媛県県民文化会館",
@@ -527,7 +564,8 @@
       "last_verified_date": "2026-11-06",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ93でWebSearch裏取り。愛媛銀行の命名権契約(2008年11月1日開始、愛称「ひめぎんホール」)は2019年3月31日付で廃止され、同年4月から施設の改修に合わせ正式名称「愛媛県県民文化会館」の単独表記に戻っている(日本経済新聞記事、Eventernote施設情報で確認)。このためcanonical_nameを正式名称に変更し、旧愛称「ひめぎんホール」はファンの入力揺れを拾うためaliasesに残した上でnaming_rightsをfalse・naming_rights_review_dueをnullに更新した。なお契約期間については「5年契約」(2008-2013)と報じる情報源と「約10年間」(2008-2019)と報じる日経記事の間で記述に食い違いがあり(5年契約が一度更新され2019年に廃止された可能性があるが未確認)、年額も3500万円/5000万円で情報源間に差異があるため、この点はいずれも参考情報としては採用せず、現在ネーミングライツが存在しない(naming_rights=false)という結論のみを採用した。本環境のネットワーク制限により愛媛県公式サイト(pref.ehime.jp)への直接アクセス〈WebFetch〉で一次確認はできていない点に留意。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "愛媛県"
     },
     {
       "canonical_name": "沖縄サントリーアリーナ",
@@ -541,7 +579,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": "2030-03-31",
       "verification_note": "本フェーズでdraft.md⇔JSON間のparity gapの是正としてschema側に新規追加した(旧記録、naming_rights=falseは誤り)。フェーズ127(2026-11-15)でWebSearch裏取りした結果、沖縄サントリーが2025年2月1日付でネーミングライツ(命名権)を取得し、指定管理期間2025年4月1日〜2030年3月31日の間、施設の愛称が「沖縄サントリーアリーナ」となっていることを琉球新報関連記事・公式発表で確認した。canonical_nameを現行の公式愛称に更新し、旧名称「沖縄アリーナ」をaliasesに追加した。記事中では「沖アリ」という略称も1件のみ見られたが、他venue(大阪城ホール「城ホ」)採用基準(複数出典での裏取り)に合わせ、単一出典のためaliasesへの追加は見送った。naming_rights_review_dueは契約満了日(2030-03-31)を設定した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "沖縄県"
     },
     {
       "canonical_name": "那覇文化芸術劇場なはーと",
@@ -553,7 +592,8 @@
       "last_verified_date": "2026-11-16",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでoshien-pasha README.mdフェーズ134次回候補(2)「未収録地域(沖縄圏1件のみ等)の会場マスタ拡充」に対応し、WebSearchで新規調査・追加した。那覇市公式資料(city.naha.okinawa.jp)で那覇文化芸術劇場なはーと(那覇市久茂地3丁目26番)の最寄り駅がゆいレール美栄橋駅・徒歩約6分と案内されていることを確認した。別の情報源(小劇場向け案内)では県庁前駅・徒歩約6分との記載もあり大劇場・小劇場で案内駅が異なる可能性があるため両駅を注記した。市が設置する公立劇場のため命名権(naming_rights)はfalseとした。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "沖縄県"
     },
     {
       "canonical_name": "沖縄コンベンションセンター",
@@ -565,7 +605,8 @@
       "last_verified_date": "2026-11-17",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでoshien-pasha README.mdフェーズ135次回候補(2)「沖縄圏のさらなる会場拡充」に対応し、WebSearchで新規調査・追加した。所在地は沖縄県宜野湾市真志喜4-3-1(会議棟A)。沖縄サントリーアリーナ・那覇文化芸術劇場なはーとと異なり、本会場は最寄りの鉄道駅自体が存在せず(バス停からも徒歩圏外で、乗り換えて向かうバス路線が主要なアクセス手段)、既存会場より「鉄道駅から徒歩/バス」という前提がさらに薄い初のケースであることを確認した。公式サイト(oki-conven.jp)は検索結果から直接確認できなかったため、第三者イベント案内サイト(bushikaku.net・eplus.jp等)の複数記載の整合を確認した上でnearest_stationに記録し、今後公式サイトでの再確認を推奨する旨をREADME.mdに記載する。沖縄県が設置する施設のため命名権(naming_rights)はfalseとした。 追記(2026-11-17): README.mdフェーズ136次回候補(1)に対応し公式サイト(www.oki-conven.jp)への直接アクセスを試みたが、本実行環境(クラウドセッション)のネットワーク許可外のDNS名であり直接確認はできなかった(名前解決不可、環境設定変更にはオーナー承認が必要な範囲であり、本venture側の判断だけで許可リストへの追加はしない)。代わりにWebSearchで追加の第三者情報源を確認したところ、(a)同じバス停が乗換案内サイトでは「SCSK沖縄センター前」の名称で登録されていること(bushikaku.net等の「沖縄コンベンションセンター前」表記と同一地点である可能性が高いが、公式サイトでの名称確認はまだ取れていない)、(b)駐車場台数の記載がサイトにより458台/少数ありと相違していること、を新たに確認した。(b)の相違は本会場の集客規模見積もりに影響しうるため解消せず持ち越しとする。 追記(2026-11-17 フェーズ139): (b)の相違についてeplus.jpの原文を再確認したところ「458台有り。ただし公演によりご使用になれない場合があります」という注記が付いており、ticketjam.jpの「満員時は駐車場台数が少ないため宜野湾港マリーナのパーキングエリア利用を推奨」という案内と合わせて読むと、「平常時の公式収容台数458台」と「大規模公演でイベント設営等により実際に使える台数が減り混雑時は不足する」という異なる条件を指している可能性が高く、必ずしも数値自体が矛盾しているわけではないとの見立てに至った。ただし公式サイトでの裏付けは依然取得できていないため「相違」の記載自体は解消せず持ち越すが、本サービスの出力(遠征プラン下書き)では、本会場が混雑する大規模公演時の代替駐車場候補として「宜野湾港マリーナ駐車場」を案内する設計方針を追加した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "沖縄県"
     },
     {
       "canonical_name": "沖縄県立武道館",
@@ -577,7 +618,8 @@
       "last_verified_date": "2026-11-18",
       "naming_rights_review_due": null,
       "verification_note": "本フェーズでoshien-pasha README.mdフェーズ140次回候補(1)「沖縄県立武道館の公式サイト(oki-budokan.jp)または現地情報での徒歩分数・経路の確定」に対応し、WebSearchで追加調査した。公式サイト・現地情報による直接の徒歩分数・経路の確定には至らなかったが、同一の奥武山公園内にある沖縄セルラースタジアム那覇がゆいレール奥武山公園駅から徒歩5分と案内されていることを複数の情報源(walkerplus.com等)で確認し、同程度の徒歩分数と推定される旨をwalk_minutes_noteに参考情報として追記した(確定値ではなく推定である旨を明記)。従来フェーズ140の時点で是正済みのnearest_station記載(「鉄道駅は無く」は不正確である可能性が高い)自体に変更はない。last_verified_dateを本フェーズの調査日に更新した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "沖縄県"
     },
     {
       "canonical_name": "エコパアリーナ(小笠山総合運動公園)",
@@ -591,7 +633,8 @@
       "last_verified_date": "2026-11-14",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ71: 「中部圏(静岡・山梨等)」地方圏拡充の一環でWebSearchにより新規調査・追加した。「エコパ」(ECOPA)は静岡県立小笠山総合運動公園の愛称であり企業の命名権ではないためnaming_rights=falseとした。愛野駅は通常時の停車本数が少なめとの情報もあり、イベント時は臨時列車・増発便が設定される場合がある点を申し送る。 フェーズ124(2026-11-14 18:00 UTC): 次回候補「エイリアス辞書の会場別裏取り」に対応しWebSearchを実施した結果、チケット販売サイトticketjam.jpが本施設を『エコパアリーナ(静岡アリーナ)』と別名併記で案内していることを確認し、aliasesに「静岡アリーナ」を追加した。なお公園全体(エコパ)・スタジアム(エコパスタジアム)との呼称の混同リスクも併せて確認したが、本venueはアリーナ系会場のみを対象とする既存方針のため別レコード化は行わない。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "静岡県"
     },
     {
       "canonical_name": "YCC県民文化ホール(旧称: コラニー文化ホール、山梨県立県民文化ホール)",
@@ -607,7 +650,8 @@
       "last_verified_date": "2026-11-20",
       "naming_rights_review_due": "2029-03-31",
       "verification_note": "フェーズ71: 「中部圏(静岡・山梨等)」地方圏拡充の一環でWebSearchにより新規調査・追加した。山梨県公式情報により、ネーミングライツスポンサーは株式会社ワイ・シー・シー(甲府市)、契約額1,000万円、使用期間2024-04-01から5年間(2029-03-31満了)であることを確認し、naming_rights_review_dueに設定した。旧称「コラニー文化ホール」からの改称履歴はaliasesで把握。フェーズ144(2026-11-20 11:00 UTC)で再確認。山梨県公式サイト(pref.yamanashi.jp)のネーミングライツ案内ページ(2026-04-03更新)・施設案内ページ・FAQページをWebSearch経由で確認した結果、名称・スポンサー(株式会社ワイ・シー・シー)・契約額(1,000万円)・契約期間(2024-04-01〜2029-03-31)のいずれも変更なしであることを確認した(施設の将来の管理方式に関する2025年サウンディング調査文書の存在も見つかったが、ネーミングライツ自体への言及は確認できていない)。本実行環境のWebFetchはpref.yamanashi.jpへの直接アクセスがネットワーク許可の外(DNS解決不可)のため、WebSearch結果の要約に基づく確認である点を明記する。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "山梨県"
     },
     {
       "canonical_name": "グランシップ(静岡県コンベンションアーツセンター)",
@@ -619,7 +663,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ120: 「中部圏(静岡・山梨等)」地方圏拡充の一環でWebSearchにより新規調査・追加した。「グランシップ」は静岡県が設置した文化施設の愛称であり企業の命名権ではないためnaming_rights=falseとした。 フェーズ128(2026-11-15 08:00 UTC): 静岡県公式資料(pref.shizuoka.jp)で正式名称「静岡県コンベンションアーツセンター」・愛称「グランシップ」であることを再確認したが、それ以外の別の略称を示す出典は見つからず、aliasesは空のまま維持し検証実施済みの旨を記録した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "静岡県"
     },
     {
       "canonical_name": "ホクト文化ホール(長野県民文化会館、大ホール・中ホール)",
@@ -633,7 +678,8 @@
       "last_verified_date": "2026-11-14",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ120: 「中部圏(静岡・山梨等)」地方圏拡充の一環でWebSearchにより新規調査・追加した。正式名称は長野県民文化会館、ネーミングライツにより「ホクト文化ホール」の愛称が付与されているが、契約満了日はWebSearchで確認できなかったためnullのまま維持する(推測日付を記入しない既存ルールを踏襲)。「長野市芸術館」という類似名称の別施設が存在する可能性があるため取り違え注意(本フェーズでは別施設と確認できる記載は見つからず、長野市芸術館の実在・詳細は未確認のまま次回候補とする)。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "長野県"
     },
     {
       "canonical_name": "熊本城ホール",
@@ -645,7 +691,8 @@
       "last_verified_date": "2026-11-15",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ378(2026-11-15 12:00 UTC)でWebSearchにより新規追加。施設名は公式名称であり企業名を冠したネーミングライツ命名は確認できず(公式サイトkumamoto-jo-hall.jpでの最終確認を推奨)。最寄り電停・徒歩時間は複数資料間で表記に差異があるため「要確認」の目安として記録した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "熊本県"
     },
     {
       "canonical_name": "西原商会アリーナ(鹿児島アリーナ)",
@@ -659,7 +706,8 @@
       "last_verified_date": "2026-11-20",
       "naming_rights_review_due": "2030-03-31",
       "verification_note": "フェーズ146(2026-11-20 23:00 UTC)でWebSearchにより新規追加。鹿児島市公式資料によりネーミングライツスポンサーは西原商会、契約期間は令和7年4月1日〜令和12年3月31日の5年間、年額1,500万円(税込)であることを確認した。最寄り鉄道駅は市施設案内に記載がなく、路線バス停留所(「西原商会アリーナ(鹿児島アリーナ)前」「中草牟田」)のみ確認できた。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "鹿児島県"
     },
     {
       "canonical_name": "長崎ブリックホール",
@@ -671,7 +719,8 @@
       "last_verified_date": "2026-11-20",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ146(2026-11-20 23:00 UTC)でWebSearchにより新規追加。長崎市立の文化施設(1998年建設、大ホール2,002席)で、ネーミングライツによる改称は確認できなかったため公式名称のまま収録した(公式サイトbrickhall.jpでの最終確認を推奨)。2026年もMISIA(6月17日)・浜田省吾(7月9日)・玉置浩二(10月4日)等のコンサート開催実績をWebSearchで確認し、稼働中の会場であることを確認した。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "長崎県"
     },
     {
       "canonical_name": "岡山県総合グラウンド体育館(愛称: 桃太郎アリーナ。2015年10月〜2020年9月末のネーミングライツ契約時は「ジップアリーナ岡山」、2026年時点で岡山市観光公式サイトは「シゲトーアリーナ岡山(旧ジップアリーナ)」と案内するがチケット情報サイトは命名権者を「株式会社ジップ」のままとする等、契約更新の有無が情報源間で不一致〈要確認〉)",
@@ -687,7 +736,8 @@
       "last_verified_date": "2026-11-21",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ147(2026-11-21 04:00 UTC)でWebSearchにより新規追加。岡山県は2015年9月に株式会社ジップと命名権基本協定を締結し同年10月から「ジップアリーナ岡山」の愛称(契約期間5年、2020年9月末まで)が使われた。2026年時点で岡山市観光公式サイト(okayama-kanko.jp)は本会場を「シゲトーアリーナ岡山」(旧称ジップアリーナ)と案内する一方、別のチケット情報サイトは「シゲトーアリーナ岡山(ジップアリーナ岡山)」と併記し命名権者を株式会社ジップのままとしており、2020年9月末の契約満了後の更新・移管の有無は情報源間で不一致のため確定できなかった(推測日付を記入しない既存ルールに基づきnaming_rights_review_dueはnullのまま)。岡山県公式サイト(pref.okayama.jp)での最終確認を推奨する。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "岡山県"
     },
     {
       "canonical_name": "アスティとくしま(徳島県立産業観光交流センター)",
@@ -701,7 +751,8 @@
       "last_verified_date": "2026-11-21",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ148(2026-11-21 08:00 UTC)でWebSearchにより新規追加。複数のイベント情報サイト・徳島県公式資料(pref.tokushima.lg.jp)でアクセス経路(二軒屋駅徒歩約30分、徳島駅からバス約15分「文理大学前」下車徒歩約5分)を確認した。徳島県公式のネーミング・ライツ導入施設一覧(抜粋)にはアスティとくしまの記載を確認できなかったためnaming_rights: falseとしたが、一覧自体が抜粋のみで全量確認はできていない点に留意(確定的な根拠ではない)。徳島県公式サイトでの最終確認を推奨する。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "徳島県"
     },
     {
       "canonical_name": "長野市芸術館",
@@ -713,7 +764,8 @@
       "last_verified_date": "2026-11-21",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ151(2026-11-21 23:00 UTC)で、フェーズ121以来の次回候補(ホクト文化ホールと類似名称の「長野市芸術館」が実在の別施設か否かの確認)に対応した。WebSearchにより、長野市芸術館は長野県長野市大字鶴賀緑町1613番地(TEL 026-219-3100)に所在し、ホクト文化ホール(長野県民文化会館、若里1-1-3、JR長野駅東口徒歩10分前後)とは所在地・最寄り駅が異なる別施設であることを確認した。長野市役所新第一庁舎と合築されており、最寄りは長野電鉄「市役所前」駅2番出口から徒歩約3分(NAVITIME)。ネーミングライツは確認できず(公式名称のまま)naming_rights: falseとした。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "長野県"
     },
     {
       "canonical_name": "SAGAアリーナ",
@@ -725,7 +777,8 @@
       "last_verified_date": "2026-11-22",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ152(2026-11-22定例更新)でWebSearchにより新規追加。佐賀県佐賀市日の出2丁目1-10のSAGAサンライズパーク内、2023年5月開業、最大収容約8,400人。文部科学省資料・会場情報サイトで佐賀駅から約1.4km/徒歩15分前後を確認。公式名称「SAGAアリーナ」は佐賀県営施設としての名称であり、企業名を冠したネーミングライツの事実は確認できなかったためnaming_rights: falseとした(公式サイトsaga-sunrisepark.com/arena/での最終確認を推奨)。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "佐賀県"
     },
     {
       "canonical_name": "高知県立県民体育館",
@@ -739,7 +792,8 @@
       "last_verified_date": "2026-11-24",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ159(2026-11-24 01:00 UTC)で、フェーズ158で実コード化したaccess_mode/access_noteの枠組みを適用し会場マスタに新規追加(51件→52件)。所在地は高知市桟橋通2丁目1番53号、JR高知駅から車で7分(高知県公式資料でフェーズ156にて一次確認)。徒歩分数そのものを示す一次情報は確認できていないためaccess_mode: car_or_busとし、推定の徒歩換算値はwalk_minutes_noteに参考記録のみ残す(_station_note()はaccess_noteを優先するため本文には表示されない)。現体育館は築50年超で老朽化のため令和11年度中供用開始目標の新体育館整備が進行中(フェーズ148で既確認)だが、現時点では稼働中の会場としてoperational_status: activeで収録する。フェーズ160(2026-11-24 08:00 UTC)で次回候補(1)に対応し、WebSearchでとさでん交通の路線・停留所名を再探索したが、「県民体育館前」に相当する停留所名や、桟橋通エリアで本会場を直接の経由地として案内する路線名は確認できなかった(会場情報サイトには公共交通機関利用を推奨する記載はあるが、個別の停留所名までは掲載されていない)。推測での停留所名の記載は誤情報リスクがあるため避け、access_noteには乗換案内サイトでの最新確認を促す案内文を追記するに留めた。access_mode: car_or_bus・最寄り駅表示(JR高知駅)自体の変更は行っていない。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "高知県"
     },
     {
       "canonical_name": "アダストリアみとアリーナ",
@@ -756,7 +810,8 @@
       "last_verified_date": "2026-11-26",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ165(2026-11-26 20:00 UTC)で、フェーズ164次回候補(3)「他地域(未収録県)の体育館の新規追加候補をWebSearchで探索(残り関東県を優先)」に対応し新規追加(53件→54件)。茨城県水戸市緑町2-3-10、東町運動公園内。アパレル企業アダストリアが命名権を保有(命名権者名はWebSearchの複数情報源で一致)だが、契約期間・次回更新予定日は本実行環境のネットワーク制約下では一次情報(水戸市公式発表等)に到達できず確認できていないため、naming_rights_review_dueはnullとした。メインアリーナ収容人数は約5,000人(水戸市資料・バスケットボール公式戦記録の双方で一致)。鉄道でのアクセスは、梅まつり期間限定で営業する臨時駅「偕楽園駅」(JR常磐線、下りホームのみ)がアリーナから徒歩約13分と最も近いが、年間の大半は営業しないため本文表示用のnearest_stationには採用せず、常時利用可能なJR水戸駅をnearest_stationとし、access_mode: car_or_bus(高知県立県民体育館・ヤマダグリーンドーム前橋と同型の枠組み)で水戸駅北口からのバス利用(最寄り停留所「東原一丁目」)を案内する構成とした。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "茨城県"
     },
     {
       "canonical_name": "ブレックスアリーナ宇都宮",
@@ -772,7 +827,8 @@
       "last_verified_date": "2026-11-27",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ166(2026-11-27 03:00 UTC)で所在地情報の情報源間不一致により追加を見送った候補を、フェーズ167(本定例更新)でWebSearch再調査により解消して追加(54件→55件)。旧名称「宇都宮市体育館」が宇都宮市のネーミングライツ事業により「ブレックスアリーナ宇都宮」となったことを確認。市公式資料(city.utsunomiya.lg.jp)により、同じ宇都宮市内に所在地・ネーミングライツ対象施設が別にもう1件存在することが判明した: 清原工業団地14番地の「清原体育館」が同事業で「清原マルハアリーナ」という別の愛称を持つ(両施設は別施設であり、表記揺れではないことを確認)。清原体育館/清原マルハアリーナは本フェーズでは未追加とし、次回候補とする。命名権の契約期間・次回更新予定日は本実行環境から市公式資料本文の該当箇所まで到達できず確認できなかったためnaming_rights_review_dueはnullとした。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "栃木県"
     },
     {
       "canonical_name": "清原体育館",
@@ -788,7 +844,8 @@
       "last_verified_date": "2026-11-27",
       "naming_rights_review_due": null,
       "verification_note": "フェーズ167(2026-11-27 03:00 UTC)の次回候補(1)に対応し、WebSearchでイープラス・バス比較なび等の情報源を再調査して追加(55件→56件)。「ブレックスアリーナ宇都宮」(旧・宇都宮市体育館)とは所在地・ネーミングライツ対象が異なる別施設であることを確認済み(verification_note相互参照)。命名権の契約期間・次回更新予定日は本実行環境から公式資料本文の該当箇所まで到達できず確認できなかったためnaming_rights_review_dueはnullとした。",
-      "operational_status": "active"
+      "operational_status": "active",
+      "prefecture": "栃木県"
     }
   ]
 }
