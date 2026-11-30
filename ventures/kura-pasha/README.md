@@ -8297,3 +8297,40 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。(6)他venture・
   アイデア領域の前進。
+
+- フェーズ続き347(2026-11-30 10:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き346・2026-11-30 02:00 UTC)を選定。フェーズ続き346次回候補(1)
+  「INDEX.md横断点検の残り(インフラ・運用/顧客向け文面・法務の各節、および課金・Stripe節の
+  残り大部分)」のうち、まず「課金・Stripe」節の一部(checkout-initiation-flow-design.md・
+  stripe-webhook-checkout-completed-design.md・subscription-billing-data-model-design.md・
+  subscription-plan-sync-design.md・portal-session-provider-design.mdの5ファイル)の
+  「残課題」「未検証・残課題」「今後の課題」節を読み直した。このうち
+  stripe-webhook-checkout-completed-design.md 4節に残っていた「`invoice.payment_failed`/
+  `invoice.payment_succeeded`(決済失敗ダニング)への対応は...引き続き別途設計する」という
+  記載が、実際にはフェーズ56でpayment-failure-dunning-design.mdとして設計済み、かつ
+  `prototype/stripe_webhook.py`の`handle_invoice_payment_failed()`/
+  `handle_invoice_payment_succeeded()`・`receive_stripe_webhook()`への配線まで
+  実装済み(`test_stripe_webhook.py`で検証済み)であるにもかかわらず陳腐化したまま
+  残っていたことを発見・是正した(他4ファイルは是正不要、ドキュメントのみの変更で
+  コード変更なし)。既存テスト(`python3 -I prototype/run_all_tests.py`)28ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)32件いずれもパス(回帰なし)。
+  あわせてideas.mdに新規アイデア1件を追加した(KDDIが2026年10月16日に発表した
+  「auひかり」の料金改定〈対象プラン月額330円引き上げ、改定日2027年1月1日、年間負担増
+  3,960円、解約金免除は2026年11月1日〜2027年1月31日申し出・2027年2月28日までの手続き
+  完了が条件〉対応「エーユーひかりねあがりパシャっと」、小規模・自動起業可能、au公式
+  お知らせページ・週刊アスキー等複数の独立した情報源で改定内容が一致することを確認した
+  うえideas.md内検索で重複なし初出確認済み)。投資版presentations追記は見送り(単一
+  チャット/フォームとLLM APIで完結する一次診断規模のため)。実LLM/LINE/Stripe/GCP/
+  Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
+  必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし
+  (2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知〈2026-11-29
+  18:00 UTC〉から約16時間・24時間未満のため、本時刻は再通知を見送り状況記録のみ
+  pending-approval.mdに追記する)。
+  次回候補: (1)INDEX.md横断点検の残り(課金・Stripe節の残り大部分、インフラ・運用/
+  顧客向け文面・法務の各節)を継続する。(2)oshien-pashaの
+  `test_itinerary_draft_postprocessor.py`の`__main__`呼び出し漏れ9件(フェーズ続き343
+  発見分、本フェーズでも未着手)。(3)代替のメール経路・(4)実Firestore接続確認は
+  オーナー承認待ちの範囲のため未着手。(5)2026-11-08 08:00 UTC記載の運営方針確認が
+  引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。(6)他venture・
+  アイデア領域の前進。
