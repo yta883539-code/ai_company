@@ -8797,3 +8797,45 @@
   1件の陳腐化〈ファクトリ関数は実装済み〉を発見・是正。ideas.mdに新規アイデア2件追加
   〈ニトリ不正アクセス対応/ドコモオンラインショップ不正アクセス対応〉。既存テスト844件・
   schema検証25件いずれもパス、回帰なし。運営方針確認は24時間未満のため再通知見送り)
+- フェーズ429(2026-11-30 07:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ428・2026-11-29 23:00 UTC、約8時間)を選定した。フェーズ428次回
+  候補(1)に沿い、resolved-mark有無によらない「今後の課題」「残課題」節の個別読み直しを
+  継続し、billing-budget-cap-safeguard-design.md・data-retention-policy.md・
+  firestore-security-rules-draft.md・vendor-breach-key-rotation-runbook.md・
+  unit-economics-estimate.mdの5ファイルを読み直した。いずれも記録と実態の不整合
+  (陳腐化)は見つからなかった(是正不要)。billing-budget-cap-safeguard-design.mdが
+  「line-reservation-ai向けの実装も未着手」とする記載は、line-reservation-ai側に
+  `budget-cap-auto-disable`相当の実装コードが存在しないことをgrepで再確認し記載通りで
+  あることを確認、firestore-security-rules-draft.md・vendor-breach-key-rotation-
+  runbook.mdはいずれも既に過去フェーズ(390・368)で陳腐化是正済みであることを再確認、
+  data-retention-policy.md・unit-economics-estimate.mdは残る未解消項目(開示・削除請求
+  対応窓口の実運用確認、Cloud Functions実行メモリの実測確認)がいずれも実アカウント
+  開設・実装着手後の課題として正しく保留されていることを確認した。あわせてideas.mdに
+  新規アイデア2件を追加した(良品計画が2026年10月30日公表・11月4日第二報・11月9日第四報
+  の「MUJIアプリ」及び無印良品ネットストアへの不正アクセス〈リスト型攻撃、対象最大
+  約2,726万件、一部約75万件は氏名・住所・電話番号も対象、セゾン発行MUJI Cardのカード
+  番号全桁等約109万件も対象〉対応「ムジのぞかれパシャっと」、マツダが2026年10月14日
+  公表した「CLUB MAZDA COMMUNITY」への不正アクセス〈委託先コミューン社のプラットフォーム
+  「Commune」経由、最大4,103名〉対応「マツダのぞかれパシャっと」〈既出の「コミューン
+  ろうえいパシャっと」はCommune利用企業向けB2Bのため対象顧客が異なり重複しないことを
+  確認〉、いずれも小規模・自動起業可能、WebSearchで複数報道を確認のうえideas.md内検索で
+  重複なし初出確認済み)。投資版presentations追記は見送り(いずれも単一チャット/フォームと
+  LLM APIで完結する一次診断規模のため)。既存テスト(`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`)844件・schema検証(`python3 -I schema/validate_test_cases.py`)
+  25件いずれも変更なしでパス(回帰なし、ドキュメントのみの確認作業でコード変更なし)。
+  実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼
+  なし。2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  (2026-11-29 18:00 UTC)から約13時間・24時間未満のため、本時刻はオーナーへの再通知
+  (push notification)を見送り、pending-approval.mdには状況記録のみ追記する。
+  次回候補: (1)resolved-mark有無によらない「今後の課題」「残課題」節の個別読み直しを
+  他のファイルにも継続する(今回5ファイル確認、残り約4ファイルが未確認)、
+  (2)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureはまだLINE Webhookの
+  `webhookEventId`べき等性対策が未対応のため、それぞれが選ばれた回での横展開、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-11-30 07:00 UTC(フェーズ429: 詳細は上記。billing-budget-cap-safeguard-
+  design.md等5ファイルの「今後の課題」「残課題」節を読み直したが是正不要。ideas.mdに
+  新規アイデア2件追加〈MUJIアプリ不正アクセス対応/CLUB MAZDA COMMUNITY不正アクセス対応〉。
+  既存テスト844件・schema検証25件いずれもパス、回帰なし)

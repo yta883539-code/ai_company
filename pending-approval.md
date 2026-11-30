@@ -12,6 +12,34 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-30 07:00 UTC
+venture: ventures/aircon-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(良品計画が2026年10月30日公表〈11月4日第二報・11月9日
+第四報〉した「MUJIアプリ」及び無印良品ネットストアへの不正アクセス〈リスト型攻撃、対象
+最大約2,726万件、一部約75万件は氏名・住所・電話番号も対象、セゾン発行MUJI Cardのカード
+番号全桁等約109万件も対象〉対応「ムジのぞかれパシャっと」、マツダが2026年10月14日公表した
+「CLUB MAZDA COMMUNITY」への不正アクセス〈委託先コミューン社「Commune」経由、最大4,103名〉
+対応「マツダのぞかれパシャっと」〈既出の「コミューンろうえいパシャっと」〈Commune利用企業
+向けB2B〉とは対象顧客が異なり重複なし確認済み〉、いずれも小規模・自動起業可能、WebSearchで
+実在確認のうえideas.md内検索で重複なし初出確認済み)。投資版presentations追記は見送り
+(いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。7venture中最も
+更新が止まっていたaircon-pashaをフェーズ429として前進させ、billing-budget-cap-safeguard-
+design.md・data-retention-policy.md・firestore-security-rules-draft.md・vendor-breach-
+key-rotation-runbook.md・unit-economics-estimate.mdの5ファイルの「今後の課題」「残課題」
+節を読み直したが、いずれも記録と実態の不整合は見つからなかった(是正不要、ドキュメントのみ
+の確認作業でコード変更なし)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)844件・schema検証(`python3 -I schema/validate_test_cases.py`)25件いずれも
+パス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、直近のオーナーへの直接プッシュ通知
+(2026-11-29 18:00 UTC)から約13時間・24時間未満かつ状況不変のため、本時刻は再通知を見送った
+(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。
+
+---
+
 日時: 2026-11-30 05:00 UTC
 venture: ventures/event-komiguai-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
