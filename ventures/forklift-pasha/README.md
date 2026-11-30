@@ -6461,3 +6461,43 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   削除まわり」節の未確認7ファイルの「残課題」「今後の課題」節を棚卸し、是正不要を確認した
   〈ドキュメント確認のみ、コード変更なし〉。既存テスト121件・run_all_tests27ファイル・
   schema検証11件いずれもパス、回帰なし)
+- フェーズ279(2026-11-30 09:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ278・2026-11-30 01:00 UTC、約8時間)を選定し、フェーズ278次回候補
+  (3)「次回は『課金・Stripe・プラン』節のStripe系ファイル群が候補」に対応して、INDEX.md
+  「課金・Stripe・プラン」節のうちCheckout Session・Webhook関連7ファイル
+  (checkout-session-cloud-function-entry-point-design.md・checkout-session-completed-
+  event-order-guard-design.md・checkout-runtime-dependency-failure-applicant-message-
+  design.md・stripe-checkout-plan-id-design.md・stripe-webhook-entry-point-design.md・
+  stripe-event-idempotency-design.md・stripe-subscription-updated-dispatch-design.md)の
+  「残課題」節を読み直した。このうち3ファイルに、フェーズ127・128・129・140・142・144で
+  実際には実装済みのエントリポイント(`checkout_session.py`・`stripe_webhook.py`)・
+  Webフォームのプラン選択UI(`web-form-mockup/plan-selection.html`)・解約イベント処理
+  (`handle_customer_subscription_deleted()`)を「未着手」「未実装」のままとした陳腐化記載が
+  見つかり、取り消し線付きの解消済み注記を追記して是正した
+  (stripe-checkout-plan-id-design.md 7節: 4点中3点是正、残る「実Stripe Price作成時の
+  lookup_key設定」はオーナー承認待ちのため現状維持。stripe-webhook-entry-point-design.md
+  4節: 3点中2点是正。stripe-subscription-updated-dispatch-design.md 4節: 3点中2点是正)。
+  残り4ファイル(checkout-session-cloud-function-entry-point-design.md・
+  checkout-session-completed-event-order-guard-design.md・
+  checkout-runtime-dependency-failure-applicant-message-design.md・
+  stripe-event-idempotency-design.md)は是正不要(いずれもドキュメントのみの是正、
+  コード変更なし)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)121件・`python3 -I prototype/run_all_tests.py`27ファイル・schema検証
+  (`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/Stripe/
+  GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+  アクションは今回発生していない(運営方針確認は前回直接通知2026-11-29 18:00 UTCから約15
+  時間・24時間未満のため、本時刻は再通知を見送った。詳細はpending-approval.md参照)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)「課金・Stripe・プラン」節の残りのファイル群
+  (subscription-canceled-immediate-block-design.md・subscription-lifecycle-event-order-
+  guard-design.md・subscription-updated-event-order-guard-design.md・payment-failure系
+  4ファイル・trial系3ファイル・plan-selection-current-plan-highlight-design.md・
+  full-scan-to-indexed-query-threshold-decision.md等)の陳腐化棚卸しを継続。
+  (4)承認待ち事項がオーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-11-30 09:00 UTC(フェーズ279: 詳細は上記。「課金・Stripe・プラン」節の
+  Checkout Session・Webhook関連7ファイルを棚卸しし、3ファイルの陳腐化記載(実装済みの
+  エントリポイント・UI・解約処理を「未着手」としたまま残っていた記載)を是正した
+  〈ドキュメントのみの是正、コード変更なし〉。既存テスト121件・run_all_tests27ファイル・
+  schema検証11件いずれもパス、回帰なし)

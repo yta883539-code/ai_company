@@ -50,14 +50,19 @@ payment-identity-verification-design.md 3節の設計どおり:
 試みる(存在しない`internal_id`への書き込みが問題になるのは実Firestore接続後の課題として
 残し、現時点のInMemory実装・pure関数検証の範囲では support対象としない)。
 
-## 4. 残課題
+## 4. 残課題(2026-11-30 09:00 UTC フェーズ279時点の棚卸しで下記2点を是正)
 
 - 実HTTPリクエストオブジェクト(`functions_framework`の`request`)からの`body`・
   `Stripe-Signature`ヘッダ取り出し配線は`main(request)`として用意するが、実Cloud Functions
-  デプロイ自体はオーナー承認待ち(アカウント作成に該当)。
-- `customer.subscription.updated`等(`plan_id_resolution.sync_plan_id_on_subscription_
-  event()`が既に用意済みだが未配線)の受信・ディスパッチは次回以降の課題。
-- Webフォームのプラン選択UI自体(Checkout Session発行の起点)は本venture未着手のまま。
+  デプロイ自体はオーナー承認待ち(アカウント作成に該当、現時点でも未解消)。
+- ~~`customer.subscription.updated`等(`plan_id_resolution.sync_plan_id_on_subscription_
+  event()`が既に用意済みだが未配線)の受信・ディスパッチは次回以降の課題。~~ → 解消済み。
+  フェーズ128で`handle_customer_subscription_updated()`を追加・配線済み
+  (stripe-subscription-updated-dispatch-design.md参照)。
+- ~~Webフォームのプラン選択UI自体(Checkout Session発行の起点)は本venture未着手のまま。~~
+  → 解消済み。`web-form-mockup/plan-selection.html`(フェーズ140)・
+  `checkout_session.py`の`main(request)`(フェーズ142・144)で実装済み
+  (stripe-checkout-plan-id-design.md 7節、本フェーズで同時是正)。
 
 最終更新: 2026-10-11 14:00 UTC(フェーズ127: README.mdフェーズ125「次回候補(2)」
 〈フェーズ126で解消〉に続く(3)に対応し、本設計に基づき`prototype/stripe_webhook.py`を

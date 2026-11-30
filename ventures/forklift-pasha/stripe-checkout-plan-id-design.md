@@ -80,18 +80,26 @@ line-reservation-ai/subscription-plan-sync-design.md(フェーズ続き220)の�
 - `python3 schema/validate_test_cases.py`: 11件全件パス(変更なし。`plan_id`はLLM
   構造化出力に登場しないフィールドのためschema側への影響なし)。
 
-## 7. 次の課題
+## 7. 次の課題(2026-11-30 09:00 UTC フェーズ279時点の棚卸しで下記3点を是正)
 
-- Checkout Session作成・Webhook受信エントリポイント自体のモジュール(他venture
-  `checkout_session.py`/`stripe_webhook.py`相当)の実装自体が本venture未着手のまま。
-  本フェーズで用意したストア・解決関数はこのエントリポイントからの呼び出しを待つ
-  状態にある。
-- Webフォームのプラン選択UI(`web-form-mockup/`の拡張)自体も未実装。
+- ~~Checkout Session作成・Webhook受信エントリポイント自体のモジュール(他venture
+  `checkout_session.py`/`stripe_webhook.py`相当)の実装自体が本venture未着手のまま。~~
+  → 解消済み。`stripe_webhook.py`はフェーズ127で新設、`checkout_session.py`は
+  フェーズ142(`create_checkout_session()`・Cloud Functionsエントリポイント`main(request)`)
+  ・フェーズ144(`MockCheckoutSessionCreator`経由のHTTPリダイレクト方式化)で実装済み
+  (実Stripe API呼び出し自体はオーナー承認待ちのため`MockCheckoutSessionCreator`を使用)。
+- ~~Webフォームのプラン選択UI(`web-form-mockup/`の拡張)自体も未実装。~~ → 解消済み。
+  `web-form-mockup/plan-selection.html`がフェーズ140で新設され、
+  plan-selection-submission-wiring-design.md(フェーズ143)で`checkout_session.main(request)`
+  への送信配線(プレーンな`<a href>`方式)も設計・反映済み。
 - 実Stripeアカウント接続後、Price作成時に`forklift_pasha_light`/`_standard`/`_fleet`の
-  `lookup_key`を実際に設定する作業自体はオーナー承認待ちの範囲(pending-approval.md参照)。
-- `process_form_submission()`(フェーズ123)への`overage_notifications.py`組み込みは、
+  `lookup_key`を実際に設定する作業自体はオーナー承認待ちの範囲(pending-approval.md参照、
+  現時点でも未解消)。
+- ~~`process_form_submission()`(フェーズ123)への`overage_notifications.py`組み込みは、
   本フェーズでplan_idの書き込み元を設計したことで前提が一つ解消されたが、実際の組み込みは
-  上記エントリポイント実装後に行う(フェーズ123の判断を維持)。
+  上記エントリポイント実装後に行う(フェーズ123の判断を維持)。~~ → 解消済み。
+  `form_submission_flow.py`の`process_form_submission()`が`overage_notifications`を
+  import済み(組み込み完了)。
 
 最終更新: 2026-10-11 10:00 UTC(フェーズ124: 本ドキュメント新設。plan_idの書き込み元を
 checkout.session.completed〈初回〉・customer.subscription.updated〈変更時〉の2経路で

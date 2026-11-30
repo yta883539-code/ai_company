@@ -39,12 +39,18 @@ lookup_key・欠落時は常に`None`(書き込みなし)、既存値と同一�
 設定する作業自体は、実Stripeアカウント接続(オーナー承認待ち、pending-approval.md
 2026-10-06 22:00 UTC記載)の範囲内であり、本フェーズでは新たな承認待ち事項を追加しない。
 
-## 4. 残課題
+## 4. 残課題(2026-11-30 09:00 UTC フェーズ279時点の棚卸しで下記2点を是正)
 
-- `customer.subscription.deleted`(解約)の受信・処理は本venture未着手のまま
-  (解約時の`generation_paused`相当のフラグ設計自体が無い、次回以降の課題)。
-- 実HTTPエンドポイントとしての動作確認・実Stripe Webhook登録自体はオーナー承認待ち。
-- Webフォームのプラン選択UI自体(Checkout Session発行の起点)は本venture未着手のまま。
+- ~~`customer.subscription.deleted`(解約)の受信・処理は本venture未着手のまま
+  (解約時の`generation_paused`相当のフラグ設計自体が無い、次回以降の課題)。~~ → 解消済み。
+  フェーズ129で`handle_customer_subscription_deleted()`を追加し`canceled_at`書き込みを配線済み
+  (subscription-canceled-immediate-block-design.md参照)。
+- 実HTTPエンドポイントとしての動作確認・実Stripe Webhook登録自体はオーナー承認待ち
+  (現時点でも未解消)。
+- ~~Webフォームのプラン選択UI自体(Checkout Session発行の起点)は本venture未着手のまま。~~
+  → 解消済み。`web-form-mockup/plan-selection.html`(フェーズ140)・
+  `checkout_session.py`の`main(request)`(フェーズ142・144)で実装済み
+  (stripe-checkout-plan-id-design.md 7節参照)。
 
 最終更新: 2026-10-11 15:00 UTC(フェーズ128: 本設計に基づき`prototype/stripe_webhook.py`に
 `handle_customer_subscription_updated()`を追加し、`receive_stripe_webhook()`から
