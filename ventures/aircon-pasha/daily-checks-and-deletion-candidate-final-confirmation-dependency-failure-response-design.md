@@ -92,10 +92,19 @@ confirmation-scheduler-design.md 3節の冪等性設計(`deletion_confirmation_s
    design.md 4節に反映済み〈設定する方針、`retry_count: 5`・指数バックオフ
    `min_backoff_duration: 300s`/`max_backoff_duration: 3600s`/`max_doublings: 3`〉
    であることを確認した。本項目は解消済みの陳腐化記載だった。)
-2. 本2節で確認した「Cloud Schedulerの`retry_config`が全venture共通で未決定」という
+2. ~~本2節で確認した「Cloud Schedulerの`retry_config`が全venture共通で未決定」という
    事項が、他venture(kura-pasha・course-set-pasha・forklift-pasha・line-reservation-ai)
    のCloud Schedulerジョブにも共通する欠落かどうかの横断確認(本venture側からの
-   直接着手は行わず、各venture側の次回候補として申し送るに留める)。
+   直接着手は行わず、各venture側の次回候補として申し送るに留める)。~~
+   (フェーズ430是正: 本項は既に解消済みの陳腐化記載だった。4件すべてで横断確認が
+   完了していることをコードで確認した――course-set-pasha/stripe-cancellation-
+   deletion-candidate-trigger-design.md 5節〈フェーズ340、月次バッチに`retry_config`
+   設定価値ありと判定〉、kura-pasha/daily-scheduler-design.md 8節〈フェーズ270、
+   該当する低頻度バッチが無いため対応不要と判定〉、line-reservation-ai/
+   reminder-scheduler-design.md 8節〈フェーズ続き357、同様に対応不要と判定〉、
+   forklift-pasha/data-retention-policy.md〈aircon-pasha・course-set-pashaの基準を
+   適用し設定価値ありと判定、ただし実装自体はCloud Scheduler構築〈実Firestore/実Stripe
+   接続後〉を待つ段階〉。)
 3. 承認待ち事項(実GCPプロジェクト・Cloud Scheduler実行環境の構築)がオーナーから
    承認された場合はその着手を最優先、その次に他venture・アイデア領域の前進。
 
@@ -116,3 +125,9 @@ confirmation-scheduler-design.md 3節の冪等性設計(`deletion_confirmation_s
 `python3 -m unittest discover -s prototype -p "test_*.py"`・`python3 schema/
 validate_test_cases.py`を実行しいずれも変更なしでパスすることを確認した(回帰なし)。
 承認が必要なアクションは今回発生していないためpending-approval.mdへの追記なし。)
+
+最終更新: 2026-11-30 14:00 UTC(フェーズ430: 本README.md未言及〈=未確認〉だった本ファイルを
+読み直し、4節「残課題」2項目目〈他venture4件への`retry_config`横断確認の申し送り〉が、
+実際にはcourse-set-pasha・kura-pasha・line-reservation-ai・forklift-pashaの各ファイルで
+既に横断確認・判定済みであり陳腐化記載だったことを発見・是正(取り消し線+解決内容の要約を
+追記)。コード変更なし(ドキュメント是正のみ)。)
