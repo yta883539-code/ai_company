@@ -6534,3 +6534,34 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   firestore-adapter-design.mdの陳腐化記載〈実コード化不要と誤って残っていた3フィールド
   6メソッド〉を発見し、firestore_fleet_operator_adapter.pyに実装・テスト11件追加。既存テスト
   132件・run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)
+- フェーズ281(2026-11-30 23:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ280・2026-11-30 16:00 UTC、約7時間)を選定し、フェーズ279次回候補
+  (3)「『課金・Stripe・プラン』節の残りファイルの陳腐化棚卸しを継続」に対応して、INDEX.md
+  「課金・Stripe・プラン」節のうちフェーズ279・280のいずれでも未確認だった3ファイル
+  (payment-identity-verification-design.md・usage-and-fleet-overage-notification-
+  design.md・plan-selection-submission-wiring-design.md)の「残課題」「今後の課題」節を
+  読み直した。このうちplan-selection-submission-wiring-design.md「4. 残課題」1点目
+  (`checkout_session.main()`のレスポンス方式をJSON返却からHTTPリダイレクトへ変更する実装
+  自体は次回以降の課題、フェーズ143記載)が、実際には直後のフェーズ144で
+  `prototype/checkout_session.py`の`main(request)`に303 See Other(`Location`ヘッダ)
+  返却として先行実装済み(`MockCheckoutSessionCreator`によるダミーURL、実Stripe接続への
+  差し替えのみ承認待ち)であるにもかかわらず、解消済み注記が付かず「次回以降の課題」のまま
+  残っていた陳腐化記載を発見・是正した(他2ファイルは是正不要)。ドキュメントのみの是正で
+  コード変更なし。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)132件・`python3 -I prototype/run_all_tests.py`27ファイル・schema検証
+  (`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/Stripe/
+  GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+  アクションは今回発生していない(運営方針確認は前回直接通知2026-11-30 18:00 UTCから約5
+  時間・24時間未満のため、本時刻は再通知を見送り状況記録のみ追記する)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)「課金・Stripe・プラン」節は本フェーズで全22ファイルの棚卸しが
+  一巡したため、次回はINDEX.md他節(事業・市場・候補者開拓、アクセス・車両・削除まわり
+  以外の未確認分)の陳腐化棚卸しに着手する。(4)承認待ち事項がオーナーから承認された場合は
+  その着手を最優先。
+- 最終更新: 2026-11-30 23:00 UTC(フェーズ281: 詳細は上記。plan-selection-submission-
+  wiring-design.mdの陳腐化記載〈フェーズ144で先行実装済みのHTTPリダイレクト対応を
+  「次回以降の課題」のまま残していた〉を発見・是正し、「課金・Stripe・プラン」節全22
+  ファイルの棚卸しを完了した〈ドキュメントのみの是正、コード変更なし〉。既存テスト132件・
+  run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)

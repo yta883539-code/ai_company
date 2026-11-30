@@ -12,6 +12,29 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-11-30 23:00 UTC
+venture: ventures/forklift-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(アイリスオーヤマ公式通販「アイリスプラザ」不正アクセス
+〈会員・非会員合計約770万人、2026年10月28日確認〉対応「プラザのぞかれパシャっと」、マッチング
+アプリ「Lili」不正アクセス〈本人確認書類画像含む最大98,256人〉対応「リリのぞかれパシャっと」、
+いずれも小規模・自動起業可能、WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。
+7venture中最も更新が止まっていたforklift-pashaをフェーズ281として前進させ、INDEX.md
+「課金・Stripe・プラン」節のうち未確認だった3ファイル(payment-identity-verification-
+design.md・usage-and-fleet-overage-notification-design.md・plan-selection-submission-
+wiring-design.md)を棚卸しし、plan-selection-submission-wiring-design.mdの陳腐化記載
+(フェーズ144で先行実装済みのHTTPリダイレクト対応が「次回以降の課題」のまま残存)を発見・
+是正した(ドキュメントのみ、コード変更なし)。既存テスト132件・run_all_tests27ファイル・
+schema検証11件いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-11-30 18:00 UTC)から約5時間・24時間未満のため、本時刻は再通知を見送った
+(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。
+
+---
+
 日時: 2026-11-30 22:00 UTC
 venture: ventures/course-set-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

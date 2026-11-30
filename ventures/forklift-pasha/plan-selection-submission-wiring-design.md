@@ -65,6 +65,11 @@ JSON返却からHTTPリダイレクト返却に変更する実装(`stripe.checko
   実Stripe接続前でも`build_checkout_session_params()`の出力を使ったテスト(リダイレクト
   先URLをStripeのダミーレスポンスで代用する等)として先行実装できる可能性があるが、
   本フェーズでは設計のみとし実装は次回以降の課題とする。
+  **(解消済み 2026-10-12 21:00 UTC・フェーズ144: `prototype/checkout_session.py`の
+  `main(request)`を、`CheckoutSessionCreatorProtocol`経由で取得したCheckout URLへの
+  303 See Other(`Location`ヘッダ)返却に変更し、実Stripe接続前は
+  `MockCheckoutSessionCreator`がダミーURLを返す形で先行実装済み。実Stripe API呼び出しへの
+  差し替え自体は引き続きオーナー承認待ち。)**
 - `plan-selection.html`が実際にどのURLパス(例: `/f/{accessToken}/plans`)で配信される
   かのルーティング確定自体は、`settings.html`等の他画面と共通の「複数画面を1つの
   `access_token`配下でどう振り分けるか」という、まだ本venture内で明文化されていない
