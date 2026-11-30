@@ -70,9 +70,20 @@ validate_test_cases.py`(11件、変更なし)を実行し、いずれも変更�
 
 ## 5. 未検証・残課題
 
-- 実`google-cloud-firestore`ライブラリの導入・`FORKLIFT_PASHA_FIRESTORE_ENABLED`フラグに
+- ~~実`google-cloud-firestore`ライブラリの導入・`FORKLIFT_PASHA_FIRESTORE_ENABLED`フラグに
   よる実コード化は、承認後の結合実装フェーズに持ち越す(本フェーズもコード変更を行わない
-  机上設計のみ)。
+  机上設計のみ)。~~ → フェーズ280で解消。payment-failure-event-order-guard-design.md
+  (フェーズ216・218)で判明した「本アダプタ(`prototype/firestore_fleet_operator_adapter.py`)
+  はgoogle-cloud-firestore SDKを直接importしないダックタイピング設計のため、オーナー承認・
+  実クラウド接続を要さずに実装できる」という知見が本グループ(`payment_failure_detected_at`・
+  6節の`payment_failure_reminder_sent_at`/`payment_suspension_owner_notified_at`、計3フィールド
+  6メソッド)にはまだ適用されていなかった(机上設計のまま実コード化が取り残されていた)ことを
+  発見し、フェーズ280で`get`/`set`6メソッドを実装した(`clear`用の専用メソッドは持たず
+  `None`書き込みで消去する方針は1〜3節・6節の設計どおり)。`test_firestore_fleet_operator_
+  adapter.py`にテスト11件を追加し、既存テスト(`python3 -I -m unittest discover -s prototype
+  -p "test_*.py"`)132件(121件+新規11件)・`run_all_tests.py`27ファイル・schema検証11件
+  いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。
 - 次回候補: (1)承認待ち事項がオーナーから承認された場合はその着手を最優先、
   (2)リマインド送信スケジューラ・運営者向け通知の設計(design 6節「残課題」、本venture側の
   日次スケジューラ自体の新設から必要)、(3)他venture(kura-pasha・course-set-pasha等)でも

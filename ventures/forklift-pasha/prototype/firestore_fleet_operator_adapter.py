@@ -313,3 +313,49 @@ class FirestoreFleetOperatorStore:
     def set_last_inspector_name(self, internal_id: str, value: str) -> None:
         # set_emailと同じ方針(呼び出し順序の規約には依らず、常に上書きする)。
         self._doc_ref(internal_id).set({"lastInspectorName": value}, merge=True)
+
+    def get_payment_failure_detected_at(self, internal_id: str) -> "datetime | None":
+        # payment-failure-detected-at-firestore-adapter-design.md(フェーズ168)。従来5節
+        # 「残課題」は「実Firestore接続後」を前提としていたが、本アダプタ自身がgoogle-
+        # cloud-firestore SDKを直接importしない設計(モジュール冒頭docstring参照)のため、
+        # payment_failure_event_time等と同様、実クラウド接続なしに実コード化できる
+        # (フェーズ280で発見・是正)。
+        return self._get_field(internal_id, "paymentFailureDetectedAt")
+
+    def set_payment_failure_detected_at(
+        self, internal_id: str, value: "datetime | None"
+    ) -> None:
+        # design.md 2節: `invoice.payment_failed`受信のたびに既存値を考慮せず上書きする
+        # 「安全側」の設計のため常に書き込む。clear用の専用メソッドは持たず、
+        # `None`書き込みで消去する(`canceled_at`と同じnull書き込み案)。
+        self._doc_ref(internal_id).set(
+            {"paymentFailureDetectedAt": value}, merge=True
+        )
+
+    def get_payment_failure_reminder_sent_at(self, internal_id: str) -> "datetime | None":
+        # payment-failure-detected-at-firestore-adapter-design.md 6節(フェーズ173)。
+        # フェーズ280で実コード化(方針はpayment_failure_detected_atと同一)。
+        return self._get_field(internal_id, "paymentFailureReminderSentAt")
+
+    def set_payment_failure_reminder_sent_at(
+        self, internal_id: str, value: "datetime | None"
+    ) -> None:
+        # design.md 6節: `None`書き込みで消去し、決済復旧時に次サイクルで再送信できるように
+        # する(payment_failure_detected_atと同じ方針)。
+        self._doc_ref(internal_id).set(
+            {"paymentFailureReminderSentAt": value}, merge=True
+        )
+
+    def get_payment_suspension_owner_notified_at(
+        self, internal_id: str
+    ) -> "datetime | None":
+        # 同上(6節)。フェーズ280で実コード化。
+        return self._get_field(internal_id, "paymentSuspensionOwnerNotifiedAt")
+
+    def set_payment_suspension_owner_notified_at(
+        self, internal_id: str, value: "datetime | None"
+    ) -> None:
+        # design.md 6節: payment_failure_reminder_sent_atと同じ方針(None書き込みで消去)。
+        self._doc_ref(internal_id).set(
+            {"paymentSuspensionOwnerNotifiedAt": value}, merge=True
+        )

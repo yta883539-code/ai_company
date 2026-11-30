@@ -454,6 +454,66 @@ class FirestoreFleetOperatorStoreTest(unittest.TestCase):
         self.assertEqual(self.store.get_email("F1"), "owner@example.com")
         self.assertEqual(self.store.get_last_inspector_name("F1"), "山田 太郎")
 
+    def test_get_payment_failure_detected_at_unset_returns_none(self):
+        self.assertIsNone(self.store.get_payment_failure_detected_at("F1"))
+
+    def test_payment_failure_detected_at_round_trip(self):
+        at = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        self.store.set_payment_failure_detected_at("F1", at)
+        self.assertEqual(self.store.get_payment_failure_detected_at("F1"), at)
+
+    def test_set_payment_failure_detected_at_none_clears_to_none(self):
+        at = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        self.store.set_payment_failure_detected_at("F1", at)
+        self.store.set_payment_failure_detected_at("F1", None)
+        self.assertIsNone(self.store.get_payment_failure_detected_at("F1"))
+
+    def test_payment_failure_detected_at_does_not_clobber_canceled_at(self):
+        canceled = datetime(2026, 10, 24, tzinfo=timezone.utc)
+        detected = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        self.store.set_canceled_at("F1", canceled)
+        self.store.set_payment_failure_detected_at("F1", detected)
+        self.assertEqual(self.store.get_canceled_at("F1"), canceled)
+        self.assertEqual(self.store.get_payment_failure_detected_at("F1"), detected)
+
+    def test_get_payment_failure_reminder_sent_at_unset_returns_none(self):
+        self.assertIsNone(self.store.get_payment_failure_reminder_sent_at("F1"))
+
+    def test_payment_failure_reminder_sent_at_round_trip(self):
+        at = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        self.store.set_payment_failure_reminder_sent_at("F1", at)
+        self.assertEqual(self.store.get_payment_failure_reminder_sent_at("F1"), at)
+
+    def test_set_payment_failure_reminder_sent_at_none_clears_to_none(self):
+        at = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        self.store.set_payment_failure_reminder_sent_at("F1", at)
+        self.store.set_payment_failure_reminder_sent_at("F1", None)
+        self.assertIsNone(self.store.get_payment_failure_reminder_sent_at("F1"))
+
+    def test_get_payment_suspension_owner_notified_at_unset_returns_none(self):
+        self.assertIsNone(self.store.get_payment_suspension_owner_notified_at("F1"))
+
+    def test_payment_suspension_owner_notified_at_round_trip(self):
+        at = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        self.store.set_payment_suspension_owner_notified_at("F1", at)
+        self.assertEqual(self.store.get_payment_suspension_owner_notified_at("F1"), at)
+
+    def test_set_payment_suspension_owner_notified_at_none_clears_to_none(self):
+        at = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        self.store.set_payment_suspension_owner_notified_at("F1", at)
+        self.store.set_payment_suspension_owner_notified_at("F1", None)
+        self.assertIsNone(self.store.get_payment_suspension_owner_notified_at("F1"))
+
+    def test_payment_failure_reminder_and_suspension_fields_independent(self):
+        reminder = datetime(2026, 11, 30, tzinfo=timezone.utc)
+        suspension = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        self.store.set_payment_failure_reminder_sent_at("F1", reminder)
+        self.store.set_payment_suspension_owner_notified_at("F1", suspension)
+        self.assertEqual(self.store.get_payment_failure_reminder_sent_at("F1"), reminder)
+        self.assertEqual(
+            self.store.get_payment_suspension_owner_notified_at("F1"), suspension
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

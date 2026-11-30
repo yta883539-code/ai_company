@@ -6501,3 +6501,36 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   エントリポイント・UI・解約処理を「未着手」としたまま残っていた記載)を是正した
   〈ドキュメントのみの是正、コード変更なし〉。既存テスト121件・run_all_tests27ファイル・
   schema検証11件いずれもパス、回帰なし)
+- フェーズ280(2026-11-30 16:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ279・2026-11-30 09:00 UTC、約7時間)を選定し、フェーズ279次回候補
+  (3)「課金・Stripe・プラン」節の残りのファイル群の陳腐化棚卸しに対応して、
+  subscription-canceled-immediate-block-design.md・subscription-lifecycle-event-order-
+  guard-design.md・subscription-updated-event-order-guard-design.md・payment-failure系
+  4ファイル・trial系3ファイル・plan-selection-current-plan-highlight-design.md・
+  full-scan-to-indexed-query-threshold-decision.mdの計12ファイルの「残課題」節を読み直した。
+  このうちpayment-failure-detected-at-firestore-adapter-design.md 5節に、payment-failure-
+  event-order-guard-design.md(フェーズ216・218)で判明した「本アダプタは実SDK非依存の
+  ダックタイピング設計のためオーナー承認・実クラウド接続を要さずに実装できる」という知見が
+  本グループ(`payment_failure_detected_at`・`payment_failure_reminder_sent_at`・
+  `payment_suspension_owner_notified_at`、計3フィールド6メソッド)にはまだ適用されず
+  机上設計のまま実コード化が取り残されていた陳腐化を発見し、本フェーズで
+  `prototype/firestore_fleet_operator_adapter.py`に該当6メソッドを実装した(他11ファイルは
+  是正不要)。`test_firestore_fleet_operator_adapter.py`にテスト11件を追加。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)132件(121件+新規11件)・
+  `python3 -I prototype/run_all_tests.py`27ファイル・schema検証(`python3 -I schema/
+  validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生
+  していない(運営方針確認は前回直接通知2026-11-29 18:00 UTCから約22時間・24時間未満のため、
+  本時刻は再通知を見送った。詳細はpending-approval.md参照)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)「課金・Stripe・プラン」節の残り11ファイルの陳腐化棚卸しを継続
+  (本フェーズでpayment-failure-detected-at-firestore-adapter-design.md以外は是正不要と
+  確認済みだが、他venture側の同種フィールド(upgraded_at等)でも同じ「実SDK非依存」知見の
+  未適用が無いか横展開確認する価値がある)。(4)承認待ち事項がオーナーから承認された場合は
+  その着手を最優先。
+- 最終更新: 2026-11-30 16:00 UTC(フェーズ280: 詳細は上記。payment-failure-detected-at-
+  firestore-adapter-design.mdの陳腐化記載〈実コード化不要と誤って残っていた3フィールド
+  6メソッド〉を発見し、firestore_fleet_operator_adapter.pyに実装・テスト11件追加。既存テスト
+  132件・run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)
