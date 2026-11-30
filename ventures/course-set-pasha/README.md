@@ -7919,7 +7919,51 @@
   アイデア領域の前進、(4)stripe-event-id-store-firestore-adapter-design.mdが指摘する
   Firestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)は
   いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
-- 最終更新: 2026-11-30 15:00 UTC(フェーズ420: 詳細は上記。INDEX.md「LLM・チャットボット・
-  生成品質」節8ファイルを読み直し、2件の陳腐化記載〈検証結果記録表の追加漏れ記載/意図分類
-  失敗時フォールバック未設計の古い記載〉を発見・是正。既存テスト933件・schema検証22件
-  いずれもパス、回帰なし)
+- フェーズ421(2026-11-30 22:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ420・2026-11-30 15:00 UTC、約7時間)を選定。フェーズ420「次回候補」
+  (2)に沿い、INDEX.md「課金・Stripe・サブスク状態管理」節の全33ファイル
+  (checkout-initiation-flow-design.md・checkout-session-cloud-function-entry-point-design.md・
+  checkout-session-completed-event-order-guard-design.md・checkout-session-endpoint-design.md・
+  checkout-session-plan-selection-design.md・customer-portal-session-endpoint-design.md・
+  stripe-cancellation-deletion-candidate-trigger-design.md・stripe-customer-id-linking-design.md・
+  stripe-event-id-store-firestore-adapter-design.md・stripe-event-idempotency-design.md・
+  stripe-liff-integration-sequence-design.md・stripe-webhook-cloud-function-entry-point-design.md・
+  stripe-webhook-event-dispatch-design.md・stripe-webhook-http-entry-point-design.md・
+  stripe-webhook-signature-verification-design.md・subscription-canceled-immediate-block-design.md・
+  subscription-cancellation-flow-design.md・subscription-cancellation-scheduled-message-
+  suspension-consistency-design.md・subscription-cancellation-scheduled-notification-design.md・
+  subscription-cancelled-notification-design.md・subscription-event-out-of-order-guard-design.md・
+  subscription-plan-change-design.md・subscription-updated-event-order-guard-design.md・
+  payment-failure-dunning-design.md・payment-failure-event-order-guard-design.md・
+  payment-failure-reminder-scheduler-design.md・payment-failure-state-clear-on-subscription-
+  deleted-design.md・payment-suspension-owner-notification-design.md・blocked-but-billing-
+  detection-design.md・blocked-but-billing-owner-notification-design.md・blocked-but-billing-
+  owner-notification-stale-event-guard-fix.md・deletion-candidate-query-consolidation-decision.md・
+  deletion-candidate-stale-event-guard-design.md)の「残課題」「次の課題」「今後の課題」
+  「未解決事項」等の節を読み直し、INDEX.md「課金・Stripe・サブスク状態管理」節の陳腐化棚卸しを
+  完了させた。今回はフェーズ418〜420とは異なり、記録と実態の不整合(陳腐化記載)は1件も
+  見つからなかった(是正不要、全件ドキュメントのみの確認作業でコード変更なし)。あわせて
+  ideas.mdに新規アイデア2件を追加した(キユーピー・アヲハタ・デリア食品・サラダクラブ・
+  トウ・キユーピー5社が2026年11月12日に連名公表した、委託先アララ株式会社「アララメッセージ」
+  経由の不正アクセスに伴うメールアドレス漏えい〈125,788件〉対応「キユーピーグループのぞかれ
+  パシャっと」、自賠責保険料の2026年11月1日改定〈13年ぶり・全車種平均6.2%上昇〉対応、営業
+  車両を多数保有する中小事業者向け「じばいせきねあがりパシャっと」、いずれも小規模・自動
+  起業可能、WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。投資版
+  presentations追記は見送り(いずれも単一チャット/フォームとLLM APIで完結する一次診断・
+  試算規模のため)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)933件・schema検証(`python3 -I schema/validate_test_cases.py`)22件いずれも
+  変更なしでパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼なし。2026-11-08 08:00 UTC記載の運営方針確認は、
+  前回オーナーへの直接プッシュ通知(2026-11-30 18:00 UTC)から約4時間・24時間未満かつ
+  状況不変のため、本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する。
+  次回候補: (1)運営方針判断が引き続き未回答のため、得られた場合はその着手を最優先、
+  (2)INDEX.md「課金・Stripe・サブスク状態管理」節の陳腐化棚卸しは完了したため、他セクション
+  (LINE連携・申込フォーム/インフラ・運用/顧客向け文面・法務)の同種棚卸しに着手する、
+  (3)他venture・アイデア領域の前進、(4)stripe-event-id-store-firestore-adapter-design.mdが
+  指摘するFirestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)は
+  いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
+- 最終更新: 2026-11-30 22:00 UTC(フェーズ421: 詳細は上記。INDEX.md「課金・Stripe・サブスク
+  状態管理」節全33ファイルを読み直し、陳腐化記載は見つからず〈是正不要〉。ideas.mdに
+  新規アイデア2件〈キユーピーグループのぞかれパシャっと/じばいせきねあがりパシャっと〉を
+  追加。既存テスト933件・schema検証22件いずれもパス、回帰なし)
