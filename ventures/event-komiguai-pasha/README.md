@@ -3655,9 +3655,44 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
   (5)残り23件の「残課題」節(フェーズ154・本フェーズで読み直した計12件を除く)の陳腐化点検を
   次回以降も継続する。
-- 最終更新: 2026-11-29 20:00 UTC(フェーズ155: 詳細は上記。admin-search-ui-necessity-
-  design.md・checkout-session-success-cancel-url-design.md・ci-setup.md・competitor-
-  comparison.md・custom-domain-vs-default-url-decision.md・customer-email-normalization-
-  design.md・data-retention-policy.mdの7件を読み直したが是正不要。ideas.mdに新規アイデア2件
-  追加〈ノジマオンライン不正アクセス対応・y.u mobile料金改定対応〉。既存テスト184件・
-  schema検証22件いずれもパス、回帰なし)
+- フェーズ156(2026-11-30 03:00 UTC): フェーズ155次回候補(5)「残り23件の『残課題』節
+  (フェーズ154・155で読み直した計12件を除く)の陳腐化点検を次回以降も継続する」に対応し、
+  未点検の7ファイル(draft-creation-and-event-memo-storage-design.md・draft-id-last4-
+  collision-design.md・event-form-ui-draft.md・firestore-security-rules-draft.md・
+  firestore-security-rules-emulator-verification.md・get-result-page-http-entry-point-
+  design.md・handle-stripe-webhook-http-entry-point-design.md)を新たに読み直した。いずれも
+  解消済み項目は取消線(~~…~~)で明示済み、残る項目も「実GCPプロジェクト・実Firestore・
+  実Stripeアカウント作成がオーナー承認待ち」という現状(pending-approval.md記載のボトル
+  ネック)と整合しており、是正を要する陳腐化は見つからなかった(是正不要、ドキュメントのみの
+  確認作業でコード変更なし)。ideas.mdに新規アイデア2件を追加した(家電量販店グループ
+  「ビックカメラ」「コジマ」「ソフマップ」のメール配信委託先アララ株式会社のシステムへの
+  不正アクセスによるメールマガジン登録者情報漏えい〈2026年11月2日公表、グループ合計約
+  1,490万件〜1,520万件超、報道により数字に差あり〉対応「ビックカメラグループのぞかれ
+  パシャっと」、BtoB受発注プラットフォーム「インフォマート」の委託先プレイド「KARTE」への
+  不正アクセスに伴う情報流出〈2026年11月17日第一報、顧客情報最大2,735,267件・従業員メール
+  アドレス31件、取引明細・銀行口座情報は対象外〉対応「インフォマートのぞかれパシャっと」
+  (シリーズ初のB2B向け対象)、いずれも小規模・自動起業可能、WebSearchで実在確認のうえ
+  ideas.md内検索により重複なし初出確認済み)。投資版presentations追記は見送り(いずれも単一
+  チャット/フォームとLLM APIで完結する一次診断・説明文面下書き生成規模のため)。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)184件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)22件いずれも変更なしでパス(回帰なし、本フェーズ
+  はドキュメントのみの追加でコード変更なし)。実LLM/Stripe/GCP API接続・支払い・アカウント
+  作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は、直近の
+  オーナーへの直接プッシュ通知〈2026-11-29 18:00 UTC〉から約9時間・24時間未満かつ状況不変の
+  ため、本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)本書の設計をruntime-dependency-switching-design.md 4節が
+  前提としていた`_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化に反映
+  する(承認後の結合実装フェーズに持ち越す方針どおり)、(3)候補5・JANUS系3店舗の層3候補開拓は
+  WebSearchのスニペット範囲では行き詰まっており、再着手は公式サイトへの直接アクセス手段が
+  得られてからとする、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
+  (5)残り16件の「残課題」節(フェーズ154・155・本フェーズで読み直した計19件を除く)の陳腐化
+  点検を次回以降も継続する。
+- 最終更新: 2026-11-30 03:00 UTC(フェーズ156: 詳細は上記。draft-creation-and-event-memo-
+  storage-design.md・draft-id-last4-collision-design.md・event-form-ui-draft.md・
+  firestore-security-rules-draft.md・firestore-security-rules-emulator-verification.md・
+  get-result-page-http-entry-point-design.md・handle-stripe-webhook-http-entry-point-
+  design.mdの7件を読み直したが是正不要。ideas.mdに新規アイデア2件追加〈ビックカメラグループ
+  メール配信漏えい対応・インフォマートKARTE経由漏えい対応〉。既存テスト184件・schema検証
+  22件いずれもパス、回帰なし)
