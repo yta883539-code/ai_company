@@ -83,6 +83,13 @@ Billing Budget+自動停止」を添えて提示することで、オーナー�
   呼び出しを記録するのみ)を使用し、実GCPプロジェクト作成・承認後にrealクライアント実装へ
   差し替える想定(runtime-dependency-switching-design.mdと同じ切り替え方針)。line-reservation-ai
   向けの共通化は未対応のまま次回候補として残す。テスト8件追加・既存テスト含め全件パス。)
+  (フェーズ434追記: フェーズ433実装時点では、Pub/Subのat-least-once配信により同一の予算アラート
+  が重複配信された場合、`handle_budget_alert()`が同じ請求先アカウントに対して
+  `disable_billing_account()`を複数回呼んでしまう未対応のギャップが残っていた。実Cloud Billing
+  APIでは既にデタッチ済みの請求先アカウントへ再度デタッチを呼ぶとエラーになりうるため、
+  `BillingAccountProvider`に`is_billing_account_disabled()`を追加し、`handle_budget_alert()`が
+  デタッチ済みかどうかを先に確認してから呼ぶように是正した(テスト1件追加、既存テスト含め
+  全件パス)。line-reservation-ai向けの共通化は依然未対応のまま次回候補として残す。)
 - 契約業者数が想定を超えた場合の予算額見直しプロセスをlaunch-readiness-checklist.mdへ反映する
   作業は、フェーズ387(2026-11-15 14:00 UTC)で同ドキュメント「運用手順」節として反映済み。
   ただし本運用手順は実Billing Budget作成後にのみ適用される(未実行)。

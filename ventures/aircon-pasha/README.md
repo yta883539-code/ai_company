@@ -8989,3 +8989,30 @@
   design.mdの陳腐化記載〈`budget-cap-auto-disable`用Cloud Functionの実コード化が未着手の
   まま残存〉を是正し、prototype/budget_cap_auto_disable.pyを新規実装。ideas.mdに新規アイデア
   2件追加。既存テスト844件+新規8件=852件・schema検証25件いずれもパス、回帰なし)
+- フェーズ434(2026-12-01 18:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ433・2026-12-01 11:00 UTC、約7時間)を選定した。フェーズ433実装の
+  `prototype/budget_cap_auto_disable.py`を見直したところ、Pub/Subのat-least-once配信により
+  同一の予算アラートが重複配信された場合、`handle_budget_alert()`が既にデタッチ済みの請求先
+  アカウントへ`disable_billing_account()`を再度呼んでしまう(実Cloud Billing APIでは
+  エラーになりうる)未対応のギャップを発見した。`BillingAccountProvider`に
+  `is_billing_account_disabled()`を追加し、`handle_budget_alert()`がデタッチ済みかどうかを
+  先に確認してから呼ぶように是正し、重複配信時に2回目が`disabled=False`でスキップされることを
+  検証するテストを追加した。billing-budget-cap-safeguard-design.md「未確定・今後の課題」節に
+  フェーズ434追記として是正内容を記録した。ideas.mdに新規アイデア2件を追加した(詳細はideas.md
+  本日時参照)。投資版presentations追記は見送り(いずれも単一チャット/フォームとLLM APIで
+  完結する一次診断規模のため)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)852件+新規1件=853件・schema検証(`python3 -I schema/validate_test_cases.py`)
+  25件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部
+  公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼なし。2026-11-08 08:00 UTC記載の運営方針確認は前回
+  オーナーへの直接プッシュ通知(2026-11-30 18:00 UTC)から約24時間経過し状況も不変のため、
+  本時刻はオーナーへプッシュ通知で再度状況を共有する。
+  次回候補: (1)`budget-cap-auto-disable`のline-reservation-ai向け共通化・横展開(本フェーズ
+  未対応)、(2)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureはまだLINE
+  Webhookの`webhookEventId`べき等性対策が未対応のため、それぞれが選ばれた回での横展開、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-01 18:00 UTC(フェーズ434: 詳細は上記。budget_cap_auto_disable.pyに
+  Pub/Sub重複配信対策〈デタッチ済み請求先アカウントへの再デタッチ防止〉を追加。ideas.mdに
+  新規アイデア2件追加。既存テスト852件+新規1件=853件・schema検証25件いずれもパス、回帰なし)
