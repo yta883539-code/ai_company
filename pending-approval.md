@@ -5647,3 +5647,31 @@ venture側のprototype/budget_cap_auto_disable.pyへ横展開した。既存テ�
 未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
 (2026-12-01 18:00 UTC)から1時間未満・状況不変のため、本時刻は再通知を見送り、状況記録のみ
 追記する。
+
+---
+
+日時: 2026-12-01 20:00 UTC
+venture: ventures/course-set-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(丸亀製麺が2026年11月12日発表・11月25日実施の人気
+うどん5品値下げ〈2027年4月予定の食料品消費税引き下げを見越した先手の値下げ、店内飲食は
+10%据え置きの見通し〉を契機とする「げんぜいわかるパシャっと」、損保ジャパン〈2027年1月から
+平均約5%〉・東京海上日動〈平均約6.5%〉の自動車保険値上げ報道および2026年11月の金融庁審議会
+で示された自賠責保険引き上げ方向を契機とする「じこほけんねあがりパシャっと」、いずれも
+小規模・自動起業可能、WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。
+7venture中最も更新が止まっていたcourse-set-pashaをフェーズ424として前進させ、INDEX.md
+「インフラ・運用」節(20ファイル)の陳腐化棚卸しに着手し、cloud-functions-generation-
+decision.mdの陳腐化記載(line-reservation-aiはCloud Monitoringアラート設計自体が未着手と
+記載されていたが、line-reservation-ai側フェーズ続き387〈2026-11-15 02:00 UTC〉でenqueue
+失敗ログ向けのCloud Monitoringアラート設計が別途追加済みであり記載が陳腐化していた)を
+発見・是正した。また、line-reservation-ai・aircon-pashaが既に実装済みのbudget_cap_auto_
+disable.py(Cloud Billing Budgets & alertsのPub/Sub通知を受けて100%到達時に請求先アカウント
+を自動デタッチする判定ロジック、InMemoryスタブ・at-least-once配信重複対策込み)を本venture
+向けに横展開し、prototype/budget_cap_auto_disable.py・test_budget_cap_auto_disable.pyを
+新規実装した。既存テスト933件+新規9件=942件・schema検証22件いずれもパス(回帰なし)。
+実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-01 18:00 UTC)から約2時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ
+追記する。

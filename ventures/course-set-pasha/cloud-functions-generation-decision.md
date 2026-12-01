@@ -37,10 +37,15 @@ kura-pasha・line-reservation-ai)は、tech-stack.md・hosting-platform-selectio
   確認事項として残す。
 - aircon-pasha・kura-pasha側の同種design docにも同じ決定を反映する(本フェーズで対応済み、
   各venture側README参照)。
-- line-reservation-aiはCloud Monitoringアラート設計自体が未着手(意図分類のLLM呼び出しを
-  持たないため対象ログが存在しない、フェーズ247確認済み)だが、tech-stack.md・
-  hosting-platform-selection.mdのホスティング候補記載に本決定を将来反映する余地がある
-  (次回候補)。
+- line-reservation-aiは本ドキュメント作成当時(フェーズ247確認済み)は意図分類のLLM呼び出し
+  を持たないため対象ログが存在せずCloud Monitoringアラート設計自体が未着手だったが、
+  その後line-reservation-ai側フェーズ続き387(2026-11-15 02:00 UTC)でenqueue失敗時の
+  構造化ログ(`enqueue_failed_occurred`)に対するCloud Monitoringアラート設計が
+  cloud-monitoring-alert-policy-design.md 7節として新規追加されており、現時点では
+  「意図分類ログ向け」のアラート設計は依然未着手だが「Cloud Monitoringアラート設計
+  自体が未着手」という記載は陳腐化している(本フェーズ424で発見・是正)。tech-stack.md・
+  hosting-platform-selection.mdのホスティング候補記載に本決定を将来反映する余地は
+  引き続き残る(次回候補)。
 
 ## 4. 残る保留事項
 

@@ -8030,7 +8030,39 @@
   領域の前進、(4)stripe-event-id-store-firestore-adapter-design.mdが指摘する
   Firestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)は
   いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
-- 最終更新: 2026-12-01 13:00 UTC(フェーズ423: 詳細は上記。third-party-personal-
-  info-inclusion-handling-design.mdの陳腐化記載を是正。ideas.mdに新規アイデア2件
-  〈ぎんじのぞかれパシャっと/つゆねあがりパシャっと〉を追加。既存テスト933件・
-  schema検証22件いずれもパス、回帰なし)
+- フェーズ424(2026-12-01 20:00 UTC): フェーズ423の次回候補(2)に沿い、INDEX.md
+  「インフラ・運用」節(20ファイル)の陳腐化棚卸しに着手。cloud-functions-generation-
+  decision.mdの陳腐化記載(「line-reservation-aiはCloud Monitoringアラート設計自体が
+  未着手」という記載が、実際にはline-reservation-ai側フェーズ続き387〈2026-11-15
+  02:00 UTC〉でenqueue失敗ログ向けのCloud Monitoringアラート設計〈意図分類ログとは
+  別目的〉が追加済みであるにもかかわらず残存していた)を発見・是正した(ドキュメントのみ、
+  コード変更なし)。あわせてbilling-budget-cap-safeguard-design.mdの「未確定・今後の
+  課題」節が「budget-cap-auto-disable用Cloud Functionの実コード化は実GCPプロジェクト
+  作成後の課題」と記載していた点について、line-reservation-ai・aircon-pashaが既に
+  InMemoryスタブによる判定ロジックの実コード化を完了していることを踏まえ、本venture
+  向けにもprototype/budget_cap_auto_disable.py・test_budget_cap_auto_disable.pyを新規
+  実装し(Cloud Billing Budgets & alertsのPub/Sub通知解析・閾値100%到達時の請求先
+  アカウント自動デタッチ・at-least-once配信重複対策)、記載を是正した。実Cloud Billing
+  API接続・GCPプロジェクト作成は一切行っていない。あわせてideas.mdに新規アイデア2件を
+  追加した(丸亀製麺が2026年11月12日発表・11月25日実施のうどん5品値下げ〈2027年4月予定
+  の食料品消費税引き下げを見越した先手の値下げ、店内飲食は10%据え置きの見通し〉対応
+  「げんぜいわかるパシャっと」、損保ジャパン〈2027年1月から平均約5%〉・東京海上日動
+  〈平均約6.5%〉の自動車保険値上げ報道・自賠責保険引き上げ方向を契機とする「じこほけん
+  ねあがりパシャっと」、いずれも小規模・自動起業可能、WebSearchで実在確認のうえideas.md
+  内検索で重複なし初出確認済み)。投資版presentations追記は見送り(いずれも単一チャット/
+  フォームとLLM APIで完結する一次診断規模のため)。既存テスト933件+新規9件=942件・
+  schema検証22件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdへの新規承認依頼なし。2026-11-08 08:00 UTC記載の
+  運営方針確認は、前回オーナーへの直接プッシュ通知(2026-12-01 18:00 UTC)から約2時間・
+  24時間未満のため、本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する。
+  次回候補: (1)運営方針判断が引き続き未回答のため、得られた場合はその着手を最優先、
+  (2)INDEX.md「インフラ・運用」節の残り(tech-stack.md・firestore-provider-adapter-
+  design.md等、具体的な陳腐化記載は未発見のため目視確認を継続する)の棚卸しを継続する、
+  (3)他venture・アイデア領域の前進、(4)stripe-event-id-store-firestore-adapter-design.md
+  が指摘するFirestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)
+  は いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
+- 最終更新: 2026-12-01 20:00 UTC(フェーズ424: 詳細は上記。cloud-functions-generation-
+  decision.mdの陳腐化記載を是正し、prototype/budget_cap_auto_disable.pyを新規実装。
+  ideas.mdに新規アイデア2件〈げんぜいわかるパシャっと/じこほけんねあがりパシャっと〉を
+  追加。既存テスト933件+新規9件=942件・schema検証22件いずれもパス、回帰なし)

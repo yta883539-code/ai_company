@@ -57,8 +57,13 @@ design.mdと同じ構成を本venture用に採用する。
 - 500円という暫定閾値は他ventureの値をそのまま踏襲した置きの値であり、本venture固有の
   オーナー数見込み(顧客ヒアリング未実施、customer-interview-design.md参照)を踏まえた
   精緻化は今後の課題として残す。
-- `budget-cap-auto-disable`用Cloud Functionの実コード化・deployment-runbook.mdへの追記は、
-  実GCPプロジェクト作成後の課題として残す。
+- `budget-cap-auto-disable`用Cloud Functionの判定ロジック自体は、line-reservation-ai・
+  aircon-pashaの横展開として`prototype/budget_cap_auto_disable.py`
+  (`InMemoryBillingAccountProvider`によるPub/Subメッセージ解析・100%到達時の自動停止・
+  at-least-once配信重複対策)を2026-12-01 20:00 UTC〈フェーズ424〉で実装済み(テスト9件、
+  既存933件+新規9件=942件いずれもパス)。実Cloud Billing API呼び出し・実際のCloud
+  Functionデプロイ・deployment-runbook.mdへの追記は、実GCPプロジェクト作成後の課題として
+  残る。
 - (解消済み・2026-11-23 23:00 UTC棚卸しで判明: 「残る横展開先(forklift-pasha)についても
   同種のBilling Budget安全策設計が未着手」という本項目は、本ドキュメント作成〈2026-11-13
   22:00 UTC〉の1時間後にあたる2026-11-13 23:00 UTCに forklift-pasha 側で
@@ -73,3 +78,6 @@ oshien-pashaのbilling-budget-cap-safeguard-design.mdをcourse-set-pasha向け�
 実行〈GCPプロジェクト作成・課金設定・Budget作成〉は一切行っていない。)
 最終更新: 2026-11-23 23:00 UTC(フェーズ403: 上記「未確定・今後の課題」3点目〈forklift-pasha
 横展開未着手〉の記載陳腐化を発見・是正。コード変更なし、ドキュメントの是正のみ。)
+最終更新: 2026-12-01 20:00 UTC(フェーズ424: line-reservation-ai/aircon-pashaの
+budget_cap_auto_disable.py横展開として`prototype/budget_cap_auto_disable.py`を新規実装。
+実Cloud Billing API接続・GCPプロジェクト作成・課金設定・Budget作成は一切行っていない。)
