@@ -8928,8 +8928,32 @@
   未対応のため、それぞれが選ばれた回での横展開、(3)2026-11-08 08:00 UTC記載の運営方針確認が
   引き続き未回答のまま7venture共通の最大のボトルネックとして残っている(pending-approval.md
   参照)ため、オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-11-30 21:00 UTC(フェーズ431: 詳細は上記。tone-and-manner-guideline.mdの
-  「次のステップ候補」節に残っていた陳腐化記載〈check_message_length_within_line_limit()は
-  フェーズ105で実装済みにもかかわらず「未着手」のまま残存〉を発見・是正。ideas.mdに新規
-  アイデア1件追加〈水道料金値上げ対応「すいどうねあがりパシャっと」〉。既存テスト844件・
+- フェーズ432(2026-12-01 04:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ431・2026-11-30 21:00 UTC、約7時間)を選定した。フェーズ431次回
+  候補(1)に沿い、個別design.mdファイル末尾の「次回候補」「次のステップ候補」陳腐化棚卸しを
+  継続した。support-cost-selfservice-reduction.md「残課題」節が「ステップ1(申込フォーム
+  入力)・ステップ5(本番運用時のメモ送信)への同種展開も次回以降の課題として残っており」と
+  記載していたが、実際には両ステップのモックスクリプト(step1-application-form-mock-
+  script.md・step5-production-usage-mock-script.md)がフェーズ394・395で既に新規作成され、
+  フェーズ396でonboarding-guide.md本文からの相互参照整備まで完了していたことを確認した
+  (tone-and-manner-guideline.mdと同型の、実装済みにもかかわらず記載が「未着手」のまま
+  取り残されていた陳腐化記載)。取消線+解決内容の要約を追記して是正した(ドキュメントのみ、
+  コード変更なし)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)844件・schema検証(`python3 -I schema/validate_test_cases.py`)25件いずれも
+  変更なしでパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部
+  公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼なし。2026-11-08 08:00 UTC記載の運営方針確認は前回
+  オーナーへの直接プッシュ通知(2026-11-30 18:00 UTC)から約10時間・24時間未満のため、
+  本時刻はオーナーへの再通知(push notification)を見送り、pending-approval.mdには状況
+  記録のみ追記する。
+  次回候補: (1)個別design.mdファイル末尾の「次回候補」「次のステップ候補」陳腐化棚卸しを
+  本venture内の他ファイルにも継続する(今回は1ファイルのみ確認)、(2)event-komiguai-pasha・
+  forklift-pasha・oshien-pashaの3ventureはまだLINE Webhookの`webhookEventId`べき等性対策が
+  未対応のため、それぞれが選ばれた回での横展開、(3)2026-11-08 08:00 UTC記載の運営方針確認が
+  引き続き未回答のまま7venture共通の最大のボトルネックとして残っている(pending-approval.md
+  参照)ため、オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-01 04:00 UTC(フェーズ432: 詳細は上記。support-cost-selfservice-
+  reduction.mdの「残課題」節に残っていた陳腐化記載〈ステップ1・5のモックスクリプト化は
+  フェーズ394・395で実装済みにもかかわらず「次回以降の課題」のまま残存〉を発見・是正。
+  既存テスト844件・
   schema検証25件いずれもパス、回帰なし)
