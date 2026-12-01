@@ -846,6 +846,37 @@
       "verification_note": "フェーズ167(2026-11-27 03:00 UTC)の次回候補(1)に対応し、WebSearchでイープラス・バス比較なび等の情報源を再調査して追加(55件→56件)。「ブレックスアリーナ宇都宮」(旧・宇都宮市体育館)とは所在地・ネーミングライツ対象が異なる別施設であることを確認済み(verification_note相互参照)。命名権の契約期間・次回更新予定日は本実行環境から公式資料本文の該当箇所まで到達できず確認できなかったためnaming_rights_review_dueはnullとした。",
       "operational_status": "active",
       "prefecture": "栃木県"
+    },
+    {
+      "canonical_name": "iichiko総合文化センター(大分県立総合文化センター)グランシアタ",
+      "aliases": [
+        "大分県立総合文化センター",
+        "iichikoグランシアタ"
+      ],
+      "region": "福岡・九州圏",
+      "nearest_station": "JR 大分駅",
+      "walk_minutes_note": "徒歩10〜15分程度(情報源により10分・15分の双方の記載あり)",
+      "naming_rights": true,
+      "last_verified_date": "2026-12-01",
+      "naming_rights_review_due": null,
+      "verification_note": "フェーズ182(2026-12-01 15:00 UTC)で新規追加。「iichiko」の名称は三和酒類による命名権付与(2005年4月)との情報源(個人運営の百科事典的サイト)があり、2020年4月に2年契約で更新・年間契約額5,000万円(税別)との記載もあったが、出典の信頼性が低く本実行環境のネットワーク制約により大分県公式発表原文への到達もできず、現在の契約期間・次回更新時期は確認できなかった。推測日付を記入しない方針(フェーズ15ルール)のためnaming_rights_review_dueはnullとした。グランシアタ単独(館内の大ホール名称)への命名権適用かセンター全体への適用かも未確認。",
+      "operational_status": "active",
+      "prefecture": "大分県"
+    },
+    {
+      "canonical_name": "都城市総合文化ホール(MJホール)",
+      "aliases": [
+        "MJホール"
+      ],
+      "region": "福岡・九州圏",
+      "nearest_station": "JR日豊本線 都城駅",
+      "walk_minutes_note": "徒歩10分前後",
+      "naming_rights": false,
+      "last_verified_date": "2026-12-01",
+      "naming_rights_review_due": null,
+      "verification_note": "フェーズ182(2026-12-01 15:00 UTC)で新規追加。「MJホール」は施設の愛称表記だが、企業命名権(ネーミングライツ)による付与である確証は得られず、公共施設側が自ら用いる通称表記である可能性が残るため、推測で命名権ありと記入しない既定方針(フェーズ15ルール)に従いnaming_rights=falseとした。2006年開館、大ホール最大収容人数1,461名(自動車椅子用スペース・親子ルームを含む)。アイドルグループメンバーの単独公演実施歴(2026年10月5日)をWebSearchで確認済み。",
+      "operational_status": "active",
+      "prefecture": "宮崎県"
     }
   ]
 }
