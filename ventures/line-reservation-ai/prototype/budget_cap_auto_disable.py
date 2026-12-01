@@ -2,6 +2,8 @@
 """
 billing-budget-cap-safeguard-design.md(line-reservation-ai版)2節で設計した
 `budget-cap-auto-disable`用Cloud Functionの実コード化(フェーズ続き430)。
+フェーズ続き431で、aircon-pashaフェーズ434と同じPub/Subのat-least-once配信
+重複対策(デタッチ済み請求先アカウントへの再デタッチ防止)を横展開した。
 
 位置づけ:
 - Cloud Billing Budgets & alertsがPub/Subトピックへルーティングする予算アラート通知
@@ -82,6 +84,9 @@ def parse_budget_alert_pubsub_message(envelope: dict) -> BudgetAlert:
 
 
 class BillingAccountProvider(Protocol):
+    def is_billing_account_disabled(self, billing_account_name: str) -> bool:
+        """請求先アカウントが既にデタッチ済みかどうかを返す。"""
+
     def disable_billing_account(self, billing_account_name: str) -> None:
         """請求先アカウントをプロジェクトからデタッチする(課金停止)。"""
 
@@ -93,6 +98,9 @@ class InMemoryBillingAccountProvider:
     (runtime-dependency-switching-design.mdと同じ切り替え方針、design「未確定・今後の課題」節)。"""
 
     disabled_billing_account_names: list[str] = field(default_factory=list)
+
+    def is_billing_account_disabled(self, billing_account_name: str) -> bool:
+        return billing_account_name in self.disabled_billing_account_names
 
     def disable_billing_account(self, billing_account_name: str) -> None:
         self.disabled_billing_account_names.append(billing_account_name)
@@ -120,6 +128,18 @@ def handle_budget_alert(
             reason=(
                 f"閾値到達率{alert.alert_threshold_exceeded:.0%}が"
                 f"{AUTO_DISABLE_THRESHOLD_RATIO:.0%}未満のため自動停止しない"
+            ),
+        )
+
+    if provider.is_billing_account_disabled(billing_account_name):
+        # Pub/Subはat-least-once配信のため同一アラートが再配信される場合がある。
+        # 実Cloud Billing APIでは、既にデタッチ済みの請求先アカウントへ再度
+        # デタッチを呼ぶとエラーになりうるため、重複配信時は二重に呼ばない。
+        return BudgetCapAutoDisableResult(
+            disabled=False,
+            reason=(
+                f"請求先アカウント「{billing_account_name}」は既にデタッチ済みのため、"
+                "Pub/Subの再配信による重複アラートとみなしスキップした"
             ),
         )
 

@@ -8835,7 +8835,33 @@ pending-approval.mdに追記する。
 次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
 (2)他4venture(course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha)への
 budget-cap-auto-disable横展開、(3)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-01 12:00 UTC(フェーズ続き430: 詳細は上記。aircon-pashaフェーズ433の
+- 最終更新(旧): 2026-12-01 12:00 UTC(フェーズ続き430: 詳細は上記。aircon-pashaフェーズ433の
   budget-cap-auto-disable実装を本venture向けに横展開し、prototype/budget_cap_auto_disable.py
   を新規実装。テスト8件追加、既存テスト1077件+新規8件=1085件・schema検証28件いずれもパス、
   回帰なし)
+
+## フェーズ続き431(2026-12-01 19:00 UTC)
+
+7venture中最も更新が止まっていた本ventureを前進させた。aircon-pashaがフェーズ434
+(2026-12-01 18:00 UTC)でprototype/budget_cap_auto_disable.pyに追加した、Pub/Subの
+at-least-once配信による予算アラート重複配信対策(デタッチ済みの請求先アカウントへ
+再度disable_billing_accountを呼ばないidempotency対応)を、本venture側の同名モジュールへ
+横展開した。`BillingAccountProvider`プロトコルに`is_billing_account_disabled()`を追加し、
+`InMemoryBillingAccountProvider`に実装、`handle_budget_alert()`で閾値到達かつ既にデタッチ
+済みの場合はスキップする分岐を追加した。
+
+テスト1件(`test_duplicate_alert_after_disable_is_idempotent`)を新規追加。既存テスト1085件+
+新規1件=1086件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれもパスを確認した
+(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)についても、
+前回オーナーへの直接プッシュ通知(2026-12-01 18:00 UTC)から1時間未満のため、本時刻は
+再通知を見送り状況記録のみpending-approval.mdに追記する。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)他3venture(course-set-pasha・forklift-pasha・kura-pasha)へのbudget-cap-auto-disable
+idempotency対応の横展開(oshien-pasha・event-komiguai-pashaは本モジュール自体が未導入の
+ため、先に横展開が必要)、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-01 19:00 UTC(フェーズ続き431: 詳細は上記。aircon-pashaフェーズ434の
+  budget-cap-auto-disableのPub/Sub重複配信対策を本venture向けに横展開。テスト1件追加、
+  既存テスト1085件+新規1件=1086件・schema検証28件いずれもパス、回帰なし)

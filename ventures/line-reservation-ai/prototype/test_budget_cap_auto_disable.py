@@ -112,6 +112,30 @@ class HandleBudgetAlertTest(unittest.TestCase):
         )
         self.assertTrue(result.disabled)
 
+    def test_duplicate_alert_after_disable_is_idempotent(self) -> None:
+        """Pub/Subのat-least-once配信による同一アラートの再配信を想定し、
+        2回目の呼び出しではdisable_billing_accountを再度呼ばないことを確認する。"""
+        provider = InMemoryBillingAccountProvider()
+        billing_account_name = "billingAccounts/XXXXXX-XXXXXX-XXXXXX"
+
+        first_result = handle_budget_alert(
+            self._alert(AUTO_DISABLE_THRESHOLD_RATIO),
+            billing_account_name=billing_account_name,
+            provider=provider,
+        )
+        second_result = handle_budget_alert(
+            self._alert(AUTO_DISABLE_THRESHOLD_RATIO),
+            billing_account_name=billing_account_name,
+            provider=provider,
+        )
+
+        self.assertTrue(first_result.disabled)
+        self.assertFalse(second_result.disabled)
+        self.assertEqual(
+            provider.disabled_billing_account_names,
+            [billing_account_name],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
