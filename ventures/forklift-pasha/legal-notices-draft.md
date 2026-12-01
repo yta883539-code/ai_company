@@ -25,6 +25,9 @@ tech-stack.mdの段階ではあくまで想定であり、他venture同様「実
 Stripeアカウント開設はpending-approval.mdに記録がなく、他venture〈course-set-pasha
 2026-09-27 03:00 UTC・kura-pasha 2026-09-27 08:00 UTC・aircon-pasha 2026-09-27 09:00 UTC〉
 で発見された同種の記載漏れと同じ状態にあると判断する。次回候補として別途記録する)。
+~~2026-12-01追記: 上記の「次回候補として別途記録する」は本ファイル作成と同日
+(2026-10-06 22:00 UTC)にpending-approval.mdへ実際に記録済みであり、記載漏れは
+既に解消済み。本節は経緯の記録として残すが、未着手事項として再対応する必要はない。~~
 
 本venture固有の点として、LIFF(LINE Front-end Framework)経由のIDトークン検証は他venture
 (course-set-pasha・line-reservation-ai)が決済時のなりすまし防止策として採用しているが、
