@@ -484,6 +484,10 @@ def handle_customer_subscription_updated(
     (遅延配信された古い`.updated`が、既により新しいイベントで確定済みの状態を誤って
     上書き通知しないようにするため)。`event_time`省略時・store未対応・未記録時は従来通り
     無条件適用する(他ガードと同じ後方互換)。
+
+    (フェーズ続き349、subscription-cancellation-scheduled-notification-design.md追記)
+    `event_time`は`handle_subscription_cancellation_update()`の`now`引数としても渡され、
+    解約予約受理メッセージが決済失敗による制限モード中かどうかの判定に使われる。
     """
     data_object = event.get("data", {}).get("object", {})
     stripe_customer_id = data_object.get("customer")
@@ -522,6 +526,7 @@ def handle_customer_subscription_updated(
         data_object.get("current_period_end"),
         workshop_store,
         push_client,
+        now=event_time,
     )
     return CustomerSubscriptionUpdatedResult(
         workshop_id=workshop_id,

@@ -16,6 +16,16 @@ user_id)を解決する(design 3節)。
 「解約取り消し」通知を追加した。course-set-pashaフェーズ156と異なりPortalLinkProvider
 相当の抽象化を本venture側に持たないため、案内メッセージにURL差し込みは行わない
 (同design.md 5節)。
+
+フェーズ続き349: フェーズ55設計当時「本venture側に決済失敗ダニング機能自体が無い」と
+されていた前提が、1フェーズ後のフェーズ56(payment-failure-dunning-design.md)で
+解消済みのまま陳腐化していたのを発見し、course-set-pashaフェーズ157
+(subscription-cancellation-scheduled-message-suspension-consistency-design.md)と同じ
+`is_currently_suspended`ガードを本venture向けに翻案した。決済失敗の猶予期間超過で既に
+生成が制限モードへ移行済みの契約者が解約予約を行った場合、従来の文言(「引き続きご利用
+いただけます」)は事実と矛盾するため、`render_subscription_cancellation_scheduled_message()`
+に`is_currently_suspended`引数を追加し、`handle_subscription_cancellation_update()`から
+`usage_counter_workshop.is_payment_suspended()`で都度判定して渡す。
 """
 
 from __future__ import annotations
@@ -24,7 +34,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone, timedelta
 from typing import Optional, Protocol
 
-from usage_counter_workshop import WorkshopStoreProtocol
+from usage_counter_workshop import WorkshopStoreProtocol, is_payment_suspended
 
 _JST = timezone(timedelta(hours=9))
 
@@ -132,20 +142,37 @@ def _format_period_end_date_jst(current_period_end: object) -> Optional[str]:
     return datetime.fromtimestamp(current_period_end, tz=_JST).strftime("%Y-%m-%d")
 
 
-def render_subscription_cancellation_scheduled_message(period_end_date: Optional[str]) -> str:
+def render_subscription_cancellation_scheduled_message(
+    period_end_date: Optional[str],
+    is_currently_suspended: bool = False,
+) -> str:
     """design 5節「解約予約受理時の案内メッセージ」。`period_end_date`が`None`の場合
     (`_format_period_end_date_jst`のフォールバック)は日付なしの表現に差し替える。
     本venture側にPortalLinkProvider相当の抽象化が無いためURL差し込みは行わない
-    (design 5節)。"""
+    (design 5節)。
+
+    `is_currently_suspended`はフェーズ続き349対応(course-set-pashaフェーズ157の翻案)。
+    決済失敗の猶予期間超過により既に生成が制限モードへ移行済みの契約者が解約予約を
+    行った場合、「引き続きご利用いただけます」という従来の文言は事実と矛盾するため、
+    `True`の場合は既に制限モード中である旨を案内する文言に差し替える。デフォルトは
+    `False`で既存呼び出し元との後方互換を保つ。"""
     until_phrase = (
         f"今回の請求期間の終了日({period_end_date})まで"
         if period_end_date is not None
         else "今回の請求期間の終了日まで"
     )
+    if is_currently_suspended:
+        usage_line = (
+            f"契約自体は{until_phrase}継続しますが、お支払い方法のご確認が必要な状態のため"
+            "受注内容整理メモ・納品案内・お手入れ案内の生成は既に一時停止しています"
+            "(解約予約とは別に、お支払い方法をご確認いただくまで生成は再開しません)。"
+        )
+    else:
+        usage_line = f"{until_phrase}は引き続きご利用いただけます。"
     return (
         "【鞍パシャッと】解約のお手続きを承りました\n"
         "\n"
-        f"解約のお手続きを承りました。{until_phrase}は引き続きご利用いただけます。\n"
+        f"解約のお手続きを承りました。{usage_line}\n"
         "終了日以降は受注内容整理メモ・納品案内・お手入れ案内の生成はご利用いただけません。\n"
         "\n"
         "取り消しをご希望の場合は、終了日より前にこのトークでその旨をお知らせください。\n"
@@ -183,11 +210,18 @@ def handle_subscription_cancellation_update(
     current_period_end: object,
     workshop_store: WorkshopStoreProtocol,
     push_client: LinePushClient,
+    now: Optional[datetime] = None,
 ) -> SubscriptionCancellationUpdateResult:
     """design 6節。`stripe_webhook.handle_customer_subscription_updated()`から
     呼ばれる処理本体。design 6節のとおり本イベントは`set_subscription_status`等の状態
     変更を一切伴わない(本関数も状態変更は行わない)。送信先は解約完了通知(フェーズ54)と
-    同じく契約者本人(`contractor_user_id`)に限定する。"""
+    同じく契約者本人(`contractor_user_id`)に限定する。
+
+    `now`はフェーズ続き349対応。`OUTCOME_CANCELLATION_SCHEDULED`の場合のみ
+    `is_payment_suspended()`で現在の制限モード状態を判定し案内メッセージへ反映する
+    (`OUTCOME_CANCELLATION_RESCHEDULED`側のメッセージは制限モードの有無に関わらず
+    文言が変わらないため参照しない)。`now`省略時(`None`)は安全側で制限モード
+    なしとして扱う(既存呼び出し元への後方互換)。"""
     outcome = classify_cancel_at_period_end_change(
         cancel_at_period_end_before, cancel_at_period_end_after
     )
@@ -196,8 +230,12 @@ def handle_subscription_cancellation_update(
 
     contractor_user_id = workshop_store.get_contractor_user_id(workshop_id)
     if outcome == OUTCOME_CANCELLATION_SCHEDULED:
+        is_currently_suspended = (
+            now is not None and is_payment_suspended(workshop_id, now, workshop_store)
+        )
         text = render_subscription_cancellation_scheduled_message(
-            _format_period_end_date_jst(current_period_end)
+            _format_period_end_date_jst(current_period_end),
+            is_currently_suspended,
         )
     else:
         text = render_subscription_cancellation_rescheduled_message()

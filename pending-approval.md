@@ -12,6 +12,33 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-12-01 01:00 UTC
+venture: ventures/kura-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(三菱UFJフィナンシャル・グループ各社〈三菱UFJ銀行・
+三菱UFJ信託銀行・三菱UFJ eスマート証券・三菱UFJモルガン・スタンレー証券・ウェルスナビ〉が
+2026年11月18日に公表した委託先プレイド「KARTE」経由の不正アクセス対応「エムユーエフジー
+のぞかれパシャっと」、日本郵便が2026年10月9日発表した国際郵便料金等改定〈2027年2月1日
+実施〉対応「こくさいゆうびんねあがりパシャっと」、いずれも小規模・自動起業可能、WebSearchで
+実在確認のうえideas.md内検索で重複なし初出確認済み)。7venture中最も更新が止まっていた
+kura-pashaをフェーズ続き349として前進させ、subscription-cancellation-scheduled-
+notification-design.mdの陳腐化記載(フェーズ55時点で「決済失敗ダニング機能自体が無いため
+対象外」としていたcourse-set-pashaフェーズ157相当のガードが、1フェーズ後のフェーズ56で
+実際には決済失敗ダニング機能が実装済みだったにもかかわらず未反映のまま残存)を発見し、
+is_currently_suspendedガードを本venture向けに翻案実装した(render_subscription_
+cancellation_scheduled_message()への引数追加・handle_subscription_cancellation_update()
+からis_payment_suspended()で都度判定する配線、ドキュメント訂正含む)。テスト8件追加、
+既存テスト(run_all_tests.py)28ファイル・schema検証(validate_test_cases.py)32件に
+新規テスト8件を含め全件パス(回帰なし)。実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-11-30 18:00 UTC)から約7時間・24時間未満のため、本時刻は再通知を見送った
+(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。
+
+---
+
 日時: 2026-12-01 00:00 UTC
 venture: ventures/oshien-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

@@ -8378,3 +8378,58 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。(6)他venture・
   アイデア領域の前進。
+
+- フェーズ続き349(2026-12-01 01:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ続き348・2026-11-30 18:00 UTC)を選定。フェーズ続き348次回候補(1)
+  「INDEX.md横断点検の残り(課金・Stripe節の残り大部分〈約13ファイル〉)」のうち、続く5ファイル
+  (subscription-cancellation-scheduled-notification-design.md・payment-failure-dunning-
+  design.md・payment-failure-reminder-scheduler-design.md・payment-failure-state-clear-on-
+  subscription-deleted-design.md・payment-suspension-owner-notification-design.md)の
+  「残課題」「次の課題」節を読み直した。このうちsubscription-cancellation-scheduled-
+  notification-design.md(フェーズ55作成)4節・7節に残っていた「本ventureは決済失敗ダニング
+  相当の設計自体が無いため、course-set-pashaフェーズ157の`is_currently_suspended`ガードは
+  対象外」という記載が、本フェーズ(55)の1フェーズ後にあたるフェーズ56
+  (payment-failure-dunning-design.md)で決済失敗ダニング機能(`is_payment_suspended()`等)が
+  正式に実装済みであるにもかかわらずドキュメント側が未反映のまま陳腐化して残っていたことを
+  発見した。他4ファイルは是正不要(確認済み記載どおり)。本件は単純な記載訂正に留めず、
+  course-set-pashaフェーズ157の`is_currently_suspended`ガードを本venture向けに翻案し実装した
+  (決済失敗の猶予期間超過で既に生成が制限モード中の契約者が解約予約を行った場合、「引き続き
+  ご利用いただけます」という従来の文言が事実と矛盾するため)。
+  `subscription_cancellation_notification.py`の`render_subscription_cancellation_scheduled_
+  message()`に`is_currently_suspended: bool = False`引数を追加して文言を差し替え、
+  `handle_subscription_cancellation_update()`に`now`引数を追加して
+  `usage_counter_workshop.is_payment_suspended()`で都度判定して渡す配線とし、
+  `stripe_webhook.py`の`handle_customer_subscription_updated()`から既存の`event_time`を
+  `now`として渡すよう結線した(新規の状態保存は行わず、既存の`payment_failure_detected_at`を
+  都度判定する既存方針を踏襲)。design.md該当箇所は「(解消済み フェーズ続き349: ...)」形式で
+  訂正した。テスト8件追加(`render_subscription_cancellation_scheduled_message()`のデフォルト
+  /制限モード時の文言切替2件、`handle_subscription_cancellation_update()`の`now`省略時・
+  制限モード中・猶予期間内・rescheduled側が制限モードを無視する4件、既存2件分の呼び出し
+  互換確認を含む)。既存テスト(`python3 -I prototype/run_all_tests.py`)28ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)32件に新規テスト8件を含め全件パス
+  (回帰なし)。実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。あわせてideas.mdに新規アイデア2件を追加した(三菱UFJフィナンシャル・
+  グループ各社〈三菱UFJ銀行・三菱UFJ信託銀行・三菱UFJ eスマート証券・三菱UFJモルガン・
+  スタンレー証券・ウェルスナビ〉が2026年11月18日に公表した委託先プレイド「KARTE」経由の
+  不正アクセス対応「エムユーエフジーのぞかれパシャっと」、日本郵便が2026年10月9日発表した
+  国際郵便料金等改定〈2027年2月1日実施〉対応・越境EC出品者向け発送コスト増加額試算
+  「こくさいゆうびんねあがりパシャっと」、いずれも小規模・自動起業可能、WebSearchで実在確認の
+  うえideas.md内検索で重複なし初出確認済み。検討したノジマ・アイスタイル・ニトリ・アサヒ
+  グループHD・積水ハウスは既出重複または年表示誤認〈2023・2025年の事案〉のため見送った)。
+  投資版presentations追記は見送り(いずれも単一チャット/フォームとLLM APIで完結する一次
+  診断・試算規模のため)。本時刻は前回オーナーへの直接プッシュ通知(2026-11-30 18:00 UTC)から
+  約7時間・24時間未満のため、2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCP
+  プロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認の
+  まま最大のボトルネックとして残っている件)の再通知は見送り、状況記録のみpending-approval.md
+  に追記する(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。
+  次回候補: (1)INDEX.md横断点検の残り(課金・Stripe節の残り大部分〈約8ファイル:
+  blocked-but-billing-detection-design.md・blocked-but-billing-owner-notification-design.md・
+  downgrade-excess-member-handling-design.md・member-retention-notice-design.md・
+  trial-end-condition-design.md・trial-end-notification-design.md・unfollow-billing-faq.md・
+  line-price-revision-2026-check.md〉、インフラ・運用/顧客向け文面・法務の各節)を継続する。
+  (2)oshien-pashaの`test_itinerary_draft_postprocessor.py`の`__main__`呼び出し漏れ9件
+  (フェーズ続き343発見分、本フェーズでも未着手)。(3)代替のメール経路・(4)実Firestore接続
+  確認はオーナー承認待ちの範囲のため未着手。(5)2026-11-08 08:00 UTC記載の運営方針確認が
+  引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。(6)他venture・
+  アイデア領域の前進。

@@ -45,13 +45,22 @@ before = previous.get("cancel_at_period_end", after)
 
 `subscription_cancellation_notification.py`に追加する
 `classify_cancel_at_period_end_change(before: bool, after: bool) -> str`は
-course-set-pasha版と完全に同一(before/after比較のみ)。本ventureも
-course-set-pashaと同様`suspension_reason`相当の別立て状態(決済失敗ダニングによる
-制限モード)を持たない(payment-failure-dunning相当の設計は本venture未着手のため、
-そもそも制限モードとの整合ガード自体が対象外)。よってline-reservation-aiの
-`classify_subscription_update()`が持つガード条件、course-set-pashaフェーズ157が
-追加した`is_currently_suspended`分岐のいずれも移植しない(本venture未実装の機能への
-言及になるため、次の課題〈7節〉に留める)。
+course-set-pasha版と完全に同一(before/after比較のみ)。分類ロジック自体は前後比較のみで
+今後も変わらない(ガードは5節の案内メッセージ側に持たせる、下記の訂正を参照)。
+
+(解消済み フェーズ続き349: 上記「本ventureは`suspension_reason`相当の別立て状態〈決済失敗
+ダニングによる制限モード〉を持たない(payment-failure-dunning相当の設計は本venture未着手の
+ため、そもそも制限モードとの整合ガード自体が対象外)」という記載は、本フェーズ(55)の
+1フェーズ後にあたるフェーズ56でpayment-failure-dunning-design.mdとして正式に設計・実装
+済み(`usage_counter_workshop.is_payment_suspended()`)であるにもかかわらず、本ドキュメント
+側が未反映のまま陳腐化して残っていた。フェーズ続き349でcourse-set-pashaフェーズ157
+(subscription-cancellation-scheduled-message-suspension-consistency-design.md)の
+`is_currently_suspended`ガードを本venture向けに翻案し、5節の
+`render_subscription_cancellation_scheduled_message()`に`is_currently_suspended`引数を
+追加・`handle_subscription_cancellation_update()`から`is_payment_suspended()`で都度判定して
+渡す形で実装した。ただしline-reservation-aiの`classify_subscription_update()`のような
+分類ロジック自体へのガード条件追加は行っていない〈本venture側は制限モードが
+`cancel_at_period_end`の分類結果を変える理由がなく、案内文言のみを差し替えれば十分なため〉)。
 
 ## 5. 案内メッセージ
 
@@ -71,6 +80,12 @@ course-set-pashaと同様`suspension_reason`相当の別立て状態(決済失�
 生成がご利用いただけなくなります」「取り消しをご希望の場合は終了日より前にLINEで
 その旨をお知らせください」の4点を含む。`period_end_date`が`None`の場合は「今回の
 請求期間の終了日まで」という日付なしの表現に差し替える。
+
+(フェーズ続き349追記)上記は`is_currently_suspended`のデフォルト値`False`時の挙動。
+`is_currently_suspended=True`(決済失敗の猶予期間超過で既に制限モード中)の場合、
+「引き続きご利用いただけます」は事実と矛盾するため「契約自体は{期間}継続しますが、
+お支払い方法のご確認が必要な状態のため生成は既に一時停止しています」という文言に
+差し替える(それ以外の3点はそのまま)。
 
 `render_subscription_cancellation_rescheduled_message() -> str`:
 「解約のお取り消しを承りました」「引き続きご利用いただけます」の2点を含む固定文言
@@ -115,7 +130,10 @@ class CustomerSubscriptionUpdatedResult:
   具体的な手続き先を含めない。実際に「取り消したい」というLINEメッセージを受け取った
   際の処理(解約意図検知〈厳守事項7a〉の応用、または別途の取り消し処理)は本venture
   未設計であり、次の課題として残す。
-- course-set-pashaフェーズ157(決済失敗による制限モード中の解約予約との整合)相当の
-  ガードは、本venture側に決済失敗ダニング機能自体が無いため対象外のまま(4節)。
+- ~~course-set-pashaフェーズ157(決済失敗による制限モード中の解約予約との整合)相当の
+  ガードは、本venture側に決済失敗ダニング機能自体が無いため対象外のまま(4節)。~~ →
+  フェーズ続き349で対応済み。本venture側には既にフェーズ56でpayment-failure-dunning機能が
+  実装済みだったことを踏まえ、`render_subscription_cancellation_scheduled_message()`に
+  `is_currently_suspended`引数を追加(4節訂正・5節参照)。
 - 実LINE Push Message API接続・実Stripe接続はいずれも実アカウント作成
   (オーナー承認待ち)後の課題として引き続き残る。

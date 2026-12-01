@@ -2,6 +2,8 @@
 """subscription_cancellation_notification.pyの検証用テスト。
 `python3 test_subscription_cancellation_notification.py`で実行する。"""
 
+from datetime import datetime, timedelta, timezone
+
 from subscription_cancellation_notification import (
     InMemoryLinePushClient,
     LinePushDeliveryError,
@@ -127,6 +129,27 @@ def test_render_scheduled_message_without_date_fallback():
     )
 
 
+def test_render_scheduled_message_default_not_suspended_keeps_usual_wording():
+    text = render_subscription_cancellation_scheduled_message("2026-10-09")
+    check(
+        "デフォルト(is_currently_suspended未指定)は引き続きご利用いただけますを含む",
+        "引き続きご利用いただけます" in text,
+    )
+    check("制限モード中の文言は含まない", "既に一時停止しています" not in text)
+
+
+def test_render_scheduled_message_suspended_replaces_usage_wording():
+    text = render_subscription_cancellation_scheduled_message(
+        "2026-10-09", is_currently_suspended=True
+    )
+    check(
+        "制限モード中は「引き続きご利用いただけます」を含まない(事実と矛盾するため)",
+        "引き続きご利用いただけます" not in text,
+    )
+    check("制限モード中である旨の文言に差し替わる", "既に一時停止しています" in text)
+    check("終了日・契約自体は継続する旨は保たれる", "2026-10-09" in text and "契約自体は" in text)
+
+
 def test_render_rescheduled_message_is_fixed_text():
     check(
         "解約取り消しの固定文言を返す",
@@ -183,6 +206,72 @@ def test_update_delivery_failure_returns_notified_false():
     check("outcomeはscheduledのまま返す", result.outcome == OUTCOME_CANCELLATION_SCHEDULED)
 
 
+def test_update_scheduled_without_now_keeps_default_wording():
+    """`now`省略時は安全側で制限モードなしとして扱う(既存呼び出し元への後方互換)。"""
+    store = InMemoryWorkshopStore()
+    store.set_members("W24", contractor_user_id="contractor_24", member_user_ids=["contractor_24"])
+    store.set_payment_failure_detected_at("W24", datetime(2026, 1, 1, tzinfo=timezone.utc))
+    push = InMemoryLinePushClient()
+    handle_subscription_cancellation_update("W24", False, True, None, store, push)
+    check(
+        "nowを渡さない場合は制限モード中の文言にならない",
+        "既に一時停止しています" not in push.sent[0][1],
+    )
+
+
+def test_update_scheduled_while_suspended_uses_suspended_wording():
+    """フェーズ続き349: 猶予期間(7日)超過で制限モード中に解約予約が入った場合、
+    案内メッセージが制限モード中である旨に差し替わることを確認する。"""
+    store = InMemoryWorkshopStore()
+    store.set_members("W25", contractor_user_id="contractor_25", member_user_ids=["contractor_25"])
+    detected_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    store.set_payment_failure_detected_at("W25", detected_at)
+    push = InMemoryLinePushClient()
+    now = detected_at + timedelta(days=8)
+    handle_subscription_cancellation_update(
+        "W25", False, True, None, store, push, now=now
+    )
+    check(
+        "猶予期間超過後の解約予約は制限モード中の文言を含む",
+        "既に一時停止しています" in push.sent[0][1],
+    )
+
+
+def test_update_scheduled_within_grace_period_keeps_default_wording():
+    """猶予期間(7日)内はまだ制限モードではないため従来の文言のまま。"""
+    store = InMemoryWorkshopStore()
+    store.set_members("W26", contractor_user_id="contractor_26", member_user_ids=["contractor_26"])
+    detected_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    store.set_payment_failure_detected_at("W26", detected_at)
+    push = InMemoryLinePushClient()
+    now = detected_at + timedelta(days=3)
+    handle_subscription_cancellation_update(
+        "W26", False, True, None, store, push, now=now
+    )
+    check(
+        "猶予期間内はまだ制限モード中の文言にならない",
+        "既に一時停止しています" not in push.sent[0][1],
+    )
+
+
+def test_update_rescheduled_ignores_suspension_state():
+    """design 6節のとおり、rescheduled側の文言は制限モードの有無に関わらず変わらない。"""
+    store = InMemoryWorkshopStore()
+    store.set_members("W27", contractor_user_id="contractor_27", member_user_ids=["contractor_27"])
+    detected_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    store.set_payment_failure_detected_at("W27", detected_at)
+    push = InMemoryLinePushClient()
+    now = detected_at + timedelta(days=8)
+    result = handle_subscription_cancellation_update(
+        "W27", True, False, None, store, push, now=now
+    )
+    check(
+        "rescheduledは制限モード中でも固定文言のまま",
+        push.sent == [("contractor_27", SUBSCRIPTION_CANCELLATION_RESCHEDULED_MESSAGE)],
+    )
+    check("outcome=cancellation_rescheduled", result.outcome == OUTCOME_CANCELLATION_RESCHEDULED)
+
+
 if __name__ == "__main__":
     test_render_message_content()
     test_handle_sends_to_contractor_only()
@@ -193,11 +282,17 @@ if __name__ == "__main__":
     test_classify_no_change_cases()
     test_render_scheduled_message_with_date()
     test_render_scheduled_message_without_date_fallback()
+    test_render_scheduled_message_default_not_suspended_keeps_usual_wording()
+    test_render_scheduled_message_suspended_replaces_usage_wording()
     test_render_rescheduled_message_is_fixed_text()
     test_update_scheduled_notifies_contractor()
     test_update_rescheduled_notifies_contractor()
     test_update_no_change_sends_nothing()
     test_update_delivery_failure_returns_notified_false()
+    test_update_scheduled_without_now_keeps_default_wording()
+    test_update_scheduled_while_suspended_uses_suspended_wording()
+    test_update_scheduled_within_grace_period_keeps_default_wording()
+    test_update_rescheduled_ignores_suspension_state()
 
     print(f"\n{PASS} passed, {FAIL} failed")
     if FAIL:
