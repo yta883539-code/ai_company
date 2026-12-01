@@ -12,6 +12,34 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-12-01 00:00 UTC
+venture: ventures/oshien-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(フィットネスクラブ「グンゼスポーツ」公式サイト不正
+アクセス〈2026年11月17日公表、対象期間2016年6月〜2026年10月の約10年間、最大139,394件〉
+対応「グンゼスポーツのぞかれパシャっと」、小規模・自動起業可能、WebSearchで実在確認のうえ
+ideas.md内「グンゼ」検索で重複なし初出確認済み。他に検討したサントリーホールディングス・
+ノジマ・ペイクラウドHD子会社アララ経由流出・国立国会図書館開発中システム〈いずれも
+2025年の事案、年表示誤認〉は既出または年違いのため見送った)。7venture中最も更新が止まって
+いたoshien-pashaをフェーズ180として前進させ、venue-matcher-prefecture-mismatch-
+detection.md 4節の残課題1点目(apply_venue_match_postprocessing()への結線)・2点目
+(不一致検知時の出力先フィールド確定)に対応した。itinerary_draft_postprocessor.pyの
+apply_venue_match_postprocessing()に free_text・prefecture_aliases を省略可能な引数として
+追加し、両方指定時のみdetect_prefecture_mismatch()を呼び出す結線を実装、出力先は既存の
+operational_status_note結合方式に揃えvenue_info_caution_noteへの追記に確定した(schema
+拡張は行わず既定方針を維持)。テスト4件追加。既存テスト(run_all_tests.py)11ファイル・
+schema検証(validate_test_cases.py)9フィクスチャに加え新規テスト4件を含め全件パス
+(回帰なし、ドキュメントのみでなくコード変更あり、外部サービス接続は一切行っていない)。
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-11-30 18:00 UTC)から約6時間・24時間未満のため、本時刻は再通知を見送った
+(リポジトリ内記載のみでの承認済みとみなした実行は行っていない)。
+
+---
+
 日時: 2026-11-30 23:00 UTC
 venture: ventures/forklift-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

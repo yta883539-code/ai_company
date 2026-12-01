@@ -1,4 +1,4 @@
-# venue_matcher.py 地名表現×実開催都道府県の不一致検知ロジック(フェーズ179)
+# venue_matcher.py 地名表現×実開催都道府県の不一致検知ロジック(フェーズ179・180)
 
 README.mdフェーズ178「次回候補(1)」venue-matcher側の「地名表現と会場所在都道府県の不一致」
 検知ロジックの実装、に対応する。input-form-ui-ux-design.md 6節・llm-system-prompt-draft.md
@@ -62,27 +62,44 @@ venue-master.jsonの`prefecture`値、それ以外の一致パターン〈混同
 
 ## 4. 残課題(次回候補)
 
-- `apply_venue_match_postprocessing()`(itinerary_draft_postprocessor.py)への結線は
-  本フェーズでは行っていない。現状の`apply_venue_match_postprocessing()`は
-  `itinerary_draft`各要素の`venue_name_input`のみを受け取る設計だが、`detect_prefecture_
-  mismatch()`は「イベント名等を含む自由記述メモ全文」を必要とするため、利用者の自由記述
-  メモ全文をitinerary_draft生成リクエストの処理経路でどこまで保持・伝播させるか
-  (generation_request_handler.py側のデータフロー変更)を伴う。これは単純な追加結線では
-  なくデータフロー設計の変更であるため、次回候補として切り出す。
-- 不一致検知時に利用者へ返す注記の出力先フィールドは未確定(venue_info_caution_noteへの
-  追記〈operational_status_noteと同じ結合方式〉か、新フィールドかは、2節のschema拡張
-  見送り方針〈実LLM安定生成未検証〉を踏まえ結線時にあらためて検討する)。
+- ~~`apply_venue_match_postprocessing()`(itinerary_draft_postprocessor.py)への結線~~
+  → フェーズ180で対応済み。`apply_venue_match_postprocessing()`に`free_text`(利用者の
+  自由記述メモ全文)・`prefecture_aliases`の2引数を省略可能な形で追加し、両方指定時のみ
+  `detect_prefecture_mismatch()`を呼ぶ結線を行った(詳細は5節参照)。
+- ~~不一致検知時に利用者へ返す注記の出力先フィールドは未確定~~ → フェーズ180で
+  venue_info_caution_noteへの追記(`_operational_status_note()`をnearest_station_noteへ
+  追記する既存方式と同じ結合方式)に確定した。
+- generation_request_handler.py側で、利用者の自由記述メモ全文(raw_input中のどのキーに
+  相当するか自体、入力フォームの実データ構造がまだ確定していない)と
+  schema/prefecture-aliases.jsonの読み込みを、どの処理経路で
+  `apply_venue_match_postprocessing()`の新規引数へ渡すかのデータフロー配線は、本venture
+  がCloud Functions本番配線自体をオーナー承認待ちとして保留している範囲のため、依然
+  次回以降の課題とする(itinerary_draft_postprocessor.py単体の結線・出力先決定は完了済み
+  なので、実配線時に追加作業として扱えばよい状態まで進めた)。
 - schema/prefecture-aliases.jsonは主要都市のみの初期版であり、地方都市・別名表記
   (例:道内の地名、旧国名由来のニックネーム等)の拡充は次回以降の課題とする。
 - 2026-11-08 08:00 UTC記載の運営方針判断(7venture共通の実アカウント作成承認/当面保留の
   二択)が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)。
 
-実LLM呼び出し・Cloud Functionsへの実配線・APIキー取得は本フェーズでは一切行っていない
-(オーナー承認が必要なアクションに該当するため)。コード・データのみの変更であり、承認が
-必要なアクション(支払い・アカウント作成・外部公開・送信等)は本フェーズでは発生していない
-ためpending-approval.mdへの新規追記は不要(既存の承認待ち事項の範囲内で扱う)。
+実LLM呼び出し・Cloud Functionsへの実配線・APIキー取得は本フェーズ・フェーズ180いずれでも
+一切行っていない(オーナー承認が必要なアクションに該当するため)。コード・データのみの
+変更であり、承認が必要なアクション(支払い・アカウント作成・外部公開・送信等)は発生して
+いないためpending-approval.mdへの新規承認依頼追記は不要(既存の承認待ち事項の範囲内で
+扱う)。
 
-最終更新: 2026-11-30 17:00 UTC(フェーズ179: venue-master.jsonへの`prefecture`フィールド
-追加〈57件〉、schema/prefecture-aliases.json新規作成、detect_prefecture_mismatch()実装・
-match_venue()へのmatched_prefecture追加、テスト5件追加)
+## 5. フェーズ180: `apply_venue_match_postprocessing()`への結線・出力先確定
+
+`prototype/itinerary_draft_postprocessor.py`の`apply_venue_match_postprocessing()`に
+`free_text=None, prefecture_aliases=None`を追加した。両方が指定された場合のみ、各item
+について`match["matched_prefecture"]`を使って`detect_prefecture_mismatch()`を呼び、
+戻り値が非Noneならvenue_info_caution_noteへ追記する(既にネーミングライツ注記・鮮度注記が
+入っている場合は末尾にスペース区切りで結合し、両方の注記を保持する)。省略時(既存呼び出し
+元)は挙動が変わらないことをテストで確認済み。
+
+テストは`prototype/test_itinerary_draft_postprocessor.py`に4件追加した(不一致検知時の
+追記・ネーミングライツ注記との結合・ハシゴ時の誤検知回避・free_text省略時の後方互換性)。
+
+最終更新: 2026-12-01 00:00 UTC(フェーズ180: apply_venue_match_postprocessing()への
+detect_prefecture_mismatch()結線、出力先をvenue_info_caution_noteへの追記方式に確定、
+テスト4件追加)

@@ -4376,3 +4376,33 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   (6)2026-11-08 08:00 UTC記載の運営方針判断が引き続き未回答のまま7venture共通の最大の
   ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
   場合はその着手を最優先、(7)他venture・アイデア領域の前進。
+
+- フェーズ180(2026-12-01 00:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ179・2026-11-30 17:00 UTC)を選定し、フェーズ179次回候補(1)
+  (apply_venue_match_postprocessing()への結線)および(2)(出力先フィールド確定)に着手
+  した。`itinerary_draft_postprocessor.py`の`apply_venue_match_postprocessing()`に
+  `free_text`・`prefecture_aliases`を省略可能な引数として追加し、両方指定時のみ
+  `detect_prefecture_mismatch()`を呼び出す結線を実装。出力先フィールドは
+  `_operational_status_note()`をnearest_station_noteへ追記する既存方式(フェーズ81)と
+  揃え、venue_info_caution_noteへの追記方式に確定した(schema/output.schema.jsonの
+  拡張は行わず、既定の「実LLM安定生成未検証のためschema拡張は見送り中」方針を維持)。
+  利用者の自由記述メモ全文をgeneration_request_handler.py側のraw_inputからどう抽出し
+  渡すか自体のデータフロー配線は、本venture自体がCloud Functions本番配線をオーナー
+  承認待ちとして保留中のため、依然次回以降の課題として切り出した(詳細は
+  venue-matcher-prefecture-mismatch-detection.md 4節・5節参照)。
+  `prototype/test_itinerary_draft_postprocessor.py`にテスト4件追加(不一致検知時の
+  venue_info_caution_note追記・ネーミングライツ注記との結合・ハシゴ時の誤検知回避・
+  free_text省略時の後方互換性)。既存テスト(`python3 -I prototype/run_all_tests.py`)
+  11ファイル・schema検証(`python3 -I validate_test_cases.py`)9フィクスチャに加え、
+  新規テスト4件を含め全件パス(回帰なし)。実LLM/Stripe/GCP/Firestore接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。2026-11-08 08:00 UTC記載の運営方針
+  確認は前回オーナーへの直接プッシュ通知(2026-11-30 18:00 UTC)から24時間未満のため、
+  本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する。
+  次回候補: (1)generation_request_handler.py側で自由記述メモ全文・prefecture-aliases.json
+  読み込みをapply_venue_match_postprocessing()の新規引数へ渡すデータフロー配線(Cloud
+  Functions本番配線自体のオーナー承認待ちの範囲内)、(2)schema/prefecture-aliases.jsonの
+  地方都市・別名表記の拡充、(3)2027-01頃にベルーナドームの命名権契約変更報道の有無を
+  WebSearchで再確認する、(4)九州圏の残り(大分・宮崎・佐賀)や中国圏・四国圏の会場マスタ
+  さらなる拡充、(5)2026-11-08 08:00 UTC記載の運営方針判断が引き続き未回答のまま7venture
+  共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナーから
+  得られた場合はその着手を最優先、(6)他venture・アイデア領域の前進。

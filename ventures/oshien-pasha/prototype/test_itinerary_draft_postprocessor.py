@@ -37,6 +37,11 @@ def _load_watchlist():
         return json.load(f)
 
 
+def _load_prefecture_aliases():
+    with open(BASE_DIR / "schema" / "prefecture-aliases.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def test_none_itinerary_draft_passthrough() -> None:
     master = _load_master()
     updated, conflicts = apply_venue_match_postprocessing(None, master)
@@ -204,6 +209,111 @@ def test_multiple_venues_processed_independently() -> None:
     )
 
 
+def test_prefecture_mismatch_appends_to_venue_info_caution_note() -> None:
+    # フェーズ180: detect_prefecture_mismatch()の結線。東京ドーム(prefecture=東京都)に対し
+    # 大阪を示す地名表現(Osaka)を含む自由記述メモを渡すと、venue_info_caution_noteへ
+    # 不一致注記が追記される(東京ドームはnaming_rights=False・鮮度注記も出ないため、
+    # 追記前はNoneの想定)。free_textは「東京ドーム」という会場名自体を含めず(含めると
+    # "東京"がmentioned_prefecturesに混入し、test_venue_matcher.pyが検証済みの
+    # ハシゴ誤検知回避ロジックにより非検知となってしまうため)、イベント名部分のみとする。
+    master = _load_master()
+    aliases = _load_prefecture_aliases()
+    draft = [
+        {
+            "venue_name_input": "東京ドーム",
+            "venue_matched": True,
+            "nearest_station_note": "ダミー",
+            "lodging_area_candidates": [],
+            "transport_note": "",
+        }
+    ]
+    updated, _ = apply_venue_match_postprocessing(
+        draft,
+        master,
+        free_text="Osaka公演のチケットが当たりました",
+        prefecture_aliases=aliases,
+    )
+    note = updated[0]["venue_info_caution_note"]
+    check("prefecture mismatch: venue_info_caution_note is set", note is not None)
+    check(
+        "prefecture mismatch: note mentions both prefectures",
+        note is not None and "大阪府" in note and "東京都" in note,
+    )
+
+
+def test_prefecture_mismatch_combines_with_naming_rights_note() -> None:
+    # フェーズ180: naming_rights=Trueの会場(京セラドーム大阪、prefecture=大阪府)でも、
+    # 既存のネーミングライツ注記を失わずに不一致注記が追記されることを確認する
+    # (結合方式のため両方残る)。
+    master = _load_master()
+    aliases = _load_prefecture_aliases()
+    draft = [
+        {
+            "venue_name_input": "京セラドーム大阪",
+            "venue_matched": True,
+            "nearest_station_note": "ダミー",
+            "lodging_area_candidates": [],
+            "transport_note": "",
+        }
+    ]
+    updated, _ = apply_venue_match_postprocessing(
+        draft,
+        master,
+        free_text="Tokyo公演のチケットが当たりました",
+        prefecture_aliases=aliases,
+    )
+    note = updated[0]["venue_info_caution_note"]
+    check(
+        "prefecture mismatch + naming rights: both notes present",
+        note is not None and "ネーミングライツ" in note and "東京都" in note,
+    )
+
+
+def test_prefecture_mismatch_not_triggered_when_mentioned_prefecture_matches() -> None:
+    # ハシゴ時の誤検知回避方針(venue_matcher.detect_prefecture_mismatch docstring)の
+    # 結線後の確認。matched_prefecture自体がメモ中に言及されていれば追記しない。
+    master = _load_master()
+    aliases = _load_prefecture_aliases()
+    draft = [
+        {
+            "venue_name_input": "東京ドーム",
+            "venue_matched": True,
+            "nearest_station_note": "ダミー",
+            "lodging_area_candidates": [],
+            "transport_note": "",
+        }
+    ]
+    updated, _ = apply_venue_match_postprocessing(
+        draft,
+        master,
+        free_text="Tokyo公演のチケットが当たりました",
+        prefecture_aliases=aliases,
+    )
+    check(
+        "prefecture mismatch: no false positive when mentioned prefecture matches",
+        updated[0]["venue_info_caution_note"] is None,
+    )
+
+
+def test_prefecture_mismatch_skipped_when_free_text_omitted() -> None:
+    # 既存呼び出し元(free_text/prefecture_aliases省略)の挙動が変わらないことの後方互換確認。
+    master = _load_master()
+    draft = [
+        {
+            "venue_name_input": "東京ドーム",
+            "venue_matched": True,
+            "nearest_station_note": "ダミー",
+            "lodging_area_candidates": [],
+            "transport_note": "",
+        }
+    ]
+    updated, _ = apply_venue_match_postprocessing(draft, master)
+    check(
+        "backward compatibility: venue_info_caution_note unaffected when free_text omitted",
+        updated[0]["venue_info_caution_note"] is None,
+    )
+
+
 def test_conflict_emits_structured_warning_log() -> None:
     master = _load_master()
     draft = [
@@ -288,6 +398,10 @@ def main() -> int:
     test_closed_venue_appends_operational_status_note()
     test_ambiguity_watchlist_entry_produces_no_conflict_when_llm_agrees()
     test_multiple_venues_processed_independently()
+    test_prefecture_mismatch_appends_to_venue_info_caution_note()
+    test_prefecture_mismatch_combines_with_naming_rights_note()
+    test_prefecture_mismatch_not_triggered_when_mentioned_prefecture_matches()
+    test_prefecture_mismatch_skipped_when_free_text_omitted()
     test_conflict_emits_structured_warning_log()
     test_no_conflict_emits_no_log()
     print(f"PASS={PASS} FAIL={FAIL}")

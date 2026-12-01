@@ -22,20 +22,44 @@ venue_matcher.match_venue()の判定結果でvenue_matched・nearest_station_not
 (ハンドラ・フォーマッタ、Cloud Logging向け構造化ログハンドラの導入)は実Cloud Functions
 デプロイ時に行う前提で、本フェーズでは`logging.getLogger(__name__)`への呼び出し追加のみ
 行う(外部サービスへの接続は一切行っていない)。
+
+フェーズ180(venue-matcher-prefecture-mismatch-detection.md 4節の残課題1点目)で、
+`detect_prefecture_mismatch()`をこのモジュールに結線した。出力先フィールドは同節が
+提示した2案(venue_info_caution_noteへの追記 / 新フィールド)のうち、
+`_operational_status_note()`をnearest_station_noteへ追記する既存方式(フェーズ81)と
+揃える形で、venue_info_caution_noteへの追記を採用した(schema/output.schema.jsonの
+拡張を避け、「実LLM安定生成未検証のためschema拡張は見送り中」という既定方針〈venue_
+matcher.py冒頭コメント〉に沿う)。`free_text`(利用者の自由記述メモ全文)・
+`prefecture_aliases`(schema/prefecture-aliases.json)はいずれも省略可能な引数として
+追加し、省略時(既存呼び出し元)の挙動は変えていない。利用者の自由記述メモ全文を
+generation_request_handler.py側のどの処理経路でどこまで保持してこの関数まで渡すか
+(raw_inputのデータフロー変更)自体は本フェーズのスコープ外とし、次回候補として
+切り出した(本フェーズはitinerary_draft_postprocessor.py単体の結線・出力先決定に
+限定)。
 """
 
 import logging
 
-from venue_matcher import match_venue
+from venue_matcher import detect_prefecture_mismatch, match_venue
 
 logger = logging.getLogger(__name__)
 
 
-def apply_venue_match_postprocessing(itinerary_draft, venue_master, ambiguity_watchlist=None):
+def apply_venue_match_postprocessing(
+    itinerary_draft,
+    venue_master,
+    ambiguity_watchlist=None,
+    free_text=None,
+    prefecture_aliases=None,
+):
     """itinerary_draft: output.schema.jsonのitinerary_draft配列、またはNone
     (status=generated以外のとき。何もせずそのまま返す)。
     venue_master: schema/venue-master.jsonをjson.loadした辞書。
     ambiguity_watchlist: schema/ambiguity-watchlist.jsonをjson.loadした辞書(省略可)。
+    free_text: 利用者の自由記述メモ全文(省略可。Noneまたはprefecture_aliases省略時は
+               都道府県不一致検知を行わない。フェーズ180で追加)。
+    prefecture_aliases: schema/prefecture-aliases.jsonをjson.loadした辞書(省略可。
+               free_textと両方指定されたときのみdetect_prefecture_mismatch()を呼ぶ)。
 
     戻り値: (上書き後のitinerary_draft, conflictsリスト)
       conflictsの各要素: {venue_name_input, llm_claimed_matched, matcher_matched,
@@ -69,10 +93,22 @@ def apply_venue_match_postprocessing(itinerary_draft, venue_master, ambiguity_wa
                 extra={"json_fields": {"event": "venue_match_conflict", **conflict}},
             )
 
+        info_caution_note = match["info_caution_note"]
+        if free_text and prefecture_aliases:
+            mismatch_note = detect_prefecture_mismatch(
+                free_text, match["matched_prefecture"], prefecture_aliases
+            )
+            if mismatch_note:
+                info_caution_note = (
+                    f"{info_caution_note} {mismatch_note}"
+                    if info_caution_note
+                    else mismatch_note
+                )
+
         new_item = dict(item)
         new_item["venue_matched"] = match["venue_matched"]
         new_item["nearest_station_note"] = note
-        new_item["venue_info_caution_note"] = match["info_caution_note"]
+        new_item["venue_info_caution_note"] = info_caution_note
         updated.append(new_item)
 
     return updated, conflicts
