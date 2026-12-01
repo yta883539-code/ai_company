@@ -8433,3 +8433,35 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。(6)他venture・
   アイデア領域の前進。
+
+- フェーズ続き350(2026-12-01 08:00 UTC定例更新): フェーズ続き349次回候補(1)の
+  「INDEX.md横断点検の残り(課金・Stripe節の残り大部分〈約8ファイル〉)」のうち、
+  今回は3ファイル(blocked-but-billing-detection-design.md・blocked-but-billing-owner-
+  notification-design.md・trial-end-condition-design.md)を読み直し、フェーズ349で
+  発見した「`is_currently_suspended`/`is_payment_suspended()`相当の制限モードと矛盾する
+  文言・記載が残っていないか」の観点で再点検した。結果、3ファイルいずれも是正不要
+  (blocked-but-billing-detection/owner-notification-design.mdは`subscription_status`
+  ベースの解約判定のみを扱い制限モードの文言とは独立。trial-end-condition-design.mdは
+  「6. 今後の課題」が既に`is_payment_suspended()`実装〈フェーズ56〉を正しく反映済みで、
+  唯一残る未解消項目は実Stripe接続〈オーナー承認待ち〉のみ)であることを確認した。
+  あわせてline-price-revision-2026-check.mdも読み直したが、既に本venture分の影響評価が
+  完了・次回候補はcourse-set-pasha側への横展開のみであることを再確認した(本フェーズでは
+  course-set-pasha側の着手はしない、重複対応回避のため着手前に同venture側の最新状況確認が
+  必要という既存の申し送りを踏襲)。コード変更は無し(ドキュメントの訂正も不要と判断)。
+  実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。あわせてideas.mdに新規アイデア2件を追加した(ポイント交換サービス
+  「ネットマイル」「すぐたま」運営のウィルズが2026年11月2日公表した不正アクセス
+  〈最大約549万人〉対応「ネットマイルのぞかれパシャっと」、ジュピターショップチャンネルが
+  2026年11月19日公表したECサイト不正ログイン〈約15,000件〉対応
+  「ショップチャンネルのぞかれパシャっと」、いずれも小規模・自動起業可能、WebSearchで実在
+  確認のうえideas.md内検索で重複なし初出確認済み)。投資版presentations追記は見送り
+  (いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。
+  次回候補: (1)INDEX.md横断点検の残り(downgrade-excess-member-handling-design.md・
+  member-retention-notice-design.md・trial-end-notification-design.md・
+  unfollow-billing-faq.mdの4ファイル、インフラ・運用/顧客向け文面・法務の各節)を継続する。
+  (2)oshien-pashaの`test_itinerary_draft_postprocessor.py`の`__main__`呼び出し漏れ9件
+  (未着手のまま残存)。(3)line-price-revision-2026-check.mdのcourse-set-pasha側への
+  横展開(着手前に同venture最新状況確認が必要)。(4)実Firestore接続確認はオーナー承認待ちの
+  範囲のため未着手。(5)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
+  7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
+  オーナーから得られた場合はその着手を最優先。(6)他venture・アイデア領域の前進。
