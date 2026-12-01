@@ -7963,7 +7963,46 @@
   (3)他venture・アイデア領域の前進、(4)stripe-event-id-store-firestore-adapter-design.mdが
   指摘するFirestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)は
   いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
-- 最終更新: 2026-11-30 22:00 UTC(フェーズ421: 詳細は上記。INDEX.md「課金・Stripe・サブスク
-  状態管理」節全33ファイルを読み直し、陳腐化記載は見つからず〈是正不要〉。ideas.mdに
-  新規アイデア2件〈キユーピーグループのぞかれパシャっと/じばいせきねあがりパシャっと〉を
-  追加。既存テスト933件・schema検証22件いずれもパス、回帰なし)
+- フェーズ422(2026-12-01 05:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ421・2026-11-30 22:00 UTC、約7時間)を選定。フェーズ421「次回候補」
+  (2)に沿い、INDEX.md「LINE連携・申込フォーム」節の全22ファイル
+  (application-form-submission-flow-design.md・application-form-submission-http-entry-
+  point-design.md・line-user-id-linking-design.md・line-image-content-api-review.md・
+  line-price-revision-2026-check.md・liff-plan-selection-ui-wireframe.md・follow-event-
+  welcome-message-design.md・unfollow-event-handling-design.md・gas-script-draft.md・
+  contact-email-field-design.md・webhook-event-dispatch-design.md・webhook-processing-
+  flow-design.md・receive-webhook-http-entry-point-design.md・onboarding-settings-and-
+  self-check-design.md・limit-approaching-notification-design.md・linking-code-purge-
+  trigger-design.md・linking-code-reissue-command-design.md・line-webhook-event-id-
+  idempotency-design.md・webhook-sync-reply-timeout-root-cause-review.md・process-memo-
+  event-async-split-design.md・enqueue-failure-partial-processing-safety-design.md・
+  enqueue-fallback-owner-notification-design.md)の「残課題」「次の課題」「今後の課題」
+  「未解決事項」等の節を読み直し、INDEX.md「LINE連携・申込フォーム」節の陳腐化棚卸しを
+  完了させた。フェーズ421同様、記録と実態の不整合(陳腐化記載)は1件も見つからなかった
+  (是正不要、全件ドキュメントのみの確認作業でコード変更なし)。あわせてideas.mdに新規
+  アイデア2件を追加した(小学館が2026年11月6日に公表した、委託先アララ株式会社
+  「アララメッセージ」経由の不正アクセスに伴う「小学館ID」会員等のメールアドレス等
+  漏えい〈1,993,665件〉対応「しょうがくかんのぞかれパシャっと」、バンダイナムコHDが
+  2026年10月26日第1報・11月16日第2報を公表した物流子会社バンダイロジパルへの不正アクセス
+  に伴う「一番くじONLINE」注文者・「一番くじ倶楽部」登録者の氏名・住所・電話番号漏えい
+  〈のべ最大約41万件〉対応「いちばんくじのぞかれパシャっと」、いずれも小規模・自動起業
+  可能、WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。投資版
+  presentations追記は見送り(いずれも単一チャット/フォームとLLM APIで完結する一次診断・
+  チェックリスト下書き規模のため)。既存テスト(`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`)933件・schema検証(`python3 -I schema/validate_test_cases.py`)
+  22件いずれも変更なしでパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生
+  していないためpending-approval.mdへの新規承認依頼なし。2026-11-08 08:00 UTC記載の
+  運営方針確認は、前回オーナーへの直接プッシュ通知(2026-11-30 18:00 UTC)から約11時間・
+  24時間未満かつ状況不変のため、本時刻は再通知を見送り状況記録のみpending-approval.mdに
+  追記する。
+  次回候補: (1)運営方針判断が引き続き未回答のため、得られた場合はその着手を最優先、
+  (2)INDEX.md「課金・Stripe・サブスク状態管理」「LINE連携・申込フォーム」の両節の棚卸しは
+  完了したため、他セクション(インフラ・運用/顧客向け文面・法務)の同種棚卸しに着手する、
+  (3)他venture・アイデア領域の前進、(4)stripe-event-id-store-firestore-adapter-design.mdが
+  指摘するFirestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)は
+  いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
+- 最終更新: 2026-12-01 05:00 UTC(フェーズ422: 詳細は上記。INDEX.md「LINE連携・申込フォーム」
+  節全22ファイルを読み直し、陳腐化記載は見つからず〈是正不要〉。ideas.mdに新規アイデア2件
+  〈しょうがくかんのぞかれパシャっと/いちばんくじのぞかれパシャっと〉を追加。既存テスト
+  933件・schema検証22件いずれもパス、回帰なし)
