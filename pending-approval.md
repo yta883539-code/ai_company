@@ -12,6 +12,27 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-12-01 11:00 UTC
+venture: ventures/aircon-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(プレイド「KARTE」不正アクセス経由のしまむら会員情報
+漏えい〈約700万件〉対応「しまむらのぞかれパシャっと」、同事案に関連するWOWOW会員情報
+漏えい可能性〈対象件数調査中〉対応「WOWOWのぞかれパシャっと」、いずれも小規模・自動起業
+可能、WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。7venture中最も
+更新が止まっていたaircon-pashaをフェーズ433として前進させ、billing-budget-cap-safeguard-
+design.mdの陳腐化記載(`budget-cap-auto-disable`用Cloud Functionの実コード化が未着手の
+まま残存)を是正し、prototype/budget_cap_auto_disable.pyを新規実装した(実Cloud Billing API
+接続は行わず、InMemoryBillingAccountProviderによる判定ロジックの検証のみ)。既存テスト
+844件+新規8件=852件・schema検証25件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP API
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCP
+プロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認の
+まま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知(2026-11-30
+18:00 UTC)から約17時間・24時間未満のため、本時刻は再通知を見送った(リポジトリ内記載のみ
+での承認済みとみなした実行は行っていない)。
+
+---
+
 日時: 2026-12-01 09:00 UTC
 venture: ventures/event-komiguai-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

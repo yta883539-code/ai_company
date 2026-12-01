@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""budget_cap_auto_disable.pyのテスト(aircon-pasha版)。
+billing-budget-cap-safeguard-design.md 3〜4節の挙動を検証する。"""
+
+from __future__ import annotations
+
+import base64
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from budget_cap_auto_disable import (  # noqa: E402
+    AUTO_DISABLE_THRESHOLD_RATIO,
+    BudgetAlert,
+    BudgetAlertParseError,
+    InMemoryBillingAccountProvider,
+    handle_budget_alert,
+    parse_budget_alert_pubsub_message,
+)
+
+
+def _make_envelope(payload: dict) -> dict:
+    encoded = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
+    return {"message": {"data": encoded}}
+
+
+class ParseBudgetAlertPubsubMessageTest(unittest.TestCase):
+    def test_parses_valid_envelope(self) -> None:
+        envelope = _make_envelope(
+            {
+                "budgetDisplayName": "aircon-pasha-budget",
+                "alertThresholdExceeded": 1.0,
+                "costAmount": 52000.0,
+                "budgetAmount": 52000.0,
+                "currencyCode": "JPY",
+            }
+        )
+        alert = parse_budget_alert_pubsub_message(envelope)
+        self.assertEqual(alert.budget_display_name, "aircon-pasha-budget")
+        self.assertEqual(alert.alert_threshold_exceeded, 1.0)
+        self.assertEqual(alert.currency_code, "JPY")
+
+    def test_missing_message_data_raises(self) -> None:
+        with self.assertRaises(BudgetAlertParseError):
+            parse_budget_alert_pubsub_message({"message": {}})
+
+    def test_non_json_data_raises(self) -> None:
+        bad_envelope = {"message": {"data": base64.b64encode(b"not json").decode("ascii")}}
+        with self.assertRaises(BudgetAlertParseError):
+            parse_budget_alert_pubsub_message(bad_envelope)
+
+    def test_missing_required_field_raises(self) -> None:
+        envelope = _make_envelope({"budgetDisplayName": "aircon-pasha-budget"})
+        with self.assertRaises(BudgetAlertParseError):
+            parse_budget_alert_pubsub_message(envelope)
+
+    def test_default_currency_code_is_jpy(self) -> None:
+        envelope = _make_envelope(
+            {
+                "budgetDisplayName": "aircon-pasha-budget",
+                "alertThresholdExceeded": 0.5,
+                "costAmount": 26000.0,
+                "budgetAmount": 52000.0,
+            }
+        )
+        alert = parse_budget_alert_pubsub_message(envelope)
+        self.assertEqual(alert.currency_code, "JPY")
+
+
+class HandleBudgetAlertTest(unittest.TestCase):
+    def _alert(self, ratio: float) -> BudgetAlert:
+        return BudgetAlert(
+            budget_display_name="aircon-pasha-budget",
+            alert_threshold_exceeded=ratio,
+            cost_amount=52000.0 * ratio,
+            budget_amount=52000.0,
+            currency_code="JPY",
+        )
+
+    def test_below_threshold_does_not_disable(self) -> None:
+        provider = InMemoryBillingAccountProvider()
+        result = handle_budget_alert(
+            self._alert(0.9),
+            billing_account_name="billingAccounts/XXXXXX-XXXXXX-XXXXXX",
+            provider=provider,
+        )
+        self.assertFalse(result.disabled)
+        self.assertEqual(provider.disabled_billing_account_names, [])
+
+    def test_at_threshold_disables(self) -> None:
+        provider = InMemoryBillingAccountProvider()
+        result = handle_budget_alert(
+            self._alert(AUTO_DISABLE_THRESHOLD_RATIO),
+            billing_account_name="billingAccounts/XXXXXX-XXXXXX-XXXXXX",
+            provider=provider,
+        )
+        self.assertTrue(result.disabled)
+        self.assertEqual(
+            provider.disabled_billing_account_names,
+            ["billingAccounts/XXXXXX-XXXXXX-XXXXXX"],
+        )
+
+    def test_above_threshold_disables(self) -> None:
+        provider = InMemoryBillingAccountProvider()
+        result = handle_budget_alert(
+            self._alert(1.5),
+            billing_account_name="billingAccounts/XXXXXX-XXXXXX-XXXXXX",
+            provider=provider,
+        )
+        self.assertTrue(result.disabled)
+
+
+if __name__ == "__main__":
+    unittest.main()

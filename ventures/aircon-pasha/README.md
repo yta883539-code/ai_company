@@ -8952,8 +8952,40 @@
   未対応のため、それぞれが選ばれた回での横展開、(3)2026-11-08 08:00 UTC記載の運営方針確認が
   引き続き未回答のまま7venture共通の最大のボトルネックとして残っている(pending-approval.md
   参照)ため、オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-01 04:00 UTC(フェーズ432: 詳細は上記。support-cost-selfservice-
-  reduction.mdの「残課題」節に残っていた陳腐化記載〈ステップ1・5のモックスクリプト化は
-  フェーズ394・395で実装済みにもかかわらず「次回以降の課題」のまま残存〉を発見・是正。
-  既存テスト844件・
-  schema検証25件いずれもパス、回帰なし)
+- フェーズ433(2026-12-01 11:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ432・2026-12-01 04:00 UTC、約7時間)を選定した。フェーズ432次回
+  候補(1)に沿い、個別design.mdファイル末尾の「次回候補」「次のステップ候補」陳腐化棚卸しを
+  継続したが、billing-budget-cap-safeguard-design.md・full-scan-to-indexed-query-threshold-
+  decision.md・firestore-security-rules-emulator-verification.md等複数ファイルを確認した
+  結果、いずれも実GCP/Firestoreプロジェクト未作成(オーナー承認待ち)を理由とする正当な
+  「未着手」であり、新たな陳腐化記載は見つからなかった。棚卸しのみでの前進が頭打ちに近づいた
+  ため、フェーズ432次回候補(4)「他venture・アイデア領域の前進」の一環として、
+  billing-budget-cap-safeguard-design.md「未確定・今後の課題」節に残っていた
+  `budget-cap-auto-disable`用Cloud Function(design 3節)の実コード化(構成方針のみで
+  未着手だった項目)に着手した。Pub/Sub予算アラート通知(`budgetDisplayName`・
+  `alertThresholdExceeded`等)を解析する`parse_budget_alert_pubsub_message()`と、閾値到達率
+  100%以上の場合にのみ`BillingAccountProvider`経由で請求先アカウントのデタッチを呼ぶ
+  `handle_budget_alert()`を`prototype/budget_cap_auto_disable.py`として新規実装した。実
+  Cloud Billing API呼び出しは行わず、`InMemoryBillingAccountProvider`(デタッチ呼び出しを
+  記録するのみ)で検証し、実GCPプロジェクト作成・承認後にrealクライアント実装へ差し替える
+  想定(runtime-dependency-switching-design.mdと同じ切り替え方針)。billing-budget-cap-
+  safeguard-design.mdの該当項目に取消線+解決内容の要約を追記して是正した。ideas.mdに新規
+  アイデア2件を追加した(詳細はideas.md本日時参照)。投資版presentations追記は見送り
+  (いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)844件+新規8件=852件・
+  schema検証(`python3 -I schema/validate_test_cases.py`)25件いずれもパス(回帰なし)。実
+  LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼
+  なし。2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  (2026-11-30 18:00 UTC)から約17時間・24時間未満のため、本時刻はオーナーへの再通知
+  (push notification)を見送り、pending-approval.mdには状況記録のみ追記する。
+  次回候補: (1)`budget-cap-auto-disable`のline-reservation-ai向け共通化・横展開(本フェーズ
+  未対応)、(2)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureはまだLINE
+  Webhookの`webhookEventId`べき等性対策が未対応のため、それぞれが選ばれた回での横展開、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-01 11:00 UTC(フェーズ433: 詳細は上記。billing-budget-cap-safeguard-
+  design.mdの陳腐化記載〈`budget-cap-auto-disable`用Cloud Functionの実コード化が未着手の
+  まま残存〉を是正し、prototype/budget_cap_auto_disable.pyを新規実装。ideas.mdに新規アイデア
+  2件追加。既存テスト844件+新規8件=852件・schema検証25件いずれもパス、回帰なし)

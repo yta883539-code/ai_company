@@ -73,9 +73,16 @@ Billing Budget+自動停止」を添えて提示することで、オーナー�
 ## 未確定・今後の課題
 - 想定契約業者数(当面10業者)・安全マージン(3倍)はいずれも本フェーズの暫定置きの値であり、
   実際の閾値確定・通知先メールアドレスの指定はオーナー自身の判断に委ねる。
-- `budget-cap-auto-disable`用Cloud Functionの実コード化は、実GCPプロジェクト作成後の課題として
+- ~~`budget-cap-auto-disable`用Cloud Functionの実コード化は、実GCPプロジェクト作成後の課題として
   残す(現時点では構成方針のみで、line-reservation-ai向けの実装も未着手のため共通化を検討する
-  余地がある)。
+  余地がある)。~~
+  (フェーズ433是正: Pub/Subの予算アラート通知を解析し閾値到達率100%以上でのみ請求先アカウント
+  デタッチを呼ぶ判定ロジック本体(`parse_budget_alert_pubsub_message()`・`handle_budget_alert()`)
+  を`prototype/budget_cap_auto_disable.py`として実コード化した。実Cloud Billing API呼び出しは
+  `BillingAccountProvider`抽象を介し、本フェーズでは`InMemoryBillingAccountProvider`(デタッチ
+  呼び出しを記録するのみ)を使用し、実GCPプロジェクト作成・承認後にrealクライアント実装へ
+  差し替える想定(runtime-dependency-switching-design.mdと同じ切り替え方針)。line-reservation-ai
+  向けの共通化は未対応のまま次回候補として残す。テスト8件追加・既存テスト含め全件パス。)
 - 契約業者数が想定を超えた場合の予算額見直しプロセスをlaunch-readiness-checklist.mdへ反映する
   作業は、フェーズ387(2026-11-15 14:00 UTC)で同ドキュメント「運用手順」節として反映済み。
   ただし本運用手順は実Billing Budget作成後にのみ適用される(未実行)。
