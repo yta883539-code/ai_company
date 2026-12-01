@@ -4406,3 +4406,32 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   さらなる拡充、(5)2026-11-08 08:00 UTC記載の運営方針判断が引き続き未回答のまま7venture
   共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナーから
   得られた場合はその着手を最優先、(6)他venture・アイデア領域の前進。
+
+- フェーズ181(2026-12-01 07:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ180・2026-12-01 00:00 UTC)を選定し、フェーズ180次回候補(2)
+  (schema/prefecture-aliases.jsonの地方都市・別名表記の拡充)に対応した。既収録の
+  都道府県の範囲内にある地区ニックネーム6件(千葉県: 幕張・海浜幕張、神奈川県:
+  みなとみらい・新横浜、福岡県: 博多・天神)を追加した。英語表記(Makuhari・Minato
+  Mirai・Shin-Yokohama・Hakata・Tenjin等)は、`_normalize()`が大文字小文字の正規化を
+  行わない現仕様ではスペース・ハイフンを含む表記に弱く誤検知回避優先の既定方針と相性が
+  悪いと判断し、本フェーズでは見送った。既存57件の会場名・エイリアスとの衝突なしを
+  確認済み。あわせて、INDEX.mdの「会場(venue)マスタ・名寄せ・ゴロ合わせ入力」節に
+  venue-matcher-prefecture-mismatch-detection.md(フェーズ179で新規作成)の記載が
+  漏れていた陳腐化を発見・是正した(ドキュメントのみ、コード変更なし)。詳細は
+  venue-matcher-prefecture-mismatch-detection.md 6節参照。
+  `prototype/test_venue_matcher.py`にテスト3件追加(幕張・みなとみらい/新横浜・博多/
+  天神それぞれの不一致検知、計6パターン)。既存テスト(`python3 -I prototype/
+  run_all_tests.py`)11ファイル・schema検証(`python3 -I validate_test_cases.py`)
+  9フィクスチャに加え、新規テスト3件を含め全件パス(回帰なし)。実LLM/Stripe/GCP/
+  Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  (2026-11-30 18:00 UTC)から約13時間・24時間未満かつ状況不変のため、本時刻は再通知を
+  見送り状況記録のみpending-approval.mdに追記する。
+  次回候補: (1)schema/prefecture-aliases.jsonのさらなる地方都市・別名表記の拡充
+  (他地域の地区ニックネーム等)、(2)generation_request_handler.py側のデータフロー配線
+  (Cloud Functions本番配線自体のオーナー承認待ちの範囲内)、(3)2027-01頃にベルーナ
+  ドームの命名権契約変更報道の有無をWebSearchで再確認する、(4)九州圏の残り(大分・
+  宮崎・佐賀)や中国圏・四国圏の会場マスタさらなる拡充、(5)2026-11-08 08:00 UTC記載の
+  運営方針判断が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(6)他
+  venture・アイデア領域の前進。

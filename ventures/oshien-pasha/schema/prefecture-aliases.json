@@ -1,5 +1,5 @@
 {
-  "_comment": "venue-matcher-prefecture-mismatch-detection.md(フェーズ179)参照。自由記述メモ中の地名表現(英語の都市名・日本語の都市名/旧国名ニックネーム等)から都道府県を推定するための初期辞書。主要な大都市・各venture対象会場が所在する都道府県のみを収録した初期版であり、網羅的ではない(未収録の地名表現は検知対象外、false negativeになるのみでfalse positiveは生じない設計、残課題参照)。キーは正規化前の表記そのまま(_normalize()で正規化してから突き合わせる)。",
+  "_comment": "venue-matcher-prefecture-mismatch-detection.md(フェーズ179)参照。自由記述メモ中の地名表現(英語の都市名・日本語の都市名/旧国名ニックネーム等)から都道府県を推定するための初期辞書。主要な大都市・各venture対象会場が所在する都道府県のみを収録した初期版であり、網羅的ではない(未収録の地名表現は検知対象外、false negativeになるのみでfalse positiveは生じない設計、残課題参照)。キーは正規化前の表記そのまま(_normalize()で正規化してから突き合わせる)。フェーズ181で、既収録の都道府県内にあるがまだ辞書に無かった地方都市・地区ニックネーム(幕張・みなとみらい・新横浜・博多・天神)を追加した(いずれも既存prefectureの範囲内の追加であり新規都道府県の追加ではない。英語表記はスペース・ハイフンを含む表記〈Minato Mirai・Shin-Yokohama等〉は_normalize()が小文字化を行わない現仕様では表記ゆれに弱く誤検知回避を優先する既定方針に合わないため、今回は見送り日本語表記のみを追加した)。",
   "entries": [
     { "pattern": "Tokyo", "prefecture": "東京都" },
     { "pattern": "東京", "prefecture": "東京都" },
@@ -11,8 +11,12 @@
     { "pattern": "横浜", "prefecture": "神奈川県" },
     { "pattern": "Kanagawa", "prefecture": "神奈川県" },
     { "pattern": "神奈川", "prefecture": "神奈川県" },
+    { "pattern": "みなとみらい", "prefecture": "神奈川県" },
+    { "pattern": "新横浜", "prefecture": "神奈川県" },
     { "pattern": "Chiba", "prefecture": "千葉県" },
     { "pattern": "千葉", "prefecture": "千葉県" },
+    { "pattern": "幕張", "prefecture": "千葉県" },
+    { "pattern": "海浜幕張", "prefecture": "千葉県" },
     { "pattern": "Maebashi", "prefecture": "群馬県" },
     { "pattern": "前橋", "prefecture": "群馬県" },
     { "pattern": "Gunma", "prefecture": "群馬県" },
@@ -33,6 +37,8 @@
     { "pattern": "長野", "prefecture": "長野県" },
     { "pattern": "Fukuoka", "prefecture": "福岡県" },
     { "pattern": "福岡", "prefecture": "福岡県" },
+    { "pattern": "博多", "prefecture": "福岡県" },
+    { "pattern": "天神", "prefecture": "福岡県" },
     { "pattern": "Sapporo", "prefecture": "北海道" },
     { "pattern": "札幌", "prefecture": "北海道" },
     { "pattern": "Hokkaido", "prefecture": "北海道" },

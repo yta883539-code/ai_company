@@ -35,6 +35,7 @@ line-reservation-ai・aircon-pashaと同様にテーマ別の索引を作成し�
 - multi-venue-hashigo-schema-design.md / goods-line-participation-input-field-design.md
 - naming-rights-review-due-reconfirmation-rule.md(再確認の優先順位・手順の明文化)
 - access-mode-alternative-to-walk-minutes-note-design.md(徒歩圏外会場向け`access_mode`/`access_note`設計)
+- venue-matcher-prefecture-mismatch-detection.md(地名表現と実開催都道府県の不一致検知、`prefecture`フィールド・`prefecture-aliases.json`を含む)
 
 ## 課金・プラン(都度/月額/推し活パス)
 - checkout-result-http-entry-point-design.md / stripe-webhook-entry-point-design.md

@@ -117,6 +117,45 @@ def test_prefecture_mismatch_not_flagged_when_matched_prefecture_is_none() -> No
     )
 
 
+def test_prefecture_mismatch_detects_makuhari_district_nickname() -> None:
+    # フェーズ181で追加した地区ニックネーム(幕張→千葉県)の検知を確認する。
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch(
+        "幕張メッセ付近のホテルを予約しました、本番は大阪です", "大阪府", aliases
+    )
+    check(
+        "prefecture mismatch: no note when matched prefecture (大阪府) is also mentioned",
+        note is None,
+    )
+    note2 = detect_prefecture_mismatch("幕張で前乗りします", "東京都", aliases)
+    check("prefecture mismatch: 幕張 note is returned", note2 is not None)
+    check("prefecture mismatch: 幕張 mentions 千葉県", "千葉県" in note2)
+
+
+def test_prefecture_mismatch_detects_minatomirai_and_shin_yokohama() -> None:
+    # フェーズ181で追加した地区ニックネーム(みなとみらい・新横浜→神奈川県)の検知を確認する。
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("みなとみらいで前乗りします", "東京都", aliases)
+    check("prefecture mismatch: みなとみらい note is returned", note is not None)
+    check("prefecture mismatch: みなとみらい mentions 神奈川県", "神奈川県" in note)
+
+    note2 = detect_prefecture_mismatch("新横浜から新幹線で向かいます", "大阪府", aliases)
+    check("prefecture mismatch: 新横浜 note is returned", note2 is not None)
+    check("prefecture mismatch: 新横浜 mentions 神奈川県", "神奈川県" in note2)
+
+
+def test_prefecture_mismatch_detects_hakata_and_tenjin() -> None:
+    # フェーズ181で追加した地区ニックネーム(博多・天神→福岡県)の検知を確認する。
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("博多でグッズ買います", "東京都", aliases)
+    check("prefecture mismatch: 博多 note is returned", note is not None)
+    check("prefecture mismatch: 博多 mentions 福岡県", "福岡県" in note)
+
+    note2 = detect_prefecture_mismatch("天神のホテルを予約しました", "大阪府", aliases)
+    check("prefecture mismatch: 天神 note is returned", note2 is not None)
+    check("prefecture mismatch: 天神 mentions 福岡県", "福岡県" in note2)
+
+
 def test_exact_match_normalizes_fullwidth_space() -> None:
     master = _load_master()
     # バンテリンドーム ナゴヤ(canonical_name自体が半角スペースを含む)に対して、
@@ -460,6 +499,9 @@ if __name__ == "__main__":
     test_prefecture_mismatch_not_flagged_when_matched_prefecture_also_mentioned()
     test_prefecture_mismatch_not_flagged_without_place_name_mention()
     test_prefecture_mismatch_not_flagged_when_matched_prefecture_is_none()
+    test_prefecture_mismatch_detects_makuhari_district_nickname()
+    test_prefecture_mismatch_detects_minatomirai_and_shin_yokohama()
+    test_prefecture_mismatch_detects_hakata_and_tenjin()
     test_exact_match_normalizes_fullwidth_space()
     test_alias_match()
     test_ambiguity_watchlist_takes_precedence_over_partial_match()

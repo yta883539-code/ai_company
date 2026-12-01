@@ -76,8 +76,13 @@ venue-master.jsonの`prefecture`値、それ以外の一致パターン〈混同
   がCloud Functions本番配線自体をオーナー承認待ちとして保留している範囲のため、依然
   次回以降の課題とする(itinerary_draft_postprocessor.py単体の結線・出力先決定は完了済み
   なので、実配線時に追加作業として扱えばよい状態まで進めた)。
-- schema/prefecture-aliases.jsonは主要都市のみの初期版であり、地方都市・別名表記
-  (例:道内の地名、旧国名由来のニックネーム等)の拡充は次回以降の課題とする。
+- ~~schema/prefecture-aliases.jsonは主要都市のみの初期版であり、地方都市・別名表記
+  (例:道内の地名、旧国名由来のニックネーム等)の拡充は次回以降の課題とする。~~ →
+  フェーズ181で、既収録の都道府県の範囲内で使用頻度が高いと考えられる地区ニックネーム
+  (幕張・海浜幕張→千葉県、みなとみらい・新横浜→神奈川県、博多・天神→福岡県)を
+  追加した(詳細は6節参照)。新規都道府県の追加・網羅的な拡充ではなく、既存カバー範囲内
+  の追加であるため、さらなる地方都市・別名表記の拡充(他地域の地区ニックネーム等)は
+  依然次回以降の課題とする。
 - 2026-11-08 08:00 UTC記載の運営方針判断(7venture共通の実アカウント作成承認/当面保留の
   二択)が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)。
@@ -103,3 +108,33 @@ venue-master.jsonの`prefecture`値、それ以外の一致パターン〈混同
 最終更新: 2026-12-01 00:00 UTC(フェーズ180: apply_venue_match_postprocessing()への
 detect_prefecture_mismatch()結線、出力先をvenue_info_caution_noteへの追記方式に確定、
 テスト4件追加)
+
+## 6. フェーズ181: schema/prefecture-aliases.jsonの地区ニックネーム拡充
+
+フェーズ180次回候補(2)に対応し、schema/prefecture-aliases.jsonへ既存カバー対象の
+都道府県内にある地区ニックネームを6件追加した。
+
+- 千葉県: `幕張`・`海浜幕張`(幕張メッセの最寄りエリア名。自由記述メモで「幕張で
+  前乗りします」等、会場正式名称ではなく地区名のみで言及されるケースを想定)
+- 神奈川県: `みなとみらい`(Kアリーナ横浜・ぴあアリーナMMの最寄りエリア名)・
+  `新横浜`(横浜アリーナの最寄り駅名でもあるが、エリア名として言及されるケースを想定)
+- 福岡県: `博多`・`天神`(福岡市内の代表的な地区名。「博多でグッズ買います」等、
+  「福岡」という都道府県・市名そのものではなく地区名で言及されるケースを想定)
+
+英語表記(Makuhari・Minato Mirai・Shin-Yokohama・Hakata・Tenjin等)は今回追加していない。
+`_normalize()`(venue_matcher.py)が大文字小文字の正規化を行わない現仕様では、
+スペース・ハイフンを含む複合語(Minato Mirai・Shin-Yokohama)は表記ゆれ(大文字小文字・
+スペース数・ハイフン有無)に弱く、既定の「false positiveを避けることを優先する」保守的な
+設計方針とは相性が悪いと判断し、単純な1単語の英語表記(Hakata・Tenjin等)についても
+本フェーズでは日本語表記のみに絞って追加を見送った(次回以降、英語表記の追加が必要に
+なった場合は`_normalize()`側の大文字小文字正規化の検討と合わせて再検討する)。
+
+既存57件の会場名・エイリアスとの衝突(同一パターンが既に別の都道府県に紐づいていないか)
+をPythonスクリプトで確認し、衝突なしを確認済み。`prototype/test_venue_matcher.py`に
+新規テスト3件(`test_prefecture_mismatch_detects_makuhari_district_nickname`・
+`test_prefecture_mismatch_detects_minatomirai_and_shin_yokohama`・
+`test_prefecture_mismatch_detects_hakata_and_tenjin`)を追加し、新規6パターンすべての
+検知動作とハシゴ時の誤検知回避(matched_prefecture自体も言及されている場合)を確認した。
+
+最終更新: 2026-12-01 07:00 UTC(フェーズ181: schema/prefecture-aliases.jsonへ地区
+ニックネーム6件〈幕張・海浜幕張・みなとみらい・新横浜・博多・天神〉追加、テスト3件追加)
