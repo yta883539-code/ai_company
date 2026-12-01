@@ -12,6 +12,31 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-12-01 16:00 UTC
+venture: ventures/kura-pasha/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(EPARKリラク&エステの予約管理・顧客管理プラットフォーム
+「PeakManager」への不正アクセス〈2026年7月27日判明、名寄せ後約2,218万レコード、施術申し
+送りの備考欄に健康状態等要配慮個人情報を含む〉対応「ピークマネージャーのぞかれパシャっと」、
+小規模・自動起業可能、WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。
+7venture中最も更新が止まっていたkura-pashaをフェーズ続き351として前進させ、INDEX.md横断
+点検の残り4ファイル(downgrade-excess-member-handling-design.md・member-retention-
+notice-design.md・trial-end-notification-design.md・unfollow-billing-faq.md)を読み直した。
+member-retention-notice-design.md「4. 未検証・残課題」1・2点目(`specified_member_name`と
+表示名の突き合わせロジック・縮小ロジックが「未着手・次の課題」のまま残存)が、実際には
+2026-09-07同日中のフェーズ30で実装済みであることをREADME.md該当フェーズ・プロトタイプ
+コードで確認し、「解消」済みへ訂正した(ドキュメントのみ、コード変更なし)。残り3ファイルは
+いずれも是正不要と確認した。既存テスト362件・schema検証32件いずれもパス(回帰なし)。
+実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCP
+プロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認の
+まま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知(2026-11-30
+18:00 UTC)から約22時間・24時間未満のため、本時刻は再通知を見送った(リポジトリ内記載のみ
+での承認済みとみなした実行は行っていない)。
+
+---
+
 日時: 2026-12-01 15:00 UTC
 venture: ventures/oshien-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

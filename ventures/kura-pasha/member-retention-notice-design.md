@@ -77,17 +77,27 @@ course-set-pashaの解約意図検知パターン踏襲(フェーズ24)と同様
 
 ## 4. 未検証・残課題
 
-- `specified_member_name`と`craftsman_workshop/{workshop_id}.member_user_ids`
-  (実際にはLINE表示名の突き合わせが必要なため、`member_user_ids`だけでなく
-  表示名を保持する別フィールドが必要になる可能性がある)との突き合わせロジックは
-  本ファイルでは扱わず、prototype拡張時の次の課題とする。
+- (解消 2026-09-07 14:02 UTC・フェーズ30): `specified_member_name`と
+  `craftsman_workshop/{workshop_id}`の表示名(`member_display_names`、
+  workshop-store-firestore-adapter-design.md参照)との突き合わせロジックは
+  prototype/usage_counter_workshop.pyへ実装済み(`get_member_display_name`を
+  用いた一致判定)。契約者本人の表示名と一致する場合のみ「一致」として扱い、
+  契約者以外を指した指定は契約者譲渡機能がMVP範囲外のため反映できない旨を
+  noteに記録したうえでデフォルトルール(契約者のみ残す)を適用する仕様で確定した。
+  なお`specified_retention_member_name`の保存・縮小実行時のクリア方針自体は
+  workshop-store-firestore-adapter-design.md 19節(フェーズ223)で別途確定済み。
 - 「契約者から連絡があった場合の`member_user_ids`縮小ロジック」自体(受付確認後、
   次回請求サイクル開始時点でその指定を反映する都度チェック処理)は
-  `pending_member_reduction_effective_at`の都度チェック実装
-  (downgrade-excess-member-handling-design.md残課題)側でまとめて扱う。
+  `pending_member_reduction_effective_at`の都度チェック実装として
+  prototype/usage_counter_workshop.py `check_and_apply_pending_member_reduction`
+  (フェーズ30)で実装済み(downgrade-excess-member-handling-design.md側も参照)。
 - 猶予期間外からの同種メッセージをout_of_scope扱いとする方針の妥当性(むしろ
-  insufficient_inputや別の案内が適切な可能性)は実運用データが無いため未検証。
+  insufficient_inputや別の案内が適切な可能性)は実運用データが無いため未検証のまま
+  残っている。
 - 実際のLINE公式アカウント接続・実LLM検証は未着手(オーナー承認待ちの範囲、
   pending-approval.md参照)。
 
-最終更新: 2026-09-07 13:02 UTC
+最終更新: 2026-12-01 16:00 UTC(フェーズ続き351: 上記1・2点目が既にフェーズ30で
+実装済みであるにもかかわらず「本ファイルでは扱わず次の課題とする」「まとめて扱う」
+という未着手を示す記載のまま残っていた陳腐化を発見・是正した。ドキュメントのみの
+訂正でコード変更なし)。初版作成: 2026-09-07 13:02 UTC

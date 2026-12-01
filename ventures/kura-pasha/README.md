@@ -8465,3 +8465,39 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   範囲のため未着手。(5)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
   7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
   オーナーから得られた場合はその着手を最優先。(6)他venture・アイデア領域の前進。
+
+- フェーズ続き351(2026-12-01 16:00 UTC定例更新): フェーズ続き350次回候補(1)の
+  「INDEX.md横断点検の残り4ファイル(downgrade-excess-member-handling-design.md・
+  member-retention-notice-design.md・trial-end-notification-design.md・
+  unfollow-billing-faq.md)」を読み直した。downgrade-excess-member-handling-design.md・
+  trial-end-notification-design.md・unfollow-billing-faq.mdの3ファイルはいずれも
+  是正不要(解消済み事項が正しくstrikethrough・追記で反映済み)だったが、
+  member-retention-notice-design.md「4. 未検証・残課題」1・2点目に陳腐化記載を発見・
+  是正した。1点目「`specified_member_name`と表示名の突き合わせロジックは本ファイルでは
+  扱わず次の課題とする」、2点目「縮小ロジック自体は...側でまとめて扱う」はいずれも
+  2026-09-07当時(初版作成時点)の記載のまま残っていたが、実際には同日中のフェーズ30
+  (2026-09-07 14:02 UTC)でprototype/usage_counter_workshop.pyへ両方とも実装済み
+  (`get_member_display_name`による一致判定・`check_and_apply_pending_member_reduction`)
+  であることをREADME.md該当フェーズ記載・プロトタイプコード(usage_counter_workshop.py)
+  で確認し、「解消」済みである旨に訂正した。ドキュメントのみの訂正でコード変更なし。
+  既存テスト(`python3 -m unittest discover -s prototype -p "test_*.py"`)362件・
+  schema検証(`python3 schema/validate_test_cases.py`)32件いずれもパス(回帰なし)。
+  実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。あわせてideas.mdに新規アイデア1件を追加した(プレイド「KARTE」
+  不正アクセスとは別件、EPARKリラク&エステの予約管理・顧客管理プラットフォーム
+  「PeakManager」への不正アクセス〈2026年7月27日判明、第一報7月31日・第二報9月24日、
+  名寄せ後約2,218万レコード、施術申し送りの備考欄に健康状態等要配慮個人情報を含む〉
+  対応「ピークマネージャーのぞかれパシャっと」、小規模・自動起業可能、WebSearchで実在
+  確認のうえideas.md内検索で重複なし初出確認済み)。投資版presentations追記は見送り
+  (単一チャット/フォームとLLM APIで完結する一次診断規模のため)。運営方針確認は
+  前回直接通知(2026-11-30 18:00 UTC)から約22時間・24時間未満のため再通知は見送り、
+  pending-approval.mdには状況記録のみ追記。
+  次回候補: (1)INDEX.md横断点検は上記4ファイルの点検で「課金・Stripe」節・
+  「顧客向け文面・法務」節とも一区切りがついたため、次回は他の未点検領域(LINE連携・
+  会員/職人まわり節の個別ファイル)へ対象を広げる。(2)oshien-pashaの
+  `test_itinerary_draft_postprocessor.py`の`__main__`呼び出し漏れ9件(未着手のまま残存)。
+  (3)line-price-revision-2026-check.mdのcourse-set-pasha側への横展開(着手前に同venture
+  最新状況確認が必要)。(4)実Firestore接続確認はオーナー承認待ちの範囲のため未着手。
+  (5)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
+  場合はその着手を最優先。(6)他venture・アイデア領域の前進。
