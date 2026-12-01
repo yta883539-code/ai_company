@@ -52,9 +52,19 @@ llm-quality-verification-results-template.mdを別ファイルとして切り出
 ## 次の課題
 
 - 実顧客ヒアリング(送信・連絡が必要なためオーナー許可待ち)。
-- tech-stack.md・ci-setup.md等、他venture並みの運用文書の整備(他venture対比で未着手の項目)。
+- ~~tech-stack.md・ci-setup.md等、他venture並みの運用文書の整備(他venture対比で未着手の項目)。~~
+  → tech-stack.mdはフェーズ70までに、ci-setup.mdはフェーズ30までにそれぞれ整備済み(フェーズ282で
+  陳腐化記載と判明し是正)。
 
 ## 更新履歴
+
+- フェーズ282(2026-12-01 06:00 UTC定例更新): 「次の課題」2点目(tech-stack.md・ci-setup.md等の
+  運用文書整備が未着手)が、実際には本venture配下に両ファイルとも既に作成済み(tech-stack.md・
+  ci-setup.mdいずれも存在し内容も充実)であるにもかかわらず未着手のまま残っていた陳腐化記載を
+  発見・是正した。ドキュメントのみの是正でコード変更なし。既存テスト(`python3 -I -m unittest
+  discover -s prototype -p "test_*.py"`)132件・`python3 -I prototype/run_all_tests.py`27
+  ファイル・schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。
+  実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
 
 - フェーズ87(2026-10-06 15:00 UTC定例更新): 本文書フェーズ7作成時点では未着手だった
   厳守事項7の機械チェック(prototype/post_generation_checks.py)がフェーズ8で実装済み、
