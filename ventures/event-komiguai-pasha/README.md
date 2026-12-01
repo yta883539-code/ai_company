@@ -3894,3 +3894,57 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   design.md 5.4節の陳腐化記載(web-form-ui-design.mdがフェーズ65で既に対応済みだった旨の
   記載漏れ)を是正。ideas.mdに新規アイデア2件追加〈ベビーフードねあがりパシャっと・
   カレーねあがりパシャっと〉。既存テスト196件・schema検証22件いずれもパス、回帰なし)
+- フェーズ162(2026-12-01 17:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ161・2026-12-01 09:00 UTC、約8時間)を選定。フェーズ161次回候補(5)
+  「他の設計ドキュメントの『今後の課題』節の陳腐化点検」を継続し、INDEX.mdの未点検ファイル
+  群のうち23件(admin-search-ui-necessity-design.md・billing-budget-cap-safeguard-
+  design.md・checkout-session-success-cancel-url-design.md・idempotency-key-duplicate-
+  detection-firestore-query-design.md・idempotency-key-write-conflict-control-design.md・
+  inquiry-handling-design.md・stripe-event-idempotency-design.md・ttl-expiry-result-
+  delivery-refund-design.md・operational-message-templates-draft.md・draft-creation-and-
+  event-memo-storage-design.md・event-form-ui-draft.md・inquiry-form-ui-draft.md・
+  mvp-flow-draft.md・tech-stack.md・pricing-plan.md・unit-economics-estimate.md・
+  vendor-breach-key-rotation-runbook.md・candidate-longlist-draft.md・competitor-
+  comparison.md・data-retention-policy.md・legal-notices-draft.md・llm-quality-
+  verification-plan.md・cloud-monitoring-alert-policy-design.mdの「未検証・残課題」「今後の
+  課題」節を読み直したが、いずれも実GCPプロジェクト・実Firestore・実Stripe接続等オーナー
+  承認待ちの範囲として正しく記載されており、是正を要する陳腐化記載は見つからなかった
+  (cloud-monitoring-alert-policy-design.mdについてはフェーズ159で新規実装した
+  FirestoreOneTimeDraftStore・FirestoreInquiryCollectionアダプタの存在により「Firestore
+  クライアント構築処理の実装(.py)を持たない」という記載が陳腐化していないかを特に精査
+  したが、両アダプタは`firestore_client`を呼び出し側から受け取るのみでクライアント構築
+  自体・構築失敗の構造化ログ出力は未実装のままであり、記載は現状も正確であることを確認
+  した)。ドキュメント是正は本フェーズでは発生せず(コード変更なし)。残り13件
+  (custom-domain-vs-default-url-decision.md・ci-setup.md・cross-venture-inquiry-
+  collection-naming-parity-review.md・customer-email-normalization-design.md・
+  firestore-security-rules-draft.md・firestore-security-rules-emulator-verification.md・
+  get-result-page-http-entry-point-design.md・handle-stripe-webhook-http-entry-point-
+  design.md・one-time-checkout-no-account-design.md・submit-event-form-http-entry-point-
+  design.md・tone-and-manner-guideline.md・web-form-hosting-selection.md・
+  web-form-ui-design.md)は次回以降の棚卸し対象として残す。ideas.mdに新規アイデア2件を
+  追加した(六花亭が2026年11月18日に公表した通販サイト決済画面改ざん〈フォームジャッキング
+  型、約8,000件、カード番号全桁・セキュリティコード含む〉対応「ろっかていのぞかれ
+  パシャっと」、ナバック提供の宿泊予約システム「RESERVE GATE α」への不正アクセス
+  〈2026年11月4日公表、最大約35万件、宿泊先ホテル名・チェックイン日を含む〉対応
+  「リザーブゲートのぞかれパシャっと」、いずれも小規模・自動起業可能。WebSearchで
+  複数の情報源により実在確認のうえ、ideas.md内検索で重複なし初出確認済み)。新規の
+  投資・大規模分類アイデアは無く、presentations.mdへの追記は無し。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)196件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)22件いずれも変更なしでパス(回帰なし、
+  本フェーズはドキュメントの読み直し確認とideas.mdへの追記のみでコード変更なし)。実LLM/
+  Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
+  必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし
+  (2026-11-08 08:00 UTC記載の運営方針確認は、直近のオーナーへの直接プッシュ通知
+  〈2026-11-30 18:00 UTC〉から約23時間・24時間未満のため、本時刻は状況記録のみ追記し
+  再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・フェーズ159で追加した2アダプタの`get_.*_runtime_dependencies()`への配線は、承認後の
+  結合実装フェーズに持ち越す、(3)候補5・JANUS系3店舗の層3候補開拓はWebSearchのスニペット
+  範囲では行き詰まっており、再着手は公式サイトへの直接アクセス手段が得られてからとする、
+  (4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)残り13件の
+  未点検ファイル(上記列挙)の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-12-01 17:00 UTC(フェーズ162: 詳細は上記。INDEX.md未点検ファイル23件を
+  読み直し、是正を要する陳腐化記載は見つからなかった〈現状の記載がいずれも正確であることを
+  確認〉。ideas.mdに新規アイデア2件追加〈ろっかていのぞかれパシャっと・リザーブゲートのぞ
+  かれパシャっと〉。既存テスト196件・schema検証22件いずれもパス、回帰なし)
