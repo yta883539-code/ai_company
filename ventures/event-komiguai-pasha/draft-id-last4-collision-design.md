@@ -80,7 +80,13 @@ p≈1-e^(-n(n-1)/(2N))(N=65,536)で試算すると、
 - ~~`customer_email`の実際の照合ロジック(大文字小文字・前後空白の正規化、全角/半角等)は
   実装時の詳細設計として残す。~~ → customer-email-normalization-design.md(フェーズ56)で
   確定済み。
-- UUID4生成自体(実装言語の標準UUID4関数の利用)はコード実装時の課題として残す。
+- ~~UUID4生成自体(実装言語の標準UUID4関数の利用)はコード実装時の課題として残す。~~ →
+  フェーズ103で`prototype/checkout_session_creation.py`新規作成時に`uuid.uuid4()`を用いた
+  `draft_id`生成、および本節4節で確定した`draft_id_last4`フィールド(末尾4文字の複製値)の
+  算出・付与として実装済み(`stripe_webhook.py`のドラフト更新処理にも同様に反映)。
+  `customer_email`のFirestoreレコードへの保存も`firestore_one_time_draft_adapter.py`
+  (フェーズ159)で実装済み(フェーズ159時点で本節への反映漏れとなっていたため本フェーズで
+  是正)。
 - Firestoreへの実接続・GCPプロジェクト作成はオーナー承認待ちの範囲(pending-
   approval.md参照)。今回は机上設計のみに留める。
 - ~~`draft_id_last4`フィールド追加に伴うschema/output.schema.jsonへの影響有無~~ →
