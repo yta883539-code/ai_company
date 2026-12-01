@@ -8002,7 +8002,35 @@
   (3)他venture・アイデア領域の前進、(4)stripe-event-id-store-firestore-adapter-design.mdが
   指摘するFirestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)は
   いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
-- 最終更新: 2026-12-01 05:00 UTC(フェーズ422: 詳細は上記。INDEX.md「LINE連携・申込フォーム」
-  節全22ファイルを読み直し、陳腐化記載は見つからず〈是正不要〉。ideas.mdに新規アイデア2件
-  〈しょうがくかんのぞかれパシャっと/いちばんくじのぞかれパシャっと〉を追加。既存テスト
-  933件・schema検証22件いずれもパス、回帰なし)
+- フェーズ423(2026-12-01 13:00 UTC): フェーズ422の次回候補(2)に沿い、INDEX.md
+  「顧客向け文面・法務」節(11ファイル)の陳腐化棚卸しに着手。
+  third-party-personal-info-inclusion-handling-design.mdの冒頭・5節に、実際には
+  2026-09-29 04:00 UTCにllm-system-prompt-draft.md・schema/output.schema.json・
+  prototype/post_generation_checks.py・onboarding-guide.mdへの反映が完了している
+  にもかかわらず「実際の反映は次回以降の課題とする」「本フェーズでは着手せず」という
+  記載が残存していたのを発見・是正した(ファイル末尾「次の課題」節では完了済みと
+  記載されており、冒頭・5節との不整合だった)。ドキュメントのみの変更でコード変更
+  なし。他10ファイル(landing-page-copy-draft.md等)は陳腐化記載が目立つ箇所に限り
+  目視確認し是正不要と判断。あわせてideas.mdに新規アイデア2件を追加した(株式会社
+  銀時が2026年11月25日公表の「銀時公式通販サイト」不正アクセス〈個人情報漏えい対象
+  17,171名、カード情報漏えい対象1,850名〉対応「ぎんじのぞかれパシャっと」、ヤマモリの
+  2027年2月1日出荷分「ストレートつゆ」シリーズ全9品価格改定〈最大約15%〉対応
+  「つゆねあがりパシャっと」、いずれも小規模・自動起業可能、WebSearchで実在確認の
+  うえideas.md内検索で重複なし初出確認済み)。投資版presentations追記は見送り
+  (いずれも単一チャット/フォームとLLM APIで完結する一次診断規模のため)。既存テスト
+  933件・schema検証22件いずれも変更なしでパス(回帰なし)。実LLM/LINE/Stripe/GCP API
+  接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+  アクションは今回発生していないためpending-approval.mdへの新規承認依頼なし。
+  2026-11-08 08:00 UTC記載の運営方針確認は、前回オーナーへの直接プッシュ通知
+  (2026-11-30 18:00 UTC)から約19時間・24時間未満のため、本時刻は再通知を見送り
+  状況記録のみpending-approval.mdに追記する。
+  次回候補: (1)運営方針判断が引き続き未回答のため、得られた場合はその着手を最優先、
+  (2)INDEX.md「顧客向け文面・法務」節の残り(landing-page-wireframe.md等)・
+  「インフラ・運用」節(20ファイル)の同種棚卸しを継続する、(3)他venture・アイデア
+  領域の前進、(4)stripe-event-id-store-firestore-adapter-design.mdが指摘する
+  Firestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)は
+  いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
+- 最終更新: 2026-12-01 13:00 UTC(フェーズ423: 詳細は上記。third-party-personal-
+  info-inclusion-handling-design.mdの陳腐化記載を是正。ideas.mdに新規アイデア2件
+  〈ぎんじのぞかれパシャっと/つゆねあがりパシャっと〉を追加。既存テスト933件・
+  schema検証22件いずれもパス、回帰なし)
