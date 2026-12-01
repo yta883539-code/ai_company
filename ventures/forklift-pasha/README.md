@@ -6590,3 +6590,37 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   plan.mdの陳腐化記載〈tech-stack.md・ci-setup.mdが既に整備済みにもかかわらず未着手のまま
   残っていた〉を発見・是正した〈ドキュメントのみの是正、コード変更なし〉。既存テスト132件・
   run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)
+- フェーズ283(2026-12-01 14:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ282・2026-12-01 06:00 UTC、約8時間)を選定し、フェーズ282次回候補
+  (3)「INDEX.md『インフラ・運用』『顧客向け文面・法務・ビジュアル』『既知の運営課題』節の
+  陳腐化棚卸しを継続する」に対応して、INDEX.md「インフラ・運用」節のうち「残課題」「今後の
+  課題」記載を持つ9ファイル(tech-stack.md・vendor-breach-key-rotation-runbook.md・
+  runtime-dependency-switching-design.md・ci-setup.md・cloud-monitoring-alert-policy-
+  design.md・data-retention-policy.md・firestore-data-model.md・firestore-security-
+  rules-draft.md・firestore-security-rules-emulator-verification.md)の該当節を読み直した。
+  このうちruntime-dependency-switching-design.md 4節末尾(フェーズ191執筆時点)に、
+  「残る横展開先であるline-reservation-ai側の同ファイル4節にも同一の残課題があり…
+  一貫した方針を揃える必要がある」という記載が残っていたが、実際にはline-reservation-ai側
+  フェーズ続き347(2026-10-25 22:00 UTC、同ファイル5節)で当該横展開が既に完了し、
+  「ログ+re-raise、InMemory自動フォールバック禁止」方針が5venture(kura-pasha・
+  aircon-pasha・course-set-pasha・forklift-pasha・line-reservation-ai)全てへ適用済みと
+  確認されていた(forklift-pasha自身の同ファイル5節〈フェーズ191〉でもこの横展開完了を
+  前提に記述済みであり、4節側の記載のみが未更新のまま残っていた)。この陳腐化記載を発見し、
+  取り消し線付きの解消済み注記を追記して是正した(他8ファイルは是正不要、ドキュメントのみの
+  是正でコード変更なし)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)132件・`python3 -I prototype/run_all_tests.py`27ファイル・schema検証
+  (`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/Stripe/
+  GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+  アクションは今回発生していない(運営方針確認は前回直接通知2026-11-30 18:00 UTCから約20
+  時間・24時間未満のため、本時刻は再通知を見送り状況記録のみ追記する)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)INDEX.md「顧客向け文面・法務・ビジュアル」「既知の運営課題」節の
+  陳腐化棚卸しを継続する(「インフラ・運用」節は本フェーズで棚卸し完了)。(4)承認待ち事項が
+  オーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-12-01 14:00 UTC(フェーズ283: 詳細は上記。runtime-dependency-switching-
+  design.md 4節の陳腐化記載〈line-reservation-aiへの横展開が未完了であるかのような記載が
+  実際には完了済みのフェーズ続き347後も残存〉を発見・是正した〈ドキュメントのみの是正、
+  コード変更なし〉。既存テスト132件・run_all_tests27ファイル・schema検証11件いずれもパス、
+  回帰なし)
