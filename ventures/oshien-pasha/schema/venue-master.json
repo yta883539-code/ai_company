@@ -877,6 +877,50 @@
       "verification_note": "フェーズ182(2026-12-01 15:00 UTC)で新規追加。「MJホール」は施設の愛称表記だが、企業命名権(ネーミングライツ)による付与である確証は得られず、公共施設側が自ら用いる通称表記である可能性が残るため、推測で命名権ありと記入しない既定方針(フェーズ15ルール)に従いnaming_rights=falseとした。2006年開館、大ホール最大収容人数1,461名(自動車椅子用スペース・親子ルームを含む)。アイドルグループメンバーの単独公演実施歴(2026年10月5日)をWebSearchで確認済み。",
       "operational_status": "active",
       "prefecture": "宮崎県"
+    },
+    {
+      "canonical_name": "KDDI維新ホール(山口市産業交流拠点施設)",
+      "aliases": [
+        "山口市産業交流拠点施設ホール棟"
+      ],
+      "region": "中国・四国圏",
+      "nearest_station": "JR新山口駅",
+      "walk_minutes_note": "新幹線口(北口)から直結(施設側案内。徒歩分数の明記は確認できず)",
+      "naming_rights": true,
+      "last_verified_date": "2026-12-01",
+      "naming_rights_review_due": "2031-03-31",
+      "verification_note": "フェーズ183(2026-12-01 22:00 UTC)で新規追加。山口市公式の記者発表資料(PDF)により、ネーミングライツ契約が2026年4月1日付で更新され、契約期間は令和8年4月1日〜令和13年3月31日(5年間)、契約金額は年額1,100万円(税込、現契約と同額)、愛称「KDDI維新ホール」が継続されることを確認した。契約期間が市公式資料で裏取りできたためnaming_rights_review_dueに次回更新予定日(2031-03-31)を設定した(フェーズ15ルールの例外的な確実なケース)。",
+      "operational_status": "active",
+      "prefecture": "山口県"
+    },
+    {
+      "canonical_name": "とりぎん文化会館(鳥取県立県民文化会館)梨花ホール",
+      "aliases": [
+        "鳥取県立県民文化会館",
+        "梨花ホール"
+      ],
+      "region": "中国・四国圏",
+      "nearest_station": "JR鳥取駅",
+      "walk_minutes_note": "徒歩20分程度(県庁方向、若桜街道沿い)。鳥取駅前の鳥取バスターミナルから路線バスで「県庁日赤前」下車すぐとの案内もある",
+      "naming_rights": true,
+      "last_verified_date": "2026-12-01",
+      "naming_rights_review_due": null,
+      "verification_note": "フェーズ183(2026-12-01 22:00 UTC)で新規追加。ネーミングライツ愛称「とりぎん文化会館」、パートナーは鳥取銀行であることをWebSearchで確認したが、契約期間・次回更新時期の確認はできなかったため、推測日付を記入しない方針(フェーズ15ルール)によりnaming_rights_review_dueはnullとした。正式名称は鳥取県立県民文化会館、大ホール名が「梨花ホール」。収容人数2000人。",
+      "operational_status": "active",
+      "prefecture": "鳥取県"
+    },
+    {
+      "canonical_name": "島根県民会館",
+      "aliases": [],
+      "region": "中国・四国圏",
+      "nearest_station": "一畑電車 松江しんじ湖温泉駅",
+      "walk_minutes_note": "直線距離約0.87km(徒歩時間の案内は未確認)。JR松江駅からは直線距離約1.39km",
+      "naming_rights": false,
+      "last_verified_date": "2026-12-01",
+      "naming_rights_review_due": null,
+      "verification_note": "フェーズ183(2026-12-01 22:00 UTC)で新規追加。島根県公式ページによれば、県民会館大ホールへのネーミングライツ導入は県民意見への回答として「施設全体への導入は見送り、施設内ホールに限定して検討」とされ、実施は未決定のためnaming_rights=falseとした。所在地は松江市殿町158。大ホール(1,537席)・中ホール(530席)。最寄り駅は直線距離のみ確認でき、実際の徒歩所要時間はWebSearchで確認できなかった。",
+      "operational_status": "active",
+      "prefecture": "島根県"
     }
   ]
 }
