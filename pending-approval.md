@@ -12,6 +12,28 @@ venture: ventures/<slug>/
 
 ---
 
+日時: 2026-12-01 12:00 UTC
+venture: ventures/line-reservation-ai/
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(講談社が2026年8月3日公表の社用メール不正アクセス
+〈連絡先最大3,812件、二次フィッシング553件送信済み〉を受けた取引先・連絡先向け
+「こうだんしゃのぞかれパシャっと」、UCC上島珈琲の2026年11月1日出荷分家庭用飲料製品価格改定
+〈報道ベース最大10%程度〉対応「コーヒーねあがりパシャっと」、いずれも小規模・自動起業可能、
+WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。7venture中最も更新が
+止まっていたline-reservation-aiをフェーズ続き430として前進させ、aircon-pashaフェーズ433の
+budget-cap-auto-disable実装(billing-budget-cap-safeguard-design.md設計の判定ロジック)を
+本venture向けに横展開し、prototype/budget_cap_auto_disable.pyを新規実装した(実Cloud
+Billing API接続は行わず、InMemoryBillingAccountProviderによる判定ロジックの検証のみ)。
+既存テスト1077件+新規8件=1085件・schema検証28件いずれもパス(回帰なし)。実LLM/LINE/
+Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCP
+プロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認の
+まま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知(2026-11-30
+18:00 UTC)から約18時間・24時間未満のため、本時刻は再通知を見送った(リポジトリ内記載のみ
+での承認済みとみなした実行は行っていない)。
+
+---
+
 日時: 2026-12-01 11:00 UTC
 venture: ventures/aircon-pasha/
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

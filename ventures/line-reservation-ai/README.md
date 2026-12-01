@@ -8803,8 +8803,39 @@ launch-readiness-checklist.mdの「定期棚卸し記録」節に、次回以降
 (2)launch-readiness-checklist.mdの定期棚卸しは頻度を下げたため、次回以降は他venture・
 アイデア領域の前進を優先する、(3)承認待ち事項・運営方針確認に動きがあった場合はその対応を
 最優先する。
-- 最終更新: 2026-12-01 10:00 UTC(フェーズ続き429: 詳細は上記。launch-readiness-checklist.md
+- 最終更新(旧): 2026-12-01 10:00 UTC(フェーズ続き429: 詳細は上記。launch-readiness-checklist.md
   記載のテスト件数(1077件・schema検証28件)・承認待ち事項1〜4の記載を再確認し齟齬なし。
   3回連続で齟齬なしだったため定期棚卸しの頻度を下げる方針を追記。ドキュメントのみの変更、
   既存テスト1077件・schema検証28件いずれもパス、回帰なし)
-  変更、既存テスト1077件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き430(2026-12-01 12:00 UTC)
+
+フェーズ続き429の方針(定期棚卸しの頻度を下げ、他venture・アイデア領域の前進を優先する)に
+従い、本フェーズでは棚卸しではなくコード実装を前進させた。
+
+aircon-pashaがフェーズ433(2026-12-01 11:00 UTC)で実コード化した
+`budget-cap-auto-disable`用Cloud Functionの判定ロジックを、本venture側の
+billing-budget-cap-safeguard-design.mdの設計(2〜3節、月間500円の暫定閾値)に合わせて
+横展開した。prototype/budget_cap_auto_disable.pyを新規実装し、Pub/Sub経由の予算アラート
+通知(`budgetDisplayName`・`alertThresholdExceeded`等)のパースと、閾値到達率100%以上での
+請求先アカウント自動デタッチ判定を行う。実Cloud Billing API接続は行わず、
+InMemoryBillingAccountProviderによる判定ロジックの検証のみを行う(実GCPプロジェクト自体が
+未作成・オーナー承認待ちのため、aircon-pashaフェーズ433と同じ安全側の切り分け)。
+billing-budget-cap-safeguard-design.mdの「未確定・今後の課題」節の記載(本venture分の
+実コード化が未着手だった点)も合わせて是正した。
+
+テスト8件を新規追加。既存テスト1077件+新規8件=1085件・schema検証28件のいずれも
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`・`python3 -I
+schema/validate_test_cases.py`でパスを確認した(回帰なし)。実LLM/LINE/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。2026-11-08 08:00 UTC記載の
+運営方針確認(7venture共通)についても、前回オーナーへの直接プッシュ通知(2026-11-30
+18:00 UTC)から約18時間・24時間未満のため、本時刻は再通知を見送り状況記録のみ
+pending-approval.mdに追記する。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)他4venture(course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha)への
+budget-cap-auto-disable横展開、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-01 12:00 UTC(フェーズ続き430: 詳細は上記。aircon-pashaフェーズ433の
+  budget-cap-auto-disable実装を本venture向けに横展開し、prototype/budget_cap_auto_disable.py
+  を新規実装。テスト8件追加、既存テスト1077件+新規8件=1085件・schema検証28件いずれもパス、
+  回帰なし)

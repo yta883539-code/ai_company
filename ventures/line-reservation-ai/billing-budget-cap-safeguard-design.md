@@ -57,8 +57,11 @@ Cloud Billing Budgets & alertsを使えば、想定外課金のダウンサイ�
 ## 未確定・今後の課題
 - 500円という暫定閾値はunit-economics-estimate.mdの試算に基づく置きの値であり、
   実際の閾値確定・通知先メールアドレスの指定はオーナー自身の判断に委ねる。
-- `budget-cap-auto-disable`用Cloud Functionの実コード化は、実GCPプロジェクト作成後の
-  課題として残す(現時点では構成方針のみ)。
-- 他5venture(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・
-  oshien-pasha)についても同種のBilling Budget安全策設計が未着手のため、次回以降の
-  横展開候補として残す。
+- (解消済み 2026-12-01 12:00 UTC・フェーズ続き430: aircon-pashaフェーズ433と同じ
+  横展開パターンで、`budget-cap-auto-disable`用Cloud Functionの判定ロジックを
+  prototype/budget_cap_auto_disable.pyとして実コード化した。実Cloud Billing API接続は
+  行わず、InMemoryBillingAccountProviderによる判定ロジックの検証のみを行う。実GCP
+  プロジェクト作成後に実クライアント実装へ差し替える前提は変わらない。)
+- 他4venture(course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha)については
+  同種のBilling Budget安全策の実コード化が未着手のため、次回以降の横展開候補として残す
+  (aircon-pasha・line-reservation-aiの2venture分は完了)。
