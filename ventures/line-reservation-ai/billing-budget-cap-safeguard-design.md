@@ -62,6 +62,18 @@ Cloud Billing Budgets & alertsを使えば、想定外課金のダウンサイ�
   prototype/budget_cap_auto_disable.pyとして実コード化した。実Cloud Billing API接続は
   行わず、InMemoryBillingAccountProviderによる判定ロジックの検証のみを行う。実GCP
   プロジェクト作成後に実クライアント実装へ差し替える前提は変わらない。)
+  (フェーズ続き431追記: aircon-pashaフェーズ434と同じPub/Subのat-least-once配信
+  重複対策を横展開した。実Cloud Billing APIでは既にデタッチ済みの請求先アカウントへ
+  再度デタッチを呼ぶとエラーになりうるため、`BillingAccountProvider`に
+  `is_billing_account_disabled()`を追加し、`handle_budget_alert()`がデタッチ済みかどうかを
+  先に確認してから呼ぶように是正した。本design.mdへの追記がフェーズ続き431当時漏れていた
+  ため、本フェーズ続き432でまとめて追記した。)
+  (フェーズ続き432追記: aircon-pashaフェーズ435で発見された、`handle_budget_alert()`が
+  `alert.budget_display_name`を一度も検証していない設計上の欠落〈同一Pub/Subトピックを
+  他Budgetと共有した場合に誤って他venture用請求先アカウントをデタッチしうる〉が、本venture
+  側の実コード化(フェーズ続き430)にも同様に存在していたことを確認した。aircon-pasha
+  フェーズ435と同じ`expected_budget_display_name`引数(既定値`"line-reservation-ai-budget"`)
+  を追加し是正した(テスト1件追加、既存テスト含め全件パス)。)
 - 他4venture(course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha)については
   同種のBilling Budget安全策の実コード化が未着手のため、次回以降の横展開候補として残す
   (aircon-pasha・line-reservation-aiの2venture分は完了)。

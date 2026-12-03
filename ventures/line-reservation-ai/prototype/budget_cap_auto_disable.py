@@ -4,6 +4,8 @@ billing-budget-cap-safeguard-design.md(line-reservation-ai版)2節で設計し�
 `budget-cap-auto-disable`用Cloud Functionの実コード化(フェーズ続き430)。
 フェーズ続き431で、aircon-pashaフェーズ434と同じPub/Subのat-least-once配信
 重複対策(デタッチ済み請求先アカウントへの再デタッチ防止)を横展開した。
+フェーズ続き432で、aircon-pashaフェーズ435と同じbudget_display_name検証
+(同一Pub/Subトピックを他Budgetと共有した場合の誤デタッチ防止)を横展開した。
 
 位置づけ:
 - Cloud Billing Budgets & alertsがPub/Subトピックへルーティングする予算アラート通知
@@ -117,11 +119,29 @@ def handle_budget_alert(
     *,
     billing_account_name: str,
     provider: BillingAccountProvider,
+    expected_budget_display_name: str = "line-reservation-ai-budget",
 ) -> BudgetCapAutoDisableResult:
     """design 2〜3節の判定ロジック本体。50%・90%通知はオーナーへのメール通知
     (Cloud Billing Budgets & alerts自体の機能、design本文)に任せ、本関数は
     100%到達時の自動停止のみを扱う(design本文が示す月間500円という暫定上限は
-    `budget_amount`としてBudget作成時に設定される前提で、本関数の判定対象外)。"""
+    `budget_amount`としてBudget作成時に設定される前提で、本関数の判定対象外)。
+
+    Cloud Billing Budgets & alertsは同一プロジェクト内の複数Budgetを同一Pub/Subトピックへ
+    ルーティングできるため(Google公式ドキュメントが明示する構成)、`alert.budget_display_name`
+    が本venture用に作成したBudget(既定値`line-reservation-ai-budget`)と一致する場合のみ判定・
+    自動停止処理を行う。一致しない場合は、プロジェクト内の他Budget(他venture用等)のアラートが
+    同じトピック経由で届いた可能性があるとみなし、デタッチを呼ばずにスキップする
+    (aircon-pashaフェーズ435と同じ横展開パターン、フェーズ続き432)。"""
+    if alert.budget_display_name != expected_budget_display_name:
+        return BudgetCapAutoDisableResult(
+            disabled=False,
+            reason=(
+                f"Budget名「{alert.budget_display_name}」が本venture用の想定Budget名"
+                f"「{expected_budget_display_name}」と一致しないため、同一Pub/Subトピックを"
+                "共有する他Budgetのアラートとみなしスキップした"
+            ),
+        )
+
     if alert.alert_threshold_exceeded < AUTO_DISABLE_THRESHOLD_RATIO:
         return BudgetCapAutoDisableResult(
             disabled=False,

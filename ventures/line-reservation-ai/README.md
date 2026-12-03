@@ -8862,6 +8862,38 @@ schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれもパス�
 (2)他3venture(course-set-pasha・forklift-pasha・kura-pasha)へのbudget-cap-auto-disable
 idempotency対応の横展開(oshien-pasha・event-komiguai-pashaは本モジュール自体が未導入の
 ため、先に横展開が必要)、(3)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-01 19:00 UTC(フェーズ続き431: 詳細は上記。aircon-pashaフェーズ434の
+- 最終更新(旧): 2026-12-01 19:00 UTC(フェーズ続き431: 詳細は上記。aircon-pashaフェーズ434の
   budget-cap-auto-disableのPub/Sub重複配信対策を本venture向けに横展開。テスト1件追加、
   既存テスト1085件+新規1件=1086件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き432(2026-12-03 22:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き431から約2日間、他6ventureが先に
+前進していた)本ventureを前進させた。aircon-pashaがフェーズ435(2026-12-03 21:00 UTC)で
+発見・是正した、prototype/budget_cap_auto_disable.pyのhandle_budget_alert()が
+`alert.budget_display_name`を一度も検証していない設計上の欠落(Cloud Billing Budgets &
+alertsは同一プロジェクト内の複数Budgetを同一Pub/Subトピックへルーティングできるため、
+将来的に他venture用・他用途のBudgetが同じトピックを共有した場合、本venture以外の
+Budgetのアラートでも無条件に請求先アカウントをデタッチしてしまいうる)が、本venture側の
+同名モジュールにも同様に存在することを確認し、同じ修正を横展開した。`handle_budget_alert()`
+に`expected_budget_display_name`引数(既定値`"line-reservation-ai-budget"`)を追加し、
+アラートの`budget_display_name`が一致しない場合はデタッチを呼ばずスキップするように
+是正した。billing-budget-cap-safeguard-design.mdの「未確定・今後の課題」節に是正内容を
+追記した(あわせて、フェーズ続き431のPub/Sub重複配信対策追加時に同design.mdへの追記が
+漏れていたことに気づき、まとめて追記した)。
+
+テスト1件(`test_alert_for_different_budget_does_not_disable`)を新規追加。既存テスト1086件+
+新規1件=1087件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれもパスを確認した
+(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)についても、
+前回オーナーへの直接プッシュ通知(2026-12-03 18:00 UTC)から約4時間・24時間未満のため、
+本時刻は再通知を見送り状況記録のみpending-approval.mdに追記する。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)他3venture(course-set-pasha・forklift-pasha・kura-pasha)へのbudget-cap-auto-disable
+idempotency対応・budget_display_name検証の横展開(oshien-pasha・event-komiguai-pashaは
+本モジュール自体が未導入のため、先に横展開が必要)、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-03 22:00 UTC(フェーズ続き432: 詳細は上記。aircon-pashaフェーズ435の
+  budget_display_name検証ロジックを本venture向けに横展開。テスト1件追加、既存テスト1086件+
+  新規1件=1087件・schema検証28件いずれもパス、回帰なし)
