@@ -8501,3 +8501,40 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   (5)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
   ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
   場合はその着手を最優先。(6)他venture・アイデア領域の前進。
+
+- フェーズ続き352(2026-12-03 18:00 UTC定例更新。前回最終更新フェーズ続き351・2026-12-01
+  16:00 UTCから約50時間経過しており、7venture中最も更新が止まっていた本ventureを選定した。
+  なお本定例更新の自動実行自体も前回2026-12-01 22:00 UTCから約44時間の間隔が空いていた)。
+  フェーズ続き351次回候補(1)「INDEX.md横断点検の対象をLINE連携・会員/職人まわり節へ拡大」
+  に着手し、contractor-transfer系4ファイル(contractor-transfer-design.md・
+  contractor-transfer-confirmation-detection-design.md・contractor-transfer-expired-
+  notice-design.md・contractor-transfer-non-contractor-message-design.md)と
+  requester-personal-info-inclusion-handling-design.mdを読み直した。このうち
+  contractor-transfer-design.md(フェーズ35作成)4節の2点目「『契約者からの再確認応答』を
+  どう検知するかの具体的なプロンプト設計は未着手のまま残る」という記載が、1フェーズ後の
+  フェーズ36(contractor-transfer-confirmation-detection-design.md)で`pending_contractor_
+  transfer`一時状態の設計・再確認応答検知プロンプトとして既に実装済みであるにもかかわらず
+  未反映のまま陳腐化して残っていたことを発見し、他ファイルの既存箇所と同じ
+  strikethrough+追記形式で是正した(ドキュメントのみの訂正、コード変更なし)。他4ファイルは
+  是正不要(残課題の記載は現状も正確)であることを確認した。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)362件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)32件いずれもパス(回帰なし)。実LLM/LINE/
+  Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  あわせてideas.mdに新規アイデアを追加した(詳細はideas.md本日時参照)。運営方針確認は
+  前回オーナーへの直接プッシュ通知(2026-11-30 18:00 UTC)から約3日経過し、かつ本定例更新
+  自体に約44時間の空白があったため、本時刻はオーナーへプッシュ通知で状況を共有する
+  (pending-approval.md参照)。
+  次回候補: (1)INDEX.md横断点検の継続(usage-counter-workshop-key-design.md・
+  firestore-usage-counter-provider-adapter-design.md・limit-approaching-notification-
+  design.md・workshop-name-owner-notification-display-design.md・deletion-candidate系
+  3ファイル・stripe-cancellation-deletion-candidate-trigger-design.mdの計7ファイルは
+  未点検のまま残る)。(2)oshien-pashaの`test_itinerary_draft_postprocessor.py`の
+  `__main__`呼び出し漏れ9件(未着手のまま残存)。(3)line-price-revision-2026-check.mdの
+  course-set-pasha側への横展開(着手前に同venture最新状況確認が必要)。(4)実Firestore
+  接続確認はオーナー承認待ちの範囲のため未着手。(5)2026-11-08 08:00 UTC記載の運営方針
+  確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
+  (6)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-03 18:00 UTC(フェーズ続き352: 詳細は上記。contractor-transfer-
+  design.mdの陳腐化記載〈フェーズ36で解消済みの項目が未着手のまま残存〉を是正。
+  既存テスト362件・schema検証32件いずれもパス、回帰なし)

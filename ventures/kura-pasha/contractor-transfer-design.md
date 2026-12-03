@@ -96,8 +96,12 @@ downgrade-excess-member-handling-design.md(フェーズ28)4節で、いずれも
   確定処理`apply_contractor_transfer`〈既存メンバー外への呼び出しは
   `ContractorTransferTargetNotFoundError`で防御〉を実装し、新規5テストケースを追加して
   全49件パスを確認した)。
-- 「契約者からの再確認応答」をどう検知するか(単純な「はい」「お願いします」等の
-  自由記述をLLMにどう判定させるか)の具体的なプロンプト設計は未着手のまま残る。
+- ~~「契約者からの再確認応答」をどう検知するか(単純な「はい」「お願いします」等の
+  自由記述をLLMにどう判定させるか)の具体的なプロンプト設計は未着手のまま残る。~~ →
+  **フェーズ36で解消**(contractor-transfer-confirmation-detection-design.md)。
+  `pending_contractor_transfer`一時状態(`candidate_user_id`・`candidate_member_name`・
+  `requested_at`・`expires_at`)をアプリケーション側で保持し、再確認応答の検知プロンプトを
+  設計・実装した。
 - 実際のLINE公式アカウント接続・Firestore接続は未着手(オーナー承認待ちの範囲、
   pending-approval.md参照)。
 
