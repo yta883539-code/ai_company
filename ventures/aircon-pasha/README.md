@@ -9016,3 +9016,33 @@
 - 最終更新: 2026-12-01 18:00 UTC(フェーズ434: 詳細は上記。budget_cap_auto_disable.pyに
   Pub/Sub重複配信対策〈デタッチ済み請求先アカウントへの再デタッチ防止〉を追加。ideas.mdに
   新規アイデア2件追加。既存テスト852件+新規1件=853件・schema検証25件いずれもパス、回帰なし)
+- フェーズ435(2026-12-03 21:00 UTC定例更新): ideas.mdに新規アイデア2件を追加した(資生堂
+  グループの肌測定システム「Facial Condition Analyzer」不正アクセス〈2026年11月6日公表、
+  合計2,515件〉対応「資生堂のぞかれパシャっと」、カゴメの2027年2月1日納品分家庭用・業務用
+  計409品目価格改定〈2026年11月24日公表、最大13.1%〜40.2%〉対応「カゴメねあがりパシャっと」、
+  いずれも小規模・自動起業可能、WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。
+  7venture中最も更新が止まっていた本venture(前回最終更新フェーズ434・
+  2026-12-01 18:00 UTC)を選定した。`prototype/budget_cap_auto_disable.py`を見直したところ、
+  `parse_budget_alert_pubsub_message()`が取り出す`budget_display_name`が`handle_budget_alert()`
+  の判定で一度も参照されていない未対応のギャップを発見した。Cloud Billing Budgets & alertsは
+  同一プロジェクト内の複数Budgetを同一Pub/Subトピックへルーティングできる構成が可能
+  (Google公式ドキュメント記載)であり、将来的に他用途のBudgetが同じトピックを共有した場合、
+  本venture以外のBudgetのアラートでも無条件に請求先アカウントをデタッチしてしまう設計上の
+  欠落があった。`handle_budget_alert()`に`expected_budget_display_name`引数(既定値
+  `"aircon-pasha-budget"`)を追加し、アラートの`budget_display_name`が一致しない場合はデタッチを
+  呼ばずスキップするように是正した。billing-budget-cap-safeguard-design.md「未確定・今後の課題」
+  節にフェーズ435追記として是正内容を記録した。既存テスト(`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`)853件+新規1件=854件・schema検証(`python3 -I
+  schema/validate_test_cases.py`)25件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdへの新規承認依頼なし。
+  次回候補: (1)`budget-cap-auto-disable`のline-reservation-ai向け共通化・横展開(本フェーズ
+  未対応)、(2)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureはまだLINE
+  Webhookの`webhookEventId`べき等性対策が未対応のため、それぞれが選ばれた回での横展開、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-03 21:00 UTC(フェーズ435: 詳細は上記。budget_cap_auto_disable.pyに
+  Budget名不一致ガード〈同一Pub/Subトピック共有時の他Budgetアラート誤反応防止〉を追加。
+  ideas.mdに新規アイデア2件追加。既存テスト853件+新規1件=854件・schema検証25件いずれもパス、
+  回帰なし)

@@ -90,6 +90,15 @@ Billing Budget+自動停止」を添えて提示することで、オーナー�
   `BillingAccountProvider`に`is_billing_account_disabled()`を追加し、`handle_budget_alert()`が
   デタッチ済みかどうかを先に確認してから呼ぶように是正した(テスト1件追加、既存テスト含め
   全件パス)。line-reservation-ai向けの共通化は依然未対応のまま次回候補として残す。)
+  (フェーズ435追記: `parse_budget_alert_pubsub_message()`が取り出す`budget_display_name`が、
+  `handle_budget_alert()`の判定で一度も参照されていない未対応のギャップを発見した。Cloud
+  Billing Budgets & alertsは同一プロジェクト内の複数Budgetを同一Pub/Subトピックへルーティング
+  できる構成が可能(Google公式ドキュメント記載)であり、将来的に他venture用・他用途のBudgetが
+  同じトピックを共有した場合、本venture以外のBudgetのアラートでも無条件に請求先アカウントを
+  デタッチしてしまう設計上の欠落があった。`handle_budget_alert()`に`expected_budget_display_name`
+  引数(既定値`"aircon-pasha-budget"`)を追加し、アラートの`budget_display_name`が一致しない
+  場合はデタッチを呼ばずスキップするように是正した(テスト1件追加、既存テスト含め全件パス)。
+  line-reservation-ai向けの共通化は依然未対応のまま次回候補として残す。)
 - 契約業者数が想定を超えた場合の予算額見直しプロセスをlaunch-readiness-checklist.mdへ反映する
   作業は、フェーズ387(2026-11-15 14:00 UTC)で同ドキュメント「運用手順」節として反映済み。
   ただし本運用手順は実Billing Budget作成後にのみ適用される(未実行)。

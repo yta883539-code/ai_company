@@ -5796,3 +5796,30 @@ oshien-pashaをフェーズ184として前進させ、フェーズ182次回候�
 未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
 (2026-12-03 18:00 UTC)から約2時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ
 追記する。
+
+---
+
+日時: 2026-12-03 21:00 UTC
+venture: ventures/aircon-pasha/(・リポジトリ全体の運用メモ)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(資生堂グループの肌測定システム「Facial Condition
+Analyzer」への不正アクセス〈2026年11月6日公表、合計2,515件〉対応「資生堂のぞかれパシャっと」、
+カゴメの2027年2月1日納品分家庭用・業務用計409品目価格改定〈2026年11月24日公表、最大
+13.1%〜40.2%〉対応「カゴメねあがりパシャっと」、いずれも小規模・自動起業可能、WebSearchで
+実在確認のうえideas.md内検索で重複なし初出確認済み)。7venture中最も更新が止まっていた
+aircon-pashaをフェーズ435として前進させ、prototype/budget_cap_auto_disable.pyの
+`handle_budget_alert()`がPub/Subアラートの`budget_display_name`を一度も検証していない設計上
+の欠落(Cloud Billing Budgets & alertsは同一プロジェクト内の複数Budgetを同一Pub/Subトピックへ
+ルーティングできる構成が可能であり、将来的に他用途のBudgetが同じトピックを共有した場合、
+本venture以外のBudgetのアラートでも無条件に請求先アカウントをデタッチしてしまう)を発見・
+是正した(`expected_budget_display_name`引数を追加し、Budget名不一致時はデタッチを呼ばずスキップ
+するように是正)。billing-budget-cap-safeguard-design.md「未確定・今後の課題」節に是正内容を
+追記した。既存テスト(`python3 -I -m unittest discover -s ventures/aircon-pasha/prototype -p
+"test_*.py"`)853件+新規1件=854件・schema検証(`python3 -I validate_test_cases.py`)25件いずれも
+パス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-03 18:00 UTC)から約3時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ
+追記する。

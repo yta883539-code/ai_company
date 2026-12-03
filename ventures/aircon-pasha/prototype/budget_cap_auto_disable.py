@@ -113,11 +113,28 @@ def handle_budget_alert(
     *,
     billing_account_name: str,
     provider: BillingAccountProvider,
+    expected_budget_display_name: str = "aircon-pasha-budget",
 ) -> BudgetCapAutoDisableResult:
     """design 3〜4節の判定ロジック本体。50%・90%通知はオーナーへのメール通知
     (Cloud Billing Budgets & alerts自体の機能、design 2節)に任せ、本関数は
     100%到達時の自動停止のみを扱う(design 1節の約52,000円という暫定上限は
-    `budget_amount`としてBudget作成時に設定される前提で、本関数の判定対象外)。"""
+    `budget_amount`としてBudget作成時に設定される前提で、本関数の判定対象外)。
+
+    Cloud Billing Budgets & alertsは同一プロジェクト内の複数Budgetを同一Pub/Subトピックへ
+    ルーティングできるため(Google公式ドキュメントが明示する構成)、`alert.budget_display_name`
+    が本venture用に作成したBudget(既定値`aircon-pasha-budget`)と一致する場合のみ判定・自動
+    停止処理を行う。一致しない場合は、プロジェクト内の他Budget(他venture用等)のアラートが
+    同じトピック経由で届いた可能性があるとみなし、デタッチを呼ばずにスキップする(フェーズ435)。"""
+    if alert.budget_display_name != expected_budget_display_name:
+        return BudgetCapAutoDisableResult(
+            disabled=False,
+            reason=(
+                f"Budget名「{alert.budget_display_name}」が本venture用の想定Budget名"
+                f"「{expected_budget_display_name}」と一致しないため、同一Pub/Subトピックを"
+                "共有する他Budgetのアラートとみなしスキップした"
+            ),
+        )
+
     if alert.alert_threshold_exceeded < AUTO_DISABLE_THRESHOLD_RATIO:
         return BudgetCapAutoDisableResult(
             disabled=False,

@@ -112,6 +112,25 @@ class HandleBudgetAlertTest(unittest.TestCase):
         )
         self.assertTrue(result.disabled)
 
+    def test_alert_for_different_budget_does_not_disable(self) -> None:
+        """同一Pub/Subトピックを他Budget(他venture用等)と共有している場合を想定し、
+        budget_display_nameが一致しないアラートではデタッチを呼ばないことを確認する。"""
+        provider = InMemoryBillingAccountProvider()
+        other_budget_alert = BudgetAlert(
+            budget_display_name="some-other-venture-budget",
+            alert_threshold_exceeded=1.0,
+            cost_amount=52000.0,
+            budget_amount=52000.0,
+            currency_code="JPY",
+        )
+        result = handle_budget_alert(
+            other_budget_alert,
+            billing_account_name="billingAccounts/XXXXXX-XXXXXX-XXXXXX",
+            provider=provider,
+        )
+        self.assertFalse(result.disabled)
+        self.assertEqual(provider.disabled_billing_account_names, [])
+
     def test_duplicate_alert_after_disable_is_idempotent(self) -> None:
         """Pub/Subのat-least-once配信による同一アラートの再配信を想定し、
         2回目の呼び出しではdisable_billing_accountを再度呼ばないことを確認する。"""
