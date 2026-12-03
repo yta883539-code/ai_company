@@ -3948,3 +3948,36 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   読み直し、是正を要する陳腐化記載は見つからなかった〈現状の記載がいずれも正確であることを
   確認〉。ideas.mdに新規アイデア2件追加〈ろっかていのぞかれパシャっと・リザーブゲートのぞ
   かれパシャっと〉。既存テスト196件・schema検証22件いずれもパス、回帰なし)
+
+- フェーズ163(2026-12-03 19:00 UTC): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-01 17:00 UTC、約26時間)を前進させた。フェーズ162次回候補(5)の
+  ドキュメント陳腐化棚卸しは前フェーズで対象23件全てを点検済みで是正事項なしのため、
+  billing-budget-cap-safeguard-design.md「未確定・今後の課題」節が「実GCPプロジェクト
+  作成後の課題」として残していた`budget-cap-auto-disable`用Cloud Functionの判定ロジックに
+  着手した。aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
+  line-reservation-aiが既に実装済みのInMemoryBillingAccountProviderスタブ方式をそのまま
+  横展開し、prototype/budget_cap_auto_disable.py・test_budget_cap_auto_disable.pyを新規
+  実装した(本venture固有の暫定予算額500円に合わせ、PROVISIONAL_MONTHLY_BUDGET_CAP_JPYを
+  500に設定)。実コード化はGCP Billing API接続を伴わない純粋な判定ロジック検証のため、
+  「実GCPプロジェクト作成後」まで待たずに着手可能と判断し、design文書の記載も実態に合わせて
+  是正した。候補1(奈良NEVER LAND)への連絡・層3候補開拓(JANUS等3店舗の運営会社特定)は
+  フェーズ144時点でWebSearchのスニペット範囲での手段が尽きており、かつ顧客ヒアリング実施
+  自体がオーナー承認待ち事項のため今回も着手していない。ideas.mdに新規アイデア2件を追加した
+  (詳細はideas.md該当日時欄を参照)。既存テスト196件+新規9件=205件・schema検証22件いずれも
+  パス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切
+  行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.mdへの
+  新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は、直近のオーナーへの直接
+  プッシュ通知〈2026-12-03 18:00 UTC〉から1時間程度のため、本時刻は再通知を見送り状況記録
+  のみ追記する)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・2アダプタの`get_.*_runtime_dependencies()`への配線、および今回実装した
+  budget_cap_auto_disable.pyの実Cloud Functionsデプロイは、承認後の結合実装フェーズに
+  持ち越す、(3)候補5・JANUS系3店舗の層3候補開拓はWebSearchのスニペット範囲では行き詰まって
+  おり、再着手は公式サイトへの直接アクセス手段が得られてからとする、(4)候補1(奈良
+  NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)deployment-runbook.md相当文書
+  の新規作成(本venture未作成)は実GCPプロジェクト作成後の課題として残す。
+- 最終更新: 2026-12-03 19:00 UTC(フェーズ163: 詳細は上記。budget-cap-auto-disable用
+  Cloud Functionの判定ロジックを他6venture同様のInMemoryスタブ方式で実コード化
+  〈budget_cap_auto_disable.py・test_budget_cap_auto_disable.py新規作成〉。ideas.mdに
+  新規アイデア2件追加。既存テスト205件・schema検証22件いずれもパス、回帰なし)

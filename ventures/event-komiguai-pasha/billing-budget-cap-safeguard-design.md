@@ -83,14 +83,20 @@ pending-approval.md 2026-10-21 03:00 UTC記載の承認待ちの段階、実顧�
 - 月間500円という暫定閾値は、立ち上げ初期の低稼働(単発利用の件数が読みにくい・月額プラン利用者
   が少数)を前提とした置きの値であり、実顧客ヒアリング(market-research.md候補1の初回コンタクト
   がオーナー承認待ちのため未実施)を踏まえた精緻化は今後の課題として残す。
-- `budget-cap-auto-disable`用Cloud Functionの実コード化・deployment-runbook.md相当文書の新規
-  作成(本venture未作成)は、実GCPプロジェクト作成後の課題として残す。
+- `budget-cap-auto-disable`用Cloud Functionの判定ロジックは、他6venture(aircon-pasha・
+  course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・line-reservation-ai)と同様、
+  prototype/budget_cap_auto_disable.py(InMemoryBillingAccountProviderによる検証のみ、実
+  Cloud Billing API未接続)として実コード化済み(フェーズ163、2026-12-03 19:00 UTC)。実デプロイ
+  (Cloud Functionsへのデプロイ・Pub/Subトリガー設定)およびdeployment-runbook.md相当文書の新規
+  作成は、実GCPプロジェクト作成後の課題として残す。
 - forklift-pashaのbilling-budget-cap-safeguard-design.md「未確定・今後の課題」節で申し送られた
-  横展開対象の棚卸しは、本フェーズをもって7venture全ての設計が完了した。
+  横展開対象の棚卸しは、本ドキュメント新規作成フェーズ(2026-11-14 05:00 UTC)をもって7venture
+  全ての設計が完了した。
 
-最終更新: 2026-11-14 05:00 UTC(新規作成: forklift-pasha・line-reservation-aiのbilling-budget-
-cap-safeguard-design.mdをevent-komiguai-pasha向けに横展開。本venture固有のone-time payment
-モデルがBilling Budgetの前提〈GCP側の月次コスト監視〉を揺るがさないことを確認した上で、暫定
-予算額を他6venture同額の月間500円に設定した。これにより、line-reservation-aiフェーズ続き386
-(2026-11-11 04:00 UTC)が開始した7venture横展開が全て完了。実行〈GCPプロジェクト作成・課金
-設定・Budget作成〉は一切行っていない。)
+最終更新: 2026-12-03 19:00 UTC(フェーズ163: 「未確定・今後の課題」節で「実GCPプロジェクト作成後
+の課題」として残していた`budget-cap-auto-disable`用Cloud Functionの判定ロジックを、他6venture
+と同じInMemoryスタブ方式で実コード化した〈prototype/budget_cap_auto_disable.py・
+test_budget_cap_auto_disable.py新規作成、本venture固有の暫定予算額500円に合わせた値を採用〉。
+実コード化自体はGCP API接続を伴わない純粋なロジック検証のため、実GCPプロジェクト作成前でも
+着手可能と判断した。既存テスト196件+新規9件=205件いずれもパス(回帰なし)。実LLM/Stripe/GCP
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。)
