@@ -230,7 +230,20 @@ send_payment_failure_reminders.pyと同じ「本体は依存注入でテスト�
 なし)・`python3 prototype/run_all_tests.py`(24ファイル全パス)を実行しいずれもパスする
 ことを確認した(回帰なし)。承認が必要なアクション(支払い・アカウント作成・外部公開・
 送信等)は今回発生していないためpending-approval.mdへの追記なし。
-次回候補: (1)承認待ち事項がオーナーから承認された場合はその着手を最優先、(2)アクセス
+次回候補: (1)承認待ち事項がオーナーから承認された場合はその着手を最優先、(2)~~アクセス
 トークンの発行・読み書きを行う実ストア(payment-identity-verification-design.md相当)の
-実装、および`AccessUrlProvider`の具象実装への接続、(3)Webフォームのプラン選択UI自体の
-実装、(4)他venture・アイデア領域の前進)
+実装、および`AccessUrlProvider`の具象実装への接続~~ → 解消済み(フェーズ173・
+access-token-store-firestore-adapter-design.md参照。`firestore_access_token_store.py`が
+InMemoryAccessTokenStoreと振る舞い一致を検証済みのアダプタとして実装されている。実
+Firestoreアカウントへの接続自体は既存の承認待ち事項〈2026-10-06 22:00 UTC記載〉の範囲内で
+未着手のまま)、(3)~~Webフォームのプラン選択UI自体の実装~~ → 解消済み(フェーズ140・142・
+144。`web-form-mockup/plan-selection.html`・`checkout_session.py`の`main(request)`で実装済み、
+stripe-checkout-plan-id-design.md 7節参照)、(4)他venture・アイデア領域の前進)
+
+追記: 2026-12-04 15:00 UTC(フェーズ287: 上記(2)(3)の陳腐化記載〈いずれも本フェーズ
+時点で既に解消していたにもかかわらず未着手のまま次回候補欄に残存していた〉を発見・是正
+した。ドキュメントのみの是正でコード変更なし、回帰確認として`python3 -m unittest
+discover -s prototype -p "test_*.py"`・`python3 prototype/run_all_tests.py`
+(27ファイル)・`python3 schema/validate_test_cases.py`(11件)を実行しいずれも変更なしで
+パスすることを確認した。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。承認が必要な新規アクションは今回発生していない。)

@@ -120,5 +120,21 @@ pending-approval.mdへの追記なし。
 
 - (1)承認待ち事項がオーナーから承認された場合はその着手を最優先。
 - (2)line-reservation-aiの解約確定専用状態の横展開確認(6節から持ち越し)。
-- (3)Webフォームのプラン選択UI自体の実装。
+- (3)~~Webフォームのプラン選択UI自体の実装~~ → 解消済み(フェーズ140・142・144。
+  `web-form-mockup/plan-selection.html`・`checkout_session.py`の`main(request)`で実装済み、
+  stripe-checkout-plan-id-design.md 7節参照)。
 - (4)他venture・アイデア領域の前進。
+
+## 8. 次回候補の陳腐化是正(フェーズ287)
+
+7節(3)「Webフォームのプラン選択UI自体の実装」が、フェーズ140・142・144で既に
+実装済み(`plan-selection.html`・`checkout_session.main()`)であるにもかかわらず
+未着手のまま次回候補欄に残存していた陳腐化記載であることを発見し、取り消し線付きの
+解消済み注記を7節に追記して是正した(trial-end-notification-design.mdの同種の陳腐化
+記載と同時に発見。両ファイルとも同じ理由で「Webフォームのプラン選択UI自体の実装」が
+次回候補のまま残っていた)。ドキュメントのみの是正でコード変更なし、回帰確認として
+`python3 -m unittest discover -s prototype -p "test_*.py"`・`python3
+prototype/run_all_tests.py`(27ファイル)・`python3 schema/validate_test_cases.py`
+(11件)を実行しいずれも変更なしでパスすることを確認した。実LLM/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していない。

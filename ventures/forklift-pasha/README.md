@@ -6712,3 +6712,39 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   陳腐化記載〈fixtureファイル作成が未着手として残存していたが実際はフェーズ7で既に対応済み〉
   を発見・是正した〈ドキュメントのみの是正、コード変更なし〉。既存テスト132件・
   run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)
+- フェーズ287(2026-12-04 15:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ286・2026-12-04 08:00 UTC、約7時間)を選定し、フェーズ286次回候補
+  (3)「INDEX.md『課金・Stripe・プラン』節の陳腐化棚卸しに着手する」に着手した。同節の
+  ファイルを順に確認したところ、`subscription-canceled-immediate-block-design.md`
+  (フェーズ129・130時点作成)7節と`trial-end-notification-design.md`(フェーズ210追記分)の
+  いずれも、次回候補欄に「(3)Webフォームのプラン選択UI自体の実装」がそのまま残存していたが、
+  これは既にフェーズ140〈`plan-selection.html`新設〉・フェーズ142・144〈`checkout_session.py`
+  の`main(request)`配線〉で実装済み(stripe-subscription-updated-dispatch-design.mdの同種の
+  取り消し線注記で解消確認済み)の陳腐化記載であることを発見した。あわせて
+  `trial-end-notification-design.md`の「(2)アクセストークンの発行・読み書きを行う実ストアの
+  実装」も、フェーズ173の`access-token-store-firestore-adapter-design.md`
+  (`firestore_access_token_store.py`がInMemory実装と振る舞い一致を検証済み)で設計・アダプタ
+  実装レベルでは既に解消済み(実Firestoreアカウントへの接続自体のみオーナー承認待ちのまま)
+  であることを確認した。両ファイルの該当箇所に取り消し線付きの解消済み注記を追記して是正した
+  (同節の他ファイル`checkout-session-completed-event-order-guard-design.md`・
+  `subscription-lifecycle-event-order-guard-design.md`・
+  `subscription-updated-event-order-guard-design.md`・`payment-failure-event-order-guard-
+  design.md`の「次回候補: event-komiguai-pasha・oshien-pashaへの横展開確認」は各venture側の
+  実装待ちという正当な保留であり是正を要する陳腐化ではないことも確認した)。ドキュメントのみの
+  是正でコード変更なし。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)132件・`python3 -I prototype/run_all_tests.py`27ファイル・schema検証
+  (`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/Stripe/GCP
+  API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+  アクションは今回発生していない(運営方針確認は前回直接通知から24時間未満かつ状況不変のため
+  本時刻は再通知を見送り、pending-approval.mdへは状況記録のみ追記する)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)INDEX.md「アクセス・車両・削除まわり」節の陳腐化棚卸しに着手する
+  (「事業・市場・候補者開拓」「LLM・出力品質」「課金・Stripe・プラン」節は既に棚卸し完了)。
+  (4)承認待ち事項がオーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-12-04 15:00 UTC(フェーズ287: 詳細は上記。
+  `subscription-canceled-immediate-block-design.md`・`trial-end-notification-design.md`の
+  陳腐化記載〈Webフォームのプラン選択UI実装・アクセストークン実ストア実装が既に解消済みの
+  まま次回候補欄に残存〉を発見・是正した〈ドキュメントのみの是正、コード変更なし〉。既存
+  テスト132件・run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)
