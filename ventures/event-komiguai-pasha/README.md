@@ -4045,3 +4045,37 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-04 10:00 UTC(フェーズ165: 詳細は上記。ci-setup.mdのテストファイル
   列挙・件数に関する陳腐化記載を是正。ideas.mdに新規アイデア2件追加。既存テスト206件・
   schema検証22件いずれもパス、回帰なし)
+
+- フェーズ166(2026-12-04 17:00 UTC): 7venture中最も更新が止まっていた本venture(直近更新
+  2026-12-04 10:00 UTC、約7時間)を前進させた。フェーズ165次回候補(5)の残り未点検9件の
+  うち、web-form-hosting-selection.mdを読み直し、フェーズ49(2026-10-24)時点の「Cloud Run
+  2nd gen同一サービス内でフォーム配信と処理を統合(GET `/`でフォーム・POST `/submit`で
+  送信)」という設計が、後続のruntime-dependency-switching-design.mdフェーズ63-64
+  (2026-10-26)で確定した「本venture全体のCloud Run functions境界は4関数(`submit_event_
+  form`・`handle_stripe_webhook`・`get_result_page`・`submit_inquiry`)」という分割構成、
+  およびlanding-page/配下が実際に4ファイル(event-form.html・inquiry.html・result.html・
+  index.html)に分かれている実装実態と齟齬があるまま約1ヶ月半是正されていなかった陳腐化
+  記載を発見し是正した(Cloud Run採用自体の選定根拠は4関数構成でも変わらず成立するため、
+  選定結果自体への変更はなし。ドキュメントのみの是正でコード変更なし)。既存テスト206件・
+  schema検証22件いずれも変更なしでパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdへの新規承認依頼はなし(ただし後述のとおり、
+  本時刻は別件でideas.mdの運用パターン自体に関する所見をpending-approval.mdへ記録した)。
+  候補1(奈良NEVER LAND)への連絡・層3候補開拓はいずれもオーナー承認待ち・手段的な行き詰まり
+  のため今回も着手していない。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・2アダプタの`get_.*_runtime_dependencies()`への配線、およびbudget_cap_auto_disable.py
+  の実Cloud Functionsデプロイは、承認後の結合実装フェーズに持ち越す、(3)候補5・JANUS系3店舗の
+  層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする方針に変更なし、(4)候補1
+  (奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)残りの未点検ファイル
+  (custom-domain-vs-default-url-decision.md・cross-venture-inquiry-collection-naming-parity-
+  review.md・get-result-page-http-entry-point-design.md・handle-stripe-webhook-http-entry-
+  point-design.md・one-time-checkout-no-account-design.md・submit-event-form-http-entry-
+  point-design.md・tone-and-manner-guideline.md・web-form-ui-design.md)の陳腐化点検を次回
+  以降も継続する(本フェーズでget-result-page-http-entry-point-design.md・handle-stripe-
+  webhook-http-entry-point-design.mdの2件は実装〈result_page_entry.py等〉との照合で是正
+  事項なしと確認済みのため、次回は残り7件から優先する)。
+- 最終更新: 2026-12-04 17:00 UTC(フェーズ166: 詳細は上記。web-form-hosting-selection.mdの
+  「単一サービス統合」という陳腐化記載を、確定済みの4関数分割構成に合わせて是正。既存テスト
+  206件・schema検証22件いずれもパス、回帰なし)
