@@ -128,3 +128,41 @@ order-guard-design.md、subscription-updated-event-order-guard-design.md、
 support-cost-selfservice-reduction.md、user-account-linking-design.md、
 vendor-breach-key-rotation-runbook.md)は、本venture自身が次回以降選定された際に
 継続して確認する。
+
+## 追記3(フェーズ438、2026-12-04 18:00 UTC): 残り16件を確認し、34件の棚卸しが完了
+
+フェーズ437で残した16件全てを本フェーズで確認した。結果、16件いずれも新規の陳腐化記載は
+見つからなかった。内訳は以下の通り。
+
+- 既に取り消し線・追記・本文中の「解消済み」「対応済み」注記で是正済みであることが各ファイル
+  自身に記録されている(line-webhook-event-id-idempotency-design.md、onboarding-guide.md、
+  owner-operation-self-service-faq.md、payment-failure-event-order-guard-design.md、
+  payment-failure-state-clear-on-subscription-deleted-design.md、process-memo-event-
+  async-split-design.md、runtime-dependency-switching-design.md、stripe-webhook-
+  runtime-dependency-failure-response-design.md、subscription-canceled-immediate-
+  block-design.md、subscription-event-out-of-order-guard-design.md、subscription-
+  updated-event-order-guard-design.md、support-cost-selfservice-reduction.md)。
+- オーナー承認待ち(実Googleフォーム作成・実GAS Webhookデプロイ・実メール送信等)を前提とした
+  記載、または実LLM接続後の実運用データを要する検討事項であり、承認状況・接続状況に変化が
+  ないため陳腐化ではない(linking-code-delivery-method-decision.mdの`sendLinkingCode
+  ConfirmationEmail()`呼び出し追記自体はgas-script-draft.md側で実装済みと確認したが、実際の
+  送信試験は未承認のGAS Webhookデプロイ待ちのまま、relinking-subscription-canceled-
+  crosscheck.mdの実Stripeアカウント接続待ち)。
+- 「次回候補: 他venture・アイデア領域の前進」という汎用的な記載のままで、個別の陳腐化対象を
+  含まない(user-account-linking-design.md)。
+- 他venture側への横展開済みの事実を記録しているのみで、本venture側に残課題はない
+  (vendor-breach-key-rotation-runbook.md、本venture自身は横展開の受け手として既に
+  ランブック作成済み)。
+
+これでフェーズ436開始時点の34件(「次回候補」を含む本venture配下design.mdファイル)の棚卸しが
+全て完了した(6+12+16=34件)。コード変更・新規テストはなし(ドキュメント確認のみ)。既存テスト
+854件・schema検証25件は未変更のためパスのまま(回帰なし)。実LLM/LINE/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+発生していない。
+
+次回候補: (1)本venture自身の棚卸しは一区切りとなったため、次回以降選定された際は
+character-limit-fallback-design.md「ソフト閾値」検討等、実LLM接続後の実運用データを要する
+項目(いずれも承認待ち)以外の未着手領域があるかを改めて探索する、(2)`budget-cap-auto-disable`の
+line-reservation-ai向け共通化・横展開は依然未対応のまま、(3)2026-11-08 08:00 UTC記載の
+運営方針確認(pending-approval.md参照)が引き続き7venture共通の最大のボトルネックであり、
+オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。

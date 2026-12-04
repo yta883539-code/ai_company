@@ -9121,3 +9121,29 @@
   回での対応、(4)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通
   の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
   場合はその着手を最優先、(5)他venture・アイデア領域の前進。
+- フェーズ438(2026-12-04 18:00 UTC定例更新): ideas.mdに新規アイデア1件を追加した
+  (CISAが2026年11月25日にKEVカタログへ追加したMitel MiCollab(AWVコンポーネント)の
+  複数不備〈最severeなCVE-2026-133323はCVSS 10.0・認証不要リモートコマンド実行〉を
+  一次チェックする「マイコラボパシャっと」、小規模・自動起業可能、WebSearchで
+  esecurityplanet.com・thehackernews.com等複数の独立ソースで実在確認のうえideas.md内
+  検索で重複なし初出確認済み)。7venture中最も更新が止まっていた本venture(前回最終更新
+  フェーズ437・2026-12-04 11:00 UTC、約7時間)を選定した。フェーズ437の次回候補(1)に
+  対応し、残り16件(line-webhook-event-id-idempotency-design.md等)の「次回候補」節を
+  全て照合した。結果、16件いずれも新規の陳腐化記載は見つからなかった(既に是正済み・
+  オーナー承認待ちまたは実LLM接続後の実運用データ待ちのまま変化なし・汎用記載のみ、の
+  いずれか)。これでフェーズ436開始時点の34件の棚卸しが全て完了した(詳細はstale-next-
+  candidate-cross-venture-survey.md追記3(フェーズ438)参照)。コード変更・新規テストは
+  なし(ドキュメント棚卸しのみ)。既存テスト854件・schema検証25件いずれも再実行しパス
+  (回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.md
+  には状況記録のみ追記(2026-11-08付運営方針確認は、前回オーナーへの直接プッシュ通知
+  〈2026-12-03 18:00 UTC〉から24時間経過のため再通知する)。
+  次回候補: (1)本venture自身の棚卸しは一区切りとなったため、次回以降選定された際は
+  character-limit-fallback-design.md「ソフト閾値」検討等、承認待ち以外の未着手領域があるかを
+  改めて探索する、(2)`budget-cap-auto-disable`のline-reservation-ai向け共通化・横展開
+  (未対応のまま)、(3)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureは
+  まだLINE Webhookの`webhookEventId`べき等性対策・`enqueue_fallback_occurred`アラート
+  パターン横展開が未対応のため、それぞれが選ばれた回での対応、(4)2026-11-08 08:00 UTC
+  記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(5)他venture・
+  アイデア領域の前進。
