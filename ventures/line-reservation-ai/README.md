@@ -8893,7 +8893,50 @@ schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれもパス�
 次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
 (2)他3venture(course-set-pasha・forklift-pasha・kura-pasha)へのbudget-cap-auto-disable
 idempotency対応・budget_display_name検証の横展開(oshien-pasha・event-komiguai-pashaは
-本モジュール自体が未導入のため、先に横展開が必要)、(3)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-03 22:00 UTC(フェーズ続き432: 詳細は上記。aircon-pashaフェーズ435の
+本モジュール自体が未導入のため、先に横展開が必要。course-set-pashaは2026-12-04 05:00 UTC
+時点で対応済みのため残りはforklift-pasha・kura-pashaの2venture)、(3)他venture・アイデア
+領域の前進。
+- 最終更新(旧): 2026-12-03 22:00 UTC(フェーズ続き432: 詳細は上記。aircon-pashaフェーズ435の
   budget_display_name検証ロジックを本venture向けに横展開。テスト1件追加、既存テスト1086件+
   新規1件=1087件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き433(2026-12-04 06:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き432から約8時間、他6ventureが先に
+前進していた)本ventureを前進させた。aircon-pashaのstale-next-candidate-cross-venture-
+survey.mdが残した課題(各venture内の個別design.mdファイル末尾の「次回候補」記載の
+陳腐化棚卸しを、各venture自身のファイルから着手する)に、本venture自身のファイルから
+着手した。本venture配下で「次回候補」を含むファイルは30件あり、今回はそのうち6件
+(billing-budget-cap-safeguard-design.md・cloud-monitoring-alert-policy-design.md・
+store-deletion-execution-design.md・subscription-cancellation-flow-design.md・
+payment-failure-detected-at-event-order-guard-design.md・checkout-session-completed-
+event-order-guard-design.md)の末尾「次回候補」節を実際に読み、他ファイル・実装状況と
+照合した。
+
+結果、payment-failure-detected-at-event-order-guard-design.md(フェーズ続き284)の
+「次回候補」(`handle_checkout_session_completed()`にも同種の順序入れ替わりの影響が
+あるかの検討)が、その後checkout-session-completed-event-order-guard-design.md
+(フェーズ続き285)で既に検討・対応済み(HandleCheckoutSessionCompletedEventOrderGuardTest
+等6件のテスト追加済み)であったにもかかわらず、未対応のまま記載され続けていた陳腐化記載を
+1件発見し、「(解消済み 2026-12-04 06:00 UTC・フェーズ続き433: ...)」を追記して是正した
+(ドキュメントのみ、コード変更なし)。他5件(billing-budget-cap-safeguard-design.md・
+cloud-monitoring-alert-policy-design.md・store-deletion-execution-design.md・
+subscription-cancellation-flow-design.md・checkout-session-completed-event-order-
+guard-design.md)はいずれも新規の陳腐化記載は見つからなかった(横展開先として明記された
+他venture側の実装状況は本venture側のファイルだけでは判別できないため、各横展開先venture
+自身が次回選定された際に確認する前提は維持)。
+
+既存テスト1087件・schema検証28件は未変更のためパスのまま(回帰なし、`python3 -I -m
+unittest discover -s prototype -p "test_*.py"`・`python3 -I schema/validate_test_cases.py`
+で確認)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.md
+には状況記録のみ追記する(2026-11-08付運営方針確認は前回オーナー通知から約12時間のため
+再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)他3venture(forklift-pasha・kura-pasha)へのbudget-cap-auto-disable idempotency対応・
+budget_display_name検証の横展開、(3)本venture配下に残る24件の未確認「次回候補」含有
+ファイルの棚卸し継続、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 06:00 UTC(フェーズ続き433: 詳細は上記。payment-failure-detected-
+  at-event-order-guard-design.mdの陳腐化した「次回候補」記載1件を発見・是正。コード変更・
+  新規テストなし、既存テスト1087件・schema検証28件いずれもパス、回帰なし)

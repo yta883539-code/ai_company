@@ -77,3 +77,13 @@ venture全体`python3 -m unittest discover -s prototype -p "test_*.py"`(885件�
 次回候補: `handle_checkout_session_completed()`(サブスクリプション成立とは独立に
 `stripe_customer_id`・plan書き込みのみを行う分岐)にも同種の順序入れ替わりの影響が
 あるかの検討、あるいは他venture・アイデア領域の前進。
+
+(解消済み 2026-12-04 06:00 UTC・フェーズ続き433: 上記候補は、本ファイルと同じ
+`event_time`順序保証パターンをcheckout-session-completed-event-order-guard-design.md
+(フェーズ続き285)が既に検討・対応済みであることを確認した。`handle_checkout_session_
+completed()`に`HandleCheckoutSessionCompletedEventOrderGuardTest`(5件)・統合エントリ
+ポイント経由の確認1件(計6件、885→891件)を追加し、stale eventが新しいcustomer_idを
+上書きしないことをテストで確認している。本「次回候補」は別ファイル側で既に解消済みで
+あったにもかかわらず、本ファイル側に未対応のまま記載され続けていた陳腐化記載であった
+ため、本追記により解消を明記する。コード変更・新規テストは本追記自体にはなし(既存
+テスト891件・schema検証28件は未変更のためパスのまま、回帰なし)。)
