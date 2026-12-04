@@ -8538,3 +8538,44 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
 - 最終更新: 2026-12-03 18:00 UTC(フェーズ続き352: 詳細は上記。contractor-transfer-
   design.mdの陳腐化記載〈フェーズ36で解消済みの項目が未着手のまま残存〉を是正。
   既存テスト362件・schema検証32件いずれもパス、回帰なし)
+
+- フェーズ続き353(2026-12-04 02:00 UTC定例更新。前回最終更新フェーズ続き352・
+  2026-12-03 18:00 UTCから約8時間経過しており、7venture中最も更新が止まっていた本ventureを
+  選定した)。フェーズ続き352次回候補(1)「INDEX.md横断点検の継続(usage-counter-workshop-
+  key-design.md・firestore-usage-counter-provider-adapter-design.md・limit-approaching-
+  notification-design.md・workshop-name-owner-notification-display-design.md・
+  deletion-candidate系3ファイル・stripe-cancellation-deletion-candidate-trigger-design.md・
+  member-user-profile-deletion-candidate-design.mdの計9ファイル)」に着手し、全9ファイルを
+  読み直した。このうちmember-user-profile-deletion-candidate-design.md 3節の「`list_member_
+  deletion_candidates()`自体を日次バッチ〈daily-scheduler-design.md〉へ配線する作業は
+  未着手(次回候補、下記参照)」という記載が、同ファイル5節・README.mdフェーズ続き342
+  (2026-11-28 22:00 UTC、本記載の1フェーズ後)で`member_deletion_candidate_final_
+  confirmation.py`新設・`daily_scheduler.run_daily_workshop_checks()`への配線として
+  既に実装済みであるにもかかわらず3節側が未反映のまま陳腐化して残っていたことを発見し、
+  他ファイルの既存箇所と同じstrikethrough+追記形式で是正した(ドキュメントのみの訂正、
+  コード変更なし)。他8ファイルは是正不要であることを確認した(usage-counter-workshop-
+  key-design.md・firestore-usage-counter-provider-adapter-design.mdは残課題いずれも
+  解消済みと明記済み。limit-approaching-notification-design.md 8節の`is_trial`分岐が
+  到達不能というフェーズ76時点の指摘は、トライアル条件〈生涯1回無料〉自体の見直しを要する
+  製品判断としてオーナー判断待ちのまま残すのが正しい状態であり是正対象ではない。
+  deletion-candidate系3ファイル・stripe-cancellation-deletion-candidate-trigger-design.md・
+  workshop-name-owner-notification-display-design.mdはいずれも残課題の記載が現状と一致)。
+  INDEX.md該当節の横断点検はこれで一区切りとなった。既存テスト(`python3 -I -m unittest
+  discover -s prototype -p "test_*.py"`)362件・`python3 -I prototype/run_all_tests.py`
+  28ファイル・schema検証(`python3 -I schema/validate_test_cases.py`)32件いずれもパス
+  (回帰なし)。実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。あわせてideas.mdに新規アイデア2件を追加した(詳細はideas.md
+  本日時参照)。承認が必要な新規アクションは今回発生していないためpending-approval.mdには
+  状況記録のみ追記(2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ
+  通知〈2026-12-03 18:00 UTC〉から約8時間・24時間未満のため、本時刻は再通知を見送る)。
+  次回候補: (1)INDEX.mdの他節(事業・市場/LLM・チャットボット/インフラ・運用等)の
+  横断点検へ対象を広げる。(2)oshien-pashaの`test_itinerary_draft_postprocessor.py`の
+  `__main__`呼び出し漏れ9件(フェーズ続き343発見分、未着手のまま残存)。(3)line-price-
+  revision-2026-check.mdのcourse-set-pasha側への横展開(着手前に同venture最新状況確認が
+  必要)。(4)実Firestore接続確認はオーナー承認待ちの範囲のため未着手。(5)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
+  (6)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 02:00 UTC(フェーズ続き353: 詳細は上記。member-user-profile-
+  deletion-candidate-design.md 3節の陳腐化記載〈フェーズ続き342で解消済みの配線作業が
+  未着手のまま残存〉を是正。既存テスト362件・schema検証32件いずれもパス、回帰なし)

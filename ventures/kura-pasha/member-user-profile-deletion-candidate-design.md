@@ -56,8 +56,10 @@ user_idを返す(`deletion_candidate.list_deletion_candidates()`のuser_profile�
 再importし、独自の定数は持たない(保存期間ポリシーの単一のソースを保つ)。
 
 呼び出し元(`check_and_apply_pending_member_reduction`から`unlinked_at=now`を渡す配線)
-は本フェーズで実装済み。`list_member_deletion_candidates()`自体を日次バッチ
-(daily-scheduler-design.md)へ配線する作業は未着手(次回候補、下記参照)。
+は本フェーズで実装済み。~~`list_member_deletion_candidates()`自体を日次バッチ~~
+~~(daily-scheduler-design.md)へ配線する作業は未着手(次回候補、下記参照)。~~
+→ フェーズ続き342(5節参照)で`member_deletion_candidate_final_confirmation.py`新設・
+`daily_scheduler.run_daily_workshop_checks()`への配線により解消済み。
 
 ## 4. 本フェーズで対応した内容
 
