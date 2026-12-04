@@ -98,6 +98,8 @@
     { "pattern": "Matsue", "prefecture": "島根県" },
     { "pattern": "松江", "prefecture": "島根県" },
     { "pattern": "Miyazaki", "prefecture": "宮崎県" },
-    { "pattern": "宮崎", "prefecture": "宮崎県" }
+    { "pattern": "宮崎", "prefecture": "宮崎県" },
+    { "pattern": "Oita", "prefecture": "大分県" },
+    { "pattern": "大分", "prefecture": "大分県" }
   ]
 }
