@@ -8579,3 +8579,43 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
 - 最終更新: 2026-12-04 02:00 UTC(フェーズ続き353: 詳細は上記。member-user-profile-
   deletion-candidate-design.md 3節の陳腐化記載〈フェーズ続き342で解消済みの配線作業が
   未着手のまま残存〉を是正。既存テスト362件・schema検証32件いずれもパス、回帰なし)
+- フェーズ続き354(2026-12-04 09:00 UTC定例更新): フェーズ続き353次回候補(1)「INDEX.mdの
+  他節(事業・市場/LLM・チャットボット/インフラ・運用等)の横断点検へ対象を広げる」に対応し、
+  事業・市場節(market-research.md・candidate-longlist-draft.md・candidate-readiness-
+  summary.md・interview-candidate-selection-criteria.md)とLLM・チャットボット節
+  (chatbot-intent-classification-design.md・chatbot-intent-classification-llm-prompt-
+  draft.md・chatbot-intent-classification-wiring-design.md・intent-classification-
+  failure-observability-design.md・message-context-selection-design.md)から計9ファイルの
+  「次回候補」記載を実際に照合した。このうちchatbot-intent-classification-wiring-design.md
+  (フェーズ174)の次回候補「aircon-pasha/course-set-pashaが実装済みのintent_
+  classification_failure_observability_design.md相当の本venture向け横展開検討」が、
+  実際にはその直後のフェーズ175(2026-09-25 04:00 UTC)で本venture向けに
+  `intent-classification-failure-observability-design.md`・`cloud-monitoring-alert-
+  policy-design.md`として既に作成済みであり、約175フェーズにわたり解消済みの課題が
+  「次回候補」として誤って持ち越され続けていた陳腐化記載であることを発見し、取り消し線
+  +追記で是正した。他8ファイルはいずれも次回候補の記載が現状と一致しており是正不要と
+  判定した(market-research.md・candidate-longlist-draft.md・candidate-readiness-
+  summary.mdの候補拡充系は実際に未解決のまま継続中、interview-candidate-selection-
+  criteria.mdの結合実装待ち項目は引き続き未着手、chatbot-intent-classification-design.md・
+  chatbot-intent-classification-llm-prompt-draft.md・message-context-selection-design.md
+  の記載はいずれも過去の是正済み履歴であり現状と一致、intent-classification-failure-
+  observability-design.md自身のスコープ外項目〈実アカウント作成後の課題〉も正しい状態の
+  まま)。コード変更・新規テストはなし(ドキュメント棚卸しのみ)。既存テスト362件・
+  run_all_tests28ファイル・schema検証32件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP/
+  Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。あわせて
+  ideas.mdに新規アイデア2件を追加した(詳細はideas.md本日時09:00 UTC参照)。承認が必要な
+  新規アクションは今回発生していないためpending-approval.mdには状況記録のみ追記
+  (2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  〈2026-12-03 18:00 UTC〉から約15時間・24時間未満のため、本時刻は再通知を見送る)。
+  次回候補: (1)INDEX.mdの残り節(課金・Stripe/インフラ・運用/顧客向け文面・法務)の
+  横断点検へ対象を広げる。(2)oshien-pashaの`test_itinerary_draft_postprocessor.py`の
+  `__main__`呼び出し漏れ9件(フェーズ続き343発見分、未着手のまま残存)。(3)line-price-
+  revision-2026-check.mdのcourse-set-pasha側への横展開(着手前に同venture最新状況確認が
+  必要)。(4)実Firestore接続確認はオーナー承認待ちの範囲のため未着手。(5)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
+  (6)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 09:00 UTC(フェーズ続き354: 詳細は上記。chatbot-intent-
+  classification-wiring-design.mdの次回候補記載〈フェーズ175で解消済みの横展開検討が
+  約175フェーズにわたり未着手のまま残存〉を是正。既存テスト362件・schema検証32件
+  いずれもパス、回帰なし)

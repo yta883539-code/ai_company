@@ -204,6 +204,12 @@ venture全体16ファイル全件(`python3 prototype/run_all_tests.py`)・schema
 前提通り)。承認が必要なアクション(支払い・アカウント作成・外部公開・送信等)は
 今回発生していないためpending-approval.mdへの追記なし。次回候補:
 `ChatbotIntentClassificationClient`実クライアント接続(実LLM接続、オーナー承認待ち)、
-aircon-pasha/course-set-pashaが実装済みの`intent_classification_failure_
+~~aircon-pasha/course-set-pashaが実装済みの`intent_classification_failure_
 observability_design.md`相当(分類失敗時のCloud Monitoringログベース指標・
-アラートポリシー)の本venture向け横展開検討。
+アラートポリシー)の本venture向け横展開検討。~~
+(フェーズ続き354追記: 上記横展開は本フェーズ〈フェーズ174〉の直後、フェーズ175
+〈2026-09-25 04:00 UTC〉で`intent-classification-failure-observability-design.md`・
+`cloud-monitoring-alert-policy-design.md`として既に本venture向けに作成済みであり、
+約175フェーズにわたり解消済みの課題が「次回候補」として誤って持ち越され続けていた
+陳腐化記載であることをREADME.mdフェーズ175・intent-classification-failure-
+observability-design.md冒頭の記述と照合して確認し、本フェーズで是正した。)
