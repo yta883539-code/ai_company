@@ -8993,3 +8993,56 @@ event-order-guard-design.md・vendor-breach-key-rotation-runbook.md)の棚卸し
   venture-status.mdの引き継ぎ事項〈aircon-pasha・course-set-pasha側クローズ記録〉が
   両venture側ともまだ未対応であることを確認・記録。コード変更なし、既存テスト1087件・
   schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き435(2026-12-04 20:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き434から約7時間、他6ventureが先に
+前進していた)本ventureを前進させた。フェーズ続き434次回候補(3)に沿い、本venture
+配下で残る11件の未確認「次回候補」含有ファイルのうち、今回は以下4件を実際に読み、
+他ファイル・実コードと照合した:
+portal-session-provider-design.md・runtime-dependency-switching-design.md・
+store-deletion-candidate-final-confirmation-design.md・store-deletion-candidate-
+unreachable-owner-review-design.md。
+
+このうち3件(portal-session-provider-design.md・runtime-dependency-switching-
+design.md・store-deletion-candidate-final-confirmation-design.md)は、記載内容が
+現行コード(`prototype/portal_session.py`の存在・`firestore-data-model.md`の
+新規3フィールド追加等)と一致しており、新規の陳腐化は見つからなかった。
+
+一方、store-deletion-candidate-unreachable-owner-review-design.mdの3節は「現行の
+`StoreDeletionState`は連絡不能と判定された理由を永続化していない」「理由の区別が
+必要になった場合は`storeDeletionConfirmationUnreachableReason`等の追加フィールドが
+次回候補となる」と、未実装であるかのように記述したままだったが、実際には
+`prototype/store_deletion_candidate.py`を確認したところ`store_deletion_
+confirmation_unreachable_reason`フィールド・`UNREACHABLE_REASON_OWNER_LINE_USER_
+ID_NOT_SET`/`UNREACHABLE_REASON_LINE_PUSH_DELIVERY_FAILED`の2コード・
+`UnreachableStoreDeletionCandidate.unreachable_reason_label`がいずれも既に実装・
+配線済み(README記録によればフェーズ続き320〜322、2026-10-13〜10-15)であった。
+同ドキュメント6節「次回候補」(2)の「他venture(aircon-pasha・course-set-pasha・
+kura-pasha)への横断点検・展開」も、3venture全ての`deletion_candidate_final_
+confirmation.py`に`set_deletion_confirmation_unreachable_reason`相当が既に
+横展開済みであることを`grep`で確認した。実装済みのまま「次回候補」として記載され
+続けていた記載漏れを3節・6節で是正した(ドキュメントのみ、コード変更なし)。
+
+既存テスト1087件・schema検証28件を再実行し(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`・`python3 -I schema/validate_test_cases.py`)、いずれも
+パス(回帰なし、コード変更なし・ドキュメント是正のみ)。実LLM/LINE/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していないためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営
+方針確認は前回オーナー通知〈2026-12-04 18:00 UTC〉から約2時間のため再通知は見送り。
+「のぞかれパシャっと」型アイデアの商標リスクに関する所見も18:00・19:00の両時刻で
+既に通知済みのため、新たな事実の進展がない本時刻は追加通知を見送る)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)aircon-pasha・course-set-pashaがそれぞれ次回選定された際、enqueue-notification-
+source-decision-cross-venture-status.md(本venture)を参照してクローズ記録追記を
+期待、(3)本venture配下に残る7件の未確認「次回候補」含有ファイル(store-deletion-
+confirmation-unreachable-clear-wiring-design.md・store-profile-store-firestore-
+adapter-design-onboarding-flag.md・store-profile-store-firestore-adapter-
+design.md・subscription-canceled-block-crosscheck.md・subscription-event-order-
+guard-design.md・subscription-updated-event-order-guard-design.md・vendor-breach-
+key-rotation-runbook.md)の棚卸し継続、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 20:00 UTC(フェーズ続き435: 詳細は上記。「次回候補」含有ファイル
+  4件を棚卸し、うちstore-deletion-candidate-unreachable-owner-review-design.mdの
+  3節・6節に実装済みにもかかわらず未実装のまま残っていた記載漏れを発見・是正。コード
+  変更なし、既存テスト1087件・schema検証28件いずれもパス、回帰なし)

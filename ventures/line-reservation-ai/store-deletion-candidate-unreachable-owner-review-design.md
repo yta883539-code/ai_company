@@ -38,6 +38,17 @@ data-retention-policy.mdは、削除候補化後の最終確認がLINE push(主�
 のみ)ため、本レポートは理由までは提示できない。理由の区別が必要になった場合は、
 `storeDeletionConfirmationUnreachableReason`等の追加フィールドが次回候補となる。
 
+**解消済み(フェーズ続き320〜322、2026-10-13〜10-15)**: 上記の「理由」区別は
+`UNREACHABLE_REASON_OWNER_LINE_USER_ID_NOT_SET`/`UNREACHABLE_REASON_LINE_PUSH_
+DELIVERY_FAILED`の2コードと`store_deletion_confirmation_unreachable_reason`
+フィールド(firestore-data-model.mdの`storeDeletionConfirmationUnreachableReason`)
+として既に実装済みであり、`UnreachableStoreDeletionCandidate.unreachable_reason`/
+`unreachable_reason_label`がレポート(4節)にも理由ラベルを表示している
+(本フィールド追加前に記録された既存候補は「不明」ラベルにフォールバックする)。
+本節の上記記述は実装前時点のまま更新されていなかった記載漏れであり、2026-12-04
+20:00 UTC(フェーズ続き435)の棚卸しで発見・是正した(ドキュメントのみ、コード変更
+なし)。
+
 ## 4. レポート内容の設計(実装済み: `render_unreachable_store_deletion_candidates_report()`)
 
 - 候補が0件の場合は「連絡不能の削除候補店舗はありません。」の1行のみを返す。
@@ -65,6 +76,9 @@ data-retention-policy.mdは、削除候補化後の最終確認がLINE push(主�
 
 1. 承認待ち事項(実Firestore/GCPプロジェクト等)がオーナーから承認された場合は本venture
    既存設計一式の実装着手を最優先。
-2. 他venture(aircon-pasha・course-set-pasha・kura-pasha)の`deletion_candidate.py`にも
-   同種の「連絡不能オーナーレビュー用レポート」機能が欠けていないかの横断点検・展開。
+2. 解消済み(フェーズ続き320〜321、2026-10-13): 他venture(aircon-pasha・course-set-pasha・
+   kura-pasha)の`deletion_candidate.py`にも同種の「連絡不能オーナーレビュー用レポート」
+   機能(`list_unreachable_deletion_candidates()`/`render_unreachable_deletion_
+   candidates_report()`相当)が横展開済みであることを2026-12-04 20:00 UTC(フェーズ続き
+   435)に`grep`で再確認した(3venture全てに実装済み、新規の欠落なし)。
 3. 他venture・アイデア領域の前進。
