@@ -8062,7 +8062,42 @@
   (3)他venture・アイデア領域の前進、(4)stripe-event-id-store-firestore-adapter-design.md
   が指摘するFirestoreアダプタ横展開先(aircon-pasha・forklift-pasha・event-komiguai-pasha)
   は いずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に対応する。
-- 最終更新: 2026-12-01 20:00 UTC(フェーズ424: 詳細は上記。cloud-functions-generation-
-  decision.mdの陳腐化記載を是正し、prototype/budget_cap_auto_disable.pyを新規実装。
-  ideas.mdに新規アイデア2件〈げんぜいわかるパシャっと/じこほけんねあがりパシャっと〉を
-  追加。既存テスト933件+新規9件=942件・schema検証22件いずれもパス、回帰なし)
+- フェーズ425(2026-12-04 00:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ424・2026-12-01 20:00 UTC、約2日4時間)を選定。フェーズ424の
+  次回候補(2)に沿い、INDEX.md「インフラ・運用」節の残り(tech-stack.md・
+  firestore-provider-adapter-design.md・vendor-breach-key-rotation-runbook.md・
+  launch-readiness-checklist.md・runtime-dependency-switching-design.md・
+  firestore-security-rules-draft.md・firestore-security-rules-emulator-verification.md・
+  api-call-failure-handling.md・cloud-monitoring-alert-policy-design.md・
+  data-retention-policy.md・deployment-runbook.md・ci-setup.md)の陳腐化棚卸しに着手し、
+  firestore-composite-index-plan.md(フェーズ301)「残る課題」の陳腐化記載を発見・是正した。
+  同節は本venture固有の`UsageCounterProtocol`(`usage_counter`コレクション)の実Firestore
+  接続アダプタ設計を「`UserProfileStoreProtocol`とは異なりまだ着手されていない」と
+  記載していたが、実際にはfirestore-provider-adapter-design.md 19〜26節(フェーズ303〜311、
+  最終2026-10-22 20:00 UTC)で同Protocolの全メソッドの実Firestore接続アダプタ設計が
+  フェーズ301より後に完了済みであり、約1ヶ月半反映されずに残存していた(ドキュメントのみの
+  是正、コード変更なし)。他の棚卸し対象ファイル(tech-stack.md・vendor-breach-key-rotation-
+  runbook.md・firestore-provider-adapter-design.md最新節・launch-readiness-checklist.md等)は
+  目視確認の結果、陳腐化記載は見つからなかった(是正不要)。あわせてideas.mdに新規アイデア1件を
+  追加した(四国電力「よんでんコンシェルジュ」で判明した委託先プレイド「KARTE」経由の不正アクセス
+  〈2026年11月16日第1報・約60万件、11月26日第2報・退会済み会員データ分約25万件追加・累計約85万件〉
+  対応「よんでんのぞかれパシャっと」、小規模・自動起業可能、WebSearchで実在確認のうえideas.md内
+  検索で重複なし初出確認済み。他に検討した候補〈ノジマ・楽天証券・講談社・ビックカメラグループ・
+  アララメッセージ/ペイクラウドHD・いしかわのWa!〉はいずれもideas.md内検索で既出と判明したため
+  見送った)。投資版presentations追記は見送り(単一チャット/フォームとLLM APIで完結する
+  一次診断規模のため)。既存テスト942件・schema検証22件いずれも変更なしでパス(回帰なし)。
+  実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼なし。
+  2026-11-08 08:00 UTC記載の運営方針確認は、前回オーナーへの直接プッシュ通知
+  (2026-12-03 18:00 UTC)から約6時間・24時間未満のため、本時刻は再通知を見送り状況記録のみ
+  pending-approval.mdに追記する。
+  次回候補: (1)運営方針判断が引き続き未回答のため、得られた場合はその着手を最優先、
+  (2)INDEX.md「インフラ・運用」節の残り(firestore.rules・firestore.indexes.json・
+  schema/・prototype/・emulator-test/等、ファイル単位での陳腐化記載の目視確認は未実施)の
+  棚卸しを継続する、(3)他venture・アイデア領域の前進、(4)stripe-event-id-store-firestore-
+  adapter-design.mdが指摘するFirestoreアダプタ横展開先(aircon-pasha・forklift-pasha・
+  event-komiguai-pasha)はいずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に
+  対応する。
+- 最終更新: 2026-12-04 00:00 UTC(フェーズ425: 詳細は上記。firestore-composite-index-plan.md
+  の陳腐化記載を是正(ドキュメントのみ)。ideas.mdに新規アイデア1件〈よんでんのぞかれパシャっと〉を
+  追加。既存テスト942件・schema検証22件いずれもパス、回帰なし)

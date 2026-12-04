@@ -89,16 +89,31 @@ composite-index-plan.md(フェーズ234)が確立した方針(venture全体に�
 
 - 実際のFirestoreクエリ実装・複合インデックスのデプロイはGCPプロジェクト作成・Firestore
   有効化(オーナー承認待ち)後。
-- 本venture固有の`UsageCounterProtocol`(`usage_counter`コレクション)の実Firestore接続
-  アダプタ設計は、`UserProfileStoreProtocol`(firestore-provider-adapter-design.md 5〜18節)
-  とは異なりまだ着手されていない。次回候補として残す(aircon-pasha・kura-pashaの単一store
-  構成と異なり、本venture特有の2コレクション構成を踏まえた設計が必要)。
+- [2026-12-04 00:00 UTC対応済み] 本venture固有の`UsageCounterProtocol`(`usage_counter`
+  コレクション)の実Firestore接続アダプタ設計について、「`UserProfileStoreProtocol`とは
+  異なりまだ着手されていない」という上記の記載は陳腐化していた。firestore-provider-
+  adapter-design.md 19〜26節(フェーズ303〜311、最終は2026-10-22 20:00 UTC)で
+  `UsageCounterProtocol`に定義された全メソッド(get_count/increment・
+  increment_and_mark_notice・upgraded_at/trial_end_notified_at・trial_generation_count/
+  trial_area_count・payment_failure系・payment_suspension_owner_notified_at・
+  subscription_canceled_at・3種の`*_event_time`)の実Firestore接続アダプタ設計が
+  本フェーズ(301)より後に完了していたにもかかわらず、本ファイルには未反映のまま
+  約1ヶ月半放置されていた。本表#1〜#3の索引対象(`usage_counter`コレクション)は、
+  同設計に沿った実Firestore接続後に必要となる想定のまま変更なし。
 - 本表の各インデックスが実際にFirestoreコンソールの「クエリ実行時エラーからの自動提案」と
   一致するかは、実Firestore接続後(オーナー承認待ち)の検証課題として残る。
 - 残る横展開先(line-reservation-ai)は既にkura-pashaフェーズ240の横展開調査で「単一述語設計
   のため対象外」と確認済みのため、本件に関する追加の横展開作業は不要。
 
-最終更新: 2026-10-17 03:00 UTC(フェーズ301: kura-pashaフェーズ240・forklift-pashaフェーズ163
+最終更新: 2026-12-04 00:00 UTC(定例更新: 上記「残る課題」の陳腐化記載(`UsageCounterProtocol`
+実Firestore接続アダプタ設計が「まだ着手されていない」との記載が、実際にはfirestore-
+provider-adapter-design.md 19〜26節で2026-10-22 20:00 UTC時点までに完了済みだった)を
+発見・是正。ドキュメントのみの変更でコード変更なし。既存テスト942件・schema検証22件いずれも
+変更なしでパス(回帰なし))
+
+---
+
+最終更新(旧): 2026-10-17 03:00 UTC(フェーズ301: kura-pashaフェーズ240・forklift-pashaフェーズ163
 の方針を本ventureに横展開し、`firestore-composite-index-plan.md`・`firestore.indexes.json`を
 新設。本venture固有の`user_profile`/`usage_counter`の2コレクション構成を既存コードの
 docstring・コメントから確認した上で4索引を集約し、deployment-runbook.mdのステップ2記載を
