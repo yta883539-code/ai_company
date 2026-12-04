@@ -8619,3 +8619,42 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   classification-wiring-design.mdの次回候補記載〈フェーズ175で解消済みの横展開検討が
   約175フェーズにわたり未着手のまま残存〉を是正。既存テスト362件・schema検証32件
   いずれもパス、回帰なし)
+- フェーズ続き355(2026-12-04 16:00 UTC定例更新): フェーズ続き354次回候補(1)「INDEX.mdの
+  残り節(課金・Stripe/インフラ・運用/顧客向け文面・法務)の横断点検へ対象を広げる」に対応し、
+  課金・Stripe節(checkout-initiation-flow-design.md等28ファイル)・インフラ・運用節
+  (tech-stack.md等18ファイル)・顧客向け文面・法務節(landing-page-wireframe.md等16ファイル)
+  の計62ファイルについて「次回候補」記載の有無・内容を確認した。課金・Stripe節では
+  stripe-webhook-tolerance-seconds-cross-venture-survey.md(結合実装フェーズ待ちの横断
+  棚卸し候補、継続中で正しい)・subscription-status-event-order-guard-design.md
+  (line-reservation-aiへの横展開候補、未着手のまま継続中で正しい)・subscription-updated-
+  event-order-guard-design.md(aircon-pasha・course-set-pasha・line-reservation-aiへの
+  横断確認候補、未着手のまま継続中で正しい)・line-price-revision-2026-check.md
+  (course-set-pashaへの横展開候補、aircon-pasha側次回候補と重複する旨の注記付きで
+  継続中、正しい)等、いずれも記載が現状と一致し是正不要と判定した。インフラ・運用節では
+  firestore-provider-adapter-design.md 4節(フェーズ226・244・259・続き327の追記により
+  4Protocol全ての実コード化完了・記載是正が既に反映済みであることを確認)・
+  cross-venture-enqueue-fallback-applicability-review.md(フェーズ続き305・306の次回候補
+  (2)はクローズ済みと明記)等を確認し、いずれも是正不要と判定した。顧客向け文面・法務節
+  (landing-page-wireframe.md等16ファイル)は「次回候補」形式の記載を持つファイルが
+  そもそも存在せず、確認対象外と判定した。新規の陳腐化記載は発見されなかったが、
+  本フェーズによりINDEX.md全6節の横断点検が一区切りとなった(フェーズ続き353次回候補(1)を
+  クローズ)。コード変更・新規テストはなし(ドキュメント確認のみ)。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)362件・
+  `python3 -I prototype/run_all_tests.py`28ファイル・schema検証
+  (`python3 -I schema/validate_test_cases.py`)32件いずれもパス(回帰なし)。実LLM/LINE/
+  Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  あわせてideas.mdに新規アイデア1件を追加した(詳細はideas.md本日時16:00 UTC参照、
+  日本商工会議所ネット試験管理システムへの不正アクセス事案を受けた「ネット試験のぞかれ
+  パシャっと」、小規模・自動起業可能)。承認が必要な新規アクションは今回発生していない
+  ためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-03 18:00 UTC〉から約22時間・24時間未満のため、
+  本時刻は再通知を見送る)。
+  次回候補: (1)oshien-pashaの`test_itinerary_draft_postprocessor.py`の`__main__`呼び出し
+  漏れ9件(フェーズ続き343発見分、未着手のまま残存)。(2)line-price-revision-2026-check.mdの
+  course-set-pasha側への横展開(着手前に同venture最新状況確認が必要)。(3)実Firestore接続
+  確認はオーナー承認待ちの範囲のため未着手。(4)2026-11-08 08:00 UTC記載の運営方針確認が
+  引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
+  (5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 16:00 UTC(フェーズ続き355: 詳細は上記。INDEX.md全6節の横断点検が
+  一区切り。新規の陳腐化記載なし。既存テスト362件・schema検証32件いずれもパス、回帰なし)
