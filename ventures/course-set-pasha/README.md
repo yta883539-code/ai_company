@@ -8132,3 +8132,50 @@
   event-komiguai-pashaで是正済みの`budget_display_name`未検証の欠落を本venture側の
   budget_cap_auto_disable.pyにも横展開して是正。既存テスト943件・schema検証22件いずれも
   パス、回帰なし)
+
+- フェーズ427(2026-12-04 12:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ426・2026-12-04 05:00 UTC、約7時間)を選定。フェーズ425の次回候補
+  (2)(INDEX.md「インフラ・運用」節の残り、ファイル単位での陳腐化記載の目視確認)に沿い、
+  firestore.rules・firestore.indexes.json・schema/・emulator-test/を目視確認した。
+  firestore-security-rules-draft.md(1節・2節)の陳腐化記載(フェーズ364・
+  stripe-event-id-store-firestore-adapter-design.mdで`firestore.rules`に
+  `processed_stripe_events`コレクションがdeny-all対象として追加されたにもかかわらず、
+  本ドキュメントの「対象コレクションは…以下4コレクション」という前提整理・ルール草案
+  本体(2節のコードブロック)が約1ヶ月半反映されずに「4コレクション」のまま残存していた)
+  を発見し、実際の`firestore.rules`(venture直下、既に5コレクションのdeny-all構成)に
+  合わせて1節の表に`processed_stripe_events`行を追加し、2節のコードブロックに同コレクション
+  へのmatchブロックを追加して是正した(ドキュメントのみ、`firestore.rules`自体は変更なし)。
+  連動してemulator-test/run_rules_check.shにも`processed_stripe_events`への未認証書き込み
+  deny-all検証チェックを追加し(5件目、既存のpending_links検証と同じパターン)、
+  firestore-security-rules-emulator-verification.mdの検証結果表を「全6件・4コレクション」
+  から「全7件・5コレクション」に是正した。実Firebase Local Emulator Suiteでの再実行による
+  動作確認は、本実行環境のネットワーク制約(firebase-tools取得に外部ダウンロードが必要)に
+  より今回は実施できておらず、次回ネットワーク制約が解消した際の再検証課題として明記した。
+
+  既存テスト943件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+  schema検証22件(`python3 -I schema/validate_test_cases.py`)いずれも変更なしでパスを
+  確認した(回帰なし、本フェーズの変更はドキュメント・シェルスクリプトのみでprototype配下の
+  Pythonコードは変更していないため)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント
+  作成・外部公開・送信は一切行っていない。あわせてideas.mdに新規アイデア2件を追加した
+  (株式会社北國銀行の「来店予約システム」への不正アクセス〈rocket-boys.co.jp単独ソースで
+  延べ10,368名分の個人情報漏洩、口座番号・手続き内容を含む〉対応「北國銀行のぞかれパシャっと」、
+  本日06:00 UTC追加の「アクルのぞかれパシャっと」(B2B・ASUKA導入EC事業者向け)のASUKA
+  導入先である株式会社赤ちゃん本舗の公式アプリ・ECサイト利用者(B2C)向け一次診断
+  「赤ちゃん本舗のぞかれパシャっと」、いずれも小規模・自動起業可能、WebSearchで実在確認の
+  うえideas.md内検索で重複なし初出確認済み)。投資版presentations追記は見送り(いずれも
+  単一チャット/フォームとLLM APIで完結する一次診断規模のため)。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の
+  運営方針確認は前回オーナーへの直接プッシュ通知〈2026-12-03 18:00 UTC〉から約18時間・
+  24時間未満のため、本時刻は再通知を見送る)。
+
+  次回候補: (1)運営方針判断が引き続き未回答のため、得られた場合はその着手を最優先、
+  (2)forklift-pasha・kura-pashaのbudget_cap_auto_disable.pyへのidempotency対応・
+  budget_display_name検証の横展開(フェーズ426次回候補(1)、いずれも本venture側の該当モジュール
+  が未導入のため先に導入が必要、当該2ventureのいずれかが次に選ばれた際に対応)、
+  (3)INDEX.md「インフラ・運用」節のうちschema/output.schema.json・prototype/配下の
+  個別ファイル単位の陳腐化棚卸しは本フェーズでは未着手のため継続候補として残す、
+  (4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 12:00 UTC(フェーズ427: 詳細は上記。firestore-security-rules-draft.md・
+  firestore-security-rules-emulator-verification.md・emulator-test/run_rules_check.shの
+  `processed_stripe_events`コレクション陳腐化記載を是正。既存テスト943件・schema検証22件
+  いずれもパス、回帰なし)

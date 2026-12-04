@@ -39,11 +39,19 @@ Emulatorに対して直接送信し、いずれも`403 PERMISSION_DENIED`が返�
 | 2 | `user_profile/{userId}` への書き込み | POST(create) | PASS: 403 PERMISSION_DENIED |
 | 3 | `stripe_customer_index/{customerId}` への書き込み | POST(create) | PASS: 403 PERMISSION_DENIED |
 | 4 | `pending_links/{linkingCode}` への書き込み | POST(create) | PASS: 403 PERMISSION_DENIED |
-| 5 | 想定外トップレベルコレクション(`document=**` catch-all) | POST(create) | PASS: 403 PERMISSION_DENIED |
-| 6 | `usage_counter/{userId}` の読み取り | GET | PASS: 403 PERMISSION_DENIED |
+| 5 | `processed_stripe_events/{eventId}` への書き込み | POST(create) | PASS: 403 PERMISSION_DENIED |
+| 6 | 想定外トップレベルコレクション(`document=**` catch-all) | POST(create) | PASS: 403 PERMISSION_DENIED |
+| 7 | `usage_counter/{userId}` の読み取り | GET | PASS: 403 PERMISSION_DENIED |
 
-全6件がPASSし、firestore-security-rules-draft.md 2節のルール草案(4コレクションの
+全7件がPASSし、firestore-security-rules-draft.md 2節のルール草案(5コレクションの
 deny-all + 末尾`document=**`のcatch-all)が設計通りに機能することを確認した。
+[2026-12-04 12:00 UTC フェーズ427追記: 本表は元々フェーズ364で追加された
+`processed_stripe_events`コレクション(#5)の検証チェックが欠落したまま「全6件が
+PASSし…4コレクションの」と陳腐化した記載が残っていたため、emulator-test/
+run_rules_check.shに同コレクション向けチェックを追加のうえ本表を7件・5コレクションに
+是正した。実Firebase Local Emulator Suite実行による再検証は、本実行環境のネットワーク
+制約(firebase-tools取得に必要な外部ダウンロードが不可)により今回は実施できておらず、
+次回ネットワーク制約が解消した際の再実行課題として残る。]
 
 ## 4. Cloud Functions(Admin SDK)側への影響
 

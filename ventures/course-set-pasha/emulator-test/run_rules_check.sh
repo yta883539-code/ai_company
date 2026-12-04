@@ -38,11 +38,16 @@ check_denied "stripe_customer_index/{customerId} 書き込み" POST \
 check_denied "pending_links/{linkingCode} 書き込み" POST \
   "${BASE}/pending_links?documentId=testCode" '{"fields":{"status":{"stringValue":"test"}}}'
 
-# 5. 対象外トップレベルコレクション(document=** のdeny-all catch-all)への書き込み
+# 5. processed_stripe_events/{eventId} への未認証直接書き込み(フェーズ364で追加された
+#    コレクション。フェーズ427まで本チェックが未追加のまま陳腐化していたため追加)
+check_denied "processed_stripe_events/{eventId} 書き込み" POST \
+  "${BASE}/processed_stripe_events?documentId=testEvent" '{"fields":{"processed_at":{"stringValue":"test"}}}'
+
+# 6. 対象外トップレベルコレクション(document=** のdeny-all catch-all)への書き込み
 check_denied "想定外トップレベルコレクション書き込み(document=** catch-all)" POST \
   "${BASE}/unexpectedCollection?documentId=testDoc" '{"fields":{"x":{"stringValue":"y"}}}'
 
-# 6. usage_counter/{userId} への未認証読み取り
+# 7. usage_counter/{userId} への未認証読み取り
 check_denied "usage_counter/{userId} 読み取り" GET \
   "${BASE}/usage_counter/testUser"
 

@@ -24,9 +24,16 @@ line-reservation-ai)」を受け、本venture分に着手する。実Firestore�
   アクセスを一切許可しない」というdeny-allを明示することに限られる(多層防御・設定ミス時の
   事故防止が目的で、業務ロジック上必須ではない)。
 - 対象コレクションは、firestore-provider-adapter-design.md・firestore.indexes.jsonで
-  確定済みの以下4コレクション(kura-pashaの6コレクションと異なり、本ventureは
+  確定済みの以下5コレクション(kura-pashaの6コレクションと異なり、本ventureは
   `craftsman_workshop`相当の独立コレクションを持たず、ジム・セッターの契約状態等も
-  `usage_counter`コレクションに集約する設計のため4コレクションで足りる)。
+  `usage_counter`コレクションに集約する設計のため、当初(本ドキュメント作成時点)は
+  4コレクションで足りていた。その後フェーズ364〈stripe-event-id-store-firestore-
+  adapter-design.md〉でevent.idべき等性Store用の`processed_stripe_events`が新規
+  コレクションとして追加され、現在は5コレクションとなっている。[2026-12-04 12:00 UTC
+  フェーズ427追記: 本ドキュメントの本節・2節のルール草案・下記表はフェーズ364当時
+  `processed_stripe_events`の追加が未反映のまま約1ヶ月半放置されていた陳腐化記載
+  だったため、実際の`firestore.rules`(venture直下、5コレクションのdeny-all)に
+  合わせて本フェーズで是正した]。
 
 | コレクション名 | 用途 | 設計doc |
 |---|---|---|
@@ -34,6 +41,7 @@ line-reservation-ai)」を受け、本venture分に着手する。実Firestore�
 | `user_profile` | LINEユーザーの連携状態・削除候補系フィールド | firestore-provider-adapter-design.md、firestore.indexes.json |
 | `stripe_customer_index` | Stripe Customer ID→user_idの逆引き | firestore-provider-adapter-design.md 232〜233行目 |
 | `pending_links` | 連携コード(linking_code)の保留状態 | firestore-provider-adapter-design.md 41行目 |
+| `processed_stripe_events` | Stripe Webhookのevent.idべき等性チェック用の処理済みイベント記録 | stripe-event-id-store-firestore-adapter-design.md(フェーズ364) |
 
 ## 2. ルール草案
 
@@ -56,7 +64,10 @@ service cloud.firestore {
     match /pending_links/{linkingCode} {
       allow read, write: if false;
     }
-    // 上記4コレクション以外への想定外のアクセスも明示的に拒否する(デフォルトdeny
+    match /processed_stripe_events/{eventId} {
+      allow read, write: if false;
+    }
+    // 上記5コレクション以外への想定外のアクセスも明示的に拒否する(デフォルトdeny
     // との二重化だが、将来コレクションが追加された際の事故防止のため明示しておく)。
     match /{document=**} {
       allow read, write: if false;
