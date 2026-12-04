@@ -13,9 +13,17 @@ aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・line-reservation
 `.github/workflows/event-komiguai-pasha-tests.yml`を新規作成。
 `ventures/event-komiguai-pasha/`配下への変更をトリガーに、以下を自動実行する。
 
-1. `prototype/`のunittest discoverスイート(test_customer_email_matching.py・
+1. ~~`prototype/`のunittest discoverスイート(test_customer_email_matching.py・
    test_form_submission_intake.py・test_inquiry_intake.py・test_mock_llm_client.py・
-   test_operational_message_templates.py・test_post_generation_checks.py、計63件)
+   test_operational_message_templates.py・test_post_generation_checks.py、計63件)~~
+   → ワークフロー自体は`unittest discover -p "test_*.py"`方式のため個別ファイル列挙
+   ではなく自動検出だが、導入時点(本フェーズ以前)の「計63件・6ファイル」という
+   記載はフェーズ67以降に新規追加されたtest_budget_cap_auto_disable.py・
+   test_checkout_session_creation.py・test_checkout_session_http_entry.py等
+   (現在20ファイル)の増分を反映しておらず陳腐化していたため、本フェーズ(フェーズ165)
+   で是正した。2026-12-04 10:00 UTC時点の実行件数は206件(20ファイル、
+   `python3 -I -m unittest discover -s prototype -p "test_*.py"`で確認)。ワークフロー
+   自体は自動検出のため新規テストファイル追加時の追従修正は不要。
 2. `schema/validate_test_cases.py`によるoutput.schema.jsonの期待出力22件の机上検証
 
 本venture配下のprototype/test_*.pyは全て`unittest.TestCase`ベースで記述されており、

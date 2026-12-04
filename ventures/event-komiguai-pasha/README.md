@@ -4008,3 +4008,40 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-04 03:00 UTC(フェーズ164: 詳細は上記。aircon-pasha・line-reservation-aiで
   是正済みの`budget_display_name`未検証の欠落を本venture側のbudget_cap_auto_disable.pyにも
   横展開して是正。既存テスト206件・schema検証22件いずれもパス、回帰なし)
+
+- フェーズ165(2026-12-04 10:00 UTC): 7venture中最も更新が止まっていた本venture(直近更新
+  2026-12-04 03:00 UTC、約7時間)を前進させた。フェーズ162時点で「次回以降の棚卸し対象」
+  として残していた未点検ファイル群のうち、customer-email-normalization-design.md・
+  firestore-security-rules-draft.md・firestore-security-rules-emulator-verification.md・
+  ci-setup.mdの4件を読み直した。前3件は実装(prototype/customer_email_matching.py・
+  firestore.rules)と記載内容が一致しており是正事項なしだったが、ci-setup.mdの「確認事項」
+  節が、ワークフロー導入時点(フェーズ67以前)の「6ファイル・計63件」という具体的な
+  テストファイル列挙を記載したままで、以降に新規追加されたtest_budget_cap_auto_disable.py
+  等を含む現在20ファイル・206件という実態を反映していない陳腐化記載を発見し是正した
+  (ワークフロー自体は`unittest discover -p "test_*.py"`方式のため自動検出で影響は
+  なかったが、記載の正確性のみを是正。ドキュメントのみの是正でコード変更なし)。候補1
+  (奈良NEVER LAND)への連絡・層3候補開拓はいずれもオーナー承認待ち・手段的な行き詰まりの
+  ため今回も着手していない。ideas.mdに新規アイデア2件を追加した(株式会社チーム
+  スピリットが2026年11月6日に公表した勤怠管理クラウド「TeamSpirit」開発用サーバへの
+  不正アクセス〈個人情報28,824件漏えい〉対応「チームスピリットのぞかれパシャっと」、
+  東京海上ダイレクト損害保険が2026年11月5日に公表した契約者向け「マイページ」への
+  不正アクセス〈対象93人、同社が11月27日に公表した別件のKARTE経由事案とは別事案〉
+  対応「東京海上ダイレクトのぞかれパシャっと」、いずれも小規模・自動起業可能、WebSearchで
+  ScanNetSecurity・SmartScope等複数の情報源により実在確認のうえideas.md内検索で重複なし
+  初出確認済み)。既存テスト206件・schema検証22件いずれも変更なしでパス(回帰なし)。実LLM/
+  Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
+  必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・2アダプタの`get_.*_runtime_dependencies()`への配線、およびbudget_cap_auto_disable.py
+  の実Cloud Functionsデプロイは、承認後の結合実装フェーズに持ち越す、(3)候補5・JANUS系3店舗の
+  層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする方針に変更なし、(4)候補1
+  (奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)残りの未点検ファイル
+  (custom-domain-vs-default-url-decision.md・cross-venture-inquiry-collection-naming-parity-
+  review.md・get-result-page-http-entry-point-design.md・handle-stripe-webhook-http-entry-
+  point-design.md・one-time-checkout-no-account-design.md・submit-event-form-http-entry-
+  point-design.md・tone-and-manner-guideline.md・web-form-hosting-selection.md・
+  web-form-ui-design.md)の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-12-04 10:00 UTC(フェーズ165: 詳細は上記。ci-setup.mdのテストファイル
+  列挙・件数に関する陳腐化記載を是正。ideas.mdに新規アイデア2件追加。既存テスト206件・
+  schema検証22件いずれもパス、回帰なし)
