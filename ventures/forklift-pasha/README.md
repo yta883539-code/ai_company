@@ -6748,3 +6748,36 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   陳腐化記載〈Webフォームのプラン選択UI実装・アクセストークン実ストア実装が既に解消済みの
   まま次回候補欄に残存〉を発見・是正した〈ドキュメントのみの是正、コード変更なし〉。既存
   テスト132件・run_all_tests27ファイル・schema検証11件いずれもパス、回帰なし)
+- フェーズ288(2026-12-04 22:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ287・2026-12-04 15:00 UTC、約7時間)を選定し、フェーズ287次回候補
+  (3)「INDEX.md『アクセス・車両・削除まわり』節の陳腐化棚卸しに着手する」に着手した。同節の
+  `deletion-candidate-query-consolidation-decision.md`(フェーズ163)6節「残る課題」に
+  「残る横展開先(course-set-pasha)への同種決定docの新設は次回候補として残す」という記載が
+  残存していたが、course-set-pasha自身のフェーズ299で同名の決定docが既に新設済みであること
+  を確認し、取り消し線付きの解消済み注記を追記して是正した(ドキュメントのみの是正、コード
+  変更なし)。同節の他ファイル(access-token-reissue-design.md・
+  access-token-store-firestore-adapter-design.md・access-url-reissue-http-entry-point-
+  design.md・deletion-candidate-design.md・deletion-candidate-unreachable-reason-design.md・
+  deletion-confirmation-sent-unreachable-firestore-adapter-design.md・
+  fleet-operator-store-firestore-adapter-design.md・
+  fleet-operator-store-upgraded-canceled-firestore-adapter-design.md・
+  vehicle-label-duplicate-handling-design.md)に残る「次回候補」「未着手」記載は、いずれも
+  実Firestore/メール送信サービス接続(オーナー承認待ち)に起因する正当な保留であり、是正を
+  要する新たな陳腐化記載はないことも確認した。既存テスト(`python3 -I -m unittest discover
+  -s prototype -p "test_*.py"`)132件・`python3 -I prototype/run_all_tests.py`27ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実
+  LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していない(運営方針確認は前回オーナーへの直接通知
+  2026-12-04 18:00 UTCから約4時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ
+  pending-approval.mdに追記する)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)INDEX.md「インフラ・運用」節の陳腐化棚卸しに着手する(「事業・
+  市場・候補者開拓」「LLM・出力品質」「課金・Stripe・プラン」「アクセス・車両・削除まわり」
+  節は既に棚卸し完了)。(4)承認待ち事項がオーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-12-04 22:00 UTC(フェーズ288: 詳細は上記。
+  deletion-candidate-query-consolidation-decision.mdの陳腐化記載〈course-set-pashaへの
+  横展開が未着手として残存していたが実際はフェーズ299で既に対応済み〉を発見・是正した
+  〈ドキュメントのみの是正、コード変更なし〉。既存テスト132件・run_all_tests27ファイル・
+  schema検証11件いずれもパス、回帰なし)

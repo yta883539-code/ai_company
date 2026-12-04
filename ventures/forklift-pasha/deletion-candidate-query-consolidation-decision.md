@@ -86,9 +86,12 @@ unreachable_at()`配線を追加済み)。本venture(forklift-pasha)固有の論
 
 - 実際のFirestoreクエリ実装・複合インデックスのデプロイはGCPプロジェクト作成・Firestore
   有効化(オーナー承認待ち)後。
-- 残る横展開先(course-set-pasha)への同種決定docの新設は次回候補として残す
+- ~~残る横展開先(course-set-pasha)への同種決定docの新設は次回候補として残す
   (course-set-pashaはkura-pashaフェーズ240時点でfirestore-composite-index-plan.md自体が
-  未着手のため、まず同ドキュメントの新設から必要になる)。
+  未着手のため、まず同ドキュメントの新設から必要になる)。~~
+  (訂正・本venture2026-12-04 15:00 UTCフェーズ288): course-set-pasha自身のフェーズ299で
+  `deletion-candidate-query-consolidation-decision.md`が新設済みであることを確認した。
+  この横展開先は解消済みであり、残る課題は上記のFirestore接続自体(オーナー承認待ち)のみ。
 
 最終更新: 2026-10-17 02:00 UTC(フェーズ163: kura-pashaフェーズ240の横展開調査を受け、
 本ventureの削除候補最終確認クエリの2段階構成を実Firestore接続後に1クエリへ統合する方針を
