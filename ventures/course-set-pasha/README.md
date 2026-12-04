@@ -8098,6 +8098,37 @@
   adapter-design.mdが指摘するFirestoreアダプタ横展開先(aircon-pasha・forklift-pasha・
   event-komiguai-pasha)はいずれも未着手のため、当該3ventureのいずれかが次に選ばれた際に
   対応する。
-- 最終更新: 2026-12-04 00:00 UTC(フェーズ425: 詳細は上記。firestore-composite-index-plan.md
+- 最終更新(旧): 2026-12-04 00:00 UTC(フェーズ425: 詳細は上記。firestore-composite-index-plan.md
   の陳腐化記載を是正(ドキュメントのみ)。ideas.mdに新規アイデア1件〈よんでんのぞかれパシャっと〉を
   追加。既存テスト942件・schema検証22件いずれもパス、回帰なし)
+- フェーズ426(2026-12-04 05:00 UTC定例更新): 7venture中line-reservation-ai(前回最終更新
+  フェーズ続き432・2026-12-03 22:00 UTC)が最も更新が止まっていたが、同venture側の
+  budget_cap_auto_disable.pyは既にaircon-pasha・event-komiguai-pasha横展開分の
+  budget_display_name検証を導入済みで自身の折り返し作業が残っていなかったため、代わりに
+  同種の欠落が未是正のまま残っていた本venture(course-set-pasha、prototype/budget_cap_
+  auto_disable.pyはフェーズ424でidempotency対応のみ導入済み・budget_display_name検証は
+  未導入)を直接点検して選定した。aircon-pashaフェーズ435・line-reservation-aiフェーズ続き
+  432・event-komiguai-pashaフェーズ164が発見・是正した設計上の欠落(`handle_budget_alert()`
+  が`alert.budget_display_name`を一度も検証していないため、同一Pub/Subトピックを他Budgetと
+  共有した場合に誤って他venture用請求先アカウントをデタッチしうる)が本venture側の同名
+  モジュールにも存在することを確認し、同じ修正(`expected_budget_display_name`引数追加、
+  既定値`course-set-pasha-budget`)を横展開した。billing-budget-cap-safeguard-design.mdの
+  「未確定・今後の課題」節に是正内容を追記した。
+
+  テスト1件(`test_alert_for_different_budget_does_not_disable`)を新規追加。既存テスト942件+
+  新規1件=943件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証
+  22件(`python3 -I schema/validate_test_cases.py`)いずれもパスを確認した(回帰なし)。実LLM/
+  Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。あわせて
+  ideas.mdに新規アイデア1件を追加した(詳細はideas.md本日時欄参照)。承認が必要な新規
+  アクションは今回発生していないためpending-approval.mdには状況記録のみ追記(2026-11-08
+  08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知〈2026-12-03 18:00 UTC〉から
+  約11時間のため、24時間未満のため本時刻は再通知を見送る)。
+
+  次回候補: (1)forklift-pasha・kura-pashaのbudget_cap_auto_disable.pyへのidempotency対応・
+  budget_display_name検証の横展開(いずれも本モジュール自体が未導入のため、先に導入が
+  必要)、(2)承認待ち事項がオーナーから承認された場合はその着手を最優先、(3)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-04 05:00 UTC(フェーズ426: 詳細は上記。aircon-pasha・line-reservation-ai・
+  event-komiguai-pashaで是正済みの`budget_display_name`未検証の欠落を本venture側の
+  budget_cap_auto_disable.pyにも横展開して是正。既存テスト943件・schema検証22件いずれも
+  パス、回帰なし)

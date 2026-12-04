@@ -64,6 +64,13 @@ design.mdと同じ構成を本venture用に採用する。
   既存933件+新規9件=942件いずれもパス)。実Cloud Billing API呼び出し・実際のCloud
   Functionデプロイ・deployment-runbook.mdへの追記は、実GCPプロジェクト作成後の課題として
   残る。
+- (解消済み・2026-12-04 05:00 UTC〈フェーズ426〉: aircon-pashaフェーズ435・
+  line-reservation-aiフェーズ続き432・event-komiguai-pashaフェーズ164が発見・是正した、
+  `handle_budget_alert()`が`alert.budget_display_name`を一度も検証していない設計上の欠落
+  〈同一Pub/Subトピックを他Budgetと共有した場合に誤って他venture用請求先アカウントを
+  デタッチしうる〉が本venture側の同名モジュールにも存在することを確認し、同じ修正
+  〈`expected_budget_display_name`引数追加、既定値`course-set-pasha-budget`〉を横展開した。
+  テスト1件追加、既存942件+新規1件=943件いずれもパス)
 - (解消済み・2026-11-23 23:00 UTC棚卸しで判明: 「残る横展開先(forklift-pasha)についても
   同種のBilling Budget安全策設計が未着手」という本項目は、本ドキュメント作成〈2026-11-13
   22:00 UTC〉の1時間後にあたる2026-11-13 23:00 UTCに forklift-pasha 側で
