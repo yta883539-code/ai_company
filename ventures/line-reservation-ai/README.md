@@ -8937,6 +8937,59 @@ unittest discover -s prototype -p "test_*.py"`・`python3 -I schema/validate_tes
 (2)他3venture(forklift-pasha・kura-pasha)へのbudget-cap-auto-disable idempotency対応・
 budget_display_name検証の横展開、(3)本venture配下に残る24件の未確認「次回候補」含有
 ファイルの棚卸し継続、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-04 06:00 UTC(フェーズ続き433: 詳細は上記。payment-failure-detected-
-  at-event-order-guard-design.mdの陳腐化した「次回候補」記載1件を発見・是正。コード変更・
-  新規テストなし、既存テスト1087件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き434(2026-12-04 13:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き433から約7時間、他6ventureが先に
+前進していた)本ventureを前進させた。フェーズ続き433次回候補(3)に沿い、本venture
+配下で「次回候補」を含む残り23件のうち、今回は以下12件の末尾「次回候補」(または
+相当する残課題)節を実際に読み、他ファイル・実装状況と照合した:
+billing-upgrade-flow-design.md・candidate-selection-multiturn-crosscheck.md・
+chatbot-first-response-architecture-comparison.md・
+concurrent-booking-per-customer-state-overwrite-design.md・
+enqueue-notification-source-decision-cross-venture-status.md・
+firestore-provider-adapter-design.md・firestore-security-rules-draft.md・
+grace-period-apology-intensity-fix.md・interview-rehearsal-script.md・
+launch-announcement-draft-design.md・launch-readiness-checklist.md・
+line-api-pricing.md。
+
+結果、12件いずれも本venture側の記載に新規の陳腐化は見つからなかった(各ファイルの
+「次回候補」は、オーナー承認待ち事項への依存を正しく明記したまま保留しているもの、
+既に別フェーズ・別ドキュメントで解消済みであることが当該ファイル自身に追記済みのもの、
+のいずれかであり是正は不要だった)。
+
+ただし、enqueue-notification-source-decision-cross-venture-status.mdの「追記2」
+(2026-11-20付、本ventureフェーズ続き394)が引き継ぎ事項として残していた「aircon-pasha・
+course-set-pasha側ファイルへの変更(自ventureでのクローズ記録追記)は各ventureが次回
+ローテーションで前進する際の軽微な記録タスクとして残す」について、aircon-pasha側は
+別件(kura-pasha横展開確認、2026-11-28是正)のクローズ記録はあるが本件(送信元(a)/(b)
+選択が発生しないことの確定)のクローズ記録はまだ無く、course-set-pasha側にも同様に
+まだ無いことを確認した(両venture側ファイルの`grep`で確認。本venture側からの他venture
+ファイル変更は本フェーズでは行わない、既定方針どおり当該venture自身が次回選定された際の
+対応として残す)。
+
+既存テスト1087件・schema検証28件を再実行し(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`・`python3 -I schema/validate_test_cases.py`)、いずれも
+パス(回帰なし、コード変更なし・ドキュメント確認のみ)。実LLM/LINE/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していないためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営
+方針確認は前回オーナー通知〈2026-12-03 18:00 UTC〉から約19時間・24時間未満のため
+再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)aircon-pasha・course-set-pashaがそれぞれ次回選定された際、enqueue-notification-
+source-decision-cross-venture-status.md(本venture)を参照してクローズ記録追記を
+期待、(3)本venture配下に残る11件の未確認「次回候補」含有ファイル(portal-session-
+provider-design.md・runtime-dependency-switching-design.md・store-deletion-
+candidate-final-confirmation-design.md・store-deletion-candidate-unreachable-
+owner-review-design.md・store-deletion-confirmation-unreachable-clear-wiring-
+design.md・store-profile-store-firestore-adapter-design-onboarding-flag.md・
+store-profile-store-firestore-adapter-design.md・subscription-canceled-block-
+crosscheck.md・subscription-event-order-guard-design.md・subscription-updated-
+event-order-guard-design.md・vendor-breach-key-rotation-runbook.md)の棚卸し継続、
+(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 13:00 UTC(フェーズ続き434: 詳細は上記。「次回候補」含有ファイル
+  12件を棚卸し、新規の陳腐化記載は無し。enqueue-notification-source-decision-cross-
+  venture-status.mdの引き継ぎ事項〈aircon-pasha・course-set-pasha側クローズ記録〉が
+  両venture側ともまだ未対応であることを確認・記録。コード変更なし、既存テスト1087件・
+  schema検証28件いずれもパス、回帰なし)
