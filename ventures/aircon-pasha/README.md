@@ -9079,3 +9079,45 @@
   stale-next-candidate-cross-venture-survey.mdの個別design.mdファイル陳腐化棚卸しに着手
   〈34件中6件確認、新規是正対象なし〉。コード変更・新規テストなし、既存テスト854件・
   schema検証25件は未変更のためパスのまま、回帰なし)
+- フェーズ437(2026-12-04 11:00 UTC定例更新): ideas.mdに新規アイデア2件を追加した
+  (株式会社アールビーズ運営のランニング特化型コミュニティ・情報サイト「RUNNET」への
+  不正アクセス〈2026年11月29日公表、コミュニティ機能〈ダイアリー・友達機能〉のデータ
+  ベース等から最大14,097人分の個人情報取得の痕跡、カード情報は対象外、11月30日から
+  段階的にサービス再開中〉対応「RUNNETのぞかれパシャっと」、株式会社インフォネット
+  提供のクラウド型CMS「infoCMS」共用サーバーへの不正アクセス〈2026年11月26日第3報、
+  個人データを含む情報の外部流出のおそれ、対象人数・対象Webサイトは調査中〉対応し
+  infoCMS利用中の小規模事業者向け一次チェック&自社顧客向け告知文案下書き生成
+  「インフォネットのぞかれパシャっと」、いずれも小規模・自動起業可能、WebSearchで
+  複数の独立した情報源(issoh・NHK・SmartScope等)により実在確認のうえideas.md内検索
+  で重複なし初出確認済み。なお検索中に見かけた「サンゲツ」カーテン縫製委託先の情報
+  漏えいなる記事(atsoho.com)は、同一サイトが複数の無関係企業〈無印良品等〉に対して
+  同一テンプレートの記事を量産している不自然なパターンが見られ信頼できる独立ソースで
+  裏取りできなかったため、本件はアイデア化を見送った)。
+  7venture中最も更新が止まっていた本venture(前回最終更新フェーズ436・
+  2026-12-04 04:00 UTC、約7時間)を選定した。stale-next-candidate-cross-venture-
+  survey.mdの個別design.mdファイル陳腐化棚卸しを継続し、フェーズ436で残した28件の
+  うち12件(application-form-submission-http-entry-point-design.md・billing-
+  budget-cap-safeguard-design.md・daily-checks-and-deletion-candidate-final-
+  confirmation-dependency-failure-response-design.md・enqueue-fallback-owner-
+  notification-design.md・firestore-composite-index-plan.md・firestore-
+  provider-adapter-design.md・firestore-runtime-dependency-failure-form-
+  submission-response-design.md・firestore-security-rules-draft.md・full-
+  scan-to-indexed-query-threshold-decision.md・increment-and-mark-notice-
+  horizontal-survey.md・launch-readiness-checklist.md・line-price-revision-
+  2026-check.md)の末尾「次回候補」節を実際に照合した。結果、12件いずれも新規の
+  陳腐化記載は見つからなかった(既に是正済み・オーナー承認待ち前提で変化なし・他
+  venture分として明示的に残しているだけ、のいずれかに分類)。詳細はstale-next-
+  candidate-cross-venture-survey.md追記2(フェーズ437)参照。コード変更・新規テスト
+  はなし(ドキュメント棚卸しのみ)。既存テスト854件・schema検証25件は未変更のため
+  パスのまま(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない
+  ためpending-approval.mdには状況記録のみ追記(2026-11-08付運営方針確認の再通知は
+  前回オーナー通知から短時間のため見送り)。
+  次回候補: (1)本venture配下の残り16件(「次回候補」を含む未確認design.mdファイル)
+  の棚卸しを本venture自身が次回以降選定された際に継続、(2)`budget-cap-auto-disable`の
+  line-reservation-ai向け共通化・横展開(未対応のまま)、(3)event-komiguai-pasha・
+  forklift-pasha・oshien-pashaの3ventureはまだLINE Webhookの`webhookEventId`べき等性
+  対策・`enqueue_fallback_occurred`アラートパターン横展開が未対応のため、それぞれが選ばれた
+  回での対応、(4)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通
+  の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
+  場合はその着手を最優先、(5)他venture・アイデア領域の前進。

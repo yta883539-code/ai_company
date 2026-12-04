@@ -79,3 +79,52 @@ notification-display-design.md、billing-budget-review-step-rollout-status.md)�
 残り28件(本venture配下で「次回候補」を含む未確認ファイル)は、本venture自身が次回以降
 選定された際に継続して確認する。他6venture分の個別design.mdファイルの棚卸しは、それぞれが
 選ばれた回での対応候補として残す。
+
+## 追記2(フェーズ437、2026-12-04 11:00 UTC): 残り28件のうち12件を追加確認
+
+フェーズ436で残した28件のうち、本フェーズで12件
+(application-form-submission-http-entry-point-design.md、billing-budget-cap-
+safeguard-design.md、daily-checks-and-deletion-candidate-final-confirmation-
+dependency-failure-response-design.md、enqueue-fallback-owner-notification-
+design.md、firestore-composite-index-plan.md、firestore-provider-adapter-
+design.md、firestore-runtime-dependency-failure-form-submission-response-
+design.md、firestore-security-rules-draft.md、full-scan-to-indexed-query-
+threshold-decision.md、increment-and-mark-notice-horizontal-survey.md、
+launch-readiness-checklist.md、line-price-revision-2026-check.md)の末尾
+「次回候補」節を実際に読み、内容が現時点でも未解消か・既に他フェーズ・他ファイルで
+対応済みのまま書き残されていないかを照合した。
+
+結果、12件いずれも新規の陳腐化記載は見つからなかった。いずれも以下のいずれかの状態
+だった。
+- 既に取り消し線・追記で是正済みであることが本ファイル自身に記録されている
+  (firestore-composite-index-plan.md、full-scan-to-indexed-query-threshold-
+  decision.md、increment-and-mark-notice-horizontal-survey.md、firestore-
+  security-rules-draft.md、line-price-revision-2026-check.md、firestore-
+  provider-adapter-design.md)。
+- オーナー承認待ち(実GCP/Firestore/Cloud Scheduler接続等)を前提とした記載であり、
+  承認状況に変化がないため陳腐化ではない(firestore-runtime-dependency-failure-
+  form-submission-response-design.md、daily-checks-and-deletion-candidate-
+  final-confirmation-dependency-failure-response-design.md、launch-readiness-
+  checklist.md)。
+- 「line-reservation-ai向けの共通化は未対応のまま次回候補として残す」のように、
+  本venture側では対応範囲外である他venture分の作業を明示的に残しているだけで、
+  是正済みを誤って未対応と書いているわけではない(billing-budget-cap-safeguard-
+  design.md、application-form-submission-http-entry-point-design.md、
+  enqueue-fallback-owner-notification-design.md)。
+
+コード変更・新規テストはなし(ドキュメント棚卸しのみ)。既存テスト854件・schema検証
+25件は未変更のためパスのまま(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+発生していない。
+
+残り16件(line-webhook-event-id-idempotency-design.md、linking-code-delivery-
+method-decision.md、onboarding-guide.md、owner-operation-self-service-faq.md、
+payment-failure-event-order-guard-design.md、payment-failure-state-clear-on-
+subscription-deleted-design.md、process-memo-event-async-split-design.md、
+relinking-subscription-canceled-crosscheck.md、runtime-dependency-switching-
+design.md、stripe-webhook-runtime-dependency-failure-response-design.md、
+subscription-canceled-immediate-block-design.md、subscription-event-out-of-
+order-guard-design.md、subscription-updated-event-order-guard-design.md、
+support-cost-selfservice-reduction.md、user-account-linking-design.md、
+vendor-breach-key-rotation-runbook.md)は、本venture自身が次回以降選定された際に
+継続して確認する。
