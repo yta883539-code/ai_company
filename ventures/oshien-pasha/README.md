@@ -4591,6 +4591,42 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   範囲内)、(5)2026-11-08 08:00 UTC記載の運営方針判断が引き続き未回答のまま7venture共通の
   最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
   場合はその着手を最優先、(6)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-04 07:00 UTC(フェーズ186: 詳細は上記。シーガイアコンベンションセンターの
-  バス路線名・乗り場を新たに確認しaccess_noteに反映、所要時間の裏取りは継続課題。既存テスト
-  50件・schema検証9件いずれもパス、回帰なし)
+- フェーズ187(2026-12-04 14:00 UTC定例更新。7venture中最も更新が止まっていた本venture
+  〈前回最終更新フェーズ186・2026-12-04 07:00 UTC、約7時間〉を選定した)。フェーズ186
+  次回候補(3)「schema/prefecture-aliases.jsonのさらなる地方都市・別名表記の拡充」に
+  対応した。schema/prefecture-aliases.jsonを棚卸しした結果、venue-master-draft.md
+  「中国・四国圏」節に既に収録済みのKDDI維新ホール(山口県)・とりぎん文化会館(鳥取県)・
+  島根県民会館(島根県)、および「福岡・九州圏」節に収録済みのシーガイアコンベンション
+  センター(宮崎県)の4都道府県(山口・鳥取・島根・宮崎)が、prefecture-aliases.jsonの
+  辞書に一件も登録されていないという欠落を発見した(detect_prefecture_mismatch()は
+  未収録の地名表現に対してfalse negativeになるのみでfalse positiveは生じない設計である
+  ため既存テストの失敗には現れていなかったが、この4都道府県の会場についてはそもそも
+  地名不一致検知が機能しない状態だった)。山口(Yamaguchi/山口/新山口)・鳥取(Tottori/
+  鳥取)・島根(Shimane/島根/Matsue/松江)・宮崎(Miyazaki/宮崎)の計15エントリを追加し、
+  県名・ローマ字表記に加え各venueの最寄り駅由来の地方都市名(新山口・松江)も収録した。
+  `python3 -I -c "import json; json.load(open('schema/prefecture-aliases.json'))"`で
+  JSON構文を確認し、既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)50件・schema検証(`python3 -I validate_test_cases.py`)9フィクスチャ・
+  venue-master並行性チェック(`python3 -I schema/check_venue_master_parity.py`、
+  draft.mdとJSONの会場名63件に差分なし)いずれもパス(回帰なし、本フェーズはJSONデータの
+  追加のみでPythonコード変更なし)。あわせてideas.mdに新規アイデア1件を追加した
+  (株式会社ユーザベース運営「NewsPicks」の業務用BIツール「Metabase」脆弱性悪用による
+  不正アクセス〈2026年10月9日第1報・11月18日最終報、メールアドレス322,531件・クレジット
+  カード名義等一部361,598件〉対応「ニューズピックスのぞかれパシャっと」、小規模・自動
+  起業可能、ScanNetSecurity・SBBiT・Rocket Boys等複数独立ソースで実在確認のうえideas.md
+  内検索で重複なし初出確認済み)。実LLM/Stripe/GCP/Firestore接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。2026-11-08 08:00 UTC記載の運営方針確認は前回オーナー
+  への直接プッシュ通知(2026-12-03 18:00 UTC)から約20時間・24時間未満のため、本時刻は
+  再通知を見送り状況記録のみpending-approval.mdに追記する。
+  次回候補: (1)宮崎交通公式サイトの時刻表原本によるシーガイア線の所要時間・本数の裏取り
+  (本実行環境のネットワーク制約が解消した場合、またはWebSearch経由で別の独立した一次情報が
+  見つかった場合に再試行)、(2)中国・四国圏の残り(各県2件目以降の会場拡充等)、
+  (3)prefecture-aliases.jsonについて他venture対象会場(九州・北海道・東北・北陸・中部圏等)
+  でも同種の未収録都道府県が無いか棚卸しを継続する、(4)generation_request_handler.py側の
+  データフロー配線(Cloud Functions本番配線自体のオーナー承認待ちの範囲内)、(5)2026-11-08
+  08:00 UTC記載の運営方針判断が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
+  (6)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 14:00 UTC(フェーズ187: 詳細は上記。prefecture-aliases.jsonに
+  山口・鳥取・島根・宮崎の4都道府県〈計15エントリ〉を追加し地名不一致検知の欠落を解消。
+  既存テスト50件・schema検証9件・venue-master並行性チェックいずれもパス、回帰なし)

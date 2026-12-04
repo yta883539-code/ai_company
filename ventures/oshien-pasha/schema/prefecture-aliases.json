@@ -87,6 +87,17 @@
     { "pattern": "Utsunomiya", "prefecture": "栃木県" },
     { "pattern": "宇都宮", "prefecture": "栃木県" },
     { "pattern": "Tochigi", "prefecture": "栃木県" },
-    { "pattern": "栃木", "prefecture": "栃木県" }
+    { "pattern": "栃木", "prefecture": "栃木県" },
+    { "pattern": "Yamaguchi", "prefecture": "山口県" },
+    { "pattern": "山口", "prefecture": "山口県" },
+    { "pattern": "新山口", "prefecture": "山口県" },
+    { "pattern": "Tottori", "prefecture": "鳥取県" },
+    { "pattern": "鳥取", "prefecture": "鳥取県" },
+    { "pattern": "Shimane", "prefecture": "島根県" },
+    { "pattern": "島根", "prefecture": "島根県" },
+    { "pattern": "Matsue", "prefecture": "島根県" },
+    { "pattern": "松江", "prefecture": "島根県" },
+    { "pattern": "Miyazaki", "prefecture": "宮崎県" },
+    { "pattern": "宮崎", "prefecture": "宮崎県" }
   ]
 }
