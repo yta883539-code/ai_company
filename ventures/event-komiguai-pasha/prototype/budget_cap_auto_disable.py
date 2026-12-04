@@ -20,6 +20,11 @@ billing-budget-cap-safeguard-design.md(event-komiguai-pasha版)3節で設計し�
 - 自動停止は請求先アカウントのデタッチであり、Firestoreデータ自体の削除は伴わない
   (design 3節)。本モジュールは「どの条件でデタッチを呼ぶか」の判定ロジックと、
   デタッチ呼び出しの記録のみを扱う。
+- フェーズ164: aircon-pashaフェーズ435・line-reservation-aiフェーズ続き432が発見・是正した、
+  `handle_budget_alert()`がPub/Subアラートの`budget_display_name`を一度も検証していない
+  設計上の欠落(同一Pub/Subトピックを他Budgetと共有した場合に誤って他venture用請求先
+  アカウントをデタッチしうる)が、本venture側の同名モジュールにも同様に存在することを
+  確認し、同じ修正(`expected_budget_display_name`引数追加)を横展開した。
 
 設計の参照元: billing-budget-cap-safeguard-design.md(event-komiguai-pasha版)
 """
@@ -115,11 +120,31 @@ def handle_budget_alert(
     *,
     billing_account_name: str,
     provider: BillingAccountProvider,
+    expected_budget_display_name: str = "event-komiguai-pasha-budget",
 ) -> BudgetCapAutoDisableResult:
     """design 3節の判定ロジック本体。50%・90%通知はオーナーへのメール通知
     (Cloud Billing Budgets & alerts自体の機能)に任せ、本関数は100%到達時の
     自動停止のみを扱う(design「提案」節の月間500円という暫定上限は
-    `budget_amount`としてBudget作成時に設定される前提で、本関数の判定対象外)。"""
+    `budget_amount`としてBudget作成時に設定される前提で、本関数の判定対象外)。
+
+    Cloud Billing Budgets & alertsは同一プロジェクト内の複数Budgetを同一Pub/Subトピックへ
+    ルーティングできるため(Google公式ドキュメントが明示する構成)、`alert.budget_display_name`
+    が本venture用に作成したBudget(既定値`event-komiguai-pasha-budget`)と一致する場合のみ
+    判定・自動停止処理を行う。一致しない場合は、プロジェクト内の他Budget(他venture用等)の
+    アラートが同じトピック経由で届いた可能性があるとみなし、デタッチを呼ばずにスキップする
+    (aircon-pashaフェーズ435で発見・是正された設計上の欠落〈同一Pub/Subトピックを他Budgetと
+    共有した場合に誤って他venture用請求先アカウントをデタッチしうる〉を本venture側の同名
+    モジュールにも横展開、フェーズ164)。"""
+    if alert.budget_display_name != expected_budget_display_name:
+        return BudgetCapAutoDisableResult(
+            disabled=False,
+            reason=(
+                f"Budget名「{alert.budget_display_name}」が本venture用の想定Budget名"
+                f"「{expected_budget_display_name}」と一致しないため、同一Pub/Subトピックを"
+                "共有する他Budgetのアラートとみなしスキップした"
+            ),
+        )
+
     if alert.alert_threshold_exceeded < AUTO_DISABLE_THRESHOLD_RATIO:
         return BudgetCapAutoDisableResult(
             disabled=False,

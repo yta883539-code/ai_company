@@ -3981,3 +3981,30 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   Cloud Functionの判定ロジックを他6venture同様のInMemoryスタブ方式で実コード化
   〈budget_cap_auto_disable.py・test_budget_cap_auto_disable.py新規作成〉。ideas.mdに
   新規アイデア2件追加。既存テスト205件・schema検証22件いずれもパス、回帰なし)
+
+- フェーズ164(2026-12-04 03:00 UTC): 7venture中最も更新が止まっていた本venture(直近更新
+  2026-12-03 19:00 UTC、約8時間)を前進させた。フェーズ163で実コード化した
+  prototype/budget_cap_auto_disable.pyについて、aircon-pashaフェーズ435・line-reservation-ai
+  フェーズ続き432が発見・是正した設計上の欠落(`handle_budget_alert()`がPub/Subアラートの
+  `budget_display_name`を一度も検証していないため、同一Pub/Subトピックを他Budgetと共有した
+  場合に誤って他venture用請求先アカウントをデタッチしうる)が、本venture側の同名モジュールにも
+  同様に存在することを確認し、同じ修正(`expected_budget_display_name`引数追加、既定値
+  `event-komiguai-pasha-budget`)を横展開した。billing-budget-cap-safeguard-design.md
+  「未確定・今後の課題」節に是正内容を追記した。候補1(奈良NEVER LAND)への連絡・層3候補開拓は
+  いずれもオーナー承認待ち・手段的な行き詰まり(candidate-longlist-draft.mdフェーズ144参照)の
+  ため今回も着手していない(janusosaka.comへのWebFetchを試行したが、本実行環境のネットワーク
+  許可設定外のホストのため名前解決不可であることを再確認、フェーズ144時点の状況から変化なし)。
+  ideas.mdに新規アイデアを追加した(詳細はideas.md該当日時欄を参照)。既存テスト205件+新規1件
+  =206件・schema検証22件いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント
+  作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼はなし。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・2アダプタの`get_.*_runtime_dependencies()`への配線、およびbudget_cap_auto_disable.py
+  の実Cloud Functionsデプロイは、承認後の結合実装フェーズに持ち越す、(3)候補5・JANUS系3店舗の
+  層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする方針に変更なし、(4)候補1
+  (奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)deployment-runbook.md相当
+  文書の新規作成(本venture未作成)は実GCPプロジェクト作成後の課題として残す。
+- 最終更新: 2026-12-04 03:00 UTC(フェーズ164: 詳細は上記。aircon-pasha・line-reservation-aiで
+  是正済みの`budget_display_name`未検証の欠落を本venture側のbudget_cap_auto_disable.pyにも
+  横展開して是正。既存テスト206件・schema検証22件いずれもパス、回帰なし)
