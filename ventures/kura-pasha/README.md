@@ -8658,3 +8658,33 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   (5)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-04 16:00 UTC(フェーズ続き355: 詳細は上記。INDEX.md全6節の横断点検が
   一区切り。新規の陳腐化記載なし。既存テスト362件・schema検証32件いずれもパス、回帰なし)
+- フェーズ続き356(2026-12-04 23:00 UTC定例更新): フェーズ続き355次回候補(2)
+  「line-price-revision-2026-check.mdのcourse-set-pasha側への横展開(着手前に同venture
+  最新状況確認が必要)」に対応した。着手前提に従いcourse-set-pasha/
+  line-price-revision-2026-check.mdの最新状況を確認したところ、course-set-pasha側では
+  既にPush API呼び出し経路9箇所(8ファイル)の洗い出しが完了済みであり、本venture側からの
+  横展開を待つ状態ではなかった。さらにcourse-set-pasha側自身の次回候補(line-reservation-ai
+  への横展開)についても確認したところ、line-reservation-ai側は2026-10-31時点の追記で
+  「本ventureはpush API方式に統一しておりReply APIの経路自体を持たないため対象外」と
+  既に結論済みであることが分かった。したがってaircon-pasha(フェーズ352発見)・
+  本venture(フェーズ273)・course-set-pasha・line-reservation-ai(フェーズ続き360)の
+  4venture全てで本件(Reply/Push課金差分の横展開確認)の対応が完了しており、本venture側に
+  残っていた「次回候補」(course-set-pashaへの横展開)は実際には既にクローズ済みであった
+  (記載が陳腐化していた)。line-price-revision-2026-check.mdに追記のうえ当該次回候補を
+  クローズした。コード変更・新規テストはなし(ドキュメント確認のみ)。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)362件いずれもパス
+  (回帰なし)。実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。あわせてideas.mdに新規アイデア1件を追加した(詳細はideas.md
+  本日時23:00 UTC参照、個人〜小規模の絵馬職人・絵馬屋向け年末〜2月〈初詣・受験合格祈願
+  シーズン〉受注対応文案生成「えまパシャっと」、小規模・自動起業可能)。承認が必要な
+  新規アクションは今回発生していないためpending-approval.mdには状況記録のみ追記
+  (2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  〈2026-12-04 18:00 UTC〉から約5時間・24時間未満のため、本時刻は再通知を見送る)。
+  次回候補: (1)oshien-pashaの`test_itinerary_draft_postprocessor.py`の`__main__`呼び出し
+  漏れ9件(フェーズ続き343発見分、未着手のまま残存)。(2)実Firestore接続確認はオーナー
+  承認待ちの範囲のため未着手。(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答の
+  まま7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
+  オーナーから得られた場合はその着手を最優先。(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 23:00 UTC(フェーズ続き356: 詳細は上記。line-price-revision-
+  2026-check.mdの陳腐化した次回候補〈course-set-pashaへの横展開〉を発見・是正しクローズ。
+  既存テスト362件パス、回帰なし)

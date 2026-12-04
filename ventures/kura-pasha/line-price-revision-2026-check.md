@@ -83,3 +83,20 @@ line-reservation-ai/line-price-revision-2026-check.md(2026-07-30初版・2026-09
   必要はない)に変更はないが、根拠が強化された。
 - 次回候補: course-set-pashaへの同種確認の横展開(aircon-pasha側次回候補にも同一内容が
   残っているため、着手前にcourse-set-pasha側の最新状況を確認し重複対応を避けること)。
+
+## 追記(フェーズ続き356定例更新): 上記「次回候補」の陳腐化記載を発見・是正(course-set-pasha側は既に対応済み)
+
+- 上記「次回候補」(course-set-pashaへの同種確認の横展開)の着手前提として
+  course-set-pasha/line-price-revision-2026-check.mdの最新状況を確認したところ、
+  course-set-pasha側では既にPush API呼び出し経路9箇所(8ファイル)の洗い出しが完了済みで
+  あり(「更新後の次のステップ候補」節参照)、本venture(kura-pasha)側への横展開待ちでは
+  なく、course-set-pasha側自身の次回候補はline-reservation-aiへの横展開に進んでいることを
+  確認した。さらにline-reservation-ai側も確認したところ、2026-10-31時点の追記で「本venture
+  はwebhook-async-processing-design.mdの設計判断により会話応答を全件push API方式に統一して
+  おり、Reply APIの経路自体を持たないため今回の横展開確認の対象外」と結論済みであることを
+  確認した。
+- したがって、aircon-pasha(フェーズ352発見)・kura-pasha(フェーズ273)・
+  course-set-pasha・line-reservation-ai(フェーズ続き360)の4venture全てで本件の確認・
+  対応が完了しており、上記「次回候補」(course-set-pashaへの横展開)は実際には既に
+  クローズ済みであった(記載が陳腐化していた)。本追記により当該次回候補をクローズする。
+  コード変更・新規テストはなし(ドキュメント確認のみ)。
