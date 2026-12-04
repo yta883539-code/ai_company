@@ -8179,3 +8179,44 @@
   firestore-security-rules-emulator-verification.md・emulator-test/run_rules_check.shの
   `processed_stripe_events`コレクション陳腐化記載を是正。既存テスト943件・schema検証22件
   いずれもパス、回帰なし)
+- フェーズ428(2026-12-04 19:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ427・2026-12-04 12:00 UTC、約7時間)を選定。フェーズ427次回候補(3)
+  に沿い、INDEX.md「インフラ・運用」節のうちschema/output.schema.json・prototype/配下の
+  個別ファイル単位の陳腐化棚卸しに着手した。schema/output.schema.jsonの`status`enum
+  9値(generated/out_of_scope/insufficient_input/cancellation_intent/downgrade_intent/
+  cancellation_unclear/checkout_intent/pricing_inquiry/checkout_intent_unclear)それぞれに
+  対応するクロスフィールド検証(各状態でどのフィールドが非nullとなるべきか)が、
+  prototype/post_generation_checks.pyの`check_subscription_notice_consistency`
+  (status∈{cancellation_intent,downgrade_intent,cancellation_unclear}側)・
+  `check_checkout_notice_consistency`(status∈{checkout_intent,pricing_inquiry,
+  checkout_intent_unclear}側)・`check_no_third_party_name_leak_in_public_posts`
+  (2026-09-29追加の`third_party_names`補助フィールド側)としてそれぞれ個別に実装されて
+  おり、schemaの記述(各フィールドのdescription欄)と実装側の分岐が一致していることを
+  目視で確認した(新規の陳腐化記載なし)。あわせてschema/validate_test_cases.pyの
+  期待値22件(G1〜G4・OOS1・II1に加えCI1〜CI7・CO1〜CO5・NEG1〜NEG3)についても、
+  schemaのrequired/enum定義との不整合が無いことを確認した。
+  既存テスト943件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+  schema検証22件(`python3 -I schema/validate_test_cases.py`)いずれも実行し変更なしで
+  パスを確認した(回帰なし、本フェーズはドキュメント・コードいずれも変更なしの棚卸し
+  確認のみ)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。あわせてideas.mdに新規アイデア2件を追加した(個人〜小規模で活動する
+  ひな人形専門店・人形職人向け受注・修理対応文案生成「ひなパシャっと」、個人〜小規模で
+  活動するしめ縄職人・正月飾り職人向け年末受注対応文案生成「しめ縄パシャっと」、いずれも
+  小規模・自動起業可能。2026-12-04 17:00 UTC記載のpending-approval.md所見〈実在企業名を
+  冠した「のぞかれパシャっと」型アイデアの大量生成に関する商標・なりすまし誤認リスクの
+  懸念、オーナー方針確認待ち〉を踏まえ、本フェーズでも同型アイデアの新規追加は見送り、
+  季節性のある職人向けB2B文案生成という既出7venture群と同系統の領域から選定した。
+  ideas.md内を「ひな人形」「しめ縄職人」で検索した結果いずれも0件で初出であることを確認
+  した)。投資版presentations追記は見送り(いずれも単一チャット/フォームとLLM APIで完結
+  する一次診断規模のため)。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記する。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)forklift-pasha・kura-pashaのbudget_cap_auto_disable.pyへの
+  idempotency対応・budget_display_name検証の横展開(フェーズ426次回候補(1)、継続候補)、
+  (3)本フェーズで着手したschema/output.schema.json・prototype/の棚卸しはpost_generation_
+  checks.py側のみ確認したため、次回はprototype/配下の他ファイル(stripe_webhook.py・
+  cloud_function_webhook.py等)側の陳腐化棚卸しに範囲を広げる、(4)他venture・アイデア
+  領域の前進。
+- 最終更新: 2026-12-04 19:00 UTC(フェーズ428: 詳細は上記。schema/output.schema.jsonと
+  prototype/post_generation_checks.pyのクロスフィールド検証整合性を棚卸し、新規の陳腐化
+  記載なし。既存テスト943件・schema検証22件いずれもパス、回帰なし)
