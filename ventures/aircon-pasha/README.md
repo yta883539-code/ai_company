@@ -9046,3 +9046,36 @@
   Budget名不一致ガード〈同一Pub/Subトピック共有時の他Budgetアラート誤反応防止〉を追加。
   ideas.mdに新規アイデア2件追加。既存テスト853件+新規1件=854件・schema検証25件いずれもパス、
   回帰なし)
+- フェーズ436(2026-12-04 04:00 UTC定例更新): ideas.mdに新規アイデア1件を追加した
+  (レンゴーが2026年10月13日に発表した板紙・紙加工関連製品〈段ボール製品含む〉の価格改定
+  〈2027年1月1日納品分から現行価格の10%以上〉対応「だんボールねあがりパシャっと」、
+  小規模・自動起業可能、WebSearchで実在確認のうえideas.md内検索で重複なし初出確認済み)。
+  7venture中最も更新が止まっていた本venture(前回最終更新フェーズ435・
+  2026-12-03 21:00 UTC、約7時間)を選定した。stale-next-candidate-cross-venture-
+  survey.md「結論・今後の方針」節で残していた課題(各venture内の個別design.mdファイル
+  末尾の「次回候補」記載の陳腐化棚卸し)について、本venture自身のファイルから着手し、
+  「次回候補」を含む34件中6件(cloud-monitoring-alert-policy-design.md・
+  deletion-candidate-final-confirmation-scheduler-design.md・deletion-candidate-
+  query-consolidation-decision.md・deletion-candidate-unreachable-owner-review-
+  design.md・business-name-owner-notification-display-design.md・billing-budget-
+  review-step-rollout-status.md)の内容を実際に照合した。結果、6件いずれも新規の陳腐化
+  記載は見つからなかった(cloud-monitoring-alert-policy-design.mdの「残る横展開先
+  〈event-komiguai-pasha・forklift-pasha・oshien-pasha〉」はgrepで3venture側の実装
+  未着手を確認し真に継続中の課題と判定、他は承認待ち前提のまま変化なし、または既に過去
+  フェーズで是正済み)。詳細はstale-next-candidate-cross-venture-survey.md追記
+  (フェーズ436)参照。コード変更・新規テストはなし(ドキュメント棚卸しのみ)。既存テスト
+  854件・schema検証25件は未変更のためパスのまま(回帰なし)。実LLM/LINE/Stripe/GCP API
+  接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクション
+  は今回発生していないためpending-approval.mdへの新規承認依頼なし。
+  次回候補: (1)本venture配下の残り28件(「次回候補」を含む未確認design.mdファイル)の
+  棚卸しを本venture自身が次回以降選定された際に継続、(2)`budget-cap-auto-disable`の
+  line-reservation-ai向け共通化・横展開(未対応のまま)、(3)event-komiguai-pasha・
+  forklift-pasha・oshien-pashaの3ventureはまだLINE Webhookの`webhookEventId`べき等性
+  対策・`enqueue_fallback_occurred`アラートパターン横展開が未対応のため、それぞれが選ばれた
+  回での対応、(4)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通
+  の最大のボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた
+  場合はその着手を最優先、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-04 04:00 UTC(フェーズ436: 詳細は上記。ideas.mdに新規アイデア1件追加。
+  stale-next-candidate-cross-venture-survey.mdの個別design.mdファイル陳腐化棚卸しに着手
+  〈34件中6件確認、新規是正対象なし〉。コード変更・新規テストなし、既存テスト854件・
+  schema検証25件は未変更のためパスのまま、回帰なし)

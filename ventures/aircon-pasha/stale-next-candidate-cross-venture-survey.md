@@ -42,3 +42,40 @@ event-komiguai-pasha・line-reservation-ai)それぞれのREADME.mdの末尾(直
 記載(README.mdから直接参照されない形で残っているもの)は、同様に陳腐化するリスクが
 構造的に残る。次回以降、各venture内の個別design.mdファイル末尾の「次回候補」記載についても
 同様の棚卸しを行う価値があるかを今後の候補として残す。
+
+## 追記(フェーズ436、2026-12-04 04:00 UTC): 本venture自身の個別design.mdファイル分の着手
+
+上記「今後の方針」で残した課題(各venture内の個別design.mdファイル末尾の「次回候補」記載の
+棚卸し)について、本venture(aircon-pasha)自身のファイルから着手した。本venture配下で
+「次回候補」を含むファイルは本ファイル自身を含め34件あり、今回はそのうち6件
+(cloud-monitoring-alert-policy-design.md、deletion-candidate-final-confirmation-
+scheduler-design.md、deletion-candidate-query-consolidation-decision.md、
+deletion-candidate-unreachable-owner-review-design.md、business-name-owner-
+notification-display-design.md、billing-budget-review-step-rollout-status.md)の
+末尾「次回候補」節の内容を実際に読み、他ファイル・他venture側の実装状況と照合した。
+
+結果、6件いずれも新規の陳腐化記載は見つからなかった。
+- cloud-monitoring-alert-policy-design.md: 「残る横展開先はevent-komiguai-pasha・
+  forklift-pasha・oshien-pashaの3venture」という記載(フェーズ391時点)は、該当3venture側の
+  ファイルを`grep`で確認した限り`enqueue_fallback_occurred`相当の実装が見当たらず、記載時点
+  から今回確認時点(フェーズ436)まで実際に未対応のままであることを確認した(陳腐化ではなく
+  真に継続中の課題)。
+- deletion-candidate-final-confirmation-scheduler-design.md・business-name-owner-
+  notification-display-design.md: いずれもオーナー承認待ち(実Cloud Scheduler/Firestore接続)
+  を前提とした記載であり、承認状況に変化がないため陳腐化ではない。
+- deletion-candidate-query-consolidation-decision.md: forklift-pasha側の実装ギャップを
+  発見のみ記録し「forklift-pasha自身が次回選定された際の前進項目」とする方針(フェーズ413)の
+  まま。forklift-pasha側で対応済みかは本venture側のファイルだけでは判別できないため、
+  forklift-pashaが次回選定された際にforklift-pasha自身のREADME.mdで確認することが必要
+  (本件は本venture側の棚卸しの範囲外)。
+- deletion-candidate-unreachable-owner-review-design.md・billing-budget-review-step-
+  rollout-status.md: いずれも該当の陳腐化は既に過去のフェーズ(367・389)で発見・是正済み
+  (取り消し線等で記録済み)であり、今回新たな問題はなかった。
+
+コード変更・新規テストはなし(ドキュメント棚卸しのみ)。既存テスト854件・schema検証25件は
+未変更のためパスのまま(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない。
+
+残り28件(本venture配下で「次回候補」を含む未確認ファイル)は、本venture自身が次回以降
+選定された際に継続して確認する。他6venture分の個別design.mdファイルの棚卸しは、それぞれが
+選ばれた回での対応候補として残す。
