@@ -17,8 +17,18 @@ webhook-processing-flow-design.md・limit-approaching-notification-design.md等)
 ## line-reservation-aiとの構成上の違い(本手順書に影響する点)
 - 会話状態を保持する双方向のやり取りがなく、「1メモ受信→LLM呼び出し→3種類のテキスト生成→
   即時返信」の単純なリクエスト/レスポンス型で完結する(tech-stack.md参照)。そのため
-  line-reservation-aiのFunction B(Cloud Tasks経由の非同期本処理)・Function C(リマインド
-  定期実行)に相当するものは不要で、デプロイするCloud Functionsは1関数のみ。
+  line-reservation-aiのFunction B(Cloud Tasks経由の非同期本処理)に相当するものは不要で、
+  LINE Webhook自体の処理(受信〜生成〜返信)は1関数で完結する。
+  (2026-12-05 02:00 UTC訂正: 本節作成時点〈フェーズ94前後〉では「デプロイするCloud
+  Functionsは1関数のみ」としていたが、その後のフェーズでStripe決済・申込フォーム・
+  トライアル終了/決済失敗/支払い停止/削除候補確定通知等が設計・実装され、runtime-
+  dependency-switching-design.md 5.3節の確定済み構成どおり、実際には合計9関数(後述
+  ステップ4参照)をデプロイする必要がある。旧「1関数のみ」の記載はLINE Webhook単体の
+  処理方式〈受信〜生成〜返信を1関数内で同期処理する〉を指していたもので、venture全体の
+  デプロイ対象関数数とは異なる点を区別できていなかった陳腐化記載だったため本フェーズで
+  是正した。line-reservation-aiのFunction C〈リマインド定期実行〉に相当するものが不要、
+  という従来の記載も誤りで、実際には本venture側にもCloud Scheduler経由のライフサイクル
+  通知関数が複数存在する〈後述〉)。
 - 永続データストア(Firestore)は、月間生成回数カウント(`usage_counter`、コレクション
   「ユーザー1人=1ドキュメント、フィールドはmonth・countのみ」)専用の最小構成に限られる。
   予約枠・会話状態・通知ログ等の複雑なコレクションは存在しない。
@@ -67,21 +77,41 @@ webhook-processing-flow-design.md・limit-approaching-notification-design.md等)
   Secret Manager参照に差し替えるだけで済む引数設計に既にしてある(コード変更不要、
   注入方法の変更のみ)。
 
-### ステップ4: Cloud Functions デプロイ(1関数)
-- **Webhook受信〜生成〜返信を1関数で完結**(`process_memo_event`, cloud_function_webhook.py)。
-  署名検証→メモ本文の抽出→LLM呼び出し(3出力生成)→post_generation_checks.pyによる
-  機械チェック→usage_counterへの加算・上限接近通知判定→LINE返信送信、までを同期処理で行う。
-  HTTPトリガー、LINE側のWebhook URLに設定。
-- line-reservation-aiのようなCloud Tasksへのエンキュー・非同期化は、本venture単発処理では
-  応答時間の見込み(LLM呼び出し1回分)がLINE Webhookのタイムアウト内に収まる想定のため、
+### ステップ4: Cloud Functions デプロイ(実際には合計9関数。2026-12-05 02:00 UTC訂正:
+旧版は「1関数のみ」としていたが、runtime-dependency-switching-design.md 5.3節確定済みの
+構成に合わせて下記のとおり是正した)
+- **HTTPトリガー(5関数)**:
+  1. `cloud_function_webhook.py`(`process_memo_event`、LINE Webhook): 署名検証→メモ本文の
+     抽出→LLM呼び出し(3出力生成)→post_generation_checks.pyによる機械チェック→
+     usage_counterへの加算・上限接近通知判定→LINE返信送信、までを同期処理で行う。LINE側の
+     Webhook URLに設定。
+  2. `stripe_webhook.py`: Stripe Webhook受信・署名検証・イベント種別ディスパッチ。Stripe側の
+     Webhook URLに設定。
+  3. `checkout_session.py`: Checkout Session作成エンドポイント(LIFFアプリから呼び出し)。
+  4. `portal_session.py`: カスタマーポータルSessionエンドポイント(LIFFアプリから呼び出し)。
+  5. `cloud_function_application_form_submission.py`: 申込フォーム提出エンドポイント(GASの
+     `onFormSubmit`トリガーから呼び出し。application-form-submission-http-entry-point-
+     design.md参照)。
+- **Cloud Scheduler経由(4関数、いずれも日次cron)**:
+  6. `cloud_function_send_trial_end_notifications.py`(trial-end-scheduler-design.md「Cloud
+     Function D」)。
+  7. `cloud_function_send_payment_failure_reminders.py`(payment-failure-reminder-scheduler-
+     design.md「Cloud Function E」)。
+  8. `cloud_function_send_payment_suspension_owner_notifications.py`
+     (payment-suspension-owner-notification-design.md「Cloud Function F」)。
+  9. `cloud_function_send_deletion_candidate_final_confirmations.py`。
+- line-reservation-aiのようなCloud Tasksへのエンキュー・非同期化は、LINE Webhook単体の処理
+  (上記1)については応答時間の見込み(LLM呼び出し1回分)がタイムアウト内に収まる想定のため、
   現時点では不要と判断(応答遅延が実測で問題になった場合は、Function A/Bへの分割を再検討)。
   ※フェーズ368で訂正: LINE公式のWebhookタイムアウトは実際には2秒であり、LLM API呼び出し
   (構造化出力生成)は通常これを超えるため、上記「タイムアウト内に収まる想定」は誤った前提
   だった(kura-pashaフェーズ286で発見)。非同期化自体は上記の費用対効果判断により見送るが、
   Webhook再送による重複実行は`webhook_event_id_store`(line-webhook-event-id-idempotency-
   design.md)で別途対症療法として対策済み。
-- Python 3.x ランタイム、prototype/配下のコードをそのままエントリポイントとしてデプロイ
-  できる設計(クラウドSDK呼び出し部分のみ後付けで注入するスタブ構成のため)。
+- いずれもPython 3.x ランタイム、prototype/配下のコードをそのままエントリポイントとして
+  デプロイできる設計(クラウドSDK呼び出し部分のみ後付けで注入するスタブ構成のため)。
+  各関数の実行時依存構築はruntime-dependency-switching-design.mdの`get_runtime_dependencies()`
+  系関数(関数ごとに個別定義)に準拠する。
 
 ### ステップ5: LINE公式アカウント・Messaging APIチャネル開設
 - LINE Developersでチャネルを作成し、Channel Secret/Channel Access Tokenを取得、

@@ -8220,3 +8220,48 @@
 - 最終更新: 2026-12-04 19:00 UTC(フェーズ428: 詳細は上記。schema/output.schema.jsonと
   prototype/post_generation_checks.pyのクロスフィールド検証整合性を棚卸し、新規の陳腐化
   記載なし。既存テスト943件・schema検証22件いずれもパス、回帰なし)
+- フェーズ429(2026-12-05 02:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ428・2026-12-04 19:00 UTC、約7時間)を選定。フェーズ428次回候補(3)
+  に沿い、prototype/配下の他ファイル(stripe_webhook.py・cloud_function_webhook.py等)側の
+  陳腐化棚卸しに着手した。stripe-webhook-event-dispatch-design.md(フェーズ94作成)は
+  「対象は`customer.subscription.deleted`等3種のみ」と記載しているが、同ドキュメント自身が
+  「本ファイル自体はフェーズ94時点の設計記録として残す」と明記する点在時点スナップショットで
+  あり、実際に`invoice.payment_failed`等を追加した後続フェーズ(payment-failure-dunning-
+  design.md等)側で別途記録されているため、これは陳腐化記載ではなく想定どおりの設計と判断した
+  (是正不要)。一方、deployment-runbook.md(GCPアカウント作成承認後の実行手順書)の
+  「line-reservation-aiとの構成上の違い」節・ステップ4が、作成時点(フェーズ94前後、本venture
+  には当時cloud_function_webhook.py以外のCloud Function相当コードが存在しなかった時期)の
+  前提のまま「デプロイするCloud Functionsは1関数のみ」と記載し続けていたが、その後Stripe
+  決済・申込フォーム・トライアル終了/決済失敗/支払い停止/削除候補確定通知の各機能が追加され、
+  runtime-dependency-switching-design.md 5.3節で実際には合計9関数(HTTPトリガー5関数:
+  `cloud_function_webhook.py`・`stripe_webhook.py`・`checkout_session.py`・
+  `portal_session.py`・`cloud_function_application_form_submission.py`、Cloud Scheduler
+  経由4関数: `cloud_function_send_trial_end_notifications.py`・`cloud_function_send_
+  payment_failure_reminders.py`・`cloud_function_send_payment_suspension_owner_
+  notifications.py`・`cloud_function_send_deletion_candidate_final_confirmations.py`)を
+  デプロイする構成が既に確定していることを確認し、この陳腐化記載(オーナー承認後に実際の
+  デプロイ作業を誤った前提〈1関数のみ〉で進めてしまうリスクがある重要な記載)を発見・是正
+  した。deployment-runbook.mdの該当2節を実態(9関数・HTTPトリガー/Cloud Scheduler別の
+  一覧)に合わせて書き直した(ドキュメントのみの是正、コード変更なし)。
+  既存テスト943件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+  schema検証22件(`python3 -I schema/validate_test_cases.py`)いずれも実行し変更なしで
+  パスを確認した(回帰なし、本フェーズの変更はdeployment-runbook.mdのみでprototype/配下の
+  Pythonコードは変更していないため)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント
+  作成・外部公開・送信は一切行っていない。あわせてideas.mdに新規アイデア1件を追加した
+  (個人経営の商店・飲食店向け年末年始ごみ収集日程変更案内文案生成「ごみパシャっと」、
+  小規模・自動起業可能、ideas.md内を「ごみ収集」「ゴミ収集」で検索した結果いずれも0件で
+  初出であることを確認済み)。投資版presentations追記は見送り(単一チャット/フォームと
+  LLM APIで完結する一次診断規模のため)。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記する(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から約8時間・24時間未満のため、
+  本時刻は再通知を見送る)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)forklift-pasha・kura-pashaのbudget_cap_auto_disable.pyへの
+  idempotency対応・budget_display_name検証の横展開(フェーズ426次回候補(1)、継続候補、
+  いずれも本venture側は既に導入済みのため対象外)、(3)本フェーズのprototype/棚卸しは
+  stripe_webhook.py・deployment-runbook.mdのみ確認したため、次回はcloud_function_
+  webhook.py・checkout_session.py・portal_session.py側の陳腐化棚卸しに範囲を広げる、
+  (4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-05 02:00 UTC(フェーズ429: 詳細は上記。deployment-runbook.mdの
+  Cloud Functionsデプロイ対象が「1関数のみ」という陳腐化記載だったのを実態〈9関数〉に
+  是正。既存テスト943件・schema検証22件いずれもパス、回帰なし)
