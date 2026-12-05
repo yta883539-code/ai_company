@@ -104,10 +104,22 @@ venture全体800件(796件→800件)・schema検証27件いずれもパスを確
   固定部分長を`name=""`のケースから逆算しメニュー名1件の長さで正確に境界を作るテストで確認し、
   解消済みとした(`prototype/test_cloud_function_process_event.py`
   `test_menu_topic_boundary_exact_limit_does_not_fallback_but_one_over_does`)。
-- 実際の店舗のメニュー登録件数の実態(customer-interview-design.md)が見えた段階で、
-  5,000文字という値より手前のソフトな閾値(実運用上「これは多すぎるのでは」と気づく水準)を
-  別途設けるかどうかは、aircon-pashaのcharacter-limit-fallback-design.md「残課題」と同様、
-  実LLM接続・実運用データを見ながら再検討する(現時点ではハード上限のみで十分と判断)。
+- (一部着手 2026-12-05 03:00 UTC・フェーズ続き436: 「5,000文字より手前のソフトな閾値を
+  設けて対応するか」という採否判断自体は依然、実店舗のメニュー登録件数の実態
+  (customer-interview-design.md)を見てからの判断待ちで未確定のままだが、aircon-pasha
+  フェーズ439と同様、判断材料となる実測データを後で振り返れるようにするための観測
+  (ログ記録)のみを先行して用意した。`prototype/engine.py`に
+  `LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD`(暫定値1,000文字)と
+  `check_soft_length_threshold_for_monitoring()`を新設し、`format_faq_menu_message()`の
+  組み立て結果がこの暫定値を超える場合(かつハード上限5,000文字は超えていない場合)に、
+  `prototype/cloud_function_process_event.py`の`_apply_menu_length_fallback()`から
+  `_logger.warning()`で記録するようにした。本チェックは既存のハード上限チェック
+  (`seg["resolved"]`の書き換え)とは独立しており、`resolved`の書き換えにも送信フローにも
+  一切影響させない(ブロッキングしない)。これにより実LLM接続後は自動的にログが蓄積される
+  状態になったが、(1)暫定値1,000文字という閾値自体が妥当か、(2)何らかの追加対応
+  〈店舗への注意喚起等〉を実際に行うかどうかは、依然実測データを見てからの判断待ちのまま
+  変化していない。テスト5件追加〈engine側3件・cloud_function_process_event側2件〉、
+  既存テスト1087件+新規5件=1092件・schema検証28件いずれもパス(回帰なし))。
 - `format_faq_menu_message()`以外の`format_*`系テンプレート関数についても、将来店舗設定の
   自由記述欄(例: メニュー詳細説明文、menu-pricing-faq-topic-decision.md「未解決のまま
   残す課題」参照)が追加され、店舗が任意の長さの文字列を登録できるようになった場合は、

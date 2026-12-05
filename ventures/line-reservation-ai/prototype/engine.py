@@ -2184,6 +2184,30 @@ def count_utf16_code_units(text: str) -> int:
     return len(text.encode("utf-16-le")) // 2
 
 
+# character-limit-fallback-design.md「残る課題」(ソフト閾値)対応・フェーズ続き436。
+# 「5,000文字というハード上限より手前のソフトな閾値を設けるか」という採否判断自体は
+# 依然、実店舗のメニュー登録件数の実態(customer-interview-design.md)を見てからの判断待ち
+# で未確定だが、aircon-pashaのフェーズ439と同様、判断材料となる観測データを後で振り返れる
+# ようにするための暫定値のみを先行して用意する。
+LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD = 1000
+
+
+def check_soft_length_threshold_for_monitoring(text: str) -> Optional[int]:
+    """character-limit-fallback-design.md「残る課題」(ソフト閾値)対応・フェーズ続き436。
+
+    `format_faq_menu_message()`の組み立て結果がLINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLDを
+    超えている場合にその文字数(UTF-16コード単位)を返す。ハード上限チェック
+    (`_apply_menu_length_fallback()`の`count_utf16_code_units(text) >
+    LINE_TEXT_MESSAGE_MAX_UTF16_UNITS`)と異なり、戻り値は`resolved`の書き換えや送信フローには
+    一切影響しない(呼び出し元が任意でログ記録等の観測に使うためのみの関数)。
+    `None`=ソフト閾値以下。
+    """
+    length = count_utf16_code_units(text)
+    if length > LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD:
+        return length
+    return None
+
+
 def format_faq_menu_message(items: list, tone: str = "standard") -> str:
     """FAQ回答テンプレート・メニュー内容/料金表(topic: "menu")のトーン別文例
     (menu-pricing-faq-topic-decision.md参照)。owner-settings-wireframe.mdの

@@ -78,6 +78,7 @@ webhook-function-b-implementation.mdの残課題だった(1)escalation/faq inten
 
 from __future__ import annotations
 
+import logging
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -85,6 +86,8 @@ from pathlib import Path
 from typing import Callable, Optional, Protocol
 
 sys.path.insert(0, str(Path(__file__).parent))
+
+_logger = logging.getLogger(__name__)
 
 from blocked_but_billing_owner_email_notification import (  # noqa: E402
     clear_blocked_but_billing_owner_notified_at,
@@ -115,6 +118,8 @@ from engine import (  # noqa: E402
     LINE_TEXT_MESSAGE_MAX_UTF16_UNITS,
     _slot_key_from_string,
     _slot_key_to_string,
+    LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD,
+    check_soft_length_threshold_for_monitoring,
     count_utf16_code_units,
     format_candidates_message,
     format_cancel_confirmed_message,
@@ -1277,6 +1282,22 @@ class ConversationEventProcessor:
             text = self._render_faq_segment(seg["topic"], seg["resolved"], tone)
             if count_utf16_code_units(text) > LINE_TEXT_MESSAGE_MAX_UTF16_UNITS:
                 seg["resolved"] = False
+                continue
+            # character-limit-fallback-design.md「残る課題」(ソフト閾値)対応・
+            # フェーズ続き436。ハード上限未満の「通常想定を超える長さ」を観測するための
+            # ログのみで、`seg["resolved"]`の書き換えや送信フローには一切影響させない
+            # (aircon-pashaフェーズ439と同じ、非ブロッキングな監視目的の暫定実装)。
+            soft_exceeded_length = check_soft_length_threshold_for_monitoring(text)
+            if soft_exceeded_length is not None:
+                _logger.warning(
+                    "generated menu faq message exceeds soft length threshold "
+                    "(monitoring only, not blocking)",
+                    extra={
+                        "event": "soft_length_threshold_exceeded",
+                        "field": "faq_segments.menu",
+                        "length": soft_exceeded_length,
+                    },
+                )
 
     def _render_faq_segment(self, topic: str, resolved: bool, tone: str) -> str:
         if not resolved:

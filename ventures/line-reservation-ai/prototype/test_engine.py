@@ -40,12 +40,14 @@ from engine import (  # noqa: E402
     EscalationConsolidator,
     InMemoryBookingRecordStore,
     LINE_TEXT_MESSAGE_MAX_UTF16_UNITS,
+    LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD,
     NO_SHOW_CONFIRMED_STATUS,
     NotificationLogAggregator,
     PRECHECK_STRENGTHENING_BADGE_THRESHOLD,
     RECONFIRM_MAX_ATTEMPTS,
     VISITED_STATUS,
     build_customer_detail_view,
+    check_soft_length_threshold_for_monitoring,
     count_utf16_code_units,
     format_booking_list_csv,
     format_cancel_confirmed_message,
@@ -1352,6 +1354,27 @@ class CountUtf16CodeUnitsTest(unittest.TestCase):
 
     def test_empty_string_is_zero(self):
         self.assertEqual(count_utf16_code_units(""), 0)
+
+
+class CheckSoftLengthThresholdForMonitoringTest(unittest.TestCase):
+    """character-limit-fallback-design.md「残る課題」(ソフト閾値)対応・フェーズ続き436。
+    check_soft_length_threshold_for_monitoring()の単体テスト。本関数は観測専用で
+    resolved書き換え・送信フローには影響しない(監視ログ用の戻り値のみを確認する)。
+    """
+
+    def test_text_within_soft_threshold_returns_none(self):
+        self.assertIsNone(check_soft_length_threshold_for_monitoring("当店のメニューはカットです。"))
+
+    def test_text_exceeding_soft_threshold_returns_its_length(self):
+        text = "あ" * (LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD + 1)
+        self.assertEqual(
+            check_soft_length_threshold_for_monitoring(text),
+            LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD + 1,
+        )
+
+    def test_text_exactly_at_soft_threshold_returns_none(self):
+        text = "あ" * LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD
+        self.assertIsNone(check_soft_length_threshold_for_monitoring(text))
 
 
 class ToneRenderingTest(unittest.TestCase):

@@ -9046,3 +9046,37 @@ key-rotation-runbook.md)の棚卸し継続、(4)他venture・アイデア領域�
   4件を棚卸し、うちstore-deletion-candidate-unreachable-owner-review-design.mdの
   3節・6節に実装済みにもかかわらず未実装のまま残っていた記載漏れを発見・是正。コード
   変更なし、既存テスト1087件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き436(2026-12-05 03:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き435から約7時間)本ventureを前進させた。
+character-limit-fallback-design.md「残る課題」に残っていた、aircon-pashaの
+character-limit-fallback-design.md「残課題」と同種の論点(5,000文字のハード上限より
+手前のソフトな閾値を設けるかどうか、実店舗のメニュー登録件数の実態〈customer-
+interview-design.md〉が見えるまで未確定)に着手した。aircon-pashaがフェーズ439で
+採用した「採否判断自体は実測データ待ちのまま未確定とし、判断材料となる観測ログのみを
+先行実装する」という方針を本ventureにも横展開し、`prototype/engine.py`に
+`LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD`(暫定値1,000文字)・
+`check_soft_length_threshold_for_monitoring()`を新設した。`prototype/
+cloud_function_process_event.py`の`_apply_menu_length_fallback()`から、ハード上限
+(5,000文字)未満・ソフト閾値超過時に`_logger.warning()`で記録する(既存の`seg["resolved"]`
+書き換え・送信フローには一切影響させない、ブロッキングしない設計)。詳細はcharacter-
+limit-fallback-design.md「残る課題」の該当項目を参照。
+
+テスト5件追加(`test_engine.py`の`CheckSoftLengthThresholdForMonitoringTest`3件・
+`test_cloud_function_process_event.py`の`test_soft_length_threshold_exceeded_logs_
+warning_without_blocking`/`test_message_within_soft_threshold_logs_no_warning`2件)、
+既存テスト1087件+新規5件=1092件・schema検証28件いずれもパス(回帰なし)。実LLM/LINE/
+Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
+必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ追記する
+(2026-11-08付運営方針確認は前回オーナー通知〈2026-12-04 18:00 UTC〉から約9時間・24時間
+未満のため再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)実LLM接続後にソフト閾値超過ログが蓄積された段階で、暫定値1,000文字の妥当性・追加対応の
+要否を再検討、(3)本venture配下に残る7件の未確認「次回候補」含有ファイルの棚卸し継続、
+(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-05 03:00 UTC(フェーズ続き436: 詳細は上記。character-limit-fallback-
+  design.md「残る課題」のソフト閾値論点に着手、aircon-pashaフェーズ439と同じ非ブロッキング
+  観測ログのみを先行実装。既存テスト1087件+新規5件=1092件・schema検証28件いずれもパス、
+  回帰なし)

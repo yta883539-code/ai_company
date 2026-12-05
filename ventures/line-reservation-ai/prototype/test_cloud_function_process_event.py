@@ -28,6 +28,7 @@ from cloud_function_process_event import (  # noqa: E402
     InMemoryRegionNameProvider,
     InMemoryStoreNameProvider,
     LINE_TEXT_MESSAGE_MAX_UTF16_UNITS,
+    LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD,
     LinePushDeliveryError,
     MissingDestinationError,
     ProcessEventResult,
@@ -1278,6 +1279,51 @@ class FaqSegmentReplyTests(unittest.TestCase):
         self.assertIn("担当者に確認のうえ", push_over.sent[0][1])
         self.assertEqual(result_over.detail, "1_segments_1_unresolved")
         self.assertEqual(logs_over.unique_unresolved_topic_count(), 1)
+
+    def test_soft_length_threshold_exceeded_logs_warning_without_blocking(self):
+        # character-limit-fallback-design.md「残る課題」(ソフト閾値)対応・フェーズ続き436。
+        # ハード上限(5,000文字)未満・ソフト閾値(1,000文字)超過の場合、警告ログは出るが
+        # seg["resolved"]は書き換わらない(保留文言への差し替えは発生せず、通常の
+        # メニュー案内メッセージがそのまま送信される)ことを確認する。
+        info = dict(STORE_FAQ_INFO)
+        info["menu"] = [{"name": "あ" * 1100, "price_displayed": False}]
+        processor, flow, push, logs = _new_processor(store_faq_info=info)
+
+        def llm_call():
+            return {
+                "intent": "faq", "name": None, "menu": None, "datetime_candidate": None,
+                "confirmed": False, "needs_owner_check": False,
+                "faq_segments": [{"topic": "menu", "resolved": True}],
+            }
+
+        with self.assertLogs("cloud_function_process_event", level="WARNING") as captured:
+            result = processor.process(_event("U1", "メニューと料金を教えてください"), llm_call, NOW)
+
+        self.assertGreater(count_utf16_code_units(push.sent[0][1]), LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD)
+        self.assertLessEqual(count_utf16_code_units(push.sent[0][1]), LINE_TEXT_MESSAGE_MAX_UTF16_UNITS)
+        self.assertNotIn("担当者に確認のうえ", push.sent[0][1])
+        self.assertEqual(result.detail, "1_segments_0_unresolved")
+        self.assertEqual(logs.unique_unresolved_topic_count(), 0)
+        self.assertTrue(
+            any("soft length threshold" in m for m in captured.output),
+            captured.output,
+        )
+
+    def test_message_within_soft_threshold_logs_no_warning(self):
+        processor, flow, push, logs = _new_processor()
+
+        def llm_call():
+            return {
+                "intent": "faq", "name": None, "menu": None, "datetime_candidate": None,
+                "confirmed": False, "needs_owner_check": False,
+                "faq_segments": [{"topic": "menu", "resolved": True}],
+            }
+
+        with self.assertRaises(AssertionError):
+            # assertLogsは対象ロガーで何も記録されなければAssertionErrorを送出する
+            # (aircon-pashaのtest_body_within_soft_threshold_logs_no_warningと同じ前提)。
+            with self.assertLogs("cloud_function_process_event", level="WARNING"):
+                processor.process(_event("U1", "メニューと料金を教えてください"), llm_call, NOW)
 
     def test_other_topic_always_falls_back_to_holding_message(self):
         # topic: "other"は店舗FAQ情報欄に対応する登録項目が存在しないため常にエスカレーションに
