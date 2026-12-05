@@ -9105,3 +9105,43 @@ pending-approval.mdには状況記録のみ追記する(2026-11-08付運営方�
 - 最終更新: 2026-12-05 10:00 UTC(フェーズ続き437: 詳細は上記。line-api-pricing.mdの
   「次のステップ候補」3件がいずれも他ファイルで対応済みの陳腐化記載であったことを是正。
   既存テスト1092件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き438(2026-12-05 17:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き437から約7時間)本ventureを前進させた。
+フェーズ続き437次回候補(3)に沿い、フェーズ続き435(2026-12-04 20:00 UTC)が列挙していた
+本venture配下の未確認「次回候補」含有ファイル7件(store-deletion-confirmation-unreachable-
+clear-wiring-design.md・store-profile-store-firestore-adapter-design-onboarding-flag.md・
+store-profile-store-firestore-adapter-design.md・subscription-canceled-block-crosscheck.md・
+subscription-event-order-guard-design.md・subscription-updated-event-order-guard-design.md・
+vendor-breach-key-rotation-runbook.md)を全件棚卸しした。
+
+結果、7件いずれにも新規の陳腐化記載は見つからなかった。具体的には、
+store-profile-store-firestore-adapter-design-onboarding-flag.md・store-profile-store-
+firestore-adapter-design.mdの「次回候補」はいずれも既に(1)承認待ち事項(実Firestore
+プロジェクト接続)待ちの結合実装着手のみに整理済み、subscription-event-order-guard-
+design.mdの「route_stripe_event()から各ハンドラへの統合エントリポイント配線実装時に
+event_timeを渡す」は実際に`prototype/stripe_webhook.py`の`route_stripe_event()`を
+grepで確認したところ`cloud_function_*.py`側からまだ呼び出されておらず(統合エントリ
+ポイント配線自体が未着手のまま)、記載通り有効な次回候補として残っていることを確認した。
+subscription-updated-event-order-guard-design.mdは「次回候補」欄で既に横断確認完了と
+明記済み、store-deletion-confirmation-unreachable-clear-wiring-design.md・subscription-
+canceled-block-crosscheck.md・vendor-breach-key-rotation-runbook.mdはいずれも「本フェーズ
+ではコード変更を行わない」設計ドラフトのまま各前提(実アカウント未開設等)が現時点でも
+変わっていないことを確認した。これにより、フェーズ続き435で未確認として残っていた7件の
+棚卸しを完了した(ドキュメント変更・コード変更いずれも無し)。
+
+回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1092件、
+変更なし)・`python3 -I schema/validate_test_cases.py`(28件、変更なし)を実行しいずれも
+パスすることを確認した(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない
+ためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営方針確認は前回オーナー
+通知〈2026-12-04 18:00 UTC〉から約23時間・24時間未満のため再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)route_stripe_event()から各ハンドラへの統合エントリポイント配線実装(event_time配線を
+含む)、(3)実LLM接続後にソフト閾値超過ログが蓄積された段階で暫定値1,000文字の妥当性を
+再検討、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-05 17:00 UTC(フェーズ続き438: 詳細は上記。フェーズ続き435が残していた
+  未確認「次回候補」含有ファイル7件の棚卸しを完了、新規の陳腐化記載なし。コード変更なし、
+  既存テスト1092件・schema検証28件いずれもパス、回帰なし)

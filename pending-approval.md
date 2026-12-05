@@ -3,6 +3,30 @@
 支払い・アカウント作成・公開・送信など、オーナーの許可が必要なアクションをここに記録します。
 記録するだけで実行はしません。オーナーがチャットで直接指示した時にのみ実行されます。
 
+日時: 2026-12-05 17:00 UTC
+venture: ventures/line-reservation-ai/(・リポジトリ全体の運用メモ)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した(個人事業主・小規模事業者向け「実地棚卸」記録整理&
+棚卸資産評価方法診断支援「たなおろしパシャっと」〈小規模・自動起業可能、ideas.md内検索で
+「棚卸資産」「実地棚卸」いずれも0件、初出確認済み〉、およびそのスケールアップ版である
+多店舗・チェーン向け棚卸資産評価&POS連携在庫突合プラットフォーム「たなおろしマップ」
+〈投資・大規模につき要相談、presentations.mdにも簡易プレゼン追記済み〉)。7venture中最も
+更新が止まっていたline-reservation-ai(前回フェーズ続き437・2026-12-05 10:00 UTC)を
+フェーズ続き438として前進させ、フェーズ続き435が未確認のまま残していた「次回候補」含有
+ファイル7件(store-deletion-confirmation-unreachable-clear-wiring-design.md・store-profile-
+store-firestore-adapter-design-onboarding-flag.md・store-profile-store-firestore-adapter-
+design.md・subscription-canceled-block-crosscheck.md・subscription-event-order-guard-
+design.md・subscription-updated-event-order-guard-design.md・vendor-breach-key-rotation-
+runbook.md)を全件棚卸しした。新規の陳腐化記載は見つからず、いずれも既に完了済み・または
+正当な保留(オーナー承認待ち・実測データ待ち)であることを確認した。ドキュメント・コード
+いずれも変更なし。既存テスト1092件・schema検証28件いずれもパス(回帰なし)。実LLM/LINE/
+Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-04 18:00 UTC)から約23時間・24時間未満のため、本時刻は再通知を見送り、状況記録
+のみ追記する。
+
 日時: 2026-12-05 16:00 UTC
 venture: ventures/course-set-pasha/(・リポジトリ全体の運用メモ)
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
