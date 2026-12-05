@@ -4115,3 +4115,38 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-05 00:00 UTC(フェーズ167: 詳細は上記。custom-domain-vs-default-url-
   decision.mdの「単一サービスなので1つのURL」という前提の陳腐化記載を、確定済みの4関数分割
   構成に合わせて是正。既存テスト206件・schema検証22件いずれもパス、回帰なし)
+
+- フェーズ168(2026-12-05 07:00 UTC): 7venture中最も更新が止まっていた本venture(直近更新
+  2026-12-05 00:00 UTC、約7時間)を前進させた。フェーズ167次回候補(5)の残り4件のうち、
+  web-form-ui-design.md(フェーズ65)を読み直したところ、2〜4節(idempotency_key方式・
+  エラー表示文言・孤立ドラフト注意文言)が「実際のフォーム実装・操作感検証は未着手」
+  (5節)のまま約1ヶ月半、landing-page/配下の3画面(event-form.html・inquiry.html・
+  result.html)のいずれにも反映されていなかったことを確認した(陳腐化記載ではなく
+  未実装の残課題そのものだったため、本フェーズは是正ではなく実装で対応)。このうち
+  event-form.html(フェーズ129)に、送信ボタン押下時にUUID4の`idempotency_key`を生成し
+  成功まで使い回す仕組み、技術詳細を隠した汎用エラー文言、同一キーでの再送時の孤立
+  ドラフト注意文言、確認ダイアログを経由した「もう一度送信する」ボタンを実装した。
+  実fetch・実送信はまだ存在しないため、`?simulate_error=1`クエリパラメータ指定時のみ
+  表示を再現する検証用シミュレーションとした(result.htmlの`?page_state=`〈フェーズ116〉
+  と同型の手法)。inquiry.html・result.html側への同型反映、および残り3件
+  (one-time-checkout-no-account-design.md・submit-event-form-http-entry-point-
+  design.md・tone-and-manner-guideline.md)の陳腐化点検は次回以降に持ち越す。ideas.mdに
+  新規アイデアを追加した(詳細はideas.md該当日時欄を参照)。既存テスト206件・schema検証
+  22件いずれも変更なしでパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント
+  作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない
+  ためpending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は、
+  直近のオーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から約13時間・24時間未満の
+  ため、本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)web-form-ui-design.mdのidempotency_key方式・
+  エラー表示をinquiry.html・result.htmlにも同型反映する、(3)実`google-cloud-firestore`
+  導入・`_firestore_enabled()`の実装・2アダプタの`get_.*_runtime_dependencies()`への配線、
+  budget_cap_auto_disable.pyの実Cloud Functionsデプロイ、4関数の実ホスト名確定・非活性
+  リンクの実URL化は、いずれも承認後の結合実装フェーズに持ち越す、(4)候補5・JANUS系
+  3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする方針に変更なし、
+  (5)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(6)残りの未点検
+  ファイル(one-time-checkout-no-account-design.md・submit-event-form-http-entry-point-
+  design.md・tone-and-manner-guideline.md)の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-12-05 07:00 UTC(フェーズ168: 詳細は上記。web-form-ui-design.mdの
+  idempotency_key方式・エラー表示文言・孤立ドラフト注意文言をevent-form.htmlに初めて
+  実装。既存テスト206件・schema検証22件いずれもパス、回帰なし)

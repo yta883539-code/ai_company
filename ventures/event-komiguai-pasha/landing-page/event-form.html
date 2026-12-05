@@ -18,6 +18,20 @@
     画面の入力導線を確認するための見た目上の挙動であり、実送信とは無関係です。
   - 入退場共用チェックボックス・staffing両方0警告・outdoor_queue未選択時の注記は、
     いずれもevent-form-ui-draft.md 2節・5.2節の文言をそのままJSで再現しています。
+
+  フェーズ168(定例更新)で追加した点:
+  - web-form-ui-design.md(フェーズ65)2節「`submit_event_form`固有のidempotency_key
+    方式」・3節「エラー表示文言の方針」・4節「孤立ドラフトが疑われる場合の追加注意文言」を
+    画面上に反映しました。送信ボタン押下時にクライアント側でUUID4の`idempotency_key`を
+    1つ生成し(`crypto.randomUUID()`)、隠しフィールド`idempotency_key`に設定します。
+    成功するまでは同じキーを使い回す設計(2節)のため、一度生成したキーはページ内の
+    変数に保持し、エラー表示後の「もう一度送信する」ボタンで再送してもキーは変わりません。
+    実送信は未接続のため、この生成・保持ロジック自体は実際にはトリガーされません
+    (下記の`?simulate_error=1`クエリパラメータで、result.htmlの`?page_state=`
+    (フェーズ116)と同型の表示確認用シミュレーションのみ用意しています)。
+  - 実送信・実fetch呼び出しがまだ存在しないため、`idempotency_key`重複検知(4節、
+    バックエンド側の設計のみでFirestoreクエリ実装は次回以降)・実際の5xx発生時の
+    挙動はいずれも未検証のままです(web-form-ui-design.md 5節の残課題を参照)。
 -->
 <html lang="ja">
 <head>
@@ -90,6 +104,20 @@
     color: var(--color-warn-fg); font-size: 0.78rem;
   }
   .warn-note.visible { display: block; }
+
+  .error-note {
+    display: none; margin-top: 16px; padding: 10px 12px; border-radius: 6px;
+    background: #fdeceb; border: 1px solid #e2998f; color: #7a2a20; font-size: 0.82rem;
+  }
+  .error-note.visible { display: block; }
+  .error-note p { margin: 0 0 8px; }
+  .error-note p:last-of-type { margin-bottom: 0; }
+  .error-note .orphan-note { color: #7a5308; }
+  .retry-btn {
+    display: inline-block; margin-top: 4px; background: #fff; color: #7a2a20;
+    border: 1px solid #e2998f; border-radius: 6px; padding: 8px 14px;
+    font-size: 0.82rem; font-weight: bold; cursor: pointer;
+  }
 
   .submit {
     display: block; width: 100%; text-align: center;
@@ -175,8 +203,16 @@
         <p class="hint">未選択の場合は安全側〈屋外に及ぶ可能性あり〉として出力します。</p>
       </div>
 
+      <input type="hidden" id="idempotency_key" name="idempotency_key">
+
       <button type="button" class="submit" id="submit-btn" disabled>お支払いへ進む</button>
       <p class="submit-note">本ドラフトは画面レイアウトのみで、送信機能は未接続です。</p>
+
+      <div class="error-note" id="error-note">
+        <p>送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。</p>
+        <p class="orphan-note" id="orphan-note" style="display:none;">前回の送信が処理中の可能性があります。</p>
+        <button type="button" class="retry-btn" id="retry-btn">もう一度送信する</button>
+      </div>
     </form>
   </section>
 
@@ -235,6 +271,54 @@
 
     updateStaffingWarn();
     updateSubmitState();
+  })();
+
+  // フェーズ168: web-form-ui-design.md(フェーズ65)2〜4節のidempotency_key方式・
+  // エラー表示文言・孤立ドラフト注意文言のシミュレーション。実送信・実fetch呼び出しは
+  // まだ存在しないため、実際の5xx発生時にこのロジックが呼ばれることはない。
+  // 動作確認用に?simulate_error=1クエリパラメータ指定時のみエラー表示を再現する
+  // (result.htmlの?page_state=〈フェーズ116〉と同型の表示確認用シミュレーション)。
+  (function () {
+    var idempotencyKeyField = document.getElementById("idempotency_key");
+    var submitBtn = document.getElementById("submit-btn");
+    var errorNote = document.getElementById("error-note");
+    var orphanNote = document.getElementById("orphan-note");
+    var retryBtn = document.getElementById("retry-btn");
+    var currentKey = null;
+    var attemptCount = 0;
+
+    function ensureIdempotencyKey() {
+      // 2節: 送信ボタン押下ごとに1つ生成し、成功するまで(再試行時も)同じキーを使い回す。
+      if (!currentKey) {
+        currentKey = (window.crypto && window.crypto.randomUUID)
+          ? window.crypto.randomUUID()
+          : "idempotency-key-unavailable";
+        idempotencyKeyField.value = currentKey;
+      }
+      return currentKey;
+    }
+
+    function attemptSubmit() {
+      ensureIdempotencyKey();
+      attemptCount += 1;
+      errorNote.classList.remove("visible");
+      // 実fetch未接続のため、?simulate_error=1指定時のみ失敗したものとして表示する。
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("simulate_error") === "1") {
+        // 4節: 同一idempotency_keyでの再送(2回目以降の試行)は孤立ドラフトが疑われる
+        // ケースとして追加の注意文言を表示する。
+        orphanNote.style.display = attemptCount > 1 ? "block" : "none";
+        errorNote.classList.add("visible");
+      }
+    }
+
+    submitBtn.addEventListener("click", attemptSubmit);
+    retryBtn.addEventListener("click", function () {
+      // 3節: 即時の無確認再送は行わず、確認ダイアログを経由してから再送する。
+      if (window.confirm("送信に失敗しました。もう一度送信しますか?")) {
+        attemptSubmit();
+      }
+    });
   })();
 </script>
 </body>
