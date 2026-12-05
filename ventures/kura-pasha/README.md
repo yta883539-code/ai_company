@@ -8688,3 +8688,22 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
 - 最終更新: 2026-12-04 23:00 UTC(フェーズ続き356: 詳細は上記。line-price-revision-
   2026-check.mdの陳腐化した次回候補〈course-set-pashaへの横展開〉を発見・是正しクローズ。
   既存テスト362件パス、回帰なし)
+- フェーズ続き357(2026-12-05 06:00 UTC、oshien-pasha側フェーズ190で対応): 次回候補(1)
+  「oshien-pashaの`test_itinerary_draft_postprocessor.py`の`__main__`呼び出し漏れ9件
+  (フェーズ続き343発見分)」をoshien-pasha側で確認した結果、同ファイル自体は
+  `main()`が13件の`test_*`全てを呼び出しており漏れは無く(フェーズ続き343時点の記載が
+  不正確だった可能性がある)、調査の過程で同venture内の別ファイル
+  test_venue_matcher.pyの`test_alias_match_bellunadome_old_name()`が`__main__`から
+  未呼び出しのまま残っていた実際の漏れ1件を発見・是正したことを確認した(詳細は
+  ventures/oshien-pasha/README.md フェーズ190参照)。当該次回候補はoshien-pasha側の
+  対応完了によりクローズする。本venture側のコード変更・新規テストはなし(他venture作業の
+  記録反映のみ)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)362件はパス(回帰なし、本venture自体への変更なし)。実LLM/LINE/Stripe/
+  GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手。(2)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先。
+  (3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-05 06:00 UTC(フェーズ続き357: 詳細は上記。次回候補(1)
+  〈oshien-pashaのtest __main__呼び出し漏れ〉をoshien-pasha側フェーズ190の対応完了に
+  より確認・クローズ。既存テスト362件パス、回帰なし)

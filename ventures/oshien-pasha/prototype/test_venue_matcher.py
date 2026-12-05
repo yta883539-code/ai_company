@@ -504,6 +504,7 @@ if __name__ == "__main__":
     test_prefecture_mismatch_detects_hakata_and_tenjin()
     test_exact_match_normalizes_fullwidth_space()
     test_alias_match()
+    test_alias_match_bellunadome_old_name()
     test_ambiguity_watchlist_takes_precedence_over_partial_match()
     test_ambiguity_watchlist_ariake()
     test_ambiguity_watchlist_osakajo()

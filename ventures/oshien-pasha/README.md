@@ -4704,3 +4704,35 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   都道府県棚卸しを完了〈未収録0件〉、大分県2件目の会場J:COMホルトホール大分を追加
   〈63件→64件〉。既存テスト50件・schema検証9件・venue-master並行性チェックいずれも
   パス、回帰なし)
+- フェーズ190(2026-12-05 06:00 UTC定例更新): kura-pashaのREADME.md「次回候補」
+  (フェーズ続き343発見分、フェーズ続き356時点まで未着手のまま残存)で指摘されていた
+  「test_itinerary_draft_postprocessor.py の `__main__` 呼び出し漏れ」を本venture側で
+  確認した。同ファイル自体は`main()`関数が13件の`test_*`全てを呼び出しており漏れは
+  無かったが、調査の過程でtest_venue_matcher.pyの`test_alias_match_bellunadome_old_name()`
+  (西武ドーム→ベルーナドームの旧名称エイリアス一致を検証するテスト、既存の
+  `test_alias_match()`の直後に定義)が関数定義のみで`if __name__ == "__main__":`ブロックから
+  一度も呼び出されておらず、このテストが実質的に実行されていなかった(当該エイリアスに
+  デグレが生じても検知できない状態だった)ことを発見した。`test_alias_match()`呼び出しの
+  直後に`test_alias_match_bellunadome_old_name()`の呼び出しを追加し是正した。是正後、
+  `python3 test_venue_matcher.py`単体実行でPASS=70・FAIL=0(是正前の実行対象12件相当から
+  13件に復帰、新たに3件のassertが実行対象に加わった)、`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`50件、`python3 run_all_tests.py`(全11ファイル)いずれもパス
+  (回帰なし)。コード変更は該当1行の追加のみ(ロジック自体の変更なし)。実LLM/Stripe/GCP/
+  Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。あわせて
+  ideas.mdに新規アイデア1件を追加した(詳細はideas.md本日時06:00 UTC参照、ニッスイが
+  2026年11月13日発表・2027年2月1日納品分から実施する家庭用冷凍食品・練り製品・常温食品
+  価格改定〈カテゴリ別に約2〜25%〉対応「にっすいねあがりパシャっと」、小規模・自動
+  起業可能、ideas.md内検索で重複なし初出確認済み)。承認が必要な新規アクションなし
+  (pending-approval.mdに状況記録のみ追記、2026-11-08 08:00 UTC記載の運営方針確認の
+  再通知は前回オーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から24時間未満の
+  ため見送り)。kura-pasha側のREADME.mdにも本件対応完了・当該次回候補クローズを追記する。
+  次回候補: (1)宮崎交通公式サイトの時刻表原本によるシーガイア線の所要時間・本数の裏取り
+  (継続課題)、(2)generation_request_handler.py側のデータフロー配線(Cloud Functions本番
+  配線自体のオーナー承認待ちの範囲内)、(3)大分県の3件目以降の会場拡充(J:COMホルトホール
+  大分の命名権契約期間の追加裏取りを含む)、(4)2026-11-08 08:00 UTC記載の運営方針判断が
+  引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(5)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-05 06:00 UTC(フェーズ190: 詳細は上記。test_venue_matcher.pyの
+  `test_alias_match_bellunadome_old_name()`が`__main__`から未呼び出しだった漏れを発見・
+  是正。既存テスト50件+run_all_tests11ファイルいずれもパス、回帰なし)
