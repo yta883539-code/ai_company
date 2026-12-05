@@ -62,11 +62,19 @@ LINE Messaging APIへの依存は無い(本venture固有の差分、1節参照)�
   のUI・キー失効手順の詳細は各ベンダーの実アカウント開設後に確認・更新する。
 - Webフォームホスティング先が未確定のため、確定後に2節の一覧・保有シークレットの種類を
   更新する必要がある。
-- 残るevent-komiguai-pashaへの横展開(kura-pashaフェーズ262の次回候補(1)が挙げた対象のうち
-  未実施分)は次回候補として残す。
+- ~~残るevent-komiguai-pashaへの横展開(kura-pashaフェーズ262の次回候補(1)が挙げた対象のうち
+  未実施分)は次回候補として残す。~~ → event-komiguai-pasha側に本ドキュメントの1時間後
+  (2026-10-24 22:00 UTC)に同名のvendor-breach-key-rotation-runbook.mdが新規作成済みで
+  あることを確認した(フェーズ289、2026-12-05 05:00 UTC)。これによりaircon-pasha・
+  course-set-pasha・event-komiguai-pasha・forklift-pasha・kura-pasha・line-reservation-ai・
+  oshien-pashaの7venture全てに同runbookが揃っており、本venture側に残る横展開対象はない。
 - 実際のキーローテーション実行・ベンダーへの問い合わせ自体は、各ベンダーの実アカウント
   開設(オーナー承認待ち)後でなければ発生しない。本フェーズはコード変更を行わない。
 
 最終更新: 2026-10-24 21:00 UTC(新規作成。kura-pashaフェーズ262の横展開として外部ベンダー
 侵害時キー緊急ローテーション手順runbookを作成〈LINE Messaging API非依存・汎用Webフォーム
 採用を本venture固有の差分として明記〉)
+最終更新: 2026-12-05 05:00 UTC(フェーズ289: 4節「残るevent-komiguai-pashaへの横展開は
+次回候補」という記載が、本ドキュメント作成の1時間後〈2026-10-24 22:00 UTC〉に
+event-komiguai-pasha側で同名runbookが既に新規作成済みだった陳腐化記載であることを
+発見・是正した。ドキュメントのみの是正でコード変更なし。)

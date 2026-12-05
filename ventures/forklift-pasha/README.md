@@ -6781,3 +6781,39 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   横展開が未着手として残存していたが実際はフェーズ299で既に対応済み〉を発見・是正した
   〈ドキュメントのみの是正、コード変更なし〉。既存テスト132件・run_all_tests27ファイル・
   schema検証11件いずれもパス、回帰なし)
+- フェーズ289(2026-12-05 05:00 UTC定例更新)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ288・2026-12-04 22:00 UTC、約7時間)を選定し、フェーズ288次回候補
+  (3)「INDEX.md『インフラ・運用』節の陳腐化棚卸しに着手する」に着手した。同節の
+  vendor-breach-key-rotation-runbook.md(フェーズ234相当・2026-10-24 21:00 UTC作成)4節
+  「残課題」に「残るevent-komiguai-pashaへの横展開は次回候補として残す」という記載が
+  残存していたが、event-komiguai-pasha側に本ドキュメント作成のわずか1時間後
+  (2026-10-24 22:00 UTC)に同名のvendor-breach-key-rotation-runbook.mdが既に新規作成
+  済みであったことを確認し、取り消し線付きの解消済み注記を追記して是正した(これにより
+  aircon-pasha・course-set-pasha・event-komiguai-pasha・forklift-pasha・kura-pasha・
+  line-reservation-ai・oshien-pashaの7venture全てに同runbookが揃っていることも確認)。
+  同節の他ファイル(cloud-monitoring-alert-policy-design.md・billing-budget-cap-
+  safeguard-design.md・deployment-runbook.md・runtime-dependency-switching-design.md・
+  data-retention-policy.md・launch-readiness-checklist.md・firestore-security-rules-
+  draft.md・firestore-security-rules-emulator-verification.md・firestore-data-model.md)
+  に残る「次回候補」「未着手」記載は、いずれも実GCPプロジェクト・Firestore・Billing
+  アカウント開設(オーナー承認待ち)に起因する正当な保留であり、是正を要する新たな
+  陳腐化記載はないことも確認した。ドキュメントのみの是正でコード変更なし。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)132件・
+  `python3 -I prototype/run_all_tests.py`27ファイル・schema検証(`python3 -I
+  schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。実LLM/Stripe/GCP/
+  Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
+  必要な新規アクションは今回発生していない(運営方針確認は前回オーナーへの直接通知
+  2026-12-04 18:00 UTCから約11時間・24時間未満のため、本時刻は再通知を見送り、状況記録
+  のみpending-approval.mdに追記する)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)INDEX.md「顧客向け文面・法務・ビジュアル」節の陳腐化棚卸しに
+  着手する(「事業・市場・候補者開拓」「LLM・出力品質」「課金・Stripe・プラン」「アクセス・
+  車両・削除まわり」「インフラ・運用」節は既に棚卸し完了)。(4)承認待ち事項がオーナーから
+  承認された場合はその着手を最優先。
+- 最終更新: 2026-12-05 05:00 UTC(フェーズ289: 詳細は上記。
+  vendor-breach-key-rotation-runbook.mdの陳腐化記載〈event-komiguai-pashaへの横展開が
+  未着手として残存していたが実際は作成1時間後に既に対応済み〉を発見・是正した〈ドキュメント
+  のみの是正、コード変更なし〉。既存テスト132件・run_all_tests27ファイル・schema検証11件
+  いずれもパス、回帰なし)
