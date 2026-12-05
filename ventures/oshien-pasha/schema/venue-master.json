@@ -864,6 +864,21 @@
       "prefecture": "大分県"
     },
     {
+      "canonical_name": "J:COMホルトホール大分",
+      "aliases": [
+        "ホルトホール大分"
+      ],
+      "region": "福岡・九州圏",
+      "nearest_station": "JR 大分駅",
+      "walk_minutes_note": "徒歩3分前後(約229m、Navitime記載)",
+      "naming_rights": true,
+      "last_verified_date": "2026-12-05",
+      "naming_rights_review_due": null,
+      "verification_note": "フェーズ189(2026-12-05 04:00 UTC)で新規追加(大分県2件目)。大ホール収容人数は約1,200人(別ソースでは1,201人・1F721席/2F230席/3F250席の内訳、1名差は表記上の誤差とみられる)。大分市の公的資料(city.oita.oita.jp配下PDF)に「J:COM ホルトホール大分」の表記が確認でき、J:COMが命名権を持つ施設であることは裏付けられたが、命名権契約の開始日・契約期間・次回更新予定は本実行環境からの到達範囲では確認できなかったためnaming_rights_review_dueはnullとした(フェーズ15ルール)。iichiko総合文化センターグランシアタ(同じ大分県立ではなく大分市立)とは別施設であり混同リスクは低いと判断。開館日は平成25年(2013年)7月20日。",
+      "operational_status": "active",
+      "prefecture": "大分県"
+    },
+    {
       "canonical_name": "都城市総合文化ホール(MJホール)",
       "aliases": [
         "MJホール"
