@@ -9237,3 +9237,31 @@
 - 最終更新: 2026-12-05 15:00 UTC(フェーズ441: 詳細は上記。cloud-monitoring-alert-policy-
   design.md 10節に是正内容を追記。本venture側のコード変更なし、既存テスト862件・
   schema検証25件は未変更のためパスのまま、回帰なし)
+- フェーズ442(2026-12-05 22:00 UTC定例更新): ideas.mdに新規アイデア1件を追加した(トヨタ
+  「アルファード」「ヴェルファイア」PHEV〈現行モデル・計3,026台、助手席下電気配線の周辺
+  部品接触不具合、2026年11月12日国土交通省届出・届出番号5905〉対応「アルファードヴェル
+  ファイアはいせんパシャっと」、小規模・自動起業可能、重複なし初出確認済み)。7venture中
+  最も更新が止まっていた本venture(前回最終更新フェーズ441・2026-12-05 15:00 UTC、約7時間)
+  を選定し、deployment-runbook.mdの陳腐化記載を是正した。billing-budget-cap-safeguard-
+  design.md(フェーズ433〜435で実コード化済み)の`budget-cap-auto-disable`用Cloud Function
+  (予算上限自動停止、Pub/Subトリガー)が、deployment-runbook.mdステップ4「Cloud Functions
+  デプロイ」に一切反映されないまま「デプロイするCloud Functionsは1関数のみ」という機能
+  追加前の前提が残っていたことを発見した(course-set-pashaフェーズ429・forklift-pasha
+  フェーズ292〈いずれも本日〉で是正済みの同種パターン)。ステップ4を2関数構成に更新し、
+  budget-cap-auto-disable関数については、forklift-pasha側の記載と同様、(a)Pub/Sub用
+  `main(event, context)`エントリポイントのラッパー、(b)実Google Cloud Billing APIを呼ぶ
+  `RealBillingAccountProvider`相当の実装、の2点が未着手である旨も明記した(ドキュメントのみ
+  の是正、コード変更なし)。既存テスト862件(prototype配下unittest discover)いずれもパス
+  (回帰なし)。実LLM/LINE/Stripe/GCP/Billing API接続・支払い・アカウント作成・外部公開・送信
+  は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ
+  追記、運営方針確認の再通知は前回オーナー通知〈2026-12-05 18:00 UTC〉から約4時間・
+  24時間未満のため見送り)。
+  次回候補: (1)他venture側(course-set-pasha・forklift-pasha以外)のdeployment-runbook.md
+  にも同種の「機能追加前の前提が残る陳腐化記載」が残っていないか横展開確認する、
+  (2)budget-cap-auto-disable関数のPub/Subラッパー・RealBillingAccountProvider実装は、
+  実GCPプロジェクト作成後の課題として全venture共通で未着手のまま残っている、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-05 22:00 UTC(フェーズ442: 詳細は上記。deployment-runbook.mdステップ4の
+  陳腐化記載是正〈ドキュメントのみ、コード変更なし〉。既存テスト862件はパスのまま、回帰なし)

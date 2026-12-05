@@ -17,7 +17,13 @@ post_generation_checks.py)は、以下の手順に沿ってそのまま接続で
 - course-set-pashaと同様、会話状態を保持する双方向のやり取りがなく、「1メモ受信→LLM呼び出し→
   3種類のテキスト生成→即時返信」の単純なリクエスト/レスポンス型で完結する(tech-stack.md参照)。
   そのためline-reservation-aiのFunction B(Cloud Tasks経由の非同期本処理)・Function C
-  (リマインド定期実行)に相当するものは不要で、デプロイするCloud Functionsは1関数のみ。
+  (リマインド定期実行)に相当するものは不要。
+  (フェーズ442是正: 本節は従来「デプロイするCloud Functionsは1関数のみ」としていたが、
+  billing-budget-cap-safeguard-design.md提案2項・`prototype/budget_cap_auto_disable.py`
+  (フェーズ433〜435で実コード化済み)の予算上限自動停止関数も別途デプロイが必要であり、
+  実際は2関数である。course-set-pashaのdeployment-runbook.mdで2026-12-05 02:00 UTC
+  (フェーズ429)に発見・是正された同種の陳腐化記載〈機能追加前の前提のまま残っていた〉と
+  同じパターンであったため、本フェーズで是正した。詳細はステップ4参照。)
 - 永続データストア(Firestore)は、月間生成回数カウント(`usage_counter`、コレクション
   「ユーザー1人=1ドキュメント、フィールドはmonth・countのみ」)専用の最小構成に限られる点も
   course-set-pashaと同じ。
@@ -65,17 +71,29 @@ post_generation_checks.py)は、以下の手順に沿ってそのまま接続で
   Secret Manager参照に差し替えるだけで済む引数設計に既にしてある(コード変更不要、
   注入方法の変更のみ)。
 
-### ステップ4: Cloud Functions デプロイ(1関数)
-- **Webhook受信〜生成〜返信を1関数で完結**(cloud_function_webhook.py)。署名検証→
+### ステップ4: Cloud Functions デプロイ(2関数)
+1. **Webhook受信〜生成〜返信を1関数で完結**(cloud_function_webhook.py)。署名検証→
   施工メモ本文・画像添付有無の抽出→LLM呼び出し(3出力生成)→post_generation_checks.pyによる
   機械チェック(冷媒・電気系統への言及回避等)→usage_counterへの加算・上限接近通知判定→
   LINE返信送信、までを同期処理で行う。HTTPトリガー、LINE側のWebhook URLに設定。
-- **同時実行数・タイムアウトは、月60〜100件(繁忙期はさらに増加)という利用ペースを踏まえ、
-  course-set-pashaの初期値より余裕を持たせた設定にする**(繁忙期の夕方に施工完了報告が
-  集中しうるため)。具体的な最大同時実行数の数値は、実LLM接続後の1件あたり処理時間の実測を
-  待って確定する(次の課題として残す)。
-- Python 3.x ランタイム、prototype/配下のコードをそのままエントリポイントとしてデプロイ
-  できる設計(クラウドSDK呼び出し部分のみ後付けで注入するスタブ構成のため)。
+  - **同時実行数・タイムアウトは、月60〜100件(繁忙期はさらに増加)という利用ペースを踏まえ、
+    course-set-pashaの初期値より余裕を持たせた設定にする**(繁忙期の夕方に施工完了報告が
+    集中しうるため)。具体的な最大同時実行数の数値は、実LLM接続後の1件あたり処理時間の実測を
+    待って確定する(次の課題として残す)。
+  - Python 3.x ランタイム、prototype/配下のコードをそのままエントリポイントとしてデプロイ
+    できる設計(クラウドSDK呼び出し部分のみ後付けで注入するスタブ構成のため)。
+2. **予算上限自動停止**(Pub/Subトリガー、Cloud Billing Budgets & alertsの予算アラート通知を
+  起点とする): billing-budget-cap-safeguard-design.md(提案2項)・
+  prototype/budget_cap_auto_disable.py `handle_budget_alert()`相当
+  (expected_budget_display_name=`aircon-pasha-budget`、暫定予算額約52,000円/月、
+  閾値到達率100%以上でのみ請求先アカウントをデタッチ)。他1関数とは異なり、本関数は
+  現時点では判定ロジック本体(`handle_budget_alert()`)と`InMemoryBillingAccountProvider`
+  のみ実コード化済みで、(a)Pub/Sub用の`main(event, context)`エントリポイントのラッパー、
+  (b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装、の2点が
+  未着手のまま残っている(billing-budget-cap-safeguard-design.md「未確定・今後の課題」、
+  forklift-pasha等の他venture側も本リポジトリ検索時点で同ラッパー未着手であり、本venture
+  固有の遅れではない)。実デプロイ時は、ステップ1のBilling Budget作成・Pub/Subトピックへの
+  ルーティング設定後に(a)(b)を実装してから本関数をデプロイする必要がある。
 
 ### ステップ5: LINE公式アカウント・Messaging APIチャネル開設
 - LINE Developersでチャネルを作成し、Channel Secret/Channel Access Tokenを取得、
