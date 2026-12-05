@@ -6892,3 +6892,34 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   ビジュアル」節16ファイルの陳腐化棚卸しを完了し、新たな陳腐化記載なしを確認〈ドキュメント
   のみ、コード変更なし〉。これにより索引全7節の棚卸しが完了。既存テスト142件・
   run_all_tests28ファイル・schema検証11件いずれもパス、回帰なし)
+- フェーズ292(2026-12-05 21:00 UTC定例更新): 7venture中最も更新が止まっていた
+  forklift-pasha(前回フェーズ291・2026-12-05 14:00 UTC)を今回も選定した。フェーズ291
+  次回候補(3)「実デプロイ時に`budget-cap-auto-disable`用Cloud Functionの構成を
+  deployment-runbook.mdへ反映する」に対応し、deployment-runbook.mdステップ4の
+  デプロイ対象関数一覧に6件目として予算上限自動停止用Cloud Function
+  (billing-budget-cap-safeguard-design.md提案2項・prototype/budget_cap_auto_disable.py
+  `handle_budget_alert()`相当、expected_budget_display_name=`forklift-pasha-budget`、
+  暫定予算額3,000円)を追記した。他5関数とは異なり、本関数は判定ロジック本体と
+  `InMemoryBillingAccountProvider`のみ実コード化済みで、Pub/Sub用`main(event,
+  context)`エントリポイントのラッパーと実Google Cloud Billing API実装
+  (`RealBillingAccountProvider`相当)の2点が未着手のまま残っていることを明記した
+  (他venture(aircon-pasha等)側のdeployment-runbook.mdをgrepしても同ラッパーへの
+  言及が無く、本venture固有の遅れではないことを確認済み)。ドキュメントのみの追記で
+  コード変更なし。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)142件・`python3 -I prototype/run_all_tests.py`28ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス
+  (回帰なし)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記(運営方針確認の再通知は前回オーナーへの
+  直接プッシュ通知〈2026-12-05 18:00 UTC〉から約3時間・24時間未満のため本時刻は
+  見送る)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)承認後の実デプロイ時に、本フェーズで洗い出したPub/Sub用`main`
+  ラッパー・`RealBillingAccountProvider`実装に着手する(実GCPプロジェクト作成後の課題)。
+  (4)承認待ち事項がオーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-12-05 21:00 UTC(フェーズ292: 詳細は上記。deployment-runbook.mdへの
+  `budget-cap-auto-disable`用Cloud Function構成の反映〈ドキュメントのみ、コード変更
+  なし〉。既存テスト142件・run_all_tests28ファイル・schema検証11件いずれもパス、
+  回帰なし)

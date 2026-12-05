@@ -103,6 +103,18 @@ draft.md・各Stripe関連設計文書)とprototype/配下のコードは、以�
    prototype/cloud_function_send_payment_failure_reminders.py `main()`。
 5. **削除候補確認通知バッチ**(Cloud Scheduler日次トリガー):
    prototype/cloud_function_send_deletion_confirmations.py `main()`。
+6. **予算上限自動停止**(Pub/Subトリガー、Cloud Billing Budgets & alertsの予算アラート通知を
+   起点とする): billing-budget-cap-safeguard-design.md(提案2項)・
+   prototype/budget_cap_auto_disable.py `handle_budget_alert()`相当
+   (expected_budget_display_name=`forklift-pasha-budget`、暫定予算額3,000円、
+   閾値到達率100%以上でのみ請求先アカウントをデタッチ)。他5関数とは異なり、本関数は
+   現時点では判定ロジック本体(`handle_budget_alert()`)と`InMemoryBillingAccountProvider`
+   のみ実コード化済みで、(a)Pub/Sub用の`main(event, context)`エントリポイントのラッパー、
+   (b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装、の2点が
+   未着手のまま残っている(billing-budget-cap-safeguard-design.md「未確定・今後の課題」)。
+   実デプロイ時は、ステップ1のBilling Budget作成・Pub/Subトピックへのルーティング設定後に
+   (a)(b)を実装してから本関数をデプロイする必要がある(aircon-pasha等、他venture側も
+   本リポジトリ検索時点で同ラッパー未着手であり、本venture固有の遅れではない)。
 
 以下は個別モジュール(ロジック本体)に加え、`main(request)`形式のHTTPエントリポイントも
 フェーズ239時点で実装済み(承認・ホスティング先確定後、そのままデプロイできる):
@@ -175,13 +187,14 @@ draft.md・各Stripe関連設計文書)とprototype/配下のコードは、以�
 - ステップ2の複合インデックス要否の具体的な結論、ステップ4の同時実行数の具体的な数値は、
   いずれも承認・実接続後の実測を待って確定する。
 
-最終更新: 2026-11-15 15:00 UTC(フェーズ239: フェーズ237作成時点で「HTTPエントリポイント
-化未着手」と記載していた2件のうち、access_url_reissue_handler.pyは実際には先行フェーズで
-`main()`が実装済みであった記載の古さをまず確認し、残るform_submission_flow.pyに
-`receive_form_submission()`・`get_form_submission_runtime_dependencies()`・`main()`を
-新規実装した(prototype/test_form_submission_flow.pyにテスト20件追加)。実LLM API未接続
-(オーナー承認待ち)の間は`llm_generate=None`により503を返す安全側フォールバックとした。
-本手順書は上記実装状況の反映のみ(ステップ4・6・未確定事項)。新規テスト20件追加、
-test_form_submission_flow.py単体44件(旧24件)・run_all_tests.py全24ファイル・
-schema検証11件いずれもパス(回帰なし)。実GCPプロジェクト作成・Stripeアカウント開設・
-課金設定等は一切行っていない。)
+最終更新: 2026-12-05 21:00 UTC(フェーズ292: フェーズ291次回候補(3)「実デプロイ時に
+`budget-cap-auto-disable`用Cloud Functionの構成をdeployment-runbook.mdへ反映する」に
+対応し、ステップ4のデプロイ対象関数一覧に6件目として予算上限自動停止用Cloud Function
+(billing-budget-cap-safeguard-design.md提案2項・prototype/budget_cap_auto_disable.py
+`handle_budget_alert()`相当)を追記した。他5関数とは異なり、Pub/Sub用`main(event,
+context)`ラッパーと実Cloud Billing API実装(`RealBillingAccountProvider`相当)の2点が
+未着手のまま残っていることも明記した(他venture側のdeployment-runbook.mdをgrepしても
+同ラッパーへの言及が無く、本venture固有の遅れではないことを確認済み)。ドキュメントのみの
+追記でコード変更なし。既存テスト142件・run_all_tests.py28ファイル・schema検証11件いずれも
+パス(回帰なし)。実GCPプロジェクト作成・Stripeアカウント開設・課金設定・実Billing API
+接続等は一切行っていない。)
