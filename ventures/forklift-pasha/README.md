@@ -6851,3 +6851,44 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   `budget-cap-auto-disable`をforklift-pasha向けに実コード化〈InMemoryBillingAccountProvider・
   判定ロジック・テスト10件〉。既存テスト132件+新規10件=142件・run_all_tests28ファイル・
   schema検証11件いずれもパス、回帰なし)
+- フェーズ291(2026-12-05 14:00 UTC定例更新): 7venture中最も更新が止まっていた
+  forklift-pasha(前回フェーズ290・2026-12-05 08:00 UTC)を今回も選定した。フェーズ290
+  次回候補(3)「INDEX.md『顧客向け文面・法務・ビジュアル』節の陳腐化棚卸しに着手する」に
+  対応し、同節の全16ファイル(landing-page-wireframe.md・landing-page-copy-draft.md・
+  web-form-ui-design.md・web-form-raw-text-assembly-design.md・inspector-name-date-
+  prefill-design.md・monthly-annual-get-rendering-decision.md・legal-notices-draft.md・
+  tone-and-manner-guideline.md・error-page-css-commonality-design.md・hero-visual-
+  concept-draft.md・hero-visual-free-asset-candidates.md・hero-visual-license-
+  confirmation-and-final-selection.md・hero-image-overlay-placement-design.md・
+  free-stock-asset-search.md・visual-asset-procurement-cost-review.md・year-round-
+  proposal-wording-design.md)を棚卸しした。各ファイルの「次回候補」「未着手」記載を
+  landing-page/index.html・web-form-mockup/配下の実装状態と照合した結果、新たな陳腐化
+  記載は見つからなかった。具体的には、(1)ヒーロー画像は候補3(フェーズ110で最終選定済み)
+  の実ファイル取得待ちのままだが、landing-page/index.html側もフェーズ112からコメント
+  (`hero-image-overlay-placement-design.md参照、本実行環境のネットワーク制約でWebFetch
+  による実ファイル取得ができない旨)付きの`.hero-image-placeholder`として整合済みで是正
+  不要、(2)tone-and-manner-guideline.mdの「未着手のまま」(access_url_reissue_handler.py
+  への確認メール文言の実配線)はsettings.htmlからの配線自体がオーナー承認待ち(launch-
+  readiness-checklist.md記載)であることが明記済みで正当な保留、(3)web-form-ui-design.md
+  の`<form>`action配線据え置きも同様に実バックエンド未接続・ホスティング未承認を理由とする
+  既知の保留であることを確認した。以上により、本節は「事業・市場・候補者開拓」「LLM・
+  出力品質」「課金・Stripe・プラン」「アクセス・車両・削除まわり」「インフラ・運用」の
+  既棚卸し済み5節に続いて棚卸し完了とし、INDEX.md記載の7節全ての陳腐化棚卸しが完了した。
+  ドキュメントのみの確認でコード変更なし。既存テスト(`python3 -I -m unittest discover
+  -s prototype -p "test_*.py"`)142件・`python3 -I prototype/run_all_tests.py`28ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。
+  実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションは今回発生していないためpending-
+  approval.mdには状況記録のみ追記(運営方針確認の再通知は前回オーナーへの直接プッシュ通知
+  〈2026-12-04 18:00 UTC〉から約20時間・24時間未満のため本時刻は見送る)。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)実デプロイ時に`budget-cap-auto-disable`用Cloud Functionの構成を
+  deployment-runbook.mdへ反映する(実GCPプロジェクト作成後の課題)。(4)INDEX.md全7節の
+  棚卸しが一巡したため、次回以降は各ファイルの新規更新分のみを対象とした軽い棚卸しに切り替え
+  可能。(5)承認待ち事項がオーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-12-05 14:00 UTC(フェーズ291: 詳細は上記。INDEX.md「顧客向け文面・法務・
+  ビジュアル」節16ファイルの陳腐化棚卸しを完了し、新たな陳腐化記載なしを確認〈ドキュメント
+  のみ、コード変更なし〉。これにより索引全7節の棚卸しが完了。既存テスト142件・
+  run_all_tests28ファイル・schema検証11件いずれもパス、回帰なし)
