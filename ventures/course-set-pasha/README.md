@@ -8265,3 +8265,33 @@
 - 最終更新: 2026-12-05 02:00 UTC(フェーズ429: 詳細は上記。deployment-runbook.mdの
   Cloud Functionsデプロイ対象が「1関数のみ」という陳腐化記載だったのを実態〈9関数〉に
   是正。既存テスト943件・schema検証22件いずれもパス、回帰なし)
+- フェーズ430(2026-12-05 09:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ429・2026-12-05 02:00 UTC、約7時間)を選定。フェーズ429次回候補(3)
+  に沿い、prototype/棚卸しの対象をcheckout_session.py・portal_session.pyに広げて確認した。
+  checkout_session.pyはcheckout-session-endpoint-design.md・checkout-session-plan-
+  selection-design.md・subscription-plan-change-design.mdの各設計(plan引数のクエリ/POST
+  両対応、PLAN_TO_STRIPE_PRICE_ID_PLACEHOLDER/STRIPE_PRICE_ID_TO_PLAN_PLACEHOLDERの
+  同期、verify_id_tokenの未実装プレースホルダ方針)と実コードが一致していることを確認した。
+  portal_session.pyもcustomer-portal-session-endpoint-design.mdの処理順序(認証チェック→
+  stripe_customer_id有無による404分岐→パラメータ組み立て)・StripePortalLinkProvider
+  (session_creator差し替え方針)と一致しており、deployment-runbook.md(フェーズ429是正済み)
+  の9関数一覧ともファイル名が整合していることを確認した。新規の陳腐化記載は発見しなかった
+  (本フェーズは棚卸し確認のみでドキュメント・コードいずれも変更なし)。
+  既存テスト943件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+  schema検証22件(`python3 -I schema/validate_test_cases.py`)いずれも実行し変更なしで
+  パスを確認した(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。あわせてideas.mdに新規アイデア1件を追加した(詳細は
+  ideas.md本日時欄参照)。投資版presentations追記は見送り(単一チャット/フォームとLLM API
+  で完結する一次診断規模のため)。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記する(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から約15時間・24時間未満のため、
+  本時刻は再通知を見送る)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)forklift-pasha・kura-pashaのbudget_cap_auto_disable.pyへの
+  idempotency対応・budget_display_name検証の横展開(継続候補、本venture側は既に導入済み
+  のため対象外)、(3)prototype/棚卸しはcloud_function_webhook.pyのうち本フェーズで未確認の
+  部分(stripe_webhook.py以外の各cloud_function_send_*.py)が残るため次回継続、(4)他
+  venture・アイデア領域の前進。
+- 最終更新: 2026-12-05 09:00 UTC(フェーズ430: 詳細は上記。checkout_session.py・
+  portal_session.pyの設計文書との整合性を棚卸し、新規の陳腐化記載なし。既存テスト943件・
+  schema検証22件いずれもパス、回帰なし)
