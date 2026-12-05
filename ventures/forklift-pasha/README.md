@@ -6817,3 +6817,37 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   未着手として残存していたが実際は作成1時間後に既に対応済み〉を発見・是正した〈ドキュメント
   のみの是正、コード変更なし〉。既存テスト132件・run_all_tests27ファイル・schema検証11件
   いずれもパス、回帰なし)
+- フェーズ290(2026-12-05 08:00 UTC定例更新): aircon-pasha側のフェーズ439「次回候補(2)」
+  (`budget-cap-auto-disable`のline-reservation-ai向け横展開が未対応、との記載)が陳腐化
+  記載であったことを、aircon-pasha側で発見・是正した上で本venture側へ連絡を受けた
+  (line-reservation-aiは既にフェーズ続き431で対応済み。実際に横展開未着手のまま残っていた
+  のはforklift-pasha・kura-pasha・oshien-pashaの3venture)。このうち7venture中最も更新が
+  止まっていたaircon-pashaが今回選定され、その作業の一環として、billing-budget-cap-
+  safeguard-design.md(forklift-pasha版)の「未確定・今後の課題」に残っていた
+  「`budget-cap-auto-disable`用Cloud Functionの実コード化は実GCPプロジェクト作成後の課題」
+  という記載も、他venture(aircon-pasha・line-reservation-ai・course-set-pasha・
+  event-komiguai-pasha)の前例(実LLM/実Billing API接続を要さない純粋な判定ロジック・
+  InMemory実装・テストは承認待ちのままでも着手可能)に基づく陳腐化記載と判断し、本venture
+  側で`prototype/budget_cap_auto_disable.py`・`prototype/test_budget_cap_auto_disable.py`
+  (新規テスト10件)として実コード化した(`expected_budget_display_name`は
+  `forklift-pasha-budget`、暫定予算額は本venture固有の3,000円〈design本文「提案」節の
+  複数台プラン顧客最大原価598.4円/月×5件の見積り〉を採用)。判定ロジック自体はaircon-pasha
+  フェーズ433〜435の横展開(Pub/Subのat-least-once配信重複対策・budget_display_name検証を
+  含む)をそのまま踏襲し、本venture固有の変更はventure名・予算額のみ。billing-budget-cap-
+  safeguard-design.mdの該当節に解消済み注記を追記した。既存テスト(`python3 -I -m unittest
+  discover -s prototype -p "test_*.py"`)132件+新規10件=142件・`python3 -I
+  prototype/run_all_tests.py`28ファイル(27→28)・schema検証11件いずれもパス(回帰なし)。
+  実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.md
+  には状況記録のみ追記。残るkura-pasha・oshien-pashaへの横展開はそれぞれが選ばれた回で対応。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)INDEX.md「顧客向け文面・法務・ビジュアル」節の陳腐化棚卸しに
+  着手する。(4)実デプロイ時に`budget-cap-auto-disable`用Cloud Functionの構成を
+  deployment-runbook.mdへ反映する(実GCPプロジェクト作成後の課題)。(5)承認待ち事項が
+  オーナーから承認された場合はその着手を最優先。
+- 最終更新: 2026-12-05 08:00 UTC(フェーズ290: 詳細は上記。aircon-pasha側の発見を受け、
+  `budget-cap-auto-disable`をforklift-pasha向けに実コード化〈InMemoryBillingAccountProvider・
+  判定ロジック・テスト10件〉。既存テスト132件+新規10件=142件・run_all_tests28ファイル・
+  schema検証11件いずれもパス、回帰なし)

@@ -68,8 +68,15 @@ course-set-pashaが採用した暫定値500円)より大きいため、暫定予
   による置きの値であり、本venture固有の実顧客数見込み(顧客発見チャネル自体が建荷協・労働局経由
   の間接連絡の承認待ちのため実顧客ヒアリング未実施、market-research.md参照)を踏まえた精緻化は
   今後の課題として残す。
-- `budget-cap-auto-disable`用Cloud Functionの実コード化・deployment-runbook.md相当文書の新規
-  作成(本venture未作成)は、実GCPプロジェクト作成後の課題として残す。
+- [解消済み] `budget-cap-auto-disable`用Cloud Functionの実コード化は、実GCPプロジェクト作成後の
+  課題として残していたが、aircon-pasha・line-reservation-ai・course-set-pasha・
+  event-komiguai-pashaの前例(実LLM/実Billing API接続を要さない純粋な判定ロジック・InMemory
+  実装・テストは承認待ちのままでも着手可能)に基づき、本venture側でも
+  `prototype/budget_cap_auto_disable.py`・`prototype/test_budget_cap_auto_disable.py`として
+  実コード化した(expected_budget_display_name=`forklift-pasha-budget`、暫定予算額3,000円)。
+  実Cloud Billing API呼び出し・実GCPプロジェクト作成・課金設定・Budget作成は依然未実行
+  (オーナー承認待ち)。deployment-runbook.md相当文書は本venture既存のdeployment-runbook.mdに
+  実デプロイ時の反映候補として追記する。
 - [解消済み] line-reservation-aiの元々の横展開対象リスト(aircon-pasha・course-set-pasha・
   forklift-pasha・kura-pasha・oshien-pashaの5venture)に本ventureの設計が完了したことで、当初
   リストに含まれていた5venture全ての横展開が完了した。一方、event-komiguai-pashaは当初リストに
