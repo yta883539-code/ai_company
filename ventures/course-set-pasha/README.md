@@ -8327,3 +8327,30 @@
 - 最終更新: 2026-12-05 16:00 UTC(フェーズ431: 詳細は上記。cloud_function_send_*.py
   4ファイルの設計文書との整合性を棚卸し、新規の陳腐化記載なし。既存テスト943件・
   schema検証22件いずれもパス、回帰なし)
+- フェーズ432(2026-12-05 23:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ431・2026-12-05 16:00 UTC、約7時間)を選定。フェーズ431次回候補(2)
+  に沿い、cloud_function_webhook.py自身の設計文書との整合性棚卸しに着手した過程で、
+  `FIRST_GENERATION_NOTICE_BODY`(初回生成成功時にのみ付記される確認案内)の文言
+  「設定を直したい場合は申込内容の変更フォームからどうぞ」が、専用の変更フォームが別に
+  存在するかのような表現である一方、本venture申込フォームは1つしか存在せず(onboarding-
+  settings-and-self-check-design.md 1.)、かつ初回提出時の連携コードは`resolve_linking_
+  code()`が解決と同時に即時削除する一度限りの仕組み(line-user-id-linking-design.md 3節)
+  であるため、この文言のまま案内すると利用者は既に使用済みのコードしか持たない状態になる
+  陳腐化を発見した。line-user-id-linking-design.md「残課題」フェーズ390追記・391が同種の
+  UXギャップ(期限切れ・使用済みコードでの提出への気づきにくさ)をウェルカムメッセージ
+  (`format_welcome_message()`)・コード再発行メッセージ(`render_linking_code_reissue_
+  message()`)の2つには既に反映済みだったが、本確認案内という3つ目のメッセージには当時の
+  横展開対象から漏れていたことが判明したため、同じ「コード再発行」の事前案内を追加し、
+  onboarding-settings-and-self-check-design.md・line-user-id-linking-design.mdの記載も
+  合わせて是正した(詳細は両ドキュメント参照)。コード変更あり(文言修正のみ、新規機能追加・
+  ロジック変更なし)、既存テスト943件(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`、文言アサーションは定数参照のため変更不要)・schema検証22件
+  (`python3 -I schema/validate_test_cases.py`)いずれも変更なしでパス(回帰なし)を確認した。
+  実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)cloud_function_webhook.py自身の棚卸しは本フェーズで発見した
+  1件の是正にとどまったため、残り(署名検証・返信組み立て等の各セクション)の棚卸しを次回
+  継続、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-05 23:00 UTC(フェーズ432: 詳細は上記。FIRST_GENERATION_NOTICE_BODYの
+  「コード再発行」事前案内欠落を発見・是正。既存テスト943件・schema検証22件いずれもパス、
+  回帰なし)
