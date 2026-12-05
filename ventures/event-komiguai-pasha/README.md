@@ -4079,3 +4079,39 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-04 17:00 UTC(フェーズ166: 詳細は上記。web-form-hosting-selection.mdの
   「単一サービス統合」という陳腐化記載を、確定済みの4関数分割構成に合わせて是正。既存テスト
   206件・schema検証22件いずれもパス、回帰なし)
+
+- フェーズ167(2026-12-05 00:00 UTC): 7venture中最も更新が止まっていた本venture(直近更新
+  2026-12-04 17:00 UTC、約7時間)を前進させた。フェーズ166が是正したweb-form-hosting-
+  selection.mdの「単一Cloud Runサービス統合→4関数分割」という構成変更が、同じ前提に依拠する
+  custom-domain-vs-default-url-decision.md(フェーズ50、4関数分割確定〈フェーズ63-64〉より
+  前の日付)の1節「前提の整理」には反映されておらず、「同一サービスなので1つのURL」を前提に
+  した記述が陳腐化記載のまま残っていたことを発見し是正した。1節を4関数構成(それぞれ異なる
+  `*.run.app`ホスト名を持つ)に合わせて修正し、3節に新設した3-1節で、エンドユーザーが実際に
+  アクセスするのは`submit_event_form`・`get_result_page`・`submit_inquiry`の3関数のみ
+  (`handle_stripe_webhook`はStripeサーバー間呼び出し専用)であり、各関数のレスポンスに他
+  関数への実リンクを埋め込めば4ホスト名のままでも実用上の支障は小さいことを整理した(現状
+  `landing-page/result.html`の問い合わせリンクが`href="#"`の非活性リンクのままである実装
+  実態も確認し記載に反映)。4節の選定結果(初回ローンチ時点はデフォルトURL採用)自体への
+  変更はなく、6節に実デプロイ時の残課題(4関数の実ホスト名確定・非活性リンクの実URL化)を
+  追記した。ドキュメントのみの是正でコード変更なし。候補1(奈良NEVER LAND)への連絡・層3
+  候補開拓はいずれもオーナー承認待ち・手段的な行き詰まりのため今回も着手していない。ideas.md
+  に新規アイデアを追加した(詳細はideas.md該当日時欄を参照)。既存テスト206件・schema検証
+  22件いずれも変更なしでパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は、
+  直近のオーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から約6時間・24時間未満のため、
+  本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・2アダプタの`get_.*_runtime_dependencies()`への配線、budget_cap_auto_disable.pyの
+  実Cloud Functionsデプロイ、および本フェーズで追加確認した4関数の実ホスト名確定・
+  非活性リンクの実URL化は、いずれも承認後の結合実装フェーズに持ち越す、(3)候補5・JANUS系
+  3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする方針に変更なし、
+  (4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、(5)残りの未点検
+  ファイル(cross-venture-inquiry-collection-naming-parity-review.mdはフェーズ167で読み直し
+  是正事項なしと確認済み。残り5件: one-time-checkout-no-account-design.md・submit-event-
+  form-http-entry-point-design.md・tone-and-manner-guideline.md・web-form-ui-design.md)の
+  陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-12-05 00:00 UTC(フェーズ167: 詳細は上記。custom-domain-vs-default-url-
+  decision.mdの「単一サービスなので1つのURL」という前提の陳腐化記載を、確定済みの4関数分割
+  構成に合わせて是正。既存テスト206件・schema検証22件いずれもパス、回帰なし)
