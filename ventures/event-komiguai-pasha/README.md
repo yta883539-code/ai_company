@@ -4150,3 +4150,42 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-05 07:00 UTC(フェーズ168: 詳細は上記。web-form-ui-design.mdの
   idempotency_key方式・エラー表示文言・孤立ドラフト注意文言をevent-form.htmlに初めて
   実装。既存テスト206件・schema検証22件いずれもパス、回帰なし)
+
+- フェーズ169(2026-12-05 13:00 UTC): 7venture中最も更新が止まっていた本venture(直近更新
+  2026-12-05 07:00 UTC、約6時間)を前進させた。フェーズ168次回候補(2)「web-form-ui-
+  design.mdのidempotency_key方式・エラー表示をinquiry.html・result.htmlにも同型反映する」
+  のうちinquiry.html分に対応した。event-form.html(フェーズ168)と同型で、送信ボタン押下時に
+  UUID4の`idempotency_key`を生成し成功まで使い回す仕組み・技術詳細を隠した汎用エラー文言・
+  確認ダイアログを経由した「もう一度送信する」ボタンを実装した。web-form-ui-design.md 3節
+  「`submit_event_form`のみ、孤立ドラフトが疑われる場合に追加の注意文言を表示する」という
+  記載どおり、`submit_inquiry`は単純な新規書き込みのみで孤立ドラフトのリスクが無いため、
+  orphan-note相当の要素はinquiry.htmlには設けなかった(event-form.htmlとの差分を意図的に
+  設けた箇所)。あわせて、inquiry.htmlの送信ボタンが従来常時disabledで有効化ロジックが
+  存在せず、上記の動作確認ができなかったため、必須3項目(draft_id・customer_email・
+  category、inquiry-handling-design.md 2節で確定済み)が入力されるまでdisabledにする
+  チェックを新規実装した(event-form.htmlのupdateSubmitState相当)。Playwrightで実機動作
+  確認を行い、(1)必須項目未入力時はdisabled維持、(2)3項目入力完了後にdisabled解除、
+  (3)`?simulate_error=1`でエラー表示、(4)再送時に`idempotency_key`が変わらないこと、
+  をいずれも設計どおり確認した。result.html側への同型反映は次回以降に持ち越す。ideas.mdに
+  新規アイデアを1件追加した(詳細はideas.md該当日時欄を参照)。既存テスト206件・schema検証
+  22件いずれも変更なしでパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は、
+  直近のオーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から約19時間・24時間未満の
+  ため、本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)web-form-ui-design.mdのidempotency_key方式・エラー
+  表示をresult.htmlにも同型反映する(get_result_pageは読み取りのみのため、idempotency_key
+  は不要で「再読み込み」ボタンのみの設計〈web-form-ui-design.md 2節〉になる想定)、
+  (3)実`google-cloud-firestore`導入・`_firestore_enabled()`の実装・2アダプタの
+  `get_.*_runtime_dependencies()`への配線、budget_cap_auto_disable.pyの実Cloud Functions
+  デプロイ、4関数の実ホスト名確定・非活性リンクの実URL化は、いずれも承認後の結合実装
+  フェーズに持ち越す、(4)候補5・JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス
+  手段が得られてからとする方針に変更なし、(5)候補1(奈良NEVER LAND)を最優先ヒアリング
+  対象とする方針に変更なし、(6)残りの未点検ファイル(one-time-checkout-no-account-
+  design.md・submit-event-form-http-entry-point-design.md・tone-and-manner-guideline.md)
+  の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-12-05 13:00 UTC(フェーズ169: 詳細は上記。web-form-ui-design.mdの
+  idempotency_key方式・エラー表示文言をinquiry.htmlに反映し、必須項目チェックによる
+  送信ボタンのdisabled切替も新規実装。既存テスト206件・schema検証22件いずれもパス、
+  回帰なし)

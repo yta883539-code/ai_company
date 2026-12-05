@@ -92,3 +92,12 @@ runtime-dependency-switching-design.md(フェーズ64)5.3節が指摘した残�
 result.html側への同型反映は次回以降に持ち越す。既存テスト206件・schema検証22件いずれも
 変更なしでパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・
 送信は一切行っていない。)
+追記: 2026-12-05 13:00 UTC(フェーズ169: inquiry.htmlへの同型反映を実施。2節の
+idempotency_key方式・3節の汎用エラー文言をevent-form.html(フェーズ168)と同型で実装した。
+4節の孤立ドラフト注意文言はsubmit_event_form固有(2段階処理のリスク)のため、
+単純な新規書き込みのみのsubmit_inquiryには設けないという判断を明記した。あわせて、
+送信ボタンが常時disabledで有効化ロジックが存在せず上記の動作確認ができなかったため、
+必須3項目(draft_id・customer_email・category)チェックによるdisabled切替も追加した。
+Playwrightでの操作確認(必須項目未入力時はdisabled維持、入力完了後にdisabled解除、
+?simulate_error=1でのエラー表示、再送時にidempotency_keyが変わらないこと)を実施し
+いずれも設計どおりの挙動を確認した。result.html側への同型反映は次回以降に持ち越す。)
