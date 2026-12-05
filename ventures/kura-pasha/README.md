@@ -8707,3 +8707,37 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
 - 最終更新: 2026-12-05 06:00 UTC(フェーズ続き357: 詳細は上記。次回候補(1)
   〈oshien-pashaのtest __main__呼び出し漏れ〉をoshien-pasha側フェーズ190の対応完了に
   より確認・クローズ。既存テスト362件パス、回帰なし)
+- フェーズ続き358(2026-12-05 11:00 UTC定例更新): aircon-pashaフェーズ440の発見
+  (`budget-cap-auto-disable`用Cloud Functionの実コード化が本venture・oshien-pashaの
+  2件で未着手のまま残存)を受け、forklift-pashaフェーズ290で先行横展開済みの実装
+  パターンを本venture向けに横展開した。billing-budget-cap-safeguard-design.mdが
+  「未確定・今後の課題」節で「実GCPプロジェクト作成後の課題」として先送りしていた
+  実コード化(予算アラート判定ロジックに限る、実Cloud Billing API接続は含まない)を、
+  prototype/budget_cap_auto_disable.pyとして新設した。本venture固有の暫定予算額は
+  design記載の月間500円(line-reservation-aiの値を踏襲)のまま、expected_budget_display_name
+  の既定値は`kura-pasha-budget`とした(他venture同名パターン`<venture>-budget`に準拠)。
+  Pub/Subのat-least-once配信重複対策(デタッチ済み請求先アカウントへの再デタッチ防止)・
+  同一トピックを共有する他Budgetのアラートに対するスキップ判定も、forklift-pasha版と
+  同一ロジックを採用した。テスト10件追加(prototype/test_budget_cap_auto_disable.py)。
+  既存テスト362件+新規10件=372件(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)・run_all_tests.py29ファイル(新設1ファイル含む)・schema検証32件
+  いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント
+  作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない
+  ためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から約17時間・24時間未満の
+  ため、本時刻は再通知を見送る)。あわせてideas.mdに新規アイデア1件を追加した(詳細は
+  ideas.md本日時11:00 UTC参照、トヨタ「ダイナ」「トヨエース」・日野「デュトロ」等2t系
+  トラック〈助手席用エアバッグ不具合、2026年11月25日国土交通省届出・計2657台〉対応、
+  個人事業主・小規模事業者向け対象車両一次診断&業務影響整理メモ下書き生成
+  「ダイナトヨエースパシャっと」、小規模・自動起業可能)。
+  次回候補: (1)oshien-pasha側の同種実コード化(残る最後の1件)への横展開、
+  (2)実GCPプロジェクト作成後にRealBillingAccountProvider相当の実クライアント実装・
+  deployment-runbook.md相当文書への反映を行う(オーナー承認待ちの範囲)、(3)実Firestore
+  接続確認はオーナー承認待ちの範囲のため未着手、(4)2026-11-08 08:00 UTC記載の運営方針
+  確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
+  (5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-05 11:00 UTC(フェーズ続き358: 詳細は上記。`budget-cap-auto-disable`
+  をkura-pasha向けに実コード化〈InMemoryBillingAccountProvider・判定ロジック・
+  テスト10件〉。既存テスト362件+新規10件=372件・run_all_tests.py29ファイル・
+  schema検証32件いずれもパス、回帰なし)

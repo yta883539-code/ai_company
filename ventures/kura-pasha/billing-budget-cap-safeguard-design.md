@@ -60,8 +60,14 @@ line-reservation-aiのbilling-budget-cap-safeguard-design.md(2026-11-11 04:00 UT
 - 500円という暫定閾値はline-reservation-aiの値をそのまま踏襲した置きの値であり、本venture
   固有の工房数見込み(顧客ヒアリング未実施、customer-interview-design.md参照)を踏まえた
   精緻化は今後の課題として残す。
-- `budget-cap-auto-disable`用Cloud Functionの実コード化・deployment-runbook.md相当文書への
-  追記は、実GCPプロジェクト作成後の課題として残す。
+- ~~`budget-cap-auto-disable`用Cloud Functionの実コード化・deployment-runbook.md相当文書への
+  追記は、実GCPプロジェクト作成後の課題として残す。~~
+  (2026-12-05 11:00 UTC追記で一部解消: 判定ロジック本体〈予算アラートのパース・
+  budget_display_name検証・閾値到達判定・Pub/Sub重複配信対策〉はforklift-pashaフェーズ290
+  の実装パターンを横展開し、prototype/budget_cap_auto_disable.pyとして実コード化済み
+  〈README.mdフェーズ続き358参照〉。実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`
+  相当の実クライアント実装、およびdeployment-runbook.mdへの反映は、実GCPプロジェクト作成後の
+  課題として引き続き残る。)
 - ~~残る横展開先(course-set-pasha・forklift-pasha・oshien-pasha)についても同種のBilling
   Budget安全策設計が未着手のため、次回以降の横展開候補として残す。~~
   (2026-11-16 20:00 UTC追記で解消: course-set-pasha・forklift-pasha・oshien-pashaとも

@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""
+billing-budget-cap-safeguard-design.md(kura-pasha版)で設計した
+`budget-cap-auto-disable`用Cloud Functionの実コード化。
+
+aircon-pasha(フェーズ433〜435)・line-reservation-ai(フェーズ続き430〜432)・
+course-set-pasha・event-komiguai-pasha・forklift-pasha(フェーズ290)で横展開済みの
+判定ロジック(Pub/Subのat-least-once配信重複対策・budget_display_name検証を含む)を、
+本venture向けに横展開する(本venture側のdesign文書は完成していたが、実コード化のみ
+「実GCPプロジェクト作成後の課題」として先送りされていた分。aircon-pashaフェーズ440で
+本venture・oshien-pashaの2件が実コード化未着手のまま残っていることが発見され、本フェーズで
+本venture側を対応する。他venture同様、実LLM/実Billing API接続を要さない純粋なロジックの
+実コード化・テストは承認待ちのままでも着手可能という前例に基づく)。
+
+位置づけ:
+- Cloud Billing Budgets & alertsがPub/Subトピックへルーティングする予算アラート通知
+  (Google公式ドキュメント記載のJSON形式: `budgetDisplayName`・`costAmount`・
+  `budgetAmount`・`alertThresholdExceeded`等)を受信し、閾値到達率(`alertThresholdExceeded`)
+  が100%(1.0)以上の場合にのみ、請求先アカウントをプロジェクトから自動的にデタッチして
+  課金を強制停止する(design「提案」節)。
+- 実Google Cloud Billing API呼び出しは他venture同様の設計思想(本番用の環境変数が立って
+  いる場合のみ実クライアントを構築し、未設定時は常にInMemory実装にフォールバックする
+  安全側設計)に従う想定だが、本フェーズでは実GCPプロジェクト自体が未作成(オーナー承認
+  待ち、pending-approval.md 2026-10-23 19:00 UTC記載分)のため、実クライアント
+  (`RealBillingAccountProvider`相当)は未実装のまま残し、`InMemoryBillingAccountProvider`
+  による検証可能なロジックの実装のみを行う。
+- 自動停止は請求先アカウントのデタッチであり、Firestoreデータ(workshop等)自体の削除は
+  伴わない(design「提案」節3項)。本モジュールは「どの条件でデタッチを呼ぶか」の判定
+  ロジックと、デタッチ呼び出しの記録のみを扱う。
+- design「提案」節1項の通り、本venture固有の想定工房数(構造的に少数)を踏まえ、
+  line-reservation-aiの暫定値を踏襲した月間500円を暫定予算額として採用する
+  (forklift-pashaが保有台数に応じて課金単位が線形に増える構造のため月間3,000円を
+  採用したのとは異なり、本ventureはline-reservation-aiと同じ月間500円のまま)。
+
+設計の参照元: billing-budget-cap-safeguard-design.md(kura-pasha版)
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+from dataclasses import dataclass, field
+from typing import Protocol
+
+
+# design「提案」節1項: line-reservation-aiの暫定値(月間500円)をそのまま踏襲する。
+PROVISIONAL_MONTHLY_BUDGET_CAP_JPY = 500
+
+# 閾値到達率がこの値以上の場合にのみ自動停止を発動する(design「提案」節1項: 100%到達時)。
+AUTO_DISABLE_THRESHOLD_RATIO = 1.0
+
+
+class BudgetAlertParseError(ValueError):
+    """Pub/Subメッセージのdata欄が想定するJSON形式ではない場合に投げる。"""
+
+
+@dataclass(frozen=True)
+class BudgetAlert:
+    """Cloud Billing Budgets & alertsがPub/Subへ送るJSON通知のうち、本判定に必要な項目のみ。"""
+
+    budget_display_name: str
+    alert_threshold_exceeded: float
+    cost_amount: float
+    budget_amount: float
+    currency_code: str
+
+
+def parse_budget_alert_pubsub_message(envelope: dict) -> BudgetAlert:
+    """Pub/Subプッシュ配信のenvelope(`{"message": {"data": "<base64>"}}`)から
+    BudgetAlertを取り出す。design背景節が参照するGoogle公式サンプルパターンの
+    通知形式に合わせる。"""
+    try:
+        encoded_data = envelope["message"]["data"]
+    except (KeyError, TypeError) as exc:
+        raise BudgetAlertParseError("envelopeにmessage.dataが存在しない") from exc
+
+    try:
+        decoded = base64.b64decode(encoded_data).decode("utf-8")
+        payload = json.loads(decoded)
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise BudgetAlertParseError("message.dataがbase64+JSONとして解釈できない") from exc
+
+    try:
+        return BudgetAlert(
+            budget_display_name=payload["budgetDisplayName"],
+            alert_threshold_exceeded=float(payload["alertThresholdExceeded"]),
+            cost_amount=float(payload["costAmount"]),
+            budget_amount=float(payload["budgetAmount"]),
+            currency_code=payload.get("currencyCode", "JPY"),
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise BudgetAlertParseError("payloadに想定するフィールドが揃っていない") from exc
+
+
+class BillingAccountProvider(Protocol):
+    def is_billing_account_disabled(self, billing_account_name: str) -> bool:
+        """請求先アカウントが既にデタッチ済みかどうかを返す。"""
+
+    def disable_billing_account(self, billing_account_name: str) -> None:
+        """請求先アカウントをプロジェクトからデタッチする(課金停止)。"""
+
+
+@dataclass
+class InMemoryBillingAccountProvider:
+    """実Cloud Billing APIを呼ばず、デタッチ呼び出しを記録するだけの検証用実装。
+    実GCPプロジェクト作成・承認後に、実APIを呼ぶ実装へ差し替える
+    (他venture同じ横展開パターン)。"""
+
+    disabled_billing_account_names: list[str] = field(default_factory=list)
+
+    def is_billing_account_disabled(self, billing_account_name: str) -> bool:
+        return billing_account_name in self.disabled_billing_account_names
+
+    def disable_billing_account(self, billing_account_name: str) -> None:
+        self.disabled_billing_account_names.append(billing_account_name)
+
+
+@dataclass(frozen=True)
+class BudgetCapAutoDisableResult:
+    disabled: bool
+    reason: str
+
+
+def handle_budget_alert(
+    alert: BudgetAlert,
+    *,
+    billing_account_name: str,
+    provider: BillingAccountProvider,
+    expected_budget_display_name: str = "kura-pasha-budget",
+) -> BudgetCapAutoDisableResult:
+    """design「提案」節の判定ロジック本体。50%・90%通知はオーナーへのメール通知
+    (Cloud Billing Budgets & alerts自体の機能)に任せ、本関数は100%到達時の
+    自動停止のみを扱う(design本文が示す月間500円という暫定上限は、Budget作成時に
+    `budget_amount`として設定される前提で、本関数の判定対象外)。
+
+    Cloud Billing Budgets & alertsは同一プロジェクト内の複数Budgetを同一Pub/Subトピックへ
+    ルーティングできるため(Google公式ドキュメントが明示する構成)、`alert.budget_display_name`
+    が本venture用に作成したBudget(既定値`kura-pasha-budget`)と一致する場合のみ判定・自動
+    停止処理を行う。一致しない場合は、プロジェクト内の他Budget(他venture用等)のアラートが
+    同じトピック経由で届いた可能性があるとみなし、デタッチを呼ばずにスキップする
+    (aircon-pashaフェーズ435・forklift-pashaフェーズ290と同じ横展開パターン)。"""
+    if alert.budget_display_name != expected_budget_display_name:
+        return BudgetCapAutoDisableResult(
+            disabled=False,
+            reason=(
+                f"Budget名「{alert.budget_display_name}」が本venture用の想定Budget名"
+                f"「{expected_budget_display_name}」と一致しないため、同一Pub/Subトピックを"
+                "共有する他Budgetのアラートとみなしスキップした"
+            ),
+        )
+
+    if alert.alert_threshold_exceeded < AUTO_DISABLE_THRESHOLD_RATIO:
+        return BudgetCapAutoDisableResult(
+            disabled=False,
+            reason=(
+                f"閾値到達率{alert.alert_threshold_exceeded:.0%}が"
+                f"{AUTO_DISABLE_THRESHOLD_RATIO:.0%}未満のため自動停止しない"
+            ),
+        )
+
+    if provider.is_billing_account_disabled(billing_account_name):
+        # Pub/Subはat-least-once配信のため同一アラートが再配信される場合がある。
+        # 実Cloud Billing APIでは、既にデタッチ済みの請求先アカウントへ再度
+        # デタッチを呼ぶとエラーになりうるため、重複配信時は二重に呼ばない。
+        return BudgetCapAutoDisableResult(
+            disabled=False,
+            reason=(
+                f"請求先アカウント「{billing_account_name}」は既にデタッチ済みのため、"
+                "Pub/Subの再配信による重複アラートとみなしスキップした"
+            ),
+        )
+
+    provider.disable_billing_account(billing_account_name)
+    return BudgetCapAutoDisableResult(
+        disabled=True,
+        reason=(
+            f"閾値到達率{alert.alert_threshold_exceeded:.0%}が"
+            f"{AUTO_DISABLE_THRESHOLD_RATIO:.0%}以上のため請求先アカウント"
+            f"「{billing_account_name}」をデタッチした"
+        ),
+    )
