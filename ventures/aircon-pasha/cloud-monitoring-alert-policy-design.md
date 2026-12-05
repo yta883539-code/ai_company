@@ -313,3 +313,45 @@ ERROR severity変更版〈`enqueue_failed_occurred`〉の本venture側への適�
 本venture`dispatch_webhook_events()`は常に同期フォールバックを行う設計のため適用されず、
 既存のWARNING severity〈`enqueue_fallback_occurred`〉のままで正しいことを8節として記録。
 コード変更なし、既存843件・schema検証25件いずれもパス、回帰なし)
+
+## 10. 「残る横展開先はevent-komiguai-pasha・forklift-pasha・oshien-pasha」記載の是正(フェーズ441)
+
+9節までの次回候補、およびREADME.mdフェーズ436・440が引き続き記載していた「残る横展開先は
+event-komiguai-pasha・forklift-pasha・oshien-pashaの3venture」(7節の`enqueue_fallback_
+occurred`アラートパターン、およびこれとあわせて記載されていたLINE Webhookの
+`webhookEventId`べき等性対策)について、本フェーズで実際に3venture側のコードを確認した。
+
+確認結果:
+- `grep`確認: event-komiguai-pasha・forklift-pasha・oshien-pashaのいずれにも`webhookEventId`や
+  LINE Bot SDK相当のコードは存在しない。3ventureはいずれもLINE公式アカウントを使わず
+  Webフォーム+Stripe決済のみの構成であり(event-komiguai-pashaはむしろ
+  `idempotency_key_index_store.py`等でStripe側の冗長送信対策を既に実装済み)、
+  「LINE Webhookのべき等性対策」という項目自体が3venture側には適用対象がない(該当なし)。
+- `grep`確認: 3venture配下のいずれにも`enqueue_fallback`関連の構造化ログや、Cloud Tasksへの
+  enqueue処理自体が存在しない。本venture・course-set-pasha・kura-pasha・line-reservation-aiが
+  持つ「Webhook受信→Cloud Tasksへenqueue→失敗時は同期フォールバック」という
+  `dispatch_webhook_events()`型のアーキテクチャを3ventureのいずれも採用しておらず、
+  Webhookを受信したCloud Function内で同期的に処理を完結させる、より単純な構成になっている。
+  したがって7節の`enqueue_fallback_occurred`アラートパターンも、そもそも監視対象となる
+  enqueue失敗処理自体が存在しないため適用対象がない(該当なし)。
+
+この記載は8節(フェーズ386)・9節(フェーズ391)で「残る横展開先」として引き継がれてきたが、
+実際には「未対応」(今後実装すべき)ではなく「該当なし」(3ventureのアーキテクチャが
+そもそも異なるため元々適用対象外)であったことが判明した。README.mdフェーズ436・440の
+次回候補、および本ファイル8節・9節の該当記載は、本節の記録をもって是正済みとする
+(過去のフェーズ記述自体は履歴として変更しない)。
+
+コード変更・新規テストはなし(調査・記載是正のみ)。既存テスト862件・schema検証25件
+いずれも変更なしでパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない。
+
+次回候補: (1)本venture・course-set-pasha・kura-pasha・line-reservation-aiの4venture間では
+7節パターンの横展開は完了しているため、本パターンに関する次回候補はクローズする、
+(2)2026-11-08 08:00 UTC記載の運営方針確認が引き続き7venture共通の最大のボトルネックとして
+残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
+(3)他venture・アイデア領域の前進。
+
+最終更新: 2026-12-05 15:00 UTC (フェーズ441: 8節・9節が引き継いでいた「残る横展開先」記載を
+検証し、event-komiguai-pasha・forklift-pasha・oshien-pashaはLINE非対応・enqueue構造を
+持たない設計のためいずれも該当なしと判明、是正。コード変更なし、既存862件・schema検証25件
+いずれもパス、回帰なし)
