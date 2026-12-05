@@ -9147,3 +9147,30 @@
   記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
   (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(5)他venture・
   アイデア領域の前進。
+- フェーズ439(2026-12-05 01:00 UTC定例更新): ideas.mdに新規アイデア1件を追加した(詳細は
+  ideas.mdの該当エントリ参照、小規模・自動起業可能、重複なし初出確認済み)。7venture中
+  最も更新が止まっていた本venture(前回最終更新フェーズ438・2026-12-04 18:00 UTC、約7時間)
+  を選定した。フェーズ438の次回候補(1)に対応し、character-limit-fallback-design.md
+  「残課題」のソフト閾値検討に着手した。ソフト閾値を設けて業者へ注意喚起するかどうかの
+  最終判断自体は依然実LLM接続後の実測データ待ちのため未確定のままだが、判断材料となる
+  実測データを後で振り返れるようにする観測(ログ記録)のみを先行実装した
+  (`post_generation_checks.py`に`LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD`〈暫定値
+  1,000文字〉・`check_soft_length_threshold_for_monitoring()`を新設し、
+  completion_report.body・care_guide.bodyがこの暫定値を超えた場合に
+  `cloud_function_webhook.py`の`validate_llm_output()`から`_logger.warning()`で記録。
+  既存のハード上限チェック`check_message_length_within_line_limit()`とは別建てで、
+  run_all_checks()のerrorsには混ぜず生成失敗扱いにしない・送信フローに影響させない設計。
+  character-limit-fallback-design.mdフェーズ105の前例〈実LLM・実LINE API接続を要さない
+  純粋なテキスト処理・分岐ロジックは承認待ちのままでも着手可能〉と同じ考え方に基づく)。
+  テスト8件追加(post_generation_checks側6件・cloud_function_webhook側2件)、既存テスト
+  854件+新規8件=862件・schema検証25件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP API
+  接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクション
+  は今回発生していないためpending-approval.mdには状況記録のみ追記。
+  次回候補: (1)暫定値1,000文字の閾値自体・業者への注意喚起文言追加の採否は、実LLM接続後に
+  llm-quality-verification-plan.mdの検証で実測データが得られた段階で改めて判断する、
+  (2)`budget-cap-auto-disable`のline-reservation-ai向け共通化・横展開(未対応のまま)、
+  (3)event-komiguai-pasha・forklift-pasha・oshien-pashaの3ventureはまだLINE Webhookの
+  `webhookEventId`べき等性対策・`enqueue_fallback_occurred`アラートパターン横展開が
+  未対応のため、それぞれが選ばれた回での対応、(4)2026-11-08 08:00 UTC記載の運営方針確認が
+  引き続き未回答のまま7venture共通の最大のボトルネックとして残っている(pending-approval.md
+  参照)ため、オーナーから得られた場合はその着手を最優先、(5)他venture・アイデア領域の前進。

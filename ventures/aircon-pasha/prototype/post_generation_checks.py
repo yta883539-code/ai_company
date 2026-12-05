@@ -83,6 +83,15 @@ LINE_TEXT_MESSAGE_CHAR_LIMIT = 5000
 # (LENGTH_LIMIT_FALLBACK_MESSAGE)を選択するためのエラーメッセージ接頭辞。
 LENGTH_LIMIT_ERROR_PREFIX = "LINE_LENGTH_LIMIT_EXCEEDED"
 
+# character-limit-fallback-design.md「残課題」(ソフト閾値)対応・フェーズ439。
+# ハード上限(LINE_TEXT_MESSAGE_CHAR_LIMIT)未満でも「通常想定(数百文字程度)を大きく
+# 超える長さ」をログで検知できるようにするための暫定値。実LLM接続後の実測データ
+# (llm-quality-verification-plan.md)を見て閾値自体の妥当性・運用方針(業者への注意喚起
+# 文言を実際に追加するか等)を見直す前提の、観測のみを目的とした暫定値であり、本チェックは
+# check_message_length_within_line_limit()と異なりrun_all_checks()のerrorsには混ぜず、
+# 生成・送信フロー自体には一切影響しない(ブロッキングしない)。
+LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD = 1000
+
 # 厳守事項8(依頼者向け・業者向け文面は「ですます調・絵文字不使用」を厳格に維持する、
 # tone-and-manner-guideline.md方針2・3)の機械チェック用。これまで方針の記述のみに
 # 留まっていたためフェーズ355で新規実装する。kura-pasha/forklift-pasha/
@@ -391,6 +400,31 @@ def check_message_length_within_line_limit(instance):
                 f"({length}文字)"
             )
     return errors
+
+
+def check_soft_length_threshold_for_monitoring(instance):
+    """character-limit-fallback-design.md「残課題」(ソフト閾値)対応・フェーズ439。
+
+    completion_report.body・care_guide.body(依頼者へ直接転送され、本来「数百文字程度」
+    〈character-limit-fallback-design.md前提の再確認〉を想定している2フィールド)が
+    LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLDを超えている場合に、(field_name, length)の
+    タプルを返す。ハード上限チェック(check_message_length_within_line_limit)と異なり、
+    戻り値はrun_all_checks()のerrorsに混ぜない・生成失敗扱いにしない・送信もそのまま行う
+    (呼び出し元が任意でログ記録等の観測に使うためのみの関数)。空リスト=ソフト閾値以下。
+    """
+    exceeded = []
+    for field_name, section_key, body_key in (
+        ("completion_report.body", "completion_report", "body"),
+        ("care_guide.body", "care_guide", "body"),
+    ):
+        section = instance.get(section_key)
+        if not section:
+            continue
+        body = section.get(body_key, "")
+        length = _utf16_code_unit_length(body)
+        if length > LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD:
+            exceeded.append((field_name, length))
+    return exceeded
 
 
 def check_subscription_notice_consistency(instance):

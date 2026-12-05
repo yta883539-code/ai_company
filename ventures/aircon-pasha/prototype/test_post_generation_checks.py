@@ -20,6 +20,7 @@ from validate_test_cases import TEST_CASES  # noqa: E402
 from post_generation_checks import (  # noqa: E402
     LENGTH_LIMIT_ERROR_PREFIX,
     LINE_TEXT_MESSAGE_CHAR_LIMIT,
+    LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD,
     check_additional_treatment_mentioned_in_text,
     check_checkout_notice_consistency,
     check_management_company_liability_boilerplate,
@@ -32,6 +33,7 @@ from post_generation_checks import (  # noqa: E402
     check_no_out_of_scope_topics_in_generated_output,
     check_no_third_party_name_leak_in_customer_facing_notices,
     check_refrigerant_electrical_professional_judgement,
+    check_soft_length_threshold_for_monitoring,
     check_subscription_notice_consistency,
     run_all_checks,
 )
@@ -527,6 +529,64 @@ class MessageLengthWithinLineLimitTest(unittest.TestCase):
             "checkout_notice": {"body": "プランのご案内です。"},
         }
         self.assertEqual(check_message_length_within_line_limit(instance), [])
+
+
+class SoftLengthThresholdForMonitoringTest(unittest.TestCase):
+    """character-limit-fallback-design.md「残課題」(ソフト閾値)対応・フェーズ439。
+    check_soft_length_threshold_for_monitoring()はrun_all_checks()のerrorsには混ざらない
+    観測専用の戻り値であることを確認する。
+    """
+
+    def test_bodies_within_soft_threshold_are_not_flagged(self):
+        instance = {
+            "completion_report": {"body": "あ" * LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD},
+            "care_guide": {"body": "フィルターは月1回を目安にお手入れください。"},
+        }
+        self.assertEqual(check_soft_length_threshold_for_monitoring(instance), [])
+
+    def test_completion_report_body_over_soft_threshold_is_flagged(self):
+        length = LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD + 1
+        instance = {
+            "completion_report": {"body": "あ" * length},
+            "care_guide": {"body": ""},
+        }
+        exceeded = check_soft_length_threshold_for_monitoring(instance)
+        self.assertEqual(exceeded, [("completion_report.body", length)])
+
+    def test_care_guide_body_over_soft_threshold_is_flagged(self):
+        length = LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD + 1
+        instance = {
+            "completion_report": {"body": ""},
+            "care_guide": {"body": "い" * length},
+        }
+        exceeded = check_soft_length_threshold_for_monitoring(instance)
+        self.assertEqual(exceeded, [("care_guide.body", length)])
+
+    def test_over_soft_threshold_but_under_hard_limit_is_not_a_blocking_error(self):
+        # ハード上限未満・ソフト閾値超過の本文は、check_message_length_within_line_limit()
+        # (errorsに混ざりブロッキングする側)では検出されない(送信は通常通り行われる)。
+        length = LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD + 1
+        self.assertLess(length, LINE_TEXT_MESSAGE_CHAR_LIMIT)
+        instance = {
+            "completion_report": {"body": "あ" * length},
+            "care_guide": {"body": ""},
+        }
+        self.assertEqual(check_message_length_within_line_limit(instance), [])
+        self.assertEqual(len(check_soft_length_threshold_for_monitoring(instance)), 1)
+
+    def test_missing_sections_are_skipped(self):
+        self.assertEqual(check_soft_length_threshold_for_monitoring({}), [])
+
+    def test_out_of_scope_message_is_not_in_scope(self):
+        # out_of_scope_message等の4フィールドはcheck_message_length_within_line_limit()
+        # (ハード上限)の対象だが、ソフト閾値監視は依頼者へ直接転送される2フィールド
+        # (completion_report.body・care_guide.body)のみを対象とする(本ファイル冒頭docstring
+        # 参照、「通常想定を超える長さ」という課題自体がこの2フィールドの誤送信事故リスクに
+        # 由来するため)。
+        instance = {
+            "out_of_scope_message": "あ" * (LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD + 1)
+        }
+        self.assertEqual(check_soft_length_threshold_for_monitoring(instance), [])
 
 
 class ThirdPartyNameLeakTest(unittest.TestCase):

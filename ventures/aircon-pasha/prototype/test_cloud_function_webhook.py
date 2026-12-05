@@ -12,6 +12,7 @@ course-set-pasha/prototype/test_cloud_function_webhook.pyの構成を踏襲し�
 """
 
 import base64
+import copy
 import hashlib
 import hmac
 import json
@@ -85,7 +86,10 @@ from owner_faq_router import (  # noqa: E402
     render_owner_faq_answer_message,
     render_owner_faq_menu_message,
 )
-from post_generation_checks import LINE_TEXT_MESSAGE_CHAR_LIMIT  # noqa: E402
+from post_generation_checks import (  # noqa: E402
+    LINE_TEXT_MESSAGE_CHAR_LIMIT,
+    LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD,
+)
 from stripe_webhook import handle_checkout_session_completed  # noqa: E402
 from trial_end_scheduler import TRIAL_END_BUTTON_LABEL  # noqa: E402
 from user_id_linking import (  # noqa: E402
@@ -2330,6 +2334,36 @@ class ValidateLlmOutputTest(unittest.TestCase):
             any("out_of_scope_message" in e and "LINE_LENGTH_LIMIT_EXCEEDED" in e for e in errors),
             errors,
         )
+
+    def test_soft_length_threshold_exceeded_logs_warning_without_blocking(self):
+        """character-limit-fallback-design.md「残課題」(ソフト閾値)対応・フェーズ439。
+        ハード上限未満・ソフト閾値超過の場合、警告ログは出るがvalidate_llm_output()の
+        戻り値(errors)には混ざらない(送信は通常通り行われる)ことを確認する。"""
+        instance = copy.deepcopy(TEST_CASES["G1_basic"])
+        original_body = instance["completion_report"]["body"]
+        padding = "あ" * (LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD + 1 - len(original_body))
+        instance["completion_report"]["body"] = original_body + padding
+        self.assertGreater(
+            len(instance["completion_report"]["body"]), LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD
+        )
+        self.assertLess(len(instance["completion_report"]["body"]), LINE_TEXT_MESSAGE_CHAR_LIMIT)
+
+        with self.assertLogs("cloud_function_webhook", level="WARNING") as captured:
+            errors = validate_llm_output(instance)
+
+        self.assertEqual(errors, [])
+        self.assertTrue(
+            any("soft length threshold" in m for m in captured.output),
+            captured.output,
+        )
+
+    def test_body_within_soft_threshold_logs_no_warning(self):
+        instance = copy.deepcopy(TEST_CASES["G1_basic"])
+        with self.assertRaises(AssertionError):
+            # assertLogsは対象ロガーで何も記録されなければAssertionErrorを送出する
+            # (python3 -I -m unittestで確認済みの標準挙動)。
+            with self.assertLogs("cloud_function_webhook", level="WARNING"):
+                validate_llm_output(instance)
 
 
 class VerifyLineSignatureTest(unittest.TestCase):

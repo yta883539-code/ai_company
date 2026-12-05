@@ -61,7 +61,11 @@ from owner_faq_router import (  # noqa: E402
     render_owner_faq_answer_message,
     render_owner_faq_menu_message,
 )
-from post_generation_checks import LENGTH_LIMIT_ERROR_PREFIX, run_all_checks  # noqa: E402
+from post_generation_checks import (  # noqa: E402
+    LENGTH_LIMIT_ERROR_PREFIX,
+    check_soft_length_threshold_for_monitoring,
+    run_all_checks,
+)
 from trial_end_scheduler import (  # noqa: E402
     LinePushClient,
     LinePushDeliveryError,
@@ -812,6 +816,19 @@ def validate_llm_output(instance: dict) -> list[str]:
     # (post_generation_checks.py各関数の`if section is None: return errors`相当)なため、
     # 無条件呼び出しに変更しても非generatedステータスで不正な例外は発生しない。
     errors += run_all_checks(instance)
+    # character-limit-fallback-design.md「残課題」(ソフト閾値)対応・フェーズ439。
+    # ハード上限未満の「通常想定を超える長さ」を観測するためのログのみで、errorsには
+    # 混ぜない(生成失敗扱いにしない・送信フローに影響させない)。実LLM接続後の実測データ
+    # (llm-quality-verification-plan.md)が蓄積するまでの暫定的な監視目的。
+    for field_name, length in check_soft_length_threshold_for_monitoring(instance):
+        _logger.warning(
+            "generated output exceeds soft length threshold (monitoring only, not blocking)",
+            extra={
+                "event": "soft_length_threshold_exceeded",
+                "field": field_name,
+                "length": length,
+            },
+        )
     return errors
 
 

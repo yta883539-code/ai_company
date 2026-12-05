@@ -78,10 +78,21 @@ Python の `len(str)` はUnicodeコードポイント数を返すため、その
 - (解消済み 2026-08-22 15:00 UTC・フェーズ103: tone-and-manner-guideline.mdを新設し、
   本ファイルのフォールバック通知例文がトーン&マナーガイドライン(宛先区別・見出し不要・
   謝罪1回のみ)と整合していることを確認した。例文はそのまま確定文言として扱う)
-- 5,000文字という値自体はLINE APIのハード上限であり、実運用上はその手前(例:1,000文字
-  程度)で「通常想定を超える長さ」として業者へ注意喚起する、といったソフトな閾値を
-  別途設けるかどうかは、実LLM接続後の生成品質検証(llm-quality-verification-plan.md)の
-  中で実測データを見ながら検討する。
+- (一部着手 2026-12-05 01:00 UTC・フェーズ439: 「ソフトな閾値を設けて業者へ注意喚起する」
+  という対応自体の採否は依然、実LLM接続後の実測データ(llm-quality-verification-plan.md)
+  を見てから判断する必要があり未確定のままだが、判断材料となる実測データを後で振り返れる
+  ようにするための観測(ログ記録)のみを先行して用意した。`post_generation_checks.py`に
+  `LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD`(暫定値1,000文字)と
+  `check_soft_length_threshold_for_monitoring()`を新設し、completion_report.body・
+  care_guide.bodyがこの暫定値を超えた場合に`cloud_function_webhook.py`
+  `validate_llm_output()`から`_logger.warning()`で記録するようにした。本チェックは
+  `check_message_length_within_line_limit()`と異なりrun_all_checks()のerrorsには混ぜず、
+  生成失敗扱いにしない・送信フローにも一切影響させない(ブロッキングしない)。これにより
+  実LLM接続後は自動的にログが蓄積される状態になったが、(1)暫定値1,000文字という閾値自体が
+  妥当か、(2)業者への注意喚起文言を実際に追加するかどうかは、依然実測データを見てからの
+  判断待ちのまま変化していない。テスト8件追加(post_generation_checks側6件・
+  cloud_function_webhook側2件)、既存テスト854件+新規8件=862件・schema検証25件いずれも
+  パス(回帰なし))。
 - (解消済み 2026-08-22 21:00 UTC・フェーズ105: `check_message_length_within_line_limit()`を
   prototype/post_generation_checks.pyに実装しrun_all_checks()に組み込んだ(UTF-16コード単位で
   completion_report.body・care_guide.bodyをそれぞれ判定)。cloud_function_webhook.py側では
