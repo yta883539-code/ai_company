@@ -8295,3 +8295,35 @@
 - 最終更新: 2026-12-05 09:00 UTC(フェーズ430: 詳細は上記。checkout_session.py・
   portal_session.pyの設計文書との整合性を棚卸し、新規の陳腐化記載なし。既存テスト943件・
   schema検証22件いずれもパス、回帰なし)
+- フェーズ431(2026-12-05 16:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ430・2026-12-05 09:00 UTC、約7時間)を選定。フェーズ430次回候補(3)
+  に沿い、prototype/棚卸しの対象をcloud_function_webhook.py以外の各cloud_function_send_
+  *.py(send_trial_end_notifications.py・send_payment_failure_reminders.py・
+  send_deletion_candidate_final_confirmations.py・send_payment_suspension_owner_
+  notifications.pyの4ファイル)に広げて確認した。いずれも「本体は依存注入でテスト可能、
+  main(request)だけが実functions_frameworkリクエストオブジェクトを扱う薄い配線」構成を
+  踏襲しており、対応する設計文書(trial-end-scheduler-design.md・payment-failure-
+  reminder-scheduler-design.md・deletion-candidate-stale-event-guard-design.md・
+  stripe-cancellation-deletion-candidate-trigger-design.md・payment-suspension-owner-
+  notification-design.md)の「今後の課題」節を確認したところ、いずれも解消済みの記録が
+  正しく反映されているか、または実Stripe/GCP/LINEアカウント接続待ち(オーナー承認待ち、
+  pending-approval.md参照)という実際に未接続のままの項目として正しく記載されており、
+  新規の陳腐化記載(解消済みなのに未解消のまま残っている記載漏れ等)は発見しなかった
+  (本フェーズは棚卸し確認のみで、ドキュメント・コードいずれも変更なし)。
+  既存テスト943件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+  schema検証22件(`python3 -I schema/validate_test_cases.py`)いずれも実行し変更なしで
+  パスを確認した(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。あわせてideas.mdに新規アイデア1件を追加した(詳細は
+  ideas.md本日時欄参照)。投資版presentations追記は見送り(単一チャット/フォームとLLM API
+  で完結する一次診断規模のため)。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記する(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から約22時間・24時間未満のため、
+  本時刻は再通知を見送る)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)本フェーズでcloud_function_webhook.py以外のsend_*.py 4ファイル
+  全てを棚卸し済みのため、次回はcloud_function_webhook.py自身(Stripe/LINE Webhook受信
+  エントリポイント本体)の設計文書との整合性棚卸しに範囲を広げる、(3)他venture・アイデア
+  領域の前進。
+- 最終更新: 2026-12-05 16:00 UTC(フェーズ431: 詳細は上記。cloud_function_send_*.py
+  4ファイルの設計文書との整合性を棚卸し、新規の陳腐化記載なし。既存テスト943件・
+  schema検証22件いずれもパス、回帰なし)
