@@ -101,3 +101,13 @@ idempotency_key方式・3節の汎用エラー文言をevent-form.html(フェー
 Playwrightでの操作確認(必須項目未入力時はdisabled維持、入力完了後にdisabled解除、
 ?simulate_error=1でのエラー表示、再送時にidempotency_keyが変わらないこと)を実施し
 いずれも設計どおりの挙動を確認した。result.html側への同型反映は次回以降に持ち越す。)
+追記: 2026-12-05 20:00 UTC(フェーズ170: result.htmlへの同型反映を実施。2節が
+`get_result_page`について定めた「読み取りのみで二重実行の懸念が無いため即時再試行」
+の方針どおり、idempotency_keyや確認ダイアログは設けず、汎用エラー文言+即時
+`location.reload()`する「再読み込み」ボタンのみを実装した(event-form.html・
+inquiry.htmlの確認ダイアログ付き再送とは意図的に異なる設計)。既存の`?page_state=`
+(フェーズ116)とは別に`?simulate_error=1`クエリパラメータを追加し、両方指定時は
+エラー表示を優先する。Playwrightで(1)デフォルト非表示、(2)simulate_error=1で
+エラー表示・見本8状態が非表示になること、(3)page_state=generatedで通常表示、
+(4)両方指定時はエラー表示が優先されること、をいずれも設計どおり確認した。これで
+3関数(get_result_page・submit_inquiry・submit_event_form)すべてへの反映が完了した。)

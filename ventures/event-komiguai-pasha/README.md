@@ -4189,3 +4189,39 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   idempotency_key方式・エラー表示文言をinquiry.htmlに反映し、必須項目チェックによる
   送信ボタンのdisabled切替も新規実装。既存テスト206件・schema検証22件いずれもパス、
   回帰なし)
+
+- フェーズ170(2026-12-05 20:00 UTC): 7venture中最も更新が止まっていた本venture(直近更新
+  2026-12-05 13:00 UTC、約7時間)を前進させた。フェーズ169次回候補(2)「web-form-ui-
+  design.mdのidempotency_key方式・エラー表示をresult.htmlにも同型反映する」に対応した。
+  result.htmlは`get_result_page`(読み取りのみ)を扱うため、web-form-ui-design.md 2節の
+  方針どおりevent-form.html・inquiry.htmlとは異なる設計とした: idempotency_keyは不要で
+  二重実行の懸念も無いため、確認ダイアログを経由せず即時`location.reload()`する
+  「再読み込み」ボタンのみを実装した。既存の`?page_state=`(フェーズ116、8状態の表示
+  見本切替)とは別に`?simulate_error=1`クエリパラメータを新設し、実エンドポイントへの
+  fetch自体が失敗したケースのシミュレーション表示(汎用エラー文言+再読み込みボタン、
+  8状態見本・開発メモは非表示)を追加した。両パラメータが同時指定された場合は
+  `simulate_error=1`を優先する設計とした。Playwrightで(1)デフォルト時はエラー表示が
+  非表示であること、(2)`?simulate_error=1`でエラー表示・8状態見本が非表示になること、
+  (3)`?page_state=generated`で通常の状態表示に影響しないこと、(4)両方指定時は
+  エラー表示が優先されること、をいずれも設計どおり確認した。これでweb-form-ui-
+  design.md(フェーズ65)が対象とした3関数(get_result_page・submit_inquiry・
+  submit_event_form)すべてへの反映が完了した。ideas.mdに新規アイデアを2件追加した
+  (詳細はideas.md該当日時欄を参照)。既存テスト206件・schema検証22件いずれも変更なし
+  でパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションは今回発生していないためpending-
+  approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC記載の運営方針確認は、直近の
+  オーナーへの直接プッシュ通知〈2026-12-05 18:00 UTC〉から約2時間・24時間未満のため、
+  本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・2アダプタの`get_.*_runtime_dependencies()`への配線、budget_cap_auto_disable.py
+  の実Cloud Functionsデプロイ、4関数の実ホスト名確定・非活性リンクの実URL化は、いずれも
+  承認後の結合実装フェーズに持ち越す、(3)候補5・JANUS系3店舗の層3候補開拓は公式サイトへ
+  の直接アクセス手段が得られてからとする方針に変更なし、(4)候補1(奈良NEVER LAND)を
+  最優先ヒアリング対象とする方針に変更なし、(5)残りの未点検ファイル(one-time-checkout-
+  no-account-design.md・submit-event-form-http-entry-point-design.md・tone-and-manner-
+  guideline.md)の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-12-05 20:00 UTC(フェーズ170: 詳細は上記。web-form-ui-design.mdの
+  idempotency_key方式・エラー表示をresult.htmlに同型反映〈読み取り専用のため即時
+  再読み込み方式に調整〉し、3関数すべてへの反映が完了。既存テスト206件・schema検証
+  22件いずれもパス、回帰なし)

@@ -37,6 +37,18 @@
     `fetch()`で受け取った場合の表示切り替えロジックを、実エンドポイント結合前に
     静的ファイル内で先行検証するものであり、実`/result/{draft_id}`エンドポイントへの
     実際の結合・実Firestore接続・外部公開はいずれも行っていない。
+
+  フェーズ170(2026-12-05定例更新)で追加した点:
+  - web-form-ui-design.md(フェーズ65)2節が`get_result_page`について定めた
+    「状態を残さない操作は即時再試行」の導線を初めて反映した。`page_state`の
+    8状態見本とは別に、fetch自体(HTTPリクエストそのもの)が失敗した場合を想定した
+    汎用エラー表示+「再読み込み」ボタンを追加した。読み取りのみで二重実行の懸念が
+    存在しないため(同設計2節)、event-form.html・inquiry.html(フェーズ168・169)の
+    idempotency_key方式・確認ダイアログ付き再送とは異なり、`idempotency_key`は
+    付与せず、ボタン押下で即時に`location.reload()`する設計とした。実fetch未接続の
+    ため、`?simulate_error=1`クエリパラメータ指定時のみこの表示を再現する
+    (`?page_state=`と同型の検証用シミュレーションで、両方指定時は
+    `simulate_error=1`を優先する)。
 -->
 <html lang="ja">
 <head>
@@ -124,6 +136,18 @@
     margin: 0 16px 40px; padding: 12px 14px;
     background: #eef4f8; border: 1px solid var(--color-border); border-radius: 8px;
     font-size: 0.76rem; color: var(--color-muted);
+  }
+
+  .error-note {
+    display: none; margin: 8px 16px 32px; padding: 10px 12px; border-radius: 6px;
+    background: #fdeceb; border: 1px solid #e2998f; color: #7a2a20; font-size: 0.82rem;
+  }
+  .error-note.visible { display: block; }
+  .error-note p { margin: 0 0 8px; }
+  .retry-btn {
+    display: inline-block; margin-top: 4px; background: #fff; color: #7a2a20;
+    border: 1px solid #e2998f; border-radius: 6px; padding: 8px 14px;
+    font-size: 0.82rem; font-weight: bold; cursor: pointer;
   }
 </style>
 </head>
@@ -251,6 +275,11 @@
   </div>
   </section>
 
+  <div class="error-note" id="error-note">
+    <p>読み込みに失敗しました。通信状況をご確認のうえ、もう一度お試しください。</p>
+    <button type="button" class="retry-btn" id="retry-btn">再読み込み</button>
+  </div>
+
   <div class="dev-note" id="dev-note">
     開発メモ: 本ページはget-result-page-http-entry-point-design.md(フェーズ112)・
     result-page-display-copy-draft.md(フェーズ113)の内容を静的HTMLへ反映した
@@ -271,6 +300,31 @@
   // 挙動は変えない)。
   (function () {
     var params = new URLSearchParams(window.location.search);
+    var errorNote = document.getElementById("error-note");
+    var retryBtn = document.getElementById("retry-btn");
+    if (retryBtn) {
+      // web-form-ui-design.md(フェーズ65)2節: get_result_pageは読み取りのみで
+      // 二重実行の懸念が無いため、submit_inquiry/submit_event_form(フェーズ168・169)
+      // と異なり確認ダイアログを経由せず即時に再読み込みする。
+      retryBtn.addEventListener("click", function () {
+        window.location.reload();
+      });
+    }
+    // フェーズ170: ?simulate_error=1は、実エンドポイントへのfetch自体が失敗した
+    // ケースのシミュレーション。?page_state=の個別状態見本より優先して表示する。
+    if (params.get("simulate_error") === "1") {
+      document.querySelectorAll(".state-sample, .state-sample-label").forEach(function (el) {
+        el.style.display = "none";
+      });
+      var devNoteOnError = document.getElementById("dev-note");
+      if (devNoteOnError) {
+        devNoteOnError.style.display = "none";
+      }
+      if (errorNote) {
+        errorNote.classList.add("visible");
+      }
+      return;
+    }
     var requested = params.get("page_state");
     if (!requested) {
       return;
