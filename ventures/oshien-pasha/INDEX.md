@@ -55,6 +55,7 @@ line-reservation-ai・aircon-pashaと同様にテーマ別の索引を作成し�
 ## Firestore・インフラ・監視
 - firestore-data-model.md / firestore-security-rules-draft.md
 - cloud-monitoring-alert-policy-design.md
+- billing-budget-cap-safeguard-design.md(月間500円予算上限+閾値100%到達時の自動停止設計。実コード化はprototype/budget_cap_auto_disable.py)
 
 ## 実装・テスト
 - prototype/ (run_all_tests.py / input-form.html / result-display.html含む) / schema/

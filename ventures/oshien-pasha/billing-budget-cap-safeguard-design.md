@@ -45,8 +45,12 @@ line-reservation-ai・kura-pasha・aircon-pashaの3ventureでは、2026-11-11 04
   会員1人あたり月間約42.72円という試算値を得た。フェーズ133でこの試算値に基づき、launch-
   readiness-checklist.md「運用手順」節として会員数に応じた予算見直しトリガー(10人想定・
   8割の8人到達時)を反映した。
-- `budget-cap-auto-disable`用Cloud Functionの実コード化は、実GCPプロジェクト作成後の
-  課題として残す。
+- [解消済み] `budget-cap-auto-disable`用Cloud Functionの実コード化は、実GCPプロジェクト
+  作成後の課題として残していたが、aircon-pashaフェーズ440での横展開未着手の発見を受け、
+  他venture(aircon-pasha・course-set-pasha・event-komiguai-pasha・forklift-pasha・
+  kura-pasha・line-reservation-ai)と同じ判定ロジックをprototype/budget_cap_auto_disable.py
+  として実コード化した(本venture固有の判定ロジックのみで、実Cloud Billing API接続は
+  実GCPプロジェクト作成・承認後の課題として引き続き残る)。
 - [解消済み] 残る2venture(course-set-pasha・forklift-pasha・event-komiguai-pasha)についても
   同種の設計が未着手としていたが、その後の横展開でcourse-set-pasha・forklift-pasha・
   event-komiguai-pashaいずれもbilling-budget-cap-safeguard-design.mdを作成済みであることを

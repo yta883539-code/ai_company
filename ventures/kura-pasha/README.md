@@ -8741,3 +8741,9 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   をkura-pasha向けに実コード化〈InMemoryBillingAccountProvider・判定ロジック・
   テスト10件〉。既存テスト362件+新規10件=372件・run_all_tests.py29ファイル・
   schema検証32件いずれもパス、回帰なし)
+- フェーズ続き358の次回候補(1)〈oshien-pasha側の同種実コード化(残る最後の1件)への
+  横展開〉は、oshien-pasha側フェーズ191(2026-12-05 12:00 UTC)でprototype/
+  budget_cap_auto_disable.py・test_budget_cap_auto_disable.py(10件)が新設され対応
+  完了したことを確認した(詳細はventures/oshien-pasha/README.md フェーズ191参照)。
+  これにより7venture全てで本判定ロジックの実コード化が完了した。本venture側のコード
+  変更なし、記録反映のみ。

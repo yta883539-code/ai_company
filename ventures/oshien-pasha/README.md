@@ -4736,3 +4736,36 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
 - 最終更新: 2026-12-05 06:00 UTC(フェーズ190: 詳細は上記。test_venue_matcher.pyの
   `test_alias_match_bellunadome_old_name()`が`__main__`から未呼び出しだった漏れを発見・
   是正。既存テスト50件+run_all_tests11ファイルいずれもパス、回帰なし)
+- フェーズ191(2026-12-05 12:00 UTC定例更新): aircon-pashaフェーズ440で発見された
+  「`budget-cap-auto-disable`用Cloud Functionの実コード化が本venture・kura-pashaの2件で
+  未着手のまま残存」という指摘のうち、kura-pashaはフェーズ続き358で既に対応済みだったため、
+  本フェーズで本venture側を対応した。aircon-pasha・line-reservation-ai・course-set-pasha・
+  event-komiguai-pasha・forklift-pasha・kura-pashaで横展開済みの判定ロジック(Pub/Subの
+  at-least-once配信重複対策・`budget_display_name`〈本venture用は`oshien-pasha-budget`〉
+  検証を含む)を本venture向けに横展開し、prototype/budget_cap_auto_disable.py(閾値到達率
+  100%以上で請求先アカウントをデタッチする判定ロジックのみ、`InMemoryBillingAccountProvider`
+  による検証用実装。実Cloud Billing API接続・実GCPプロジェクト作成は依然オーナー承認待ちの
+  ため含まない)・test_budget_cap_auto_disable.py(10件)を新規作成した。billing-budget-cap-
+  safeguard-design.md「未確定・今後の課題」節の該当記載を[解消済み]に更新し、INDEX.mdにも
+  同design文書への参照を追加した(従来INDEX.mdに本design文書への参照が無かった漏れの是正を
+  兼ねる)。既存テスト50件+新規10件=60件・run_all_tests12ファイルいずれもパス(回帰なし)。
+  実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切
+  行っていない。あわせてideas.mdに新規アイデア2件を追加した(給与支払報告書〈1月31日提出
+  期限〉作成サポート「きゅうほうパシャっと」・固定資産税〈償却資産〉1月31日申告の資産台帳
+  整理&申告書下書き生成「しょうきゃくしさんパシャっと」、いずれも小規模・自動起業可能、
+  地方税法に基づく一般的な制度でideas.md内検索〈「給与支払報告」「固定資産税(償却資産)」
+  「償却資産課税台帳」〉いずれも0件で初出確認済み、既出の「40まんえんパシャっと」とは
+  対象資産・対象タイミングが異なることも確認済み)。承認が必要な新規アクションなし
+  (pending-approval.mdに状況記録のみ追記、2026-11-08 08:00 UTC記載の運営方針確認の
+  再通知は前回オーナーへの直接プッシュ通知〈2026-12-04 18:00 UTC〉から24時間未満の
+  ため見送り)。
+  次回候補: (1)宮崎交通公式サイトの時刻表原本によるシーガイア線の所要時間・本数の裏取り
+  (継続課題)、(2)generation_request_handler.py側のデータフロー配線(Cloud Functions本番
+  配線自体のオーナー承認待ちの範囲内)、(3)大分県の3件目以降の会場拡充(J:COMホルトホール
+  大分の命名権契約期間の追加裏取りを含む)、(4)2026-11-08 08:00 UTC記載の運営方針判断が
+  引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(5)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-05 12:00 UTC(フェーズ191: 詳細は上記。budget_cap_auto_disable.pyを
+  実コード化しaircon-pashaフェーズ440発見の未着手事項を解消。既存テスト50件+新規10件=
+  60件・run_all_tests12ファイルいずれもパス、回帰なし)
