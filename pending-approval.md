@@ -7188,3 +7188,29 @@ unittest discover)・schema検証22件いずれもパス(回帰なし)。実LLM/
 未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
 (2026-12-05 18:00 UTC)から約9時間・24時間未満のため、本時刻は再通知を見送り、状況記録
 のみ追記する。
+
+日時: 2026-12-06 04:00 UTC
+venture: ventures/forklift-pasha/(・リポジトリ全体の運用メモ)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(キャリアアップ助成金〈正社員化コース〉令和8年度新設
+「情報公表加算」〈令和8年4月8日施行、事業所あたり1回限り・中小企業20万円〉の公表要件診断&
+自社HP掲載文面下書き生成「じょうほうこうひょうかさんパシャっと」、小規模・自動起業可能、
+ideas.md内「情報公表加算」等で検索し重複なし初出確認済み)。7venture中最も更新が止まっていた
+forklift-pasha(前回最終更新フェーズ292・2026-12-05 21:00 UTC、約7時間)を選定し、フェーズ293
+として、billing-budget-cap-safeguard-design.md「未確定・今後の課題」に残っていたPub/Sub
+トリガー用エントリポイント(実Billing API接続を要さない部分)を実コード化した
+(`prototype/budget_cap_auto_disable.py main(cloud_event, *, runtime_dependencies=None)`、
+テスト6件追加)。この際、deployment-runbook.md・billing-budget-cap-safeguard-design.mdが
+記していた「Pub/Sub用`main(event, context)`」という表記が、tech-stack.md確定済みの2nd gen
+CloudEvent形式(`main(cloud_event)`)と1st gen Background Functions形式の混同だった陳腐化
+記載であることを発見・是正した(ドキュメント訂正はコード変更を伴わないが、本体コードは新規
+追加のため厳密には「ドキュメントのみ」ではない。実Billing API・実GCPプロジェクト接続は
+一切行っていない)。既存テスト142件+新規6件=148件・run_all_tests28ファイル・schema検証
+11件いずれもパス(回帰なし)。残る未着手事項(`RealBillingAccountProvider`の実装)は
+実GCPプロジェクト作成後の課題として変わらず残る。実LLM/Stripe/GCP/Firestore/Billing API
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-05 18:00 UTC)から約10時間・24時間未満のため、本時刻は再通知を見送り、状況記録
+のみ追記する。

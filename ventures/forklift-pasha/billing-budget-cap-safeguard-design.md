@@ -77,6 +77,13 @@ course-set-pashaが採用した暫定値500円)より大きいため、暫定予
   実Cloud Billing API呼び出し・実GCPプロジェクト作成・課金設定・Budget作成は依然未実行
   (オーナー承認待ち)。deployment-runbook.md相当文書は本venture既存のdeployment-runbook.mdに
   実デプロイ時の反映候補として追記する。
+- [解消済み] 上記で残課題としていたPub/Subトリガーのエントリポイントのラッパーも、
+  `prototype/budget_cap_auto_disable.py main()`として実コード化した(2026-12-05 21:00 UTC
+  〈フェーズ292〉時点のdeployment-runbook.md記載は、1st gen Background Functionsの
+  `main(event, context)`形式とtech-stack.md確定済みの2nd gen CloudEvent形式
+  〈`main(cloud_event)`、`@functions_framework.cloud_event`想定〉を混同していたため、
+  実装・deployment-runbook.md側とも是正した)。実Google Cloud Billing APIを呼ぶ
+  `RealBillingAccountProvider`相当の実装のみが実GCPプロジェクト作成後の課題として残る。
 - [解消済み] line-reservation-aiの元々の横展開対象リスト(aircon-pasha・course-set-pasha・
   forklift-pasha・kura-pasha・oshien-pashaの5venture)に本ventureの設計が完了したことで、当初
   リストに含まれていた5venture全ての横展開が完了した。一方、event-komiguai-pashaは当初リストに

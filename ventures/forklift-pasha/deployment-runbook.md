@@ -107,14 +107,20 @@ draft.md・各Stripe関連設計文書)とprototype/配下のコードは、以�
    起点とする): billing-budget-cap-safeguard-design.md(提案2項)・
    prototype/budget_cap_auto_disable.py `handle_budget_alert()`相当
    (expected_budget_display_name=`forklift-pasha-budget`、暫定予算額3,000円、
-   閾値到達率100%以上でのみ請求先アカウントをデタッチ)。他5関数とは異なり、本関数は
-   現時点では判定ロジック本体(`handle_budget_alert()`)と`InMemoryBillingAccountProvider`
-   のみ実コード化済みで、(a)Pub/Sub用の`main(event, context)`エントリポイントのラッパー、
-   (b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装、の2点が
-   未着手のまま残っている(billing-budget-cap-safeguard-design.md「未確定・今後の課題」)。
-   実デプロイ時は、ステップ1のBilling Budget作成・Pub/Subトピックへのルーティング設定後に
-   (a)(b)を実装してから本関数をデプロイする必要がある(aircon-pasha等、他venture側も
-   本リポジトリ検索時点で同ラッパー未着手であり、本venture固有の遅れではない)。
+   閾値到達率100%以上でのみ請求先アカウントをデタッチ)。[解消済み] 判定ロジック本体
+   (`handle_budget_alert()`)・`InMemoryBillingAccountProvider`に加え、Pub/Subトリガーの
+   エントリポイントのラッパー(`prototype/budget_cap_auto_disable.py main()`)も実コード化
+   した。他5関数(HTTPトリガー、`main(request)`形式)とは異なり、本関数はPub/Subトリガーの
+   ため、tech-stack.md確定済みのGCP Cloud Functions (Python) 2nd gen構成では
+   `@functions_framework.cloud_event`で受けるCloudEvent 1個(`cloud_event`)を引数とする
+   `main(cloud_event)`形式が正しく、前回フェーズ292時点で記載していた「`main(event,
+   context)`」は1st gen(Background Functions)形式との混同だった(本フェーズで発見・是正、
+   実装自体は`main()`のdocstringで同様の訂正を記載済み)。残る未着手事項は、実Google Cloud
+   Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装のみで、実GCPプロジェクト作成・
+   Blazeプランへのアップグレード(オーナー承認待ち)後でなければ構築できないため先送りする
+   (billing-budget-cap-safeguard-design.md「未確定・今後の課題」)。実デプロイ時は、
+   ステップ1のBilling Budget作成・Pub/Subトピックへのルーティング設定後に
+   `RealBillingAccountProvider`を実装してから本関数をデプロイする必要がある。
 
 以下は個別モジュール(ロジック本体)に加え、`main(request)`形式のHTTPエントリポイントも
 フェーズ239時点で実装済み(承認・ホスティング先確定後、そのままデプロイできる):
