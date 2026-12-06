@@ -9265,3 +9265,32 @@
   その着手を最優先、(4)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-05 22:00 UTC(フェーズ442: 詳細は上記。deployment-runbook.mdステップ4の
   陳腐化記載是正〈ドキュメントのみ、コード変更なし〉。既存テスト862件はパスのまま、回帰なし)
+- フェーズ443(2026-12-06 05:00 UTC定例更新): ideas.mdに新規アイデア2件を追加した(詳細は
+  ideas.mdの該当エントリ参照、うち1件は投資・大規模版でpresentations.mdにも簡易プレゼンを
+  追記、いずれも重複なし初出確認済み)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ442・2026-12-05 22:00 UTC、約7時間)を選定し、フェーズ442次回候補
+  (1)「他venture側のdeployment-runbook.mdに同種の陳腐化記載が残っていないか横展開確認する」
+  に対応した。6venture(aircon-pasha・course-set-pasha・event-komiguai-pasha・
+  forklift-pasha・kura-pasha・line-reservation-ai)のdeployment-runbook.mdを確認した
+  ところ、budget-cap-auto-disable関連の記載はいずれも最新化済みだった一方、oshien-pashaの
+  みdeployment-runbook.md自体が未作成であることを発見した。原因調査の結果、stripe_webhook.
+  py等4件のCloud Run functions HTTPエントリポイント(`main(request)`ラッパー)が未実装の
+  ままだったことが根本原因と特定し、本venture(aircon-pasha)自身のコード変更は行わず、
+  oshien-pasha側でstripe_webhook.pyへの`main(request)`・`get_stripe_runtime_dependencies()`
+  追加、および関連design文書の陳腐化記載是正を実施した(詳細はventures/oshien-pasha/
+  README.mdフェーズ194参照)。本venture側は既存テスト862件・schema検証25件は未変更のため
+  パスのまま(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ
+  追記、運営方針確認の再通知は前回オーナー通知〈2026-12-05 18:00 UTC〉から約11時間・
+  24時間未満のため見送り)。
+  次回候補: (1)oshien-pasha側の残る3件のHTTPエントリポイント(generation_request_
+  handler.py・checkout_result_page_handler.py・access_url_resend_handler.py)への
+  `main(request)`ラッパー追加、揃った段階でのoshien-pasha/deployment-runbook.md新規作成
+  (oshien-pashaが選ばれた回での対応)、(2)budget-cap-auto-disable関数のPub/Subラッパー・
+  RealBillingAccountProvider実装は、実GCPプロジェクト作成後の課題として全venture共通で
+  未着手のまま残っている、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
+  7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
+  オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 05:00 UTC(フェーズ443: 詳細は上記。本venture自身のコード変更なし。
+  発見したoshien-pashaのdeployment-runbook.md未作成ギャップはoshien-pasha側フェーズ194で
+  対応。既存テスト862件はパスのまま、回帰なし)

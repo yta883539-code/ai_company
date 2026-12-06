@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import time
 from dataclasses import dataclass
 from typing import List, Optional
@@ -251,6 +252,47 @@ def receive_stripe_webhook(
 
     dispatch_result = dispatch_stripe_event(parsed, store, now=resolved_now)
     return StripeWebhookReceiverResult(status_code=200, dispatch_result=dispatch_result)
+
+
+def get_stripe_runtime_dependencies() -> dict:
+    """functions_framework実行時に注入する依存一式。
+
+    実Firestore接続は実GCPプロジェクト作成(オーナー承認待ち、pending-approval.md参照)後
+    でなければ構築できないため、検証用の`InMemoryFanPassStore()`を返す
+    (forklift-pasha等のget_stripe_runtime_dependencies()と同じ考え方)。
+    """
+    return {"store": InMemoryFanPassStore()}
+
+
+def main(request, *, runtime_dependencies: Optional[dict] = None):
+    """Cloud Run functionsのHTTPエントリポイント(`functions_framework`想定)。
+
+    実リクエストオブジェクトからのbody(`request.get_data()`)・署名ヘッダ
+    (`request.headers.get("Stripe-Signature")`)取り出し配線のみを行い、
+    receive_stripe_webhook()に委譲する。`webhook_secret`は環境変数
+    `STRIPE_WEBHOOK_SECRET`から取得する(forklift-pasha等のstripe_webhook.py main()と
+    同一パターン。本venture側はstripe-webhook-entry-point-design.mdのdispatch本体
+    〈receive_stripe_webhook()〉がフェーズ97で実装済みだったが、このHTTPラッパーのみが
+    未着手のまま残っていた)。
+
+    `runtime_dependencies`省略時は`get_stripe_runtime_dependencies()`の戻り値
+    (呼び出しごとに新規のInMemoryFanPassStore)を使うため、事前に紐付け済みの`store`を
+    テスト・簡易ローカルサーバーから注入できるようにしてある。
+    """
+    body = request.get_data()
+    signature_header = request.headers.get("Stripe-Signature")
+    webhook_secret = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
+
+    result = receive_stripe_webhook(
+        body,
+        signature_header,
+        webhook_secret,
+        **(runtime_dependencies if runtime_dependencies is not None else get_stripe_runtime_dependencies()),
+    )
+
+    if result.status_code == 200:
+        return "OK", 200
+    return (result.error or "error"), result.status_code
 
 
 def _demo() -> None:

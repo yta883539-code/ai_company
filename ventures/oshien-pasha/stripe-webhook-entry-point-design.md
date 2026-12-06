@@ -141,8 +141,15 @@ event_idストアを**必須とはしない**(他venture完了済みの横展開
 
 ## 6. 残課題・次回候補
 
-1. `prototype/stripe_webhook.py`の新規実装(3節・4節の設計に基づく`verify_stripe_
-   signature()`・`dispatch_stripe_event()`・各ハンドラ関数)。
+1. [解消済み] `prototype/stripe_webhook.py`の新規実装(3節・4節の設計に基づく
+   `verify_stripe_signature()`・`dispatch_stripe_event()`・各ハンドラ関数)はフェーズ97で
+   完了していたが、本一覧への反映が漏れていた。実Cloud Run functionsデプロイ時に必要な
+   HTTPエントリポイントのラッパー(`main(request)`・`get_stripe_runtime_dependencies()`、
+   forklift-pasha等の同名関数と同一パターン)のみが未着手のまま残っていたことを本時刻の
+   定例更新(7venture横断の棚卸し、aircon-pasha側フェーズ442次回候補(1)に対応)で発見し、
+   実コード化した(他venture6件はいずれもdeployment-runbook.mdを既に持つが本ventureのみ
+   未作成だったギャップの一因)。既存テスト60件・run_all_tests.py12ファイルいずれもパス
+   (回帰なし、`main()`自体は他venture同様ユニットテスト対象外の配線コードのみ)。
 2. `fan_pass_store.py`の`update_subscription_status()`への`event_time`引数追加(4節)と
    `firestore-data-model.md`の`fan_pass`スキーマへの`subscription_status_updated_at`
    フィールド追記、既存テストへの影響確認。

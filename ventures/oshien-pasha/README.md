@@ -4847,3 +4847,39 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   「サイクルショップコダマ大洲アリーナ」を会場マスタに新規追加〈64件→65件〉、
   access_mode: car_or_busを適用。既存テスト60件・schema検証9件・venue-master並行性
   チェック・run_all_tests12ファイルいずれもパス、回帰なし)
+- フェーズ194(2026-12-06 05:00 UTC、aircon-pashaフェーズ442次回候補(1)「他venture側の
+  deployment-runbook.mdに同種の陳腐化記載が残っていないか横展開確認する」への対応の一環):
+  本venture(oshien-pasha)のみ他6venture(aircon-pasha・course-set-pasha・
+  event-komiguai-pasha・forklift-pasha・kura-pasha・line-reservation-ai)と異なり
+  deployment-runbook.mdが未作成であることが判明した。原因を調査したところ、個別の
+  Cloud Run functions HTTPエントリポイント(`main(request)`形式のラッパー)が
+  stripe_webhook.py・generation_request_handler.py・checkout_result_page_handler.py・
+  access_url_resend_handler.pyのいずれにも未実装のままであり、デプロイ手順を書ける段階に
+  達していなかったことが根本原因と特定した(ビジネスロジック本体は各design文書どおり
+  実装済みだが、Cloud Functions用の薄いラッパー層のみが抜けていた)。本フェーズでは
+  範囲を1件に絞り、stripe_webhook.pyに`get_stripe_runtime_dependencies()`・
+  `main(request, *, runtime_dependencies=None)`をforklift-pasha等の同名関数と同一
+  パターンで追加した(`os.environ.get("STRIPE_WEBHOOK_SECRET", "")`で取得したsecretと
+  `request.get_data()`・`request.headers.get("Stripe-Signature")`を既存の
+  `receive_stripe_webhook()`に委譲するのみの配線コード)。stripe-webhook-entry-point-
+  design.mdの残課題1「`prototype/stripe_webhook.py`の新規実装」がフェーズ97完了済みの
+  まま未反映だった陳腐化記載も本フェーズで[解消済み]に是正した。コード変更は
+  stripe_webhook.pyのみ(`main()`は他venture同様ユニットテスト対象外の配線コードのため
+  新規テスト追加なし)。既存テスト60件(`python3 -I -m unittest discover -s prototype
+  -p "test_*.py"`)・run_all_tests.py12ファイルいずれもパス(回帰なし)。実LLM/Stripe/
+  GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  deployment-runbook.md本体の新規作成、および残る3件のHTTPエントリポイント
+  (generation_request_handler.py・checkout_result_page_handler.py・
+  access_url_resend_handler.py)への同種ラッパー追加は、1回の定例更新で手を広げすぎない
+  方針により次回候補に残す。承認が必要な新規アクションなし(pending-approval.mdに状況
+  記録のみ追記)。
+  次回候補: (1)残る3件のHTTPエントリポイント(generation_request_handler.py・
+  checkout_result_page_handler.py・access_url_resend_handler.py)への`main(request)`
+  ラッパー追加、(2)4件すべて揃った段階でforklift-pasha/deployment-runbook.mdを
+  テンプレートにした本venture向けdeployment-runbook.mdの新規作成、(3)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
+  (4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 05:00 UTC(フェーズ194: 詳細は上記。stripe_webhook.pyに
+  `main(request)`・`get_stripe_runtime_dependencies()`を追加、design文書の陳腐化記載を
+  是正。既存テスト60件・run_all_tests12ファイルいずれもパス、回帰なし)
