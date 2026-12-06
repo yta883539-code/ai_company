@@ -86,14 +86,16 @@ post_generation_checks.py)は、以下の手順に沿ってそのまま接続で
   起点とする): billing-budget-cap-safeguard-design.md(提案2項)・
   prototype/budget_cap_auto_disable.py `handle_budget_alert()`相当
   (expected_budget_display_name=`aircon-pasha-budget`、暫定予算額約52,000円/月、
-  閾値到達率100%以上でのみ請求先アカウントをデタッチ)。他1関数とは異なり、本関数は
-  現時点では判定ロジック本体(`handle_budget_alert()`)と`InMemoryBillingAccountProvider`
-  のみ実コード化済みで、(a)Pub/Sub用の`main(event, context)`エントリポイントのラッパー、
-  (b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装、の2点が
-  未着手のまま残っている(billing-budget-cap-safeguard-design.md「未確定・今後の課題」、
-  forklift-pasha等の他venture側も本リポジトリ検索時点で同ラッパー未着手であり、本venture
+  閾値到達率100%以上でのみ請求先アカウントをデタッチ)。判定ロジック本体
+  (`handle_budget_alert()`)・`InMemoryBillingAccountProvider`に加え、(a)Pub/Sub用の
+  `main(event, context)`エントリポイントのラッパーも、`get_budget_cap_auto_disable_
+  runtime_dependencies()`ファクトリと合わせてフェーズ444で実コード化済み(詳細は
+  billing-budget-cap-safeguard-design.md「未確定・今後の課題」フェーズ444追記参照)。
+  残るのは(b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装のみ
+  (forklift-pasha等の他venture側も本リポジトリ検索時点で同実装未着手であり、本venture
   固有の遅れではない)。実デプロイ時は、ステップ1のBilling Budget作成・Pub/Subトピックへの
-  ルーティング設定後に(a)(b)を実装してから本関数をデプロイする必要がある。
+  ルーティング設定、および環境変数`AIRCON_PASHA_BUDGET_CAP_BILLING_ACCOUNT_NAME`への
+  実請求先アカウント名設定後に、(b)を実装してから本関数をデプロイする必要がある。
 
 ### ステップ5: LINE公式アカウント・Messaging APIチャネル開設
 - LINE Developersでチャネルを作成し、Channel Secret/Channel Access Tokenを取得、

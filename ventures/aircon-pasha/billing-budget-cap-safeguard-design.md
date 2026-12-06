@@ -99,6 +99,17 @@ Billing Budget+自動停止」を添えて提示することで、オーナー�
   引数(既定値`"aircon-pasha-budget"`)を追加し、アラートの`budget_display_name`が一致しない
   場合はデタッチを呼ばずスキップするように是正した(テスト1件追加、既存テスト含め全件パス)。
   line-reservation-ai向けの共通化は依然未対応のまま次回候補として残す。)
+  (フェーズ444追記: deployment-runbook.mdステップ4-2が未着手として挙げていた(a)Pub/Sub用
+  `main(event, context)`エントリポイントのラッパーを実コード化した。背景関数の`event`引数
+  (`{"data": "<base64>", "attributes": {...}}`形式)を`parse_budget_alert_pubsub_message()`が
+  期待する`{"message": {...}}`envelope形式へ包み直してから委譲する。合わせて
+  `get_budget_cap_auto_disable_runtime_dependencies()`ファクトリを新設し、
+  `billing_account_name`を環境変数`BILLING_ACCOUNT_NAME_ENV_VAR`
+  (`AIRCON_PASHA_BUDGET_CAP_BILLING_ACCOUNT_NAME`)から取得する配線とした(未設定時は
+  デタッチを呼ばずログのみ出す安全側動作、実Billing Budget未作成の現状に対応)。(b)実
+  Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装は、実GCPプロジェクト
+  作成(オーナー承認待ち)後の課題として引き続き未着手のまま残る。テスト5件追加、既存テスト
+  含め全件パス。)
 - 契約業者数が想定を超えた場合の予算額見直しプロセスをlaunch-readiness-checklist.mdへ反映する
   作業は、フェーズ387(2026-11-15 14:00 UTC)で同ドキュメント「運用手順」節として反映済み。
   ただし本運用手順は実Billing Budget作成後にのみ適用される(未実行)。

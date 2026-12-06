@@ -9294,3 +9294,34 @@
 - 最終更新: 2026-12-06 05:00 UTC(フェーズ443: 詳細は上記。本venture自身のコード変更なし。
   発見したoshien-pashaのdeployment-runbook.md未作成ギャップはoshien-pasha側フェーズ194で
   対応。既存テスト862件はパスのまま、回帰なし)
+- フェーズ444(2026-12-06 12:00 UTC定例更新): ideas.mdに新規アイデア1件を追加した(IT導入
+  補助金2026「デジタル化・AI導入枠」ITツール登録、カテゴリー10〈サイバーセキュリティお助け
+  隊サービス〉のみ2026年12月9日17:00〜2027年1月8日10:00が登録申請不可期間となり同期間
+  終了後は再登録可能〈カテゴリー10以外は12月9日17:00が最終締切で以降再登録不可〉という
+  取扱い変更を踏まえた自社カテゴリー該当性・締切区分一次診断「とうろくパシャっと」、
+  小規模・自動起業可能、重複なし初出確認済み)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ443・2026-12-06 05:00 UTC、約7時間)を選定し、フェーズ442・
+  deployment-runbook.mdステップ4-2およびbilling-budget-cap-safeguard-design.md「未確定・
+  今後の課題」が未着手として挙げていた2点のうち、(a)Pub/Sub用`main(event, context)`
+  エントリポイントのラッパーをprototype/budget_cap_auto_disable.pyに実コード化した
+  (背景関数の`event`引数をparse_budget_alert_pubsub_message()が期待するenvelope形式へ
+  包み直して委譲、合わせて`get_budget_cap_auto_disable_runtime_dependencies()`ファクトリを
+  新設し`billing_account_name`を環境変数`AIRCON_PASHA_BUDGET_CAP_BILLING_ACCOUNT_NAME`から
+  取得、未設定時はデタッチを呼ばずログのみ出す安全側動作とした)。(b)実Google Cloud
+  Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装は、実GCPプロジェクト作成
+  (オーナー承認待ち)後の課題として引き続き未着手のまま残した。billing-budget-cap-
+  safeguard-design.md「未確定・今後の課題」・deployment-runbook.mdステップ4-2の両方に
+  是正内容を反映した。テスト5件追加・既存テスト含め全867件(862件+5件)いずれもパス
+  (回帰なし)。実LLM/LINE/Stripe/GCP/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし
+  (pending-approval.mdに状況記録のみ追記、運営方針確認の再通知は前回オーナー通知
+  〈2026-12-05 18:00 UTC〉から約18時間・24時間未満のため見送り)。
+  次回候補: (1)(b)実`RealBillingAccountProvider`相当の実装は実GCPプロジェクト作成後の
+  課題として全venture共通で未着手のまま残っている、(2)他venture側(forklift-pasha等)の
+  budget_cap_auto_disable.pyにも同様のPub/Subエントリポイントラッパーが未着手のまま残って
+  いないか横展開確認する、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
+  7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
+  オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 12:00 UTC(フェーズ444: 詳細は上記。budget_cap_auto_disable.pyに
+  Pub/Subエントリポイントのラッパーを実コード化。既存テスト862件+新規5件=867件いずれも
+  パス、回帰なし)

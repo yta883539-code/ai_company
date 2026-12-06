@@ -6,18 +6,23 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 from budget_cap_auto_disable import (  # noqa: E402
     AUTO_DISABLE_THRESHOLD_RATIO,
+    BILLING_ACCOUNT_NAME_ENV_VAR,
     BudgetAlert,
     BudgetAlertParseError,
     InMemoryBillingAccountProvider,
+    get_budget_cap_auto_disable_runtime_dependencies,
     handle_budget_alert,
+    main,
     parse_budget_alert_pubsub_message,
 )
 
@@ -154,6 +159,93 @@ class HandleBudgetAlertTest(unittest.TestCase):
             provider.disabled_billing_account_names,
             [billing_account_name],
         )
+
+
+class GetBudgetCapAutoDisableRuntimeDependenciesTest(unittest.TestCase):
+    def test_returns_in_memory_provider_and_env_billing_account_name(self) -> None:
+        with mock.patch.dict(
+            os.environ, {BILLING_ACCOUNT_NAME_ENV_VAR: "billingAccounts/XXXXXX-XXXXXX-XXXXXX"}
+        ):
+            deps = get_budget_cap_auto_disable_runtime_dependencies()
+        self.assertIsInstance(deps["provider"], InMemoryBillingAccountProvider)
+        self.assertEqual(deps["billing_account_name"], "billingAccounts/XXXXXX-XXXXXX-XXXXXX")
+
+    def test_billing_account_name_defaults_to_empty_string(self) -> None:
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(BILLING_ACCOUNT_NAME_ENV_VAR, None)
+            deps = get_budget_cap_auto_disable_runtime_dependencies()
+        self.assertEqual(deps["billing_account_name"], "")
+
+
+class MainPubsubEntryPointTest(unittest.TestCase):
+    def _pubsub_event(self, payload: dict) -> dict:
+        encoded = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
+        return {"data": encoded, "attributes": {}}
+
+    def test_skips_disable_when_billing_account_name_env_var_unset(self) -> None:
+        event = self._pubsub_event(
+            {
+                "budgetDisplayName": "aircon-pasha-budget",
+                "alertThresholdExceeded": 1.0,
+                "costAmount": 52000.0,
+                "budgetAmount": 52000.0,
+                "currencyCode": "JPY",
+            }
+        )
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(BILLING_ACCOUNT_NAME_ENV_VAR, None)
+            # 環境変数未設定時はparse_budget_alert_pubsub_message()にすら到達せず
+            # 安全にスキップすることを確認する(例外を投げずNoneを返す)。
+            self.assertIsNone(main(event, context=None))
+
+    def test_disables_billing_account_when_threshold_reached(self) -> None:
+        event = self._pubsub_event(
+            {
+                "budgetDisplayName": "aircon-pasha-budget",
+                "alertThresholdExceeded": 1.0,
+                "costAmount": 52000.0,
+                "budgetAmount": 52000.0,
+                "currencyCode": "JPY",
+            }
+        )
+        with mock.patch.dict(
+            os.environ, {BILLING_ACCOUNT_NAME_ENV_VAR: "billingAccounts/XXXXXX-XXXXXX-XXXXXX"}
+        ), mock.patch(
+            "budget_cap_auto_disable.get_budget_cap_auto_disable_runtime_dependencies"
+        ) as mock_get_deps:
+            provider = InMemoryBillingAccountProvider()
+            mock_get_deps.return_value = {
+                "provider": provider,
+                "billing_account_name": "billingAccounts/XXXXXX-XXXXXX-XXXXXX",
+            }
+            main(event, context=None)
+        self.assertEqual(
+            provider.disabled_billing_account_names,
+            ["billingAccounts/XXXXXX-XXXXXX-XXXXXX"],
+        )
+
+    def test_below_threshold_does_not_disable_via_main(self) -> None:
+        event = self._pubsub_event(
+            {
+                "budgetDisplayName": "aircon-pasha-budget",
+                "alertThresholdExceeded": 0.9,
+                "costAmount": 46800.0,
+                "budgetAmount": 52000.0,
+                "currencyCode": "JPY",
+            }
+        )
+        with mock.patch.dict(
+            os.environ, {BILLING_ACCOUNT_NAME_ENV_VAR: "billingAccounts/XXXXXX-XXXXXX-XXXXXX"}
+        ), mock.patch(
+            "budget_cap_auto_disable.get_budget_cap_auto_disable_runtime_dependencies"
+        ) as mock_get_deps:
+            provider = InMemoryBillingAccountProvider()
+            mock_get_deps.return_value = {
+                "provider": provider,
+                "billing_account_name": "billingAccounts/XXXXXX-XXXXXX-XXXXXX",
+            }
+            main(event, context=None)
+        self.assertEqual(provider.disabled_billing_account_names, [])
 
 
 if __name__ == "__main__":

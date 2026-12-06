@@ -26,8 +26,16 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
+import os
 from dataclasses import dataclass, field
 from typing import Protocol
+
+logger = logging.getLogger(__name__)
+
+# 実Billing Budget作成後に確定する請求先アカウント名を読み込む環境変数名
+# (deployment-runbook.mdステップ4-2(a)、フェーズ444でラッパーを実コード化)。
+BILLING_ACCOUNT_NAME_ENV_VAR = "AIRCON_PASHA_BUDGET_CAP_BILLING_ACCOUNT_NAME"
 
 
 # design 1節: 10業者 × 約1,732.5円(繁忙期対応プラン最悪ケース) × 3倍の安全マージン ≒ 約52,000円。
@@ -164,4 +172,66 @@ def handle_budget_alert(
             f"{AUTO_DISABLE_THRESHOLD_RATIO:.0%}以上のため請求先アカウント"
             f"「{billing_account_name}」をデタッチした"
         ),
+    )
+
+
+def get_budget_cap_auto_disable_runtime_dependencies() -> dict:
+    """main(event, context)に渡す依存関係一式を組み立てるファクトリ(フェーズ444、
+    deployment-runbook.mdステップ4-2で未着手として記載されていた(a)Pub/Subエントリポイント
+    のラッパーに対応する最初の配線。stripe_webhook.get_stripe_runtime_dependencies()・
+    cloud_function_webhook.pyの同種ファクトリと同じ切り替え方針)。
+
+    - provider: 実Google Cloud Billing API呼び出し(`RealBillingAccountProvider`相当、
+      deployment-runbook.md同ステップ(b))は実GCPプロジェクト作成(オーナー承認待ち、
+      pending-approval.md参照)後の課題として引き続き未着手のため、本フェーズでは
+      `InMemoryBillingAccountProvider()`を返す。プロセス起動ごとに初期化されるため、
+      実Cloud Functions環境ではデタッチ済みフラグが呼び出しをまたいで保持されない
+      (他ventureの同種ファクトリと同じ既知の限界)。実デプロイ時はこのファクトリ内部を
+      差し替えるだけで済む。
+    - billing_account_name: 環境変数`BILLING_ACCOUNT_NAME_ENV_VAR`から取得する。実Billing
+      Budget作成時に確定する値のため、未設定時は空文字列のまま返す(main()側で空の場合は
+      デタッチを呼ばずログのみ出す安全側動作)。
+    """
+    return {
+        "provider": InMemoryBillingAccountProvider(),
+        "billing_account_name": os.environ.get(BILLING_ACCOUNT_NAME_ENV_VAR, ""),
+    }
+
+
+def main(event: dict, context: object) -> None:
+    """Cloud FunctionsのPub/Subトリガーエントリポイント(deployment-runbook.mdステップ4-2(a)で
+    未着手として残っていたラッパー、フェーズ444で実コード化)。
+
+    Pub/Subトリガーの背景関数は`event`に`{"data": "<base64>", "attributes": {...}}`形式で
+    メッセージ本体を直接渡す(push配信のHTTPエンドポイントが受け取る
+    `{"message": {...}}`形式のenvelopeとは異なる、GCP公式ドキュメントのbackground function
+    契約)。`parse_budget_alert_pubsub_message()`が期待するenvelope形式に合わせるため、
+    ここで`{"message": event}`へ包み直してから委譲する。
+
+    billing_account_name未設定(環境変数未設定、Billing Budget未作成)の場合は、
+    billing-budget-cap-safeguard-design.md「未確定・今後の課題」記載の通り実デプロイ前の
+    状態のため、デタッチを呼ばずログ出力のみで終える(安全側: 空文字列を実Billing APIに
+    渡して予期しないエラーを起こさないようにする)。
+    """
+    runtime_dependencies = get_budget_cap_auto_disable_runtime_dependencies()
+    billing_account_name = runtime_dependencies["billing_account_name"]
+
+    if not billing_account_name:
+        logger.warning(
+            "環境変数%sが未設定のため、budget-cap-auto-disableの判定をスキップした"
+            "(Billing Budget未作成・実デプロイ前の状態を想定)",
+            BILLING_ACCOUNT_NAME_ENV_VAR,
+        )
+        return
+
+    alert = parse_budget_alert_pubsub_message({"message": event})
+    result = handle_budget_alert(
+        alert,
+        billing_account_name=billing_account_name,
+        provider=runtime_dependencies["provider"],
+    )
+    logger.info(
+        "budget-cap-auto-disable判定結果: disabled=%s reason=%s",
+        result.disabled,
+        result.reason,
     )
