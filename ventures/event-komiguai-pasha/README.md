@@ -4290,6 +4290,28 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする方針に
   変更なし、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
   (5)残りの未点検ファイル(INDEX.md記載の他文書)の陳腐化点検を次回以降も継続する。
-- 最終更新: 2026-12-06 10:00 UTC(フェーズ172: 詳細は上記。deployment-runbook.mdステップ4の
-  陳腐化記載(`budget-cap-auto-disable`関数がデプロイ対象一覧から欠落)を発見・是正。既存
-  テスト206件・schema検証22件いずれもパス、回帰なし)
+- フェーズ173(2026-12-06 17:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-06 10:00 UTC、約7時間)を前進させた。フェーズ172次回候補(2)に対応し、
+  他6venture(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
+  line-reservation-ai)で実装済みのPub/Subトリガーのエントリポイントラッパー
+  `main(cloud_event, ...)`(2nd gen Cloud Functions、`functions_framework.cloud_event`
+  想定)を、forklift-pashaで確立済みのパターンに揃えてprototype/budget_cap_auto_disable.py
+  に新規実コード化した(`get_budget_cap_auto_disable_runtime_dependencies()`・
+  `_PLACEHOLDER_BILLING_ACCOUNT_NAME`・`_demo()`も合わせて追加、テスト6件追加)。これにより
+  本venture全5 Cloud Functions(HTTPトリガー4関数+本Pub/Subトリガー1関数)のエントリポイント
+  配線が完了した。billing-budget-cap-safeguard-design.md・deployment-runbook.mdステップ4の
+  該当記載も実コード化済みに更新した。既存テスト206件+新規6件=212件・schema検証22件いずれも
+  パス(回帰なし)。ideas.mdに新規アイデアを追加した(詳細はideas.md該当日時欄を参照)。実
+  LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
+  必要な新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし
+  (2026-11-08 08:00 UTC記載の運営方針確認は、直近のオーナーへの直接プッシュ通知
+  〈2026-12-05 18:00 UTC〉から約23時間、24時間未満のため本時刻は状況記録のみ追記し再通知は
+  見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)残りの未点検ファイル(INDEX.md記載の他文書)の陳腐化点検を
+  次回以降も継続する、(3)候補5・JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス手段が
+  得られてからとする方針に変更なし、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする
+  方針に変更なし。
+- 最終更新: 2026-12-06 17:00 UTC(フェーズ173: 詳細は上記。Pub/Subトリガーのエントリポイント
+  ラッパー`main(cloud_event, ...)`を新規実コード化。既存テスト206件+新規6件=212件・
+  schema検証22件いずれもパス、回帰なし)

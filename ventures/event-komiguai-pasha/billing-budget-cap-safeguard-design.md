@@ -89,6 +89,14 @@ pending-approval.md 2026-10-21 03:00 UTC記載の承認待ちの段階、実顧�
   Cloud Billing API未接続)として実コード化済み(フェーズ163、2026-12-03 19:00 UTC)。実デプロイ
   (Cloud Functionsへのデプロイ・Pub/Subトリガー設定)およびdeployment-runbook.md相当文書の新規
   作成は、実GCPプロジェクト作成後の課題として残す。
+- フェーズ173(2026-12-06 17:00 UTC): フェーズ172次回候補(2)に対応し、Pub/Subトリガーの
+  エントリポイントラッパー`main(cloud_event, ...)`(2nd gen Cloud Functions、
+  `functions_framework.cloud_event`想定)をprototype/budget_cap_auto_disable.pyに実コード化
+  した(forklift-pashaで確立済みの同パターンを横展開、テスト6件追加)。これにより本venture全
+  Cloud Functions(HTTPトリガー4関数+本Pub/Subトリガー1関数)のエントリポイント配線が完了し、
+  deployment-runbook.mdステップ4が未着手として記していた「Pub/Subトリガーのエントリポイント
+  ラッパーが未実装」という残課題は解消された。実Cloud Billing API接続・実デプロイ自体は実GCP
+  プロジェクト作成後の課題として変わらず残る。
 - フェーズ164(2026-12-04 03:00 UTC): aircon-pashaフェーズ435・line-reservation-aiフェーズ続き432
   が発見・是正した、`handle_budget_alert()`がPub/Subアラートの`budget_display_name`を一度も
   検証していない設計上の欠落(同一Pub/Subトピックを他Budgetと共有した場合に誤って他venture用
@@ -99,13 +107,18 @@ pending-approval.md 2026-10-21 03:00 UTC記載の承認待ちの段階、実顧�
   横展開対象の棚卸しは、本ドキュメント新規作成フェーズ(2026-11-14 05:00 UTC)をもって7venture
   全ての設計が完了した。
 
-最終更新: 2026-12-04 03:00 UTC(フェーズ164: aircon-pasha・line-reservation-aiで是正済みの
+最終更新: 2026-12-06 17:00 UTC(フェーズ173: Pub/Subトリガーのエントリポイントラッパー
+`main(cloud_event, ...)`をprototype/budget_cap_auto_disable.pyに実コード化した
+〈forklift-pashaの既存パターンを横展開〉。既存テスト206件+新規6件=212件・schema検証22件
+いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない)。
+最終更新(旧): 2026-12-04 03:00 UTC(フェーズ164: aircon-pasha・line-reservation-aiで是正済みの
 `budget_display_name`未検証の欠落〈同一Pub/Subトピック共有時に他venture用請求先アカウントを
 誤デタッチしうる〉を本venture側のprototype/budget_cap_auto_disable.pyにも横展開して是正した
 〈`expected_budget_display_name`引数追加〉。既存テスト205件+新規1件=206件・schema検証22件
 いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は
 一切行っていない)。
-最終更新(旧): 2026-12-03 19:00 UTC(フェーズ163: 「未確定・今後の課題」節で「実GCPプロジェクト
+最終更新(旧々): 2026-12-03 19:00 UTC(フェーズ163: 「未確定・今後の課題」節で「実GCPプロジェクト
 作成後の課題」として残していた`budget-cap-auto-disable`用Cloud Functionの判定ロジックを、他6venture
 と同じInMemoryスタブ方式で実コード化した〈prototype/budget_cap_auto_disable.py・
 test_budget_cap_auto_disable.py新規作成、本venture固有の暫定予算額500円に合わせた値を採用〉。

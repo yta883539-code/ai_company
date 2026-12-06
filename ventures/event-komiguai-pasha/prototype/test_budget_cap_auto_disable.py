@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -18,6 +19,7 @@ from budget_cap_auto_disable import (  # noqa: E402
     BudgetAlertParseError,
     InMemoryBillingAccountProvider,
     handle_budget_alert,
+    main,
     parse_budget_alert_pubsub_message,
 )
 
@@ -154,6 +156,84 @@ class HandleBudgetAlertTest(unittest.TestCase):
             provider.disabled_billing_account_names,
             [billing_account_name],
         )
+
+
+class MainCloudEventEntryPointTest(unittest.TestCase):
+    """main()(Pub/Subトリガーの2nd gen Cloud Functionsエントリポイント、
+    functions_framework.cloud_event想定、フェーズ173で新規実コード化)の配線を検証する。"""
+
+    def setUp(self) -> None:
+        os.environ.pop("BILLING_ACCOUNT_NAME", None)
+
+    def tearDown(self) -> None:
+        os.environ.pop("BILLING_ACCOUNT_NAME", None)
+
+    def _envelope(self, ratio: float = 1.0) -> dict:
+        payload = {
+            "budgetDisplayName": "event-komiguai-pasha-budget",
+            "alertThresholdExceeded": ratio,
+            "costAmount": 500.0 * ratio,
+            "budgetAmount": 500.0,
+            "currencyCode": "JPY",
+        }
+        encoded = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
+        return {"message": {"data": encoded}}
+
+    def test_disables_with_injected_provider_and_dict_envelope(self) -> None:
+        """`cloud_event`に`.data`属性を持たない素のdict(テスト・ローカル実行想定)を
+        渡した場合でも、それ自体をenvelopeとして扱えることを確認する。"""
+        provider = InMemoryBillingAccountProvider()
+        result = main(self._envelope(1.0), runtime_dependencies={"provider": provider})
+        self.assertTrue(result.disabled)
+        self.assertEqual(
+            provider.disabled_billing_account_names,
+            ["billingAccounts/<請求先アカウントID未確定>"],
+        )
+
+    def test_below_threshold_does_not_disable(self) -> None:
+        provider = InMemoryBillingAccountProvider()
+        result = main(self._envelope(0.9), runtime_dependencies={"provider": provider})
+        self.assertFalse(result.disabled)
+        self.assertEqual(provider.disabled_billing_account_names, [])
+
+    def test_uses_billing_account_name_env_var_when_set(self) -> None:
+        os.environ["BILLING_ACCOUNT_NAME"] = "billingAccounts/REAL-ACCOUNT-ID"
+        provider = InMemoryBillingAccountProvider()
+        result = main(self._envelope(1.0), runtime_dependencies={"provider": provider})
+        self.assertTrue(result.disabled)
+        self.assertEqual(
+            provider.disabled_billing_account_names,
+            ["billingAccounts/REAL-ACCOUNT-ID"],
+        )
+
+    def test_real_cloud_event_like_object_with_data_attribute(self) -> None:
+        """実functions_framework.cloud_eventが渡すCloudEventオブジェクト相当
+        (`.data`属性経由でenvelopeを保持する)の配線も確認する。"""
+
+        class _FakeCloudEvent:
+            def __init__(self, data: dict) -> None:
+                self.data = data
+
+        provider = InMemoryBillingAccountProvider()
+        result = main(
+            _FakeCloudEvent(self._envelope(1.0)),
+            runtime_dependencies={"provider": provider},
+        )
+        self.assertTrue(result.disabled)
+
+    def test_malformed_message_does_not_raise(self) -> None:
+        """不正な形式のメッセージはPub/Subへの再配信要求(例外の再スロー)を行わず、
+        disabled=Falseで正常終了することを確認する(再配信ループ防止)。"""
+        provider = InMemoryBillingAccountProvider()
+        result = main({"message": {}}, runtime_dependencies={"provider": provider})
+        self.assertFalse(result.disabled)
+        self.assertEqual(provider.disabled_billing_account_names, [])
+
+    def test_default_runtime_dependencies_uses_in_memory_provider(self) -> None:
+        """`runtime_dependencies`省略時は`InMemoryBillingAccountProvider`が新規生成され、
+        実Billing API接続を要さないことを確認する。"""
+        result = main(self._envelope(1.0))
+        self.assertTrue(result.disabled)
 
 
 if __name__ == "__main__":

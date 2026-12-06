@@ -120,12 +120,13 @@ web-form-hosting-selection.md選択肢Aの方針通り、フォーム配信(GET)
    prototype/budget_cap_auto_disable.py `handle_budget_alert()`相当
    (`expected_budget_display_name`既定値`event-komiguai-pasha-budget`、暫定予算額
    月間500円、閾値到達率100%以上でのみ請求先アカウントをデタッチ)。判定ロジック本体
-   (`handle_budget_alert()`)・`InMemoryBillingAccountProvider`は実コード化済みだが、
-   他6venture(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
-   line-reservation-ai)で実装済みのPub/Subトリガーのエントリポイントラッパー
-   (`main(cloud_event)`形式、2nd gen構成では`@functions_framework.cloud_event`で
-   CloudEvent 1個を受ける)は本venture側では未実装であり、実デプロイ前に追加実装が必要
-   (本フェーズで発見、次回候補参照)。実Google Cloud Billing APIを呼ぶ
+   (`handle_budget_alert()`)・`InMemoryBillingAccountProvider`に加え、Pub/Subトリガーの
+   エントリポイントラッパー`main(cloud_event, ...)`(2nd gen構成の
+   `@functions_framework.cloud_event`でCloudEvent 1個を受ける形式、forklift-pashaで
+   確立済みのパターンを横展開)もフェーズ173で実コード化済みであり、他6venture
+   (aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
+   line-reservation-ai)同様、実デプロイに必要なエントリポイント配線は揃っている。
+   実Google Cloud Billing APIを呼ぶ
    `RealBillingAccountProvider`相当の実装も、実GCPプロジェクト作成・Blazeプランへの
    アップグレード(オーナー承認待ち)後でなければ構築できないため先送りする
    (billing-budget-cap-safeguard-design.md「未確定・今後の課題」節)。
