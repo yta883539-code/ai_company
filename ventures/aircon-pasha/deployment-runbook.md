@@ -88,9 +88,12 @@ post_generation_checks.py)は、以下の手順に沿ってそのまま接続で
   (expected_budget_display_name=`aircon-pasha-budget`、暫定予算額約52,000円/月、
   閾値到達率100%以上でのみ請求先アカウントをデタッチ)。判定ロジック本体
   (`handle_budget_alert()`)・`InMemoryBillingAccountProvider`に加え、(a)Pub/Sub用の
-  `main(event, context)`エントリポイントのラッパーも、`get_budget_cap_auto_disable_
-  runtime_dependencies()`ファクトリと合わせてフェーズ444で実コード化済み(詳細は
-  billing-budget-cap-safeguard-design.md「未確定・今後の課題」フェーズ444追記参照)。
+  `main(cloud_event, *, runtime_dependencies=None)`エントリポイント(2nd gen、
+  forklift-pasha版と同型)のラッパーも、`get_budget_cap_auto_disable_
+  runtime_dependencies()`ファクトリと合わせてフェーズ444で実コード化済み(フェーズ444時点は
+  1st gen形式の`main(event, context)`と誤記していたが、フェーズ445でtech-stack.md確定済みの
+  2nd gen構成に合わせて是正した。詳細はbilling-budget-cap-safeguard-design.md
+  「未確定・今後の課題」フェーズ444・445追記参照)。
   残るのは(b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装のみ
   (forklift-pasha等の他venture側も本リポジトリ検索時点で同実装未着手であり、本venture
   固有の遅れではない)。実デプロイ時は、ステップ1のBilling Budget作成・Pub/Subトピックへの

@@ -29,7 +29,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Optional, Protocol
 
 logger = logging.getLogger(__name__)
 
@@ -176,7 +176,7 @@ def handle_budget_alert(
 
 
 def get_budget_cap_auto_disable_runtime_dependencies() -> dict:
-    """main(event, context)に渡す依存関係一式を組み立てるファクトリ(フェーズ444、
+    """main(cloud_event, ...)に渡す依存関係一式を組み立てるファクトリ(フェーズ444、
     deployment-runbook.mdステップ4-2で未着手として記載されていた(a)Pub/Subエントリポイント
     のラッパーに対応する最初の配線。stripe_webhook.get_stripe_runtime_dependencies()・
     cloud_function_webhook.pyの同種ファクトリと同じ切り替え方針)。
@@ -198,23 +198,46 @@ def get_budget_cap_auto_disable_runtime_dependencies() -> dict:
     }
 
 
-def main(event: dict, context: object) -> None:
-    """Cloud FunctionsのPub/Subトリガーエントリポイント(deployment-runbook.mdステップ4-2(a)で
+def main(
+    cloud_event, *, runtime_dependencies: Optional[dict] = None
+) -> Optional[BudgetCapAutoDisableResult]:
+    """Pub/SubトリガーのCloud Functions (2nd gen)エントリポイント
+    (`functions_framework.cloud_event`想定、deployment-runbook.mdステップ4-2(a)で
     未着手として残っていたラッパー、フェーズ444で実コード化)。
 
-    Pub/Subトリガーの背景関数は`event`に`{"data": "<base64>", "attributes": {...}}`形式で
-    メッセージ本体を直接渡す(push配信のHTTPエンドポイントが受け取る
-    `{"message": {...}}`形式のenvelopeとは異なる、GCP公式ドキュメントのbackground function
-    契約)。`parse_budget_alert_pubsub_message()`が期待するenvelope形式に合わせるため、
-    ここで`{"message": event}`へ包み直してから委譲する。
+    tech-stack.md(コンポーネント2)が確定済みのGCP Cloud Functions (Python) 2nd gen
+    (Cloud Run functions)構成では、Pub/Subトリガーは`@functions_framework.cloud_event`
+    で受けるCloudEvent 1個(`cloud_event`)が引数となり、1st gen(Background Functions)の
+    `main(event, context)`形式とは異なる。フェーズ444が当初記していた「`main(event,
+    context)`」という表記は、forklift-pasha・event-komiguai-pasha側で既に発見・是正
+    済みの1st gen/2nd gen形式の混同であり、本フェーズで同種の是正を行った。
+
+    `cloud_event.data`がPub/SubのMessagePublishedData形式(`{"message": {"data":
+    "<base64>", ...}, "subscription": "..."}`)を満たす前提で、
+    `parse_budget_alert_pubsub_message()`にそのまま渡す。テスト・ローカル実行時は
+    `cloud_event`に`.data`属性を持つオブジェクトの代わりに同形式のdictを直接渡せるよう、
+    `.data`属性が無い場合は`cloud_event`自体をenvelopeとして扱う。
 
     billing_account_name未設定(環境変数未設定、Billing Budget未作成)の場合は、
     billing-budget-cap-safeguard-design.md「未確定・今後の課題」記載の通り実デプロイ前の
     状態のため、デタッチを呼ばずログ出力のみで終える(安全側: 空文字列を実Billing APIに
     渡して予期しないエラーを起こさないようにする)。
+
+    不正な形式のメッセージ(`BudgetAlertParseError`)は、Pub/Subへの再配信要求(例外の
+    再スロー)を行わず警告ログのみ出力して正常終了する(forklift-pasha版main()と同じ
+    再配信ループ防止の設計)。
+
+    `runtime_dependencies`省略時は`get_budget_cap_auto_disable_runtime_dependencies()`の
+    戻り値(呼び出しごとに新規のInMemory実装)を使うため、実Cloud Functions環境・既存呼び出し
+    元の挙動は変わらない。テストから事前にデタッチ済み状態を仕込んだproviderを注入できる。
     """
-    runtime_dependencies = get_budget_cap_auto_disable_runtime_dependencies()
-    billing_account_name = runtime_dependencies["billing_account_name"]
+    envelope = cloud_event.data if hasattr(cloud_event, "data") else cloud_event
+    deps = (
+        runtime_dependencies
+        if runtime_dependencies is not None
+        else get_budget_cap_auto_disable_runtime_dependencies()
+    )
+    billing_account_name = deps["billing_account_name"]
 
     if not billing_account_name:
         logger.warning(
@@ -222,16 +245,24 @@ def main(event: dict, context: object) -> None:
             "(Billing Budget未作成・実デプロイ前の状態を想定)",
             BILLING_ACCOUNT_NAME_ENV_VAR,
         )
-        return
+        return None
 
-    alert = parse_budget_alert_pubsub_message({"message": event})
+    try:
+        alert = parse_budget_alert_pubsub_message(envelope)
+    except BudgetAlertParseError as exc:
+        logger.warning("budget_cap_auto_disable: 不正な形式のメッセージをスキップした: %s", exc)
+        return BudgetCapAutoDisableResult(
+            disabled=False, reason=f"メッセージ形式が不正なためスキップした: {exc}"
+        )
+
     result = handle_budget_alert(
         alert,
         billing_account_name=billing_account_name,
-        provider=runtime_dependencies["provider"],
+        provider=deps["provider"],
     )
     logger.info(
         "budget-cap-auto-disable判定結果: disabled=%s reason=%s",
         result.disabled,
         result.reason,
     )
+    return result

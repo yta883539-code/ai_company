@@ -110,6 +110,14 @@ Billing Budget+自動停止」を添えて提示することで、オーナー�
   Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装は、実GCPプロジェクト
   作成(オーナー承認待ち)後の課題として引き続き未着手のまま残る。テスト5件追加、既存テスト
   含め全件パス。)
+  (フェーズ445追記: フェーズ444が実コード化した`main(event, context)`という1st gen
+  〈Background Functions〉形式のシグネチャが、tech-stack.md(コンポーネント2)で確定済みの
+  2nd gen(Cloud Run functions)構成と矛盾する陳腐化記載であることを発見した(forklift-pasha・
+  event-komiguai-pasha側で既に発見・是正済みの同種の1st gen/2nd gen混同)。`main(cloud_event,
+  *, runtime_dependencies=None)`形式(forklift-pasha版と同型)へ是正し、`cloud_event.data`
+  属性からのenvelope取り出し・`BudgetAlertParseError`発生時の再配信ループ防止(例外を再スロー
+  せずログのみ出力)・テスト注入用`runtime_dependencies`引数を合わせて実装した。テスト2件
+  追加、既存テスト含め全869件・schema検証25件いずれもパス、回帰なし。)
 - 契約業者数が想定を超えた場合の予算額見直しプロセスをlaunch-readiness-checklist.mdへ反映する
   作業は、フェーズ387(2026-11-15 14:00 UTC)で同ドキュメント「運用手順」節として反映済み。
   ただし本運用手順は実Billing Budget作成後にのみ適用される(未実行)。

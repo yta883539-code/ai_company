@@ -177,13 +177,14 @@ class GetBudgetCapAutoDisableRuntimeDependenciesTest(unittest.TestCase):
         self.assertEqual(deps["billing_account_name"], "")
 
 
-class MainPubsubEntryPointTest(unittest.TestCase):
-    def _pubsub_event(self, payload: dict) -> dict:
+class MainCloudEventEntryPointTest(unittest.TestCase):
+    def _cloud_event_data(self, payload: dict) -> dict:
+        """2nd gen Pub/Sub CloudEventの`.data`形式(MessagePublishedData)を模す。"""
         encoded = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
-        return {"data": encoded, "attributes": {}}
+        return {"message": {"data": encoded}}
 
     def test_skips_disable_when_billing_account_name_env_var_unset(self) -> None:
-        event = self._pubsub_event(
+        cloud_event_data = self._cloud_event_data(
             {
                 "budgetDisplayName": "aircon-pasha-budget",
                 "alertThresholdExceeded": 1.0,
@@ -196,10 +197,10 @@ class MainPubsubEntryPointTest(unittest.TestCase):
             os.environ.pop(BILLING_ACCOUNT_NAME_ENV_VAR, None)
             # 環境変数未設定時はparse_budget_alert_pubsub_message()にすら到達せず
             # 安全にスキップすることを確認する(例外を投げずNoneを返す)。
-            self.assertIsNone(main(event, context=None))
+            self.assertIsNone(main(cloud_event_data))
 
     def test_disables_billing_account_when_threshold_reached(self) -> None:
-        event = self._pubsub_event(
+        cloud_event_data = self._cloud_event_data(
             {
                 "budgetDisplayName": "aircon-pasha-budget",
                 "alertThresholdExceeded": 1.0,
@@ -208,24 +209,22 @@ class MainPubsubEntryPointTest(unittest.TestCase):
                 "currencyCode": "JPY",
             }
         )
-        with mock.patch.dict(
-            os.environ, {BILLING_ACCOUNT_NAME_ENV_VAR: "billingAccounts/XXXXXX-XXXXXX-XXXXXX"}
-        ), mock.patch(
-            "budget_cap_auto_disable.get_budget_cap_auto_disable_runtime_dependencies"
-        ) as mock_get_deps:
-            provider = InMemoryBillingAccountProvider()
-            mock_get_deps.return_value = {
+        provider = InMemoryBillingAccountProvider()
+        result = main(
+            cloud_event_data,
+            runtime_dependencies={
                 "provider": provider,
                 "billing_account_name": "billingAccounts/XXXXXX-XXXXXX-XXXXXX",
-            }
-            main(event, context=None)
+            },
+        )
+        self.assertTrue(result.disabled)
         self.assertEqual(
             provider.disabled_billing_account_names,
             ["billingAccounts/XXXXXX-XXXXXX-XXXXXX"],
         )
 
     def test_below_threshold_does_not_disable_via_main(self) -> None:
-        event = self._pubsub_event(
+        cloud_event_data = self._cloud_event_data(
             {
                 "budgetDisplayName": "aircon-pasha-budget",
                 "alertThresholdExceeded": 0.9,
@@ -234,17 +233,58 @@ class MainPubsubEntryPointTest(unittest.TestCase):
                 "currencyCode": "JPY",
             }
         )
-        with mock.patch.dict(
-            os.environ, {BILLING_ACCOUNT_NAME_ENV_VAR: "billingAccounts/XXXXXX-XXXXXX-XXXXXX"}
-        ), mock.patch(
-            "budget_cap_auto_disable.get_budget_cap_auto_disable_runtime_dependencies"
-        ) as mock_get_deps:
-            provider = InMemoryBillingAccountProvider()
-            mock_get_deps.return_value = {
+        provider = InMemoryBillingAccountProvider()
+        result = main(
+            cloud_event_data,
+            runtime_dependencies={
                 "provider": provider,
                 "billing_account_name": "billingAccounts/XXXXXX-XXXXXX-XXXXXX",
-            }
-            main(event, context=None)
+            },
+        )
+        self.assertFalse(result.disabled)
+        self.assertEqual(provider.disabled_billing_account_names, [])
+
+    def test_accepts_object_with_data_attribute(self) -> None:
+        """実Cloud Functions環境では`cloud_event`が`.data`属性を持つCloudEventオブジェクトと
+        して渡される(dictそのものではない)ため、その形も受理できることを確認する。"""
+
+        class _FakeCloudEvent:
+            def __init__(self, data: dict) -> None:
+                self.data = data
+
+        cloud_event = _FakeCloudEvent(
+            self._cloud_event_data(
+                {
+                    "budgetDisplayName": "aircon-pasha-budget",
+                    "alertThresholdExceeded": 1.0,
+                    "costAmount": 52000.0,
+                    "budgetAmount": 52000.0,
+                    "currencyCode": "JPY",
+                }
+            )
+        )
+        provider = InMemoryBillingAccountProvider()
+        result = main(
+            cloud_event,
+            runtime_dependencies={
+                "provider": provider,
+                "billing_account_name": "billingAccounts/XXXXXX-XXXXXX-XXXXXX",
+            },
+        )
+        self.assertTrue(result.disabled)
+
+    def test_malformed_message_is_skipped_without_raising(self) -> None:
+        """Pub/Subの再配信ループを防ぐため、不正な形式のメッセージは例外を再スローせず
+        disabled=Falseの結果を返すことを確認する。"""
+        provider = InMemoryBillingAccountProvider()
+        result = main(
+            {"message": {}},
+            runtime_dependencies={
+                "provider": provider,
+                "billing_account_name": "billingAccounts/XXXXXX-XXXXXX-XXXXXX",
+            },
+        )
+        self.assertFalse(result.disabled)
         self.assertEqual(provider.disabled_billing_account_names, [])
 
 

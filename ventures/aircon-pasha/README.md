@@ -9325,3 +9325,32 @@
 - 最終更新: 2026-12-06 12:00 UTC(フェーズ444: 詳細は上記。budget_cap_auto_disable.pyに
   Pub/Subエントリポイントのラッパーを実コード化。既存テスト862件+新規5件=867件いずれも
   パス、回帰なし)
+- フェーズ445(2026-12-06 19:00 UTC定例更新): ideas.mdに新規アイデア1件を追加した(詳細は
+  ideas.mdの該当エントリ参照、重複なし初出確認済み)。7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ444・2026-12-06 12:00 UTC、約7時間)を選定し、フェーズ444次回候補(2)
+  「他venture側(forklift-pasha等)のbudget_cap_auto_disable.pyにも同様のPub/Subエントリ
+  ポイントラッパーが未着手のまま残っていないか横展開確認する」を調査した。forklift-pasha・
+  event-komiguai-pashaは既に`main(cloud_event, *, runtime_dependencies=None)`形式
+  (tech-stack.mdが確定済みの2nd gen Cloud Run functions構成に合致)でラッパーを実装済み
+  だった一方、フェーズ444で本venture自身が実コード化した`main(event, context)`は1st gen
+  (Background Functions)形式のままであり、本venture自身のtech-stack.md(コンポーネント2)が
+  確定済みの2nd gen構成と矛盾する陳腐化記載であることを発見した。本venture側
+  prototype/budget_cap_auto_disable.pyのmain()を`main(cloud_event, *,
+  runtime_dependencies=None)`形式(forklift-pasha版と同型)へ是正し、`cloud_event.data`
+  属性からのenvelope取り出し・`BudgetAlertParseError`発生時の再配信ループ防止(例外を再スロー
+  せずログのみ出力して正常終了)・テスト注入用`runtime_dependencies`引数を合わせて実装した
+  (billing-budget-cap-safeguard-design.md・deployment-runbook.mdの該当記載も是正)。
+  テスト2件追加・既存テスト含め全869件(867件+2件)・schema検証25件いずれもパス(回帰なし)。
+  実LLM/LINE/Stripe/GCP/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+  行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記、
+  運営方針確認の再通知は前回オーナー通知〈2026-12-06 18:00 UTC〉から約1時間・24時間未満の
+  ため見送り)。
+  次回候補: (1)他venture側(kura-pasha・course-set-pasha・line-reservation-ai・
+  oshien-pasha)のbudget_cap_auto_disable.py実装状況(未着手/1st gen形式のまま/2nd gen済み)の
+  横展開確認、(2)実`RealBillingAccountProvider`相当の実装は実GCPプロジェクト作成後の課題として
+  全venture共通で未着手のまま残っている、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き
+  未回答のまま7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
+  オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 19:00 UTC(フェーズ445: 詳細は上記。budget_cap_auto_disable.pyの
+  main()を1st gen形式から2nd gen形式〈main(cloud_event, ...)〉へ是正。既存テスト867件+
+  新規2件=869件・schema検証25件いずれもパス、回帰なし)

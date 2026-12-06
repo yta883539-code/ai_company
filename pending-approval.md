@@ -3,6 +3,30 @@
 支払い・アカウント作成・公開・送信など、オーナーの許可が必要なアクションをここに記録します。
 記録するだけで実行はしません。オーナーがチャットで直接指示した時にのみ実行されます。
 
+日時: 2026-12-06 19:00 UTC
+venture: ventures/aircon-pasha/・リポジトリ全体の運用メモ
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(一般社団法人中小企業振興支援協会実施「省エネシステム
+導入 助成プログラム -未来を守る、エネルギー効率の向上-」の補助枠該当性一次診断&申請書類
+下書き生成「しょうエネせつびパシャっと」、小規模・自動起業可能、重複なし初出確認済み)。
+7venture中最も更新が止まっていたaircon-pasha(前回最終更新フェーズ444・2026-12-06 12:00
+UTC、約7時間)を選定し、フェーズ444次回候補(2)「他venture側のbudget_cap_auto_disable.py
+にも同様のPub/Subエントリポイントラッパーが未着手のまま残っていないか横展開確認する」に
+対応した。forklift-pasha・event-komiguai-pashaは既にtech-stack.md確定済みの2nd gen
+(Cloud Run functions)構成に合致する`main(cloud_event, ...)`形式でラッパーを実装済み
+だった一方、本venture自身がフェーズ444で実コード化した`main(event, context)`は1st gen
+(Background Functions)形式のままであり、本venture自身のtech-stack.mdが確定済みの2nd gen
+構成と矛盾する陳腐化記載であることを発見した。本venture側prototype/budget_cap_auto_
+disable.pyのmain()を`main(cloud_event, *, runtime_dependencies=None)`形式(forklift-pasha
+版と同型)へ是正し、再配信ループ防止・テスト注入用引数を合わせて実装した(billing-budget-
+cap-safeguard-design.md・deployment-runbook.mdの該当記載も是正)。テスト2件追加・既存
+テスト含め全869件・schema検証25件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP/Billing
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-06 18:00 UTC)から約2時間・24時間未満のため、本時刻の再通知は見送る。
+
 日時: 2026-12-06 18:00 UTC
 venture: ventures/forklift-pasha/・リポジトリ全体の運用メモ
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
