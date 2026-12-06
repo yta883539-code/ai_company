@@ -97,10 +97,21 @@ Stripe側の解約操作をしなければ、サブスクリプション課金�
 
 ## 今後の課題
 
-- 「ブロックしたのに課金だけ続く」状態への対応(オーナー向けFAQ・問い合わせ対応文言の整備、
+- ~~「ブロックしたのに課金だけ続く」状態への対応(オーナー向けFAQ・問い合わせ対応文言の整備、
   あるいはunfollow検知をトリガーにしたオーナー向け内部通知の要否)は、本フェーズのスコープ
   外の運用設計課題として残る。実LINE接続後にunfollow発生率が実測できた段階で優先度を
-  判断する。
+  判断する。~~
+  → **フェーズ433棚卸しで解消済みと判明**: 前段(オーナー向けFAQ・問い合わせ対応文言)は
+  本フェーズ直後のフェーズ86で`unfollow-billing-faq.md`として新規作成・landing-page-copy-
+  draft.mdのFAQセクションへの反映まで完了済み。後段(unfollow検知をトリガーにしたオーナー
+  向け内部通知の要否)も、フェーズ142の`blocked-but-billing-detection-design.md`
+  (`is_following`フラグ新設)とフェーズ144配線・`blocked-but-billing-owner-notification-
+  design.md`での通知バッチ設計、`prototype/blocked_but_billing_owner_notification.py`
+  (`select_new_blocked_but_billing_candidates_for_notification()`・
+  `send_blocked_but_billing_owner_notifications()`)での実コード化・テスト追加により、
+  いずれも既に対応済みであることを確認した。本ドキュメントの記載が未着手のまま陳腐化して
+  残っていたため、取り消し線付きの解消済み注記に是正した(コード変更・新規テストはなし、
+  本ファイルの記載の是正のみ)。
 - ~~`user_profile`・`usage_counter`等の長期保存期間の上限は、line-reservation-aiの
   data-retention-policy.mdに相当する文書が本ventureにまだ無いため未整理。次の課題とする。~~
   → (解消済み 2026-08-21・フェーズ85、2026-09-18定例更新〈フェーズ222〉で記載漏れを

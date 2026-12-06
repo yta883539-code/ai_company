@@ -8354,3 +8354,34 @@
 - 最終更新: 2026-12-05 23:00 UTC(フェーズ432: 詳細は上記。FIRST_GENERATION_NOTICE_BODYの
   「コード再発行」事前案内欠落を発見・是正。既存テスト943件・schema検証22件いずれもパス、
   回帰なし)
+- フェーズ433(2026-12-06 07:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ432・2026-12-05 23:00 UTC、約8時間)を選定。unfollow-event-
+  handling-design.md「今後の課題」1点目「『ブロックしたのに課金だけ続く』状態への対応
+  (オーナー向けFAQ・問い合わせ対応文言の整備、あるいはunfollow検知をトリガーにしたオーナー
+  向け内部通知の要否)は本フェーズ(84)のスコープ外の運用設計課題として残る」という記載が、
+  実際には本フェーズ(84)の直後のフェーズ86で前段(オーナー向けFAQ・問い合わせ対応文言)が
+  `unfollow-billing-faq.md`として新規作成・landing-page-copy-draft.mdへの反映まで完了済み、
+  後段(オーナー向け内部通知の要否)もフェーズ142の`blocked-but-billing-detection-design.md`
+  (`is_following`フラグ新設)・フェーズ144配線・`blocked-but-billing-owner-notification-
+  design.md`の通知バッチ設計・`prototype/blocked_but_billing_owner_notification.py`の実コード化
+  (`select_new_blocked_but_billing_candidates_for_notification()`・`send_blocked_but_billing_
+  owner_notifications()`)とテスト追加により既に対応済みであるにもかかわらず、未着手のまま
+  陳腐化して残っていた記載漏れであることを発見し、取り消し線付きの解消済み注記に是正した。
+  ドキュメントのみの是正でコード変更・新規テストはなし。既存テスト943件(`python3 -I -m
+  unittest discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/
+  validate_test_cases.py`)いずれも変更なしでパス(回帰なし)を確認した。実LLM/LINE/Stripe/
+  GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。あわせてideas.mdに
+  新規アイデア1件を追加した(改正公益通報者保護法〈2026年12月1日施行〉の「通報体制の周知
+  義務」対応・周知文書下書き生成「つうほうしゅうちパシャっと」、小規模・自動起業可能、詳細は
+  ideas.md本日時欄参照)。投資版presentations追記は見送り(単一チャット/フォームとLLM APIで
+  完結する一次診断規模のため)。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記する(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-05 18:00 UTC〉から約13時間・24時間未満のため、
+  本時刻は再通知を見送る)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)フェーズ432次回候補(2)のとおりcloud_function_webhook.py
+  自身(署名検証・返信組み立て等の各セクション)の設計文書との整合性棚卸しを次回継続、
+  (3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 07:00 UTC(フェーズ433: 詳細は上記。unfollow-event-handling-
+  design.md「今後の課題」1点目の解消済み未反映(陳腐化)記載を発見・是正。既存テスト943件・
+  schema検証22件いずれもパス、回帰なし)
