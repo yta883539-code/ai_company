@@ -16,7 +16,7 @@ usage-counter-workshop-key-design.md等)とprototype/配下のコード(cloud_fu
 checkout_session.py・stripe_webhook.py・daily_scheduler.py)は、以下の手順に沿ってそのまま
 接続できる設計にしてある。
 
-## 他venture(aircon-pasha・course-set-pasha)との構成上の違い(本手順書に影響する点)
+## 他venture(aircon-pasha・course-set-pasha・line-reservation-ai)との構成上の違い(本手順書に影響する点)
 
 - 課金・生成回数上限管理の主体が`user_id`単位ではなく`craftsman_workshop/{workshop_id}`
   単位である点が他3venture共通の構造と根本的に異なる(tech-stack.md「4. 課金・契約単位の

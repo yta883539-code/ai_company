@@ -8795,6 +8795,30 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   (aircon-pasha・course-set-pasha・forklift-pasha)が各自のdeployment-runbook.md
   「他venture構成比較」節を更新しているか未確認のため、クロスベンチャー整合性の次回
   棚卸し対象として残す、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-06 01:00 UTC(フェーズ続き360: 詳細は上記。deployment-runbook.mdの
-  陳腐化記載〈budget-cap-auto-disable関数追加前の「2関数」前提〉是正。ドキュメントのみ、
-  コード変更なし、既存テスト372件はパスのまま、回帰なし)
+- フェーズ続き361(2026-12-06 09:00 UTC定例更新): deployment-runbook.md 19節の見出し
+  「他venture(aircon-pasha・course-set-pasha)との構成上の違い」が、位置づけ節および
+  同節本文(「他3venture共通の構造」「line-reservation-ai・course-set-pashaと同様」等)
+  では既にaircon-pasha・course-set-pasha・line-reservation-aiの3venture体制で記述
+  されているにもかかわらず、見出し自体がline-reservation-aiを欠いた旧い2venture表記の
+  まま陳腐化していたことを発見・是正した(ドキュメントのみ、コード変更なし)。あわせて
+  フェーズ続き360次回候補(3)で保留していたクロスベンチャー整合性棚卸しの一環として
+  aircon-pasha・course-set-pasha・forklift-pashaのdeployment-runbook.mdを確認したところ、
+  aircon-pasha・course-set-pashaにはそもそも「他venture構成上の違い」節自体が存在せず
+  (位置づけ節のみ)、forklift-pashaは「他venture(aircon-pasha等)との構成上の違い」
+  という曖昧だが矛盾のない表記であることを確認した(いずれも誤記ではなく節構成自体の差で
+  あり、是正は本venture分のみで十分と判断)。既存テスト372件(`python3 -I -m unittest
+  discover -s prototype -p "test_*.py"`)いずれもパス(回帰なし)。ideas.mdに新規
+  アイデア1件を追加した(詳細はideas.md本日09:00 UTC参照、トヨタ「ダイナ」「トヨエース」・
+  日野「デュトロ」2t系エアバッグインフレータ不具合リコール〈2026年11月25日国土交通省
+  届出〉対応、事業用小型トラック向け一次診断支援「ダイナトヨエースはいせんパシャっと」、
+  小規模・自動起業可能、ideas.md内検索で重複なし初出確認済み)。承認が必要な新規アクション
+  は今回発生していないためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC
+  記載の運営方針確認は前回オーナーへの直接プッシュ通知〈2026-12-05 18:00 UTC〉から約15
+  時間・24時間未満のため、本時刻は再通知を見送った)。実LLM/LINE/Stripe/GCP/Firestore/
+  Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
+  (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-06 09:00 UTC(フェーズ続き361: 詳細は上記。deployment-runbook.md
+  見出しの陳腐化記載是正。ドキュメントのみ、コード変更なし、既存テスト372件はパスのまま、
+  回帰なし)
