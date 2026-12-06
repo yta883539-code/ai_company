@@ -3297,6 +3297,37 @@ class ReceiveWebhookTest(unittest.TestCase):
             result.dispatch_result.enqueue_fallback_webhook_event_ids, ["wh-evt-fallback-2"]
         )
 
+    def test_profile_store_and_deletion_store_are_passed_through(self):
+        # フェーズ434: profile_store・deletion_storeはdispatch_webhook_events()には
+        # 以前から存在した引数だったが、receive_webhook()が宣言・転送しておらず、
+        # get_runtime_dependencies()が将来実クライアントを返すようになっても本関数経由では
+        # 一切渡せない欠落配線だった(blocked-but-billing-detection-design.md・
+        # deletion-candidate-query-consolidation-decision.md)。followイベントで
+        # profile_store.set_is_following(True)・deletion_store側のunreachable_atクリアが
+        # 実際に呼ばれることを確認する。
+        body = json.dumps(
+            {"events": [{"type": "follow", "replyToken": "rt-follow", "source": {"userId": "U-follow"}}]}
+        ).encode("utf-8")
+        profile_store = InMemoryUserProfileStore()
+        deletion_store = InMemoryProfileDeletionCandidateStore()
+        deletion_store.set_deletion_confirmation_unreachable_at("U-follow", datetime(2026, 1, 1, tzinfo=timezone.utc))
+        reply_client = InMemoryReplyClient()
+        linking_store = InMemoryLinkingCodeStore()
+
+        result = receive_webhook(
+            body,
+            self._signed(body),
+            self.SECRET,
+            linking_store=linking_store,
+            reply_client=reply_client,
+            profile_store=profile_store,
+            deletion_store=deletion_store,
+        )
+
+        self.assertEqual(result.status_code, 200)
+        self.assertTrue(profile_store.get_is_following("U-follow"))
+        self.assertIsNone(deletion_store.get_deletion_confirmation_unreachable_at("U-follow"))
+
 
 class _StubFlaskRequest:
     """functions_frameworkが渡すFlask Requestインターフェースの必要最小限のスタブ。

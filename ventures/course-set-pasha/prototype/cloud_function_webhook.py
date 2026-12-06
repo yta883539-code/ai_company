@@ -2048,6 +2048,8 @@ def receive_webhook(
     gym_area_config_store: Optional[GymAreaConfigStoreProtocol] = None,
     purge_throttle: Optional[LinkingCodePurgeThrottle] = None,
     rng: Optional[RandomChoiceSource] = None,
+    profile_store: Optional[UserProfileStoreProtocol] = None,
+    deletion_store: Optional[DeletionConfirmationUnreachableAtStoreProtocol] = None,
     intent_classifier: Optional[ChatbotIntentClassifierProtocol] = None,
     escalation_push_client: Optional[LinePushClient] = None,
     webhook_event_id_store: Optional[LineWebhookEventIdStoreProtocol] = None,
@@ -2069,6 +2071,11 @@ def receive_webhook(
       個々のイベント処理内のエラー(LLM API障害・返信API障害等)はprocess_memo_event()/
       process_follow_event()側で既にフォールバック済みのため、ここでは追加のtry/exceptは
       行わない。
+    - `profile_store`(blocked-but-billing-detection-design.md)・`deletion_store`
+      (deletion-candidate-query-consolidation-decision.md)は、dispatch_webhook_events()
+      自体には以前から存在した引数だったが、本関数(receive_webhook())がこれらを宣言・
+      転送していなかったため、get_runtime_dependencies()が将来実クライアントを返すように
+      なっても本関数経由では一切渡せない欠落配線だった(フェーズ434で発見・解消)。
     - dispatch_webhook_events()の結果にenqueue_fallback_webhook_event_idsが非空で含まれ、
       enqueue_fallback_owner_push_clientが指定されている場合は、enqueue-fallback-owner-
       notification-design.md(フェーズ374)に従いオーナーへdigest通知を1回送る(未指定時は
@@ -2106,6 +2113,8 @@ def receive_webhook(
         gym_area_config_store=gym_area_config_store,
         purge_throttle=purge_throttle,
         rng=rng,
+        profile_store=profile_store,
+        deletion_store=deletion_store,
         intent_classifier=intent_classifier,
         escalation_push_client=escalation_push_client,
         webhook_event_id_store=webhook_event_id_store,

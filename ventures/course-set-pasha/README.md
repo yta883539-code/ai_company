@@ -8385,3 +8385,30 @@
 - 最終更新: 2026-12-06 07:00 UTC(フェーズ433: 詳細は上記。unfollow-event-handling-
   design.md「今後の課題」1点目の解消済み未反映(陳腐化)記載を発見・是正。既存テスト943件・
   schema検証22件いずれもパス、回帰なし)
+- フェーズ434(2026-12-06 14:00 UTC定例更新): フェーズ433次回候補(2)に対応し、
+  cloud_function_webhook.pyの署名検証(verify_line_signature)・返信本文組み立て
+  (format_reply_text/render_subscription_procedure_notice)の各セクションを設計文書
+  (receive-webhook-http-entry-point-design.md・character-limit-fallback-design.md・
+  checkout-initiation-flow-design.md・pricing-plan.md等)と棚卸ししたところ、記載自体の
+  陳腐化は見つからなかったが、その過程で`receive_webhook()`(`main()`からの唯一の実行
+  経路)が`profile_store`(blocked-but-billing-detection-design.md)・`deletion_store`
+  (deletion-candidate-query-consolidation-decision.md)を宣言・転送しておらず、
+  `dispatch_webhook_events()`には以前から存在するこの2引数が、`get_runtime_dependencies()`
+  を将来実クライアントに差し替えても本関数経由では一切渡せない欠落配線になっていることを
+  発見した(`dispatch_webhook_events()`を直接呼ぶ既存テストはいずれもカバーしており、
+  `receive_webhook()`経由のテストのみこの欠落を素通りしていたため、これまで未発見だった)。
+  `receive_webhook()`に両引数を追加し`dispatch_webhook_events()`へ転送するよう修正、
+  followイベントで`profile_store.set_is_following()`・`deletion_store`側の
+  `deletion_confirmation_unreachable_at`クリアが実際に呼ばれることを確認する回帰テストを
+  `ReceiveWebhookTest`に追加した(既存テスト943件+新規1件=944件・schema検証22件いずれも
+  パス、回帰なし)。あわせてideas.mdに新規アイデア1件を追加した(詳細はideas.md本日時欄
+  参照)。投資版presentations追記は見送り(単一チャット/フォームとLLM APIで完結する
+  一次診断規模のため)。実LLM/LINE/Stripe/GCP/Firestore API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記する(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-05 18:00 UTC〉から約20時間・24時間未満のため、
+  本時刻は再通知を見送る)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)cloud_function_webhook.pyの他セクション(intent分類・
+  dispatch振り分け等)の設計文書との整合性棚卸しを次回継続、(3)他venture・アイデア領域の
+  前進。

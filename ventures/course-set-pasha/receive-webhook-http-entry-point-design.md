@@ -76,3 +76,15 @@ def receive_webhook(
 - `channel_secret`の実際の値の取得・保管方法(Secret Manager等)、および
   `get_runtime_dependencies()`を実クライアントに差し替える実装自体は、上記デプロイ時の
   設計課題として別途残る。
+- (解消 2026-12-06 14:00 UTC・フェーズ434): `profile_store`(blocked-but-billing-
+  detection-design.md)・`deletion_store`(deletion-candidate-query-consolidation-
+  decision.md)は`dispatch_webhook_events()`自体には以前から存在した引数だったが、
+  `receive_webhook()`がこれらを宣言・転送していなかったため、`get_runtime_dependencies()`
+  が将来実クライアントを返すように差し替えられても、本関数経由では一切渡せない欠落配線
+  だった(`main()`→`receive_webhook()`→`dispatch_webhook_events()`という唯一の実行経路
+  上のギャップであり、`dispatch_webhook_events()`を直接呼ぶ既存テストでは発見できなかった)。
+  `receive_webhook()`に両引数を追加し`dispatch_webhook_events()`へ転送するよう修正、
+  followイベントで実際に`profile_store.set_is_following()`・
+  `deletion_store`側の`deletion_confirmation_unreachable_at`クリアが呼ばれることを確認する
+  テストを`ReceiveWebhookTest`に追加した(既存テスト943件+新規1件=944件・schema検証22件
+  いずれもパス、回帰なし)。
