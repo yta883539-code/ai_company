@@ -77,6 +77,12 @@ monthly-pass-identity-design.md(フェーズ7)時点から統合を後回しに�
   実LLM接続後の実際のタイムアウト秒数・リトライ可能な例外種別の精査は引き続き次回候補。
 - `_GenerationLogProtocol`・`_LlmGenerationClientProtocol`の具体的なメソッド定義(本フェーズは
   呼び出し順序の確定のみで、プロトコル自体の詳細設計は次回以降)。
+- (対応済み・フェーズ195)`receive_generation_request()`自体のHTTPエントリポイント
+  (`main(request)`)が未実装のまま残っていた点は、stripe_webhook.main()と対称の構成で
+  `generation_request_handler.py`に追加した。`access_token`・`raw_input`は
+  `request.get_json(silent=True)`のJSONボディから取り出し、`get_generation_runtime_dependencies()`
+  がインメモリ実装・スタブLLMクライアントを返す(実Firestore・実LLM接続は引き続きオーナー
+  承認待ち)。詳細はventures/oshien-pasha/README.mdフェーズ195を参照。
 
 実LLM呼び出し・Stripe等決済代行サービスとの実接続、実際のFirestore・GCPプロジェクト作成自体は
 オーナー承認が必要なアクションに該当するため、本メモは設計の検討に留める(コード実装・外部

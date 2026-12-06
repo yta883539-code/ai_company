@@ -4883,3 +4883,31 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
 - 最終更新: 2026-12-06 05:00 UTC(フェーズ194: 詳細は上記。stripe_webhook.pyに
   `main(request)`・`get_stripe_runtime_dependencies()`を追加、design文書の陳腐化記載を
   是正。既存テスト60件・run_all_tests12ファイルいずれもパス、回帰なし)
+- フェーズ195(2026-12-06 06:00 UTC定例更新、フェーズ194次回候補(1)対応): 残る3件の
+  HTTPエントリポイントのうち、`generation_request_handler.py`に`main(request)`・
+  `get_generation_runtime_dependencies()`をstripe_webhook.pyと対称の構成で追加した。
+  `access_token`・`raw_input`はcheckout_session.py(他venture)のJSONボディ対応と同じ形で
+  `request.get_json(silent=True)`から取り出す。`get_generation_runtime_dependencies()`は
+  実Firestore・実LLM接続がいずれもオーナー承認待ち(pending-approval.md参照)のため、
+  `InMemoryFanPassStore`・`InMemoryOneTimePassStore`・新設の`_InMemoryGenerationLog`・
+  `_StubLlmGenerationClient`(固定スタブ応答)を返す。result-display-page-generation-
+  request-design.md 4節に本フェーズの対応を追記した。コード変更は
+  `generation_request_handler.py`のみ(既存の`receive_generation_request()`本体は変更
+  なし)。既存テスト60件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+  run_all_tests.py12ファイルいずれもパス(回帰なし)。残る2件
+  (checkout_result_page_handler.py・access_url_resend_handler.py)への同種ラッパー追加、
+  および4件すべて揃った段階でのdeployment-runbook.md新規作成は、1回の定例更新で手を
+  広げすぎない方針により次回候補に残す。ideas.mdに新規アイデアを追加した(詳細は
+  ideas.md本日時欄参照)。実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに
+  状況記録のみ追記、2026-11-08 08:00 UTC記載の運営方針確認の再通知は前回オーナーへの
+  直接プッシュ通知〈2026-12-05 18:00 UTC〉から約12時間のため見送り)。
+  次回候補: (1)残る2件のHTTPエントリポイント(checkout_result_page_handler.py・
+  access_url_resend_handler.py)への`main(request)`ラッパー追加、(2)4件すべて揃った段階で
+  forklift-pasha/deployment-runbook.mdをテンプレートにした本venture向けdeployment-
+  runbook.mdの新規作成、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま
+  7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
+  オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 06:00 UTC(フェーズ195: 詳細は上記。generation_request_handler.pyに
+  `main(request)`・`get_generation_runtime_dependencies()`を追加。既存テスト60件・
+  run_all_tests12ファイルいずれもパス、回帰なし)

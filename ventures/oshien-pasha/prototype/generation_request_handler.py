@@ -28,11 +28,12 @@ result-display-page-generation-request-design.md(フェーズ102)2節で設計�
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from typing import Optional, Protocol
 
-from fan_pass_store import FanPass
-from one_time_pass_store import OneTimePass
+from fan_pass_store import FanPass, InMemoryFanPassStore
+from one_time_pass_store import OneTimePass, InMemoryOneTimePassStore
 
 
 class _FanPassAccessTokenLookupProtocol(Protocol):
@@ -138,3 +139,79 @@ def receive_generation_request(
         return GenerationHttpResult(status_code=200, output=output)
 
     return GenerationHttpResult(status_code=404, error="unknown_access_token")
+
+
+class _InMemoryGenerationLog:
+    """検証用の`GenerationLogProtocol`実装(実Firestore接続はオーナー承認待ち、
+    pending-approval.md参照)。stripe_webhook.pyのInMemoryFanPassStore同様、
+    呼び出しごとに新規作成する前提の使い捨てインスタンス。"""
+
+    def __init__(self) -> None:
+        self._recorded: list[str] = []
+
+    def record(self, internal_id: str) -> None:
+        self._recorded.append(internal_id)
+
+
+class _StubLlmGenerationClient:
+    """検証用の`LlmGenerationClientProtocol`実装。実LLM API呼び出しはオーナー承認待ち
+    (pending-approval.md参照)のため、固定のスタブ応答のみを返す。"""
+
+    def generate(self, raw_input: dict) -> dict:
+        return {"status": "ok", "itinerary_draft": "stub"}
+
+
+def get_generation_runtime_dependencies() -> dict:
+    """functions_framework実行時に注入する依存一式。
+
+    stripe_webhook.get_stripe_runtime_dependencies()と同じ考え方で、実Firestore接続・
+    実LLM API接続のいずれもオーナー承認待ち(pending-approval.md参照)のため、検証用の
+    インメモリ実装・スタブのみを返す。"""
+    return {
+        "fan_pass_store": InMemoryFanPassStore(),
+        "one_time_pass_store": InMemoryOneTimePassStore(),
+        "generation_log": _InMemoryGenerationLog(),
+        "llm_client": _StubLlmGenerationClient(),
+    }
+
+
+def main(request, *, runtime_dependencies: Optional[dict] = None):
+    """Cloud Run functionsのHTTPエントリポイント(`functions_framework`想定)。
+
+    result-display-page-generation-request-design.md 2節で設計された
+    `receive_generation_request()`は実装済み(フェーズ107・111)だったが、実リクエスト
+    オブジェクトからの入力取り出し配線(本関数)のみが未着手のまま残っていた
+    (README.mdフェーズ194次回候補(1)対応、stripe_webhook.main()と対称の構成)。
+
+    `access_token`・`raw_input`はcheckout_session.main()のPOSTボディ(JSON)対応
+    (checkout-session-cloud-function-entry-point-design.md 4節)と同じ形で、
+    `request.get_json(silent=True)`から取り出す(`get_json`を持たないリクエストスタブ
+    〈既存テスト〉ではNoneのまま空dict扱いにフォールバックする)。`now`は
+    `time.time()`をここで呼び出し、`receive_generation_request()`へ明示的に渡す
+    (fan_pass_store.pyの`event_time`引数と同じ、時刻取得自体は呼び出し元の責務とする
+    既存方針を踏襲)。
+
+    `runtime_dependencies`省略時は`get_generation_runtime_dependencies()`の戻り値
+    (呼び出しごとに新規のインメモリ実装)を使うため、事前に紐付け済みの依存一式を
+    テスト・簡易ローカルサーバーから注入できるようにしてある。
+    """
+    get_json = getattr(request, "get_json", None)
+    json_body = get_json(silent=True) if callable(get_json) else None
+    if not isinstance(json_body, dict):
+        json_body = {}
+
+    access_token = json_body.get("access_token")
+    raw_input = json_body.get("raw_input")
+    if not isinstance(raw_input, dict):
+        raw_input = {}
+
+    result = receive_generation_request(
+        **(runtime_dependencies if runtime_dependencies is not None else get_generation_runtime_dependencies()),
+        access_token=access_token,
+        raw_input=raw_input,
+        now=int(time.time()),
+    )
+
+    if result.status_code == 200:
+        return (result.output or {}), result.status_code
+    return {"error": result.error}, result.status_code
