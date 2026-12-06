@@ -16,10 +16,11 @@ access-url-resend-api-design.md(フェーズ42)で確定した「アクセスURL
 
 from __future__ import annotations
 
+import uuid
 from dataclasses import dataclass
 from typing import Callable, Optional, Protocol
 
-from fan_pass_store import FanPass
+from fan_pass_store import FanPass, InMemoryFanPassStore
 
 
 class _FanPassLookupAndReissueProtocol(Protocol):
@@ -145,3 +146,55 @@ class InMemoryStripeSubscriptionLookup:
                 f"email={email!r} has {len(subscription_ids)} active subscriptions, expected at most 1"
             )
         return subscription_ids[0]
+
+
+def get_resend_runtime_dependencies() -> dict:
+    """functions_framework実行時に注入する依存一式。
+
+    stripe_webhook.get_stripe_runtime_dependencies()と同じ考え方で、実Stripe API接続・
+    実Firestore接続はいずれもオーナー承認待ち(pending-approval.md参照)のため、検証用の
+    インメモリ実装のみを返す(`fan_pass_store`は本来Webhook処理〈フェーズ100等〉で
+    作成済みのFirestoreドキュメントを参照する前提だが、実Firestore接続が未着手のため
+    単体では空のインメモリ実装を返す)。
+    """
+    return {
+        "fan_pass_store": InMemoryFanPassStore(),
+        "stripe_lookup": InMemoryStripeSubscriptionLookup(),
+    }
+
+
+def main(request, *, runtime_dependencies: Optional[dict] = None):
+    """Cloud Run functionsのHTTPエントリポイント(`functions_framework`想定)。
+
+    access-url-resend-http-entry-point-design.md 5節の残課題「Cloud Functionsの実
+    エントリポイント`main(request)`(`request.form.get("email")`からの値取り出し配線)」を
+    checkout_result_page_handler.py・generation_request_handler.pyと同一パターンで
+    実コード化した(フェーズ197)。design.md冒頭のとおり、本venture向けWebフォームは
+    通常のHTML form submit(`application/x-www-form-urlencoded`)を想定するため、
+    JSONボディ前提の他2エントリポイントとは異なり`request.form.get("email")`を使う。
+
+    `new_access_token_factory`はfan_pass_store.InMemoryFanPassStore.create()と同じ
+    `uuid.uuid4().hex`を既定値とする。
+
+    `runtime_dependencies`省略時は`get_resend_runtime_dependencies()`の戻り値(呼び出し
+    ごとに新規のインメモリ実装一式)を使うため、事前に紐付け済みの`fan_pass_store`・
+    `stripe_lookup`をテスト・簡易ローカルサーバーから注入できるようにしてある
+    (他HTTPエントリポイントと同じ考え方)。
+    """
+    email = request.form.get("email")
+    deps = (
+        runtime_dependencies
+        if runtime_dependencies is not None
+        else get_resend_runtime_dependencies()
+    )
+
+    result = receive_resend_request(
+        deps["fan_pass_store"],
+        deps["stripe_lookup"],
+        email,
+        new_access_token_factory=lambda: uuid.uuid4().hex,
+    )
+
+    if result.status_code == 200:
+        return "OK", 200
+    return (result.error or "error"), result.status_code

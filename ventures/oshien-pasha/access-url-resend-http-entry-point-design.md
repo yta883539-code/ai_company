@@ -85,11 +85,10 @@ forklift-pashaは`new_access_url`をレスポンス本文に含めない設計(�
 - `StripeSubscriptionLookupProtocol`の実Stripe接続実装、実際のメール送信実装・接続は
   いずれもオーナー承認が必要なアクション(既存の承認待ち事項の範囲内)のため本フェーズでは
   行わない。
-- Cloud Functionsの実エントリポイント`main(request)`(`request.form.get("email")`からの
-  値取り出し配線自体)は、Webフォーム側のバックエンド実装(オーナー承認待ち事項)確定後に
-  行う。
 - 本venture用のCloud Monitoringアラート設定(3節で触れた未捕捉例外の検知)は未整備のまま
   次回以降の課題として残す。
+- `StripeSubscriptionLookupProtocol`の実Stripe接続実装、実際のメール送信実装・接続は
+  いずれもオーナー承認が必要なアクション(既存の承認待ち事項の範囲内)のため未着手のまま。
 
 実LLM呼び出し・Stripe等決済代行サービスとの実接続、実際のFirestore・GCPプロジェクト作成・
 メール送信実装自体はオーナー承認が必要なアクションに該当するため、本メモは設計・仮説の検討と
@@ -97,5 +96,11 @@ forklift-pashaは`new_access_url`をレスポンス本文に含めない設計(�
 アクション(支払い・アカウント作成・外部公開・送信等)は本フェーズでは発生していないため
 pending-approval.mdへの新規追記は不要(既存の承認待ち事項の範囲内で扱う)。
 
-最終更新: 2026-11-01 00:00 UTC(フェーズ43: アクセスURL再送フローのHTTPエントリポイント
-`receive_resend_request()`を設計し、prototype/access_url_resend_handler.pyにコード化した)
+最終更新: 2026-12-06 21:00 UTC(フェーズ197: 5節の残課題だったCloud Functionsの実
+エントリポイント`main(request)`〈`request.form.get("email")`からの値取り出し配線〉を
+checkout_result_page_handler.py・generation_request_handler.pyと同一パターンで
+prototype/access_url_resend_handler.pyに実コード化した。`get_resend_runtime_dependencies()`
+を新設し、`fan_pass_store`・`stripe_lookup`のインメモリ実装一式を注入する。これで本venture
+の4件のHTTPエントリポイント〈stripe_webhook・generation_request_handler・
+checkout_result_page_handler・access_url_resend_handler〉すべてに`main(request)`が揃った。
+既存テスト60件・run_all_tests12ファイルいずれもパス、回帰なし。)

@@ -4943,3 +4943,29 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   に`main(request)`・`get_checkout_result_runtime_dependencies()`を追加、checkout-
   result-http-entry-point-design.md 4節の陳腐化記載を是正。既存テスト60件・
   run_all_tests12ファイルいずれもパス、回帰なし)
+- フェーズ197(2026-12-06 21:00 UTC定例更新、フェーズ196次回候補(1)対応): 残っていた
+  最後の1件のHTTPエントリポイント(access_url_resend_handler.py)に`main(request)`・
+  `get_resend_runtime_dependencies()`を追加した。access-url-resend-http-entry-point-
+  design.md冒頭のとおり、本フォームは通常のHTML form submit(`application/x-www-form-
+  urlencoded`)を想定するため、JSONボディ前提の他2エントリポイント(stripe_webhook.py・
+  generation_request_handler.py)とは異なり`request.form.get("email")`から値を取り出す
+  配線とした。`new_access_token_factory`はfan_pass_store.InMemoryFanPassStore.create()と
+  同じ`uuid.uuid4().hex`を既定値とする。design.md 5節の残課題だった本項目を是正し、
+  同節の記載順も実際の消化順に合わせて更新した。これで本venture4件のHTTPエントリポイント
+  (stripe_webhook・generation_request_handler・checkout_result_page_handler・
+  access_url_resend_handler)すべてに`main(request)`が揃った。コード変更は
+  access_url_resend_handler.pyのみ(`main()`は他venture同様ユニットテスト対象外の配線
+  コードのため新規テスト追加なし、簡易スクリプトでの動作確認は実施済み)。既存テスト60件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・run_all_tests.py
+  12ファイルいずれもパス(回帰なし)。ideas.mdに新規アイデアを追加した(詳細はideas.md
+  本日時欄参照)。実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録
+  のみ追記)。
+  次回候補: (1)4件すべて揃ったので、forklift-pasha/deployment-runbook.mdをテンプレートに
+  した本venture向けdeployment-runbook.mdの新規作成、(2)2026-11-08 08:00 UTC記載の運営
+  方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
+  (3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 21:00 UTC(フェーズ197: 詳細は上記。access_url_resend_handler.py
+  に`main(request)`・`get_resend_runtime_dependencies()`を追加、design.md 5節を是正。
+  既存テスト60件・run_all_tests12ファイルいずれもパス、回帰なし)
