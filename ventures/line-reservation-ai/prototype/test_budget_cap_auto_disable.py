@@ -17,7 +17,9 @@ from budget_cap_auto_disable import (  # noqa: E402
     BudgetAlert,
     BudgetAlertParseError,
     InMemoryBillingAccountProvider,
+    get_budget_cap_auto_disable_runtime_dependencies,
     handle_budget_alert,
+    main,
     parse_budget_alert_pubsub_message,
 )
 
@@ -154,6 +156,71 @@ class HandleBudgetAlertTest(unittest.TestCase):
             provider.disabled_billing_account_names,
             [billing_account_name],
         )
+
+
+class MainEntryPointTest(unittest.TestCase):
+    """main(cloud_event, ...)のPub/Subエントリポイントラッパー(フェーズ続き442)を検証する。"""
+
+    def _demo_cloud_event(self, ratio: float = 1.0) -> dict:
+        payload = {
+            "budgetDisplayName": "line-reservation-ai-budget",
+            "alertThresholdExceeded": ratio,
+            "costAmount": 500.0 * ratio,
+            "budgetAmount": 500.0,
+            "currencyCode": "JPY",
+        }
+        encoded = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
+        return {"message": {"data": encoded}}
+
+    def test_main_disables_when_threshold_reached(self) -> None:
+        provider = InMemoryBillingAccountProvider()
+        result = main(
+            self._demo_cloud_event(AUTO_DISABLE_THRESHOLD_RATIO),
+            runtime_dependencies={"provider": provider},
+        )
+        self.assertTrue(result.disabled)
+
+    def test_main_does_not_disable_below_threshold(self) -> None:
+        provider = InMemoryBillingAccountProvider()
+        result = main(
+            self._demo_cloud_event(0.5),
+            runtime_dependencies={"provider": provider},
+        )
+        self.assertFalse(result.disabled)
+        self.assertEqual(provider.disabled_billing_account_names, [])
+
+    def test_main_accepts_cloud_event_with_data_attribute(self) -> None:
+        """実functions_framework.cloud_eventが渡すCloudEventオブジェクト相当
+        (`.data`属性を持つオブジェクト)でも動作することを確認する。"""
+
+        class _FakeCloudEvent:
+            def __init__(self, data: dict) -> None:
+                self.data = data
+
+        provider = InMemoryBillingAccountProvider()
+        fake_event = _FakeCloudEvent(self._demo_cloud_event(AUTO_DISABLE_THRESHOLD_RATIO))
+        result = main(fake_event, runtime_dependencies={"provider": provider})
+        self.assertTrue(result.disabled)
+
+    def test_main_skips_without_raising_on_malformed_message(self) -> None:
+        provider = InMemoryBillingAccountProvider()
+        malformed_event = {"message": {"data": base64.b64encode(b"not json").decode("ascii")}}
+        result = main(malformed_event, runtime_dependencies={"provider": provider})
+        self.assertFalse(result.disabled)
+        self.assertEqual(provider.disabled_billing_account_names, [])
+
+    def test_main_uses_default_runtime_dependencies_when_omitted(self) -> None:
+        # runtime_dependencies省略時にget_budget_cap_auto_disable_runtime_dependencies()の
+        # 戻り値(新規InMemory実装)が使われ、例外なく完了することを確認する。
+        result = main(self._demo_cloud_event(AUTO_DISABLE_THRESHOLD_RATIO))
+        self.assertTrue(result.disabled)
+
+
+class GetBudgetCapAutoDisableRuntimeDependenciesTest(unittest.TestCase):
+    def test_returns_fresh_in_memory_provider(self) -> None:
+        deps = get_budget_cap_auto_disable_runtime_dependencies()
+        self.assertIsInstance(deps["provider"], InMemoryBillingAccountProvider)
+        self.assertEqual(deps["provider"].disabled_billing_account_names, [])
 
 
 if __name__ == "__main__":

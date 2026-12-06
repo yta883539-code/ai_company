@@ -3,6 +3,31 @@
 支払い・アカウント作成・公開・送信など、オーナーの許可が必要なアクションをここに記録します。
 記録するだけで実行はしません。オーナーがチャットで直接指示した時にのみ実行されます。
 
+日時: 2026-12-06 23:00 UTC
+venture: ventures/line-reservation-ai/・リポジトリ全体の運用メモ
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(電子車検証〈2023年1月導入・ICタグ搭載〉への移行後も
+続く取扱い誤りを踏まえた、社用車保有事業者向け一次診断&社内ドライバー向け取扱い案内文
+下書き生成「でんしゃけんしょうパシャっと」、小規模・自動起業可能、ideas.md内「電子車検証」
+「車検証閲覧アプリ」「ICタグ」検索いずれも0件で初出確認済み、WebSearchでjafmate.jp・
+国土交通省資料により制度の基本的な仕組みを確認済み)。投資・大規模版は今回起案していないため
+presentations.mdへの追記はなし。7venture中最も更新が止まっていたline-reservation-ai(前回
+最終更新フェーズ続き441・2026-12-06 15:02 UTC、約8時間)を選定し、フェーズ続き442として、
+course-set-pashaフェーズ435・aircon-pashaフェーズ444の横展開確認(budget_cap_auto_
+disable.pyがPub/Subエントリポイント`main()`を備えているか)が本venture側で未確認のまま
+残っていたことに気づき確認したところ、forklift-pashaフェーズ293で実コード化済みの
+`main(cloud_event, *, runtime_dependencies=None)`ラッパーが本venture側の
+`prototype/budget_cap_auto_disable.py`には未実装のまま残っていたことを発見し、forklift-pasha
+版と同型のラッパー・`get_budget_cap_auto_disable_runtime_dependencies()`を追加した
+(billing-budget-cap-safeguard-design.md・deployment-runbook.mdの該当記載も更新)。テスト6件
+追加、既存テスト1092件+新規6件=1098件・schema検証28件いずれもパス(回帰なし)。実LLM/LINE/
+Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-06 18:00 UTC)から約5時間・24時間未満のため、本時刻の再通知は見送る。
+
 日時: 2026-12-06 22:00 UTC
 venture: ventures/course-set-pasha/・リポジトリ全体の運用メモ
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

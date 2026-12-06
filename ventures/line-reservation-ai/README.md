@@ -9224,3 +9224,47 @@ deployment-runbook.mdステップ4(フェーズ続き439で是正済み)は既�
   subscription_cancelled_webhook.pyのdocstringに、個別デプロイ対象でないことの明確化
   コメントを追記。コード変更なし〈コメントのみ〉、既存テスト1092件・schema検証28件
   いずれもパス、回帰なし)
+
+## フェーズ続き442(2026-12-06 23:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き441から約8時間)本ventureを前進させた。
+course-set-pashaフェーズ435・aircon-pashaフェーズ444の横展開確認(budget_cap_auto_
+disable.pyがPub/Subエントリポイント`main()`を備えているか)を本venture側で未確認のまま
+残っていたことに気づき確認したところ、forklift-pashaフェーズ293で実コード化済みの
+Pub/Subトリガー用`main(cloud_event, *, runtime_dependencies=None)`エントリポイントの
+ラッパーが、本venture側の`prototype/budget_cap_auto_disable.py`には未実装のまま残っていた
+ことを発見した。判定ロジック本体(`handle_budget_alert()`)・`InMemoryBillingAccount
+Provider`はフェーズ続き430〜432で実コード化済みだったが、実Cloud Functionsとして
+デプロイ可能にする薄い配線(`main()`)のみが本venture分だけ欠落していた。
+
+forklift-pasha版と同型の`get_budget_cap_auto_disable_runtime_dependencies()`・
+`main(cloud_event, ...)`・`_demo()`を追加した(`BILLING_ACCOUNT_NAME`環境変数未設定時は
+`_PLACEHOLDER_BILLING_ACCOUNT_NAME`にフォールバックする既存の安全側設計を踏襲)。
+billing-budget-cap-safeguard-design.mdに解消済み追記を行い、deployment-runbook.mdにも
+本関数のデプロイ項目(Pub/Subトリガー、`main(request)`形式の他6関数とは異なる
+`main(cloud_event)`形式である旨を含む)が一件も記載されていなかった陳腐化を発見したため
+追記した(forklift-pashaのdeployment-runbook.md同項と同型)。
+
+`test_budget_cap_auto_disable.py`に`main()`の挙動確認テスト5件
+(閾値到達時のデタッチ・閾値未満でのスキップ・`.data`属性を持つCloudEvent相当オブジェクトの
+受理・不正形式メッセージでの例外非伝播・`runtime_dependencies`省略時のデフォルト動作)、
+および`get_budget_cap_auto_disable_runtime_dependencies()`の戻り値確認テスト1件、計6件を
+追加した。
+
+回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(既存1092件+
+新規6件=1098件)・`python3 -I schema/validate_test_cases.py`(28件、変更なし)を実行し
+いずれもパスすることを確認した(回帰なし)。実LLM/LINE/Stripe/GCP/Firestore/Billing API
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していないためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営方針
+確認は前回オーナー通知〈2026-12-06 18:00 UTC〉から約5時間・24時間未満のため再通知は
+見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装(実GCP
+プロジェクト作成・Blazeプランへのアップグレード後)、(3)実LLM接続後にソフト閾値超過ログが
+蓄積された段階で暫定値1,000文字の妥当性を再検討、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 23:00 UTC(フェーズ続き442: 詳細は上記。prototype/budget_cap_auto_
+  disable.pyにPub/Subエントリポイント`main()`・`get_budget_cap_auto_disable_runtime_
+  dependencies()`を追加〈forklift-pasha版と同型〉、deployment-runbook.md・billing-
+  budget-cap-safeguard-design.mdも更新。テスト6件追加、既存1092件+新規6件=1098件・
+  schema検証28件いずれもパス、回帰なし)

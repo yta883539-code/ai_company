@@ -6,6 +6,11 @@ billing-budget-cap-safeguard-design.md(line-reservation-ai版)2節で設計し�
 重複対策(デタッチ済み請求先アカウントへの再デタッチ防止)を横展開した。
 フェーズ続き432で、aircon-pashaフェーズ435と同じbudget_display_name検証
 (同一Pub/Subトピックを他Budgetと共有した場合の誤デタッチ防止)を横展開した。
+フェーズ続き442で、forklift-pashaフェーズ293・course-set-pashaフェーズ435と同じ
+Pub/Subトリガー用`main(cloud_event, *, runtime_dependencies=None)`エントリポイントの
+ラッパーが本ファイルに未実装のまま残っていたことを発見し、横展開して追加した
+(判定ロジック本体`handle_budget_alert()`はフェーズ続き430〜432で実コード化済みだったが、
+実Cloud Functionsとしてデプロイ可能にする薄い配線が本venture分だけ欠落していた)。
 
 位置づけ:
 - Cloud Billing Budgets & alertsがPub/Subトピックへルーティングする予算アラート通知
@@ -31,8 +36,12 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
+import os
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Optional, Protocol
+
+logger = logging.getLogger(__name__)
 
 
 # design 1節: unit-economics-estimate.mdの最悪ケース試算(1店舗あたり月間0.1〜2.6円程度)に
@@ -172,3 +181,95 @@ def handle_budget_alert(
             f"「{billing_account_name}」をデタッチした"
         ),
     )
+
+
+# 実請求先アカウント名は実GCPプロジェクト作成後に確定する(オーナー承認待ち、
+# launch-readiness-checklist.md承認待ち事項4)。確定前の検証実行時はこのplaceholder値を
+# 使う(forklift-pasha版budget_cap_auto_disable.pyの`_PLACEHOLDER_BILLING_ACCOUNT_NAME`と
+# 同じ考え方)。
+_PLACEHOLDER_BILLING_ACCOUNT_NAME = "billingAccounts/<請求先アカウントID未確定>"
+
+
+def get_budget_cap_auto_disable_runtime_dependencies() -> dict:
+    """main()が使う依存の既定値を組み立てる(フェーズ続き442)。
+
+    実Google Cloud Billing API接続(`RealBillingAccountProvider`相当)は実GCPプロジェクト
+    作成・Blazeプランへのアップグレード(オーナー承認待ち)後でなければ構築できないため、
+    現時点では検証用の`InMemoryBillingAccountProvider()`を返す(forklift-pasha版と同じ
+    安全側設計)。承認・実接続後は、この関数の中身を実クライアントを返すように差し替える
+    だけで`main()`・`handle_budget_alert()`双方を変更せずに接続できる。
+    """
+    return {"provider": InMemoryBillingAccountProvider()}
+
+
+def main(cloud_event, *, runtime_dependencies: Optional[dict] = None) -> BudgetCapAutoDisableResult:
+    """Pub/SubトリガーのCloud Functions (2nd gen)エントリポイント
+    (`functions_framework.cloud_event`想定、フェーズ続き442)。
+
+    tech-stack.mdが確定済みのGCP Cloud Functions (Python) 2nd gen(Cloud Run functions)
+    構成では、Pub/Subトリガーは`@functions_framework.cloud_event`で受けるCloudEvent 1個
+    (`cloud_event`)が引数となり、本venture他関数(HTTPトリガー、`main(request)`形式)とは
+    異なる。`cloud_event.data`がPub/SubのMessagePublishedData形式(`{"message": {"data":
+    "<base64>", ...}, "subscription": "..."}`)を満たす前提で、
+    `parse_budget_alert_pubsub_message()`にそのまま渡す。テスト・ローカル実行時は
+    `cloud_event`に`.data`属性を持つオブジェクトの代わりに同形式のdictを直接渡せるよう、
+    `.data`属性が無い場合は`cloud_event`自体をenvelopeとして扱う(forklift-pasha版
+    `main()`と同じ構成)。
+
+    `billing_account_name`は環境変数`BILLING_ACCOUNT_NAME`から取得する(実GCPプロジェクト
+    作成時に請求先アカウント名が確定する想定、未設定時は`_PLACEHOLDER_BILLING_ACCOUNT_NAME`
+    にフォールバックする検証用の暫定値)。
+
+    不正な形式のメッセージ(`BudgetAlertParseError`)は、Pub/Subへの再配信要求(例外の
+    再スロー)を行わず警告ログのみ出力して正常終了する(再配信されても同じ理由で失敗する
+    メッセージのPub/Sub再試行ループを防ぐ)。
+
+    `runtime_dependencies`省略時は`get_budget_cap_auto_disable_runtime_dependencies()`の
+    戻り値(呼び出しごとに新規のInMemory実装)を使うため、実Cloud Functions環境・既存呼び出し
+    元の挙動は変わらない。checkout_session.main()等と同じ依存注入パターンにより、テストから
+    事前にデタッチ済み状態を仕込んだproviderを注入できる。
+    """
+    envelope = cloud_event.data if hasattr(cloud_event, "data") else cloud_event
+    deps = (
+        runtime_dependencies
+        if runtime_dependencies is not None
+        else get_budget_cap_auto_disable_runtime_dependencies()
+    )
+    billing_account_name = os.environ.get(
+        "BILLING_ACCOUNT_NAME", _PLACEHOLDER_BILLING_ACCOUNT_NAME
+    )
+
+    try:
+        alert = parse_budget_alert_pubsub_message(envelope)
+    except BudgetAlertParseError as exc:
+        logger.warning("budget_cap_auto_disable: 不正な形式のメッセージをスキップした: %s", exc)
+        return BudgetCapAutoDisableResult(
+            disabled=False, reason=f"メッセージ形式が不正なためスキップした: {exc}"
+        )
+
+    result = handle_budget_alert(
+        alert,
+        billing_account_name=billing_account_name,
+        provider=deps["provider"],
+    )
+    logger.info("budget_cap_auto_disable: disabled=%s reason=%s", result.disabled, result.reason)
+    return result
+
+
+def _demo() -> None:
+    demo_payload = {
+        "budgetDisplayName": "line-reservation-ai-budget",
+        "alertThresholdExceeded": 1.0,
+        "costAmount": 500.0,
+        "budgetAmount": 500.0,
+        "currencyCode": "JPY",
+    }
+    encoded = base64.b64encode(json.dumps(demo_payload).encode("utf-8")).decode("ascii")
+    demo_cloud_event = {"message": {"data": encoded}}
+    result = main(demo_cloud_event)
+    print(f"disabled={result.disabled!r}, reason={result.reason!r}")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    _demo()

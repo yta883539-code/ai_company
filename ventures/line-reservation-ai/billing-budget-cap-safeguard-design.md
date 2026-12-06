@@ -77,3 +77,11 @@ Cloud Billing Budgets & alertsを使えば、想定外課金のダウンサイ�
 - 他4venture(course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha)については
   同種のBilling Budget安全策の実コード化が未着手のため、次回以降の横展開候補として残す
   (aircon-pasha・line-reservation-aiの2venture分は完了)。
+- (解消済み 2026-12-06 23:00 UTC・フェーズ続き442: forklift-pashaフェーズ293・
+  course-set-pashaフェーズ435で実コード化されたPub/Subトリガー用`main(cloud_event, *,
+  runtime_dependencies=None)`エントリポイントのラッパーが、本venture側の
+  `prototype/budget_cap_auto_disable.py`には未実装のまま残っていたことを発見し是正した。
+  判定ロジック本体〈`handle_budget_alert()`〉はフェーズ続き430〜432で実コード化済みだったが、
+  実Cloud Functionsとしてデプロイ可能にする薄い配線のみが欠落していた。
+  `get_budget_cap_auto_disable_runtime_dependencies()`・`main()`・`_demo()`を追加し、
+  テスト6件を追加した。実Cloud Billing API接続は依然行わない。)

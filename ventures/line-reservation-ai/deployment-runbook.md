@@ -100,6 +100,18 @@ Stripe課金系(フェーズ続き159以降に追加、当初本ステップに�
 6. **設定保存フロー同期呼び出し**(Cloud Schedulerではなくowner-settings-wireframe.mdの
    フォーム保存処理から都度呼ばれる想定、デプロイ形態はFunction B等と同じHTTP関数): 
    `send_onboarding_completion_message`(cloud_function_send_onboarding_completion_message.py)。
+7. **予算上限自動停止**(Pub/Subトリガー、Cloud Billing Budgets & alertsの予算アラート通知を
+   起点とする。本項目はフェーズ続き442で追記、forklift-pashaのdeployment-runbook.md同項と
+   同型): billing-budget-cap-safeguard-design.md(2節)・prototype/budget_cap_auto_disable.py
+   `main(cloud_event, ...)`(expected_budget_display_name=`line-reservation-ai-budget`、
+   暫定予算額500円、閾値到達率100%以上でのみ請求先アカウントをデタッチ)。上記6関数とは異なり
+   `main(request)`形式ではなく、`@functions_framework.cloud_event`で受けるCloudEvent 1個を
+   引数とする`main(cloud_event)`形式(2nd gen Pub/Subトリガー)。実Google Cloud Billing APIを
+   呼ぶ`RealBillingAccountProvider`相当の実装は、実GCPプロジェクト作成・Blazeプランへの
+   アップグレード(オーナー承認待ち)後でなければ構築できないため先送りする
+   (billing-budget-cap-safeguard-design.md「未確定・今後の課題」)。実デプロイ時は、
+   Billing Budget作成・Pub/Subトピックへのルーティング設定後に`RealBillingAccountProvider`を
+   実装してから本関数をデプロイする必要がある。
 
 いずれもPython 3.x ランタイム、prototype/配下のコードをそのままエントリポイントとして
 デプロイできる設計(クラウドSDK呼び出し部分のみ後付けで注入するスタブ構成のため)。
