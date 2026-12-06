@@ -4261,3 +4261,35 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   4節の陳腐化記載(`handle_stripe_webhook`・`get_result_page`の配線が未着手のままと誤記)
   を発見・是正。両関数はフェーズ111・112で実コード化済みであることを確認し取り消し線付き
   で反映。既存テスト206件・schema検証22件いずれもパス、回帰なし)
+
+- フェーズ172(2026-12-06 10:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-06 03:00 UTC、約7時間)を前進させた。フェーズ171次回候補(5)「INDEX.md
+  記載の残り未点検ファイル群(admin-search-ui-necessity-design.md等)の陳腐化点検」に対応し、
+  admin-search-ui-necessity-design.md(フェーズ147是正済みで新規の陳腐化記載なし)・
+  deployment-runbook.mdの2件を点検した。deployment-runbook.mdステップ4が「Cloud Run
+  functions デプロイ(4関数)」のままで、billing-budget-cap-safeguard-design.mdフェーズ163
+  以降に実コード化された`budget-cap-auto-disable`用Cloud Function(Pub/Subトリガー)が
+  デプロイ対象関数一覧に含まれていない陳腐化記載を発見した(aircon-pashaフェーズ442・
+  course-set-pashaフェーズ429・forklift-pashaフェーズ292・kura-pashaフェーズ360で他venture
+  側に繰り返し見つかっていた同種パターン)。ステップ4の見出しを「5関数」に改め、5件目として
+  予算上限自動停止用Cloud Functionの構成を追記するとともに、他6venture側では実装済みの
+  Pub/Subトリガーのエントリポイントラッパー(`main(cloud_event)`形式)が本venture側の
+  prototype/budget_cap_auto_disable.pyには未実装であることも新たに確認し、実デプロイ前の
+  未着手事項として明記した。ドキュメントのみの是正でコード変更なし。既存テスト206件
+  (`python3 -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+  (`python3 schema/validate_test_cases.py`)いずれも変更なしでパス(回帰なし)。ideas.mdに
+  新規アイデアを追加した(詳細はideas.md該当日時欄を参照)。実LLM/Stripe/GCP API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC
+  記載の運営方針確認は、直近のオーナーへの直接プッシュ通知〈2026-12-05 18:00 UTC〉から
+  約16時間、24時間未満のため本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)本フェーズで発見したPub/Subエントリポイントラッパー
+  (`main(cloud_event)`)をprototype/budget_cap_auto_disable.pyに追加実装する(他6venture
+  横展開済みの形式に揃える、承認不要な範囲のコード変更のため次回対応可能)、(3)候補5・
+  JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする方針に
+  変更なし、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし、
+  (5)残りの未点検ファイル(INDEX.md記載の他文書)の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-12-06 10:00 UTC(フェーズ172: 詳細は上記。deployment-runbook.mdステップ4の
+  陳腐化記載(`budget-cap-auto-disable`関数がデプロイ対象一覧から欠落)を発見・是正。既存
+  テスト206件・schema検証22件いずれもパス、回帰なし)

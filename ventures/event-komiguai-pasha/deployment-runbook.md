@@ -94,11 +94,12 @@ rules-draft.md・各HTTPエントリポイント設計文書)とprototype/配下
   draft_generation_fn.py等)は、Secret Manager参照に差し替えるだけで済む引数設計に
   既にしてある(コード変更不要、注入方法の変更のみ)。
 
-### ステップ4: Cloud Run functions デプロイ(4関数)
+### ステップ4: Cloud Run functions デプロイ(5関数)
 
 web-form-hosting-selection.md選択肢Aの方針通り、フォーム配信(GET)と各処理(POST)を
-同一Cloud Runサービス内の別ルートとして実装し、以下4つのHTTPエントリポイントをデプロイする
-(いずれも2nd gen、Python 3.xランタイム、prototype/配下のコードをそのままエントリポイント
+同一Cloud Runサービス内の別ルートとして実装し、以下4つのHTTPエントリポイントに加え、
+予算上限自動停止用のPub/Subトリガー関数1件をデプロイする(HTTPエントリポイント4関数は
+いずれも2nd gen、Python 3.xランタイム、prototype/配下のコードをそのままエントリポイント
 として使える設計)。
 
 1. **申込フォーム**(GET `/`・POST `/submit-event`): inquiry-form-http-entry-point-
@@ -114,8 +115,22 @@ web-form-hosting-selection.md選択肢Aの方針通り、フォーム配信(GET)
 4. **結果ページ**(GET `/result/{draft_id}`): get-result-page-http-entry-point-design.md
    (prototype/cloud_function_get_result_page.py・result_page_entry.py)。TTL24時間以内
    かつ`page_state`に応じた表示切り替え(フェーズ116実装済みのJS切り替えとの結合)。
+5. **予算上限自動停止**(Pub/Subトリガー、Cloud Billing Budgets & alertsの予算アラート通知を
+   起点とする): billing-budget-cap-safeguard-design.md(event-komiguai-pasha版)3節・
+   prototype/budget_cap_auto_disable.py `handle_budget_alert()`相当
+   (`expected_budget_display_name`既定値`event-komiguai-pasha-budget`、暫定予算額
+   月間500円、閾値到達率100%以上でのみ請求先アカウントをデタッチ)。判定ロジック本体
+   (`handle_budget_alert()`)・`InMemoryBillingAccountProvider`は実コード化済みだが、
+   他6venture(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
+   line-reservation-ai)で実装済みのPub/Subトリガーのエントリポイントラッパー
+   (`main(cloud_event)`形式、2nd gen構成では`@functions_framework.cloud_event`で
+   CloudEvent 1個を受ける)は本venture側では未実装であり、実デプロイ前に追加実装が必要
+   (本フェーズで発見、次回候補参照)。実Google Cloud Billing APIを呼ぶ
+   `RealBillingAccountProvider`相当の実装も、実GCPプロジェクト作成・Blazeプランへの
+   アップグレード(オーナー承認待ち)後でなければ構築できないため先送りする
+   (billing-budget-cap-safeguard-design.md「未確定・今後の課題」節)。
 
-4関数は同一のタイムアウト・同時実行数で揃えるべきではない。関数3(Stripe Webhook受信)
+HTTPエントリポイント4関数は同一のタイムアウト・同時実行数で揃えるべきではない。関数3(Stripe Webhook受信)
 だけが`generate_fn`(LLM呼び出し)を同期的に、最大`MAX_ATTEMPTS=3`回(初回+リトライ2回、
 generation_retry_and_refund.py)まで試行してからHTTPレスポンスを返す設計であり
 (リトライ間のsleep/backoffは実装されていないため、1回あたりのLLM応答時間×最大3回が
@@ -225,7 +240,33 @@ generation_retry_and_refund.py)まで試行してからHTTPレスポンスを返
   塞ぐ目的で、フェーズ122にて2nd gen上限に近い値へ先に確定した(ステップ4参照、同時実行数
   とは独立した判断)。
 
-最終更新: 2026-11-15 13:00 UTC(フェーズ122: ステップ4の「同時実行数・タイムアウトは低頻度
+最終更新: 2026-12-06 10:00 UTC(フェーズ172: 7venture中最も更新が止まっていた本venture
+(直近更新2026-12-06 03:00 UTC、約7時間)を前進させた。フェーズ171次回候補(5)「INDEX.md
+記載の残り未点検ファイル群(admin-search-ui-necessity-design.md等)の陳腐化点検」に対応し、
+admin-search-ui-necessity-design.md(是正済みで新規の陳腐化記載なし)・deployment-runbook.md
+(本ファイル)の2件を点検した。deployment-runbook.mdステップ4が「Cloud Run functions
+デプロイ(4関数)」のままで、billing-budget-cap-safeguard-design.mdフェーズ163以降に
+実コード化された`budget-cap-auto-disable`用Cloud Function(Pub/Subトリガー)がデプロイ
+対象関数一覧に含まれていない陳腐化記載を発見した(aircon-pashaフェーズ442・course-set-
+pashaフェーズ429・forklift-pashaフェーズ292・kura-pashaフェーズ360で他venture側に
+繰り返し見つかっていた同種パターン)。ステップ4の見出しを「5関数」に改め、5件目として
+予算上限自動停止用Cloud Functionの構成を追記するとともに、他6venture側では実装済みの
+Pub/Subトリガーのエントリポイントラッパー(`main(cloud_event)`形式)が本venture側の
+prototype/budget_cap_auto_disable.pyには未実装であることも本フェーズで新たに確認し、
+実デプロイ前の未着手事項として明記した。ドキュメントのみの是正でコード変更なし。既存
+テスト206件(`python3 -m unittest discover -s prototype -p "test_*.py"`)・schema検証
+22件(`python3 schema/validate_test_cases.py`)いずれも変更なしでパス(回帰なし)。
+ideas.mdに新規アイデアを追加した(詳細はideas.md該当日時欄を参照)。実LLM/Stripe/GCP
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし。次回候補:
+(1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認された場合は
+その着手を最優先、(2)本フェーズで発見したPub/Subエントリポイントラッパー
+(`main(cloud_event)`)をprototype/budget_cap_auto_disable.pyに追加実装する(他6venture
+横展開済みの形式に揃える、コード変更を伴うため承認不要な範囲で次回対応可能)、(3)残りの
+未点検ファイル(INDEX.md記載の他文書)の陳腐化点検を次回以降も継続する、(4)他venture・
+アイデア領域の前進。)
+
+最終更新(旧): 2026-11-15 13:00 UTC(フェーズ122: ステップ4の「同時実行数・タイムアウトは低頻度
 利用を前提とした初期値から」という一括記載を、関数3〈Stripe Webhook受信〉が同期的に
 `generate_fn`を最大3回試行してから応答する点で他3関数と処理時間の性質が異なることを
 prototype/generation_retry_and_refund.py(`MAX_ATTEMPTS=3`、リトライ間sleepなし)で確認し、
