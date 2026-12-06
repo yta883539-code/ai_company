@@ -124,3 +124,16 @@ schema検証28件(`python3 schema/validate_test_cases.py`、変更なし)いず�
 次回候補: `route_stripe_event()`から各ハンドラへの統合エントリポイント配線実装時に
 `event_time`を実際に渡す配線、または`payment_failure_detected_at`側の順序入れ替わり
 検討、あるいは他venture・アイデア領域の前進。
+
+(解消済み 2026-12-06 15:00 UTC・フェーズ続き441: 上記候補は両方とも既に別フェーズで
+解消済みであることを`prototype/stripe_webhook_entry_point.py`で確認した。前段は
+`receive_stripe_webhook()`が`_event_time_from_created()`で算出した`event_time`を
+`handle_checkout_session_completed()`・`handle_subscription_activated()`・
+`handle_subscription_updated()`・`handle_subscription_deleted()`・
+`handle_payment_succeeded()`・`handle_payment_failed()`の全呼び出しへ既に渡しており
+(フェーズ続き439が同じ内容を確認済み)、後段はpayment-failure-detected-at-event-
+order-guard-design.mdの対応(フェーズ続き283)で`event_created_at=event_time`が
+`EVENT_INVOICE_PAYMENT_SUCCEEDED`・`EVENT_INVOICE_PAYMENT_FAILED`両分岐に配線済み
+であることを確認した。いずれも本ファイル作成〈フェーズ続き282〉当時は未着手だった
+ため「次回候補」として残っていたが、その後の別フェーズ対応により文言自体が陳腐化した
+まま放置されていた。コード変更なし、確認・文書化のみ。)
