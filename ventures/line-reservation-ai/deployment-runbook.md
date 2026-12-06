@@ -52,8 +52,20 @@ engine.py)は、以下の手順に沿ってそのまま接続できる設計に�
 - prototype/engine.pyの`llm_call`スタブ・cloud_function_webhook.pyの
   `verify_line_signature`が受け取るchannel_secretは、いずれもSecret Manager参照に
   差し替えるだけで済む引数設計に既にしてある(コード変更不要、注入方法の変更のみ)。
+- Stripe APIキー・Webhook署名シークレット(`stripe_webhook_entry_point.py`の
+  `verify_stripe_signature`が受け取る`webhook_secret`)も同様にSecret Manager登録のみで
+  差し替えられる引数設計にしてある(コード変更不要)。本項目は当初このステップに未記載
+  だったため、フェーズ続き439で追記した(下記ステップ4注記と同じ陳腐化の一環)。
 
-### ステップ4: Cloud Functions デプロイ(3関数)
+### ステップ4: Cloud Functions デプロイ(3関数 → 実際は4関数+通知用スケジュール関数群)
+**本ステップはLINE Webhook導入時(フェーズ続き159以前)に書かれたままで、その後に
+追加されたStripe課金関連のCloud Function群(billing-upgrade-flow-design.md・
+payment-failure-dunning-design.md・trial-end-scheduler-design.md・
+dormant-mode-renotification-design.md等)が反映されていなかった。フェーズ続き439で
+是正した(course-set-pasha/aircon-pashaのdeployment-runbook.mdで同種の陳腐化記載が
+フェーズ429・442で見つかったのと同じパターン、ドキュメントのみ、コード変更なし)。**
+
+LINE Webhook系(当初の3関数、変更なし):
 1. **Function A(`webhook_receiver`, cloud_function_webhook.py)**: LINE Webhookの
    受信エンドポイント。署名検証→即時ACK→Cloud Tasksへエンキューのみを行う
    (webhook-async-processing-design.md通り)。HTTPトリガー、LINE側のWebhook URLに設定。
@@ -64,13 +76,41 @@ engine.py)は、以下の手順に沿ってそのまま接続できる設計に�
    呼び出し元)**: 前日リマインド・再通知の定期実行。Cloud Schedulerトリガー(cron、
    reminder-scheduler-design.md通り5〜15分間隔を想定)。
 
+Stripe課金系(フェーズ続き159以降に追加、当初本ステップに未記載だったため追記):
+4. **Function D(`stripe_webhook_receiver`, stripe_webhook_entry_point.pyの
+   `receive_stripe_webhook()`)**: `checkout.session.completed`・
+   `invoice.payment_succeeded`・`invoice.payment_failed`・
+   `customer.subscription.updated`・`customer.subscription.deleted`を`route_stripe_event()`
+   で一括受信するStripe Webhookの統合エントリポイント(stripe-webhook-http-entry-point-
+   design.md通り)。HTTPトリガー、Stripe側のWebhook URLに設定。`cloud_function_
+   payment_webhook.py`・`cloud_function_subscription_activated_webhook.py`・
+   `cloud_function_subscription_cancelled_webhook.py`は、この統合エントリポイントが
+   呼び出すハンドラ本体(`handle_payment_succeeded()`等)の実装モジュールとして現役で
+   使われており、個別デプロイ対象ではない(design doc 0節の経緯通り)。
+5. **Cloud Scheduler起動の通知送信関数群**(いずれもHTTPトリガー、Cloud Schedulerから
+   定期起動する構成はFunction Cと同型):
+   - `send_dunning_notifications`(cloud_function_send_dunning_notifications.py): 決済
+     失敗検知・リマインド・制限モード移行通知。
+   - `send_trial_end_reports`(cloud_function_send_trial_end_reports.py): トライアル
+     終了時レポート送信。
+   - `send_dormant_notifications`(cloud_function_send_dormant_notifications.py): 休止
+     モード関連の再通知。
+   - `send_store_deletion_confirmations`(cloud_function_send_store_deletion_confirmations.py):
+     削除候補店舗への最終確認送信。
+6. **設定保存フロー同期呼び出し**(Cloud Schedulerではなくowner-settings-wireframe.mdの
+   フォーム保存処理から都度呼ばれる想定、デプロイ形態はFunction B等と同じHTTP関数): 
+   `send_onboarding_completion_message`(cloud_function_send_onboarding_completion_message.py)。
+
 いずれもPython 3.x ランタイム、prototype/配下のコードをそのままエントリポイントとして
 デプロイできる設計(クラウドSDK呼び出し部分のみ後付けで注入するスタブ構成のため)。
 
 ### ステップ5: Cloud Tasks / Cloud Scheduler 設定
 - Cloud Tasksキューを1つ作成し、Function Aからのエンキュー先とする
   (make_task_name()による決定的タスク名でLINE再送時の重複排除、webhook-async-processing-design.md通り)。
-- Cloud Schedulerジョブを1つ作成し、Function Cを定期起動する。
+- Cloud Schedulerジョブを作成し、Function Cおよび上記ステップ4-5の通知送信関数群
+  (send_dunning_notifications・send_trial_end_reports・send_dormant_notifications・
+  send_store_deletion_confirmations)をそれぞれ定期起動する(本項目も当初Function Cの
+  1ジョブのみの記載だったため、フェーズ続き439で対象関数を追記した)。
 
 ### ステップ6: LINE公式アカウント・Messaging APIチャネル開設
 - LINE Developersでチャネルを作成し、Channel Secret/Channel Access Tokenを取得、

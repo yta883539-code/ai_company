@@ -9145,3 +9145,45 @@ canceled-block-crosscheck.md・vendor-breach-key-rotation-runbook.mdはいずれ
 - 最終更新: 2026-12-05 17:00 UTC(フェーズ続き438: 詳細は上記。フェーズ続き435が残していた
   未確認「次回候補」含有ファイル7件の棚卸しを完了、新規の陳腐化記載なし。コード変更なし、
   既存テスト1092件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き439(2026-12-06 00:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き438から約7時間、他6venture直近1〜5時間)
+本ventureを前進させた。フェーズ続き438次回候補(2)「route_stripe_event()から各ハンドラへの
+統合エントリポイント配線実装(event_time配線を含む)」の実態を`prototype/stripe_webhook_
+entry_point.py`をgrepで確認したところ、`receive_stripe_webhook()`は既に`route_stripe_event()`
+の結果を受けて各ハンドラ(`handle_checkout_session_completed()`・`handle_subscription_
+activated()`等)を呼び出し、`_event_time_from_created()`で算出した`event_time`も各ハンドラへ
+渡す配線が完了済みであることを確認した(次回候補の文言自体が陳腐化していた)。
+
+一方、deployment-runbook.mdのステップ4「Cloud Functions デプロイ(3関数)」を確認したところ、
+LINE Webhook導入時(フェーズ続き159以前)に書かれたままで、その後に追加されたStripe課金系の
+Cloud Function群(`stripe_webhook_entry_point.py`の統合エントリポイント、
+`cloud_function_send_dunning_notifications.py`・`cloud_function_send_trial_end_reports.py`・
+`cloud_function_send_dormant_notifications.py`・`cloud_function_send_store_deletion_
+confirmations.py`等のCloud Scheduler起動通知送信関数群、`cloud_function_send_onboarding_
+completion_message.py`)が一件も反映されていない陳腐化記載を発見した(course-set-pashaフェーズ
+429・aircon-pashaフェーズ442で見つかった「デプロイ関数一覧が機能追加に追従していない」のと
+同種パターン)。ステップ4を実際の構成(LINE系3関数+Stripe統合エントリポイント1関数+
+Cloud Scheduler起動の通知送信関数群4件+設定保存フロー同期呼び出し1件)に更新し、ステップ3
+(シークレット管理)にStripe APIキー・Webhook署名シークレットの記載漏れ、ステップ5(Cloud
+Scheduler設定)に通知送信関数群の定期起動ジョブの記載漏れもそれぞれ追記して是正した
+(ドキュメントのみの是正、コード変更なし)。
+
+回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1092件、
+変更なし)・`python3 -I schema/validate_test_cases.py`(28件、変更なし)を実行しいずれも
+パスすることを確認した(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない
+ためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営方針確認は前回オーナー
+通知〈2026-12-05 18:00 UTC〉から約6時間・24時間未満のため再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)`cloud_function_payment_webhook.py`・`cloud_function_subscription_activated_webhook.py`・
+`cloud_function_subscription_cancelled_webhook.py`が現在もハンドラ本体の実装モジュールとして
+使われている一方、ファイル名が「cloud_function_」接頭辞のままで個別デプロイ対象であるかのような
+誤解を招きうるため、命名またはコメントでの位置づけ明確化の要否を検討、(3)実LLM接続後に
+ソフト閾値超過ログが蓄積された段階で暫定値1,000文字の妥当性を再検討、(4)他venture・アイデア
+領域の前進。
+- 最終更新: 2026-12-06 00:00 UTC(フェーズ続き439: 詳細は上記。deployment-runbook.mdの
+  Cloud Functionsデプロイ一覧がStripe課金系関数群の追加に追従していなかった陳腐化記載を
+  発見・是正。コード変更なし、既存テスト1092件・schema検証28件いずれもパス、回帰なし)

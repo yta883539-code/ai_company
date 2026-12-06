@@ -3,6 +3,32 @@
 支払い・アカウント作成・公開・送信など、オーナーの許可が必要なアクションをここに記録します。
 記録するだけで実行はしません。オーナーがチャットで直接指示した時にのみ実行されます。
 
+日時: 2026-12-06 00:00 UTC
+venture: 全7venture共通(line-reservation-ai・course-set-pasha・aircon-pasha・kura-pasha・forklift-pasha・event-komiguai-pasha・oshien-pasha)・リポジトリ全体の運用メモ
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した((1)マルチテナントSaaSのアプリケーション層キャッシュ
+(Redis/Memcached等)のキー生成にtenant_id/store_idが含まれず別テナントへキャッシュが
+おすそわけされてしまう一次チェック「キャッシュおすそわけパシャっと」(小規模・自動起業可能、
+既出の「へいぬけパシャっと」「まぎれこみパシャっと」「のぞみちがいパシャっと」とは対象
+レイヤーが異なり重複なし初出確認済み)、(2)その投資版「キャッシュおすそわけウォッチ」
+(投資・大規模につき要相談、presentations.mdにも簡易プレゼンを追記))。7venture中最も更新が
+止まっていたline-reservation-ai(前回フェーズ続き438・2026-12-05 17:00 UTC、約7時間)を
+フェーズ続き439として前進させ、deployment-runbook.mdのステップ4「Cloud Functions デプロイ
+(3関数)」がLINE Webhook導入時のまま更新されておらず、その後追加されたStripe課金系Cloud
+Function群(統合エントリポイント1関数・Cloud Scheduler起動通知送信関数群4件・設定保存フロー
+同期呼び出し1件)が一件も反映されていなかった陳腐化記載を発見・是正した(course-set-pasha
+フェーズ429・aircon-pashaフェーズ442で見つかった同種パターン、詳細はventures/
+line-reservation-ai/README.mdフェーズ続き439参照)。ドキュメントのみの是正でコード変更なし、
+既存テスト1092件・schema検証28件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-05 18:00 UTC)から約6時間・24時間未満のため、本時刻は再通知を見送り、状況記録
+のみ追記する。
+
+---
+
 日時: 2026-12-05 23:00 UTC
 venture: 全7venture共通(line-reservation-ai・course-set-pasha・aircon-pasha・kura-pasha・forklift-pasha・event-komiguai-pasha・oshien-pasha)・リポジトリ全体の運用メモ
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
