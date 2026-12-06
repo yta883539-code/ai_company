@@ -8412,3 +8412,27 @@
   場合はその着手を最優先、(2)cloud_function_webhook.pyの他セクション(intent分類・
   dispatch振り分け等)の設計文書との整合性棚卸しを次回継続、(3)他venture・アイデア領域の
   前進。
+- フェーズ435(2026-12-06 22:00 UTC定例更新): aircon-pashaフェーズ444(「他venture側の
+  budget_cap_auto_disable.pyにも同様のPub/Subエントリポイントラッパーが未着手のまま
+  残っていないか横展開確認する」)で forklift-pasha・event-komiguai-pashaの2venture分のみ
+  確認済みだった横展開確認を本venture側でも実施したところ、`prototype/budget_cap_auto_
+  disable.py`にPub/Subトリガー用`main(cloud_event, *, runtime_dependencies=None)`
+  エントリポイント(functions_framework.cloud_event想定)が未実装のまま残っており、
+  判定ロジック本体(`handle_budget_alert()`)止まりだったことを発見した。forklift-pasha版
+  と同型のラッパー(`get_budget_cap_auto_disable_runtime_dependencies()`・環境変数
+  `BILLING_ACCOUNT_NAME`からの請求先アカウント名取得・`.data`属性有無の両対応・不正形式
+  メッセージの再配信ループ防止等)を追加し、billing-budget-cap-safeguard-design.mdの
+  「最終更新」履歴行にも反映した。テスト5件追加(既存944件+新規5件=949件・schema検証22件
+  いずれもパス、回帰なし)。あわせてideas.mdに新規アイデア2件を追加した(銀行員を装う
+  法人口座ボイスフィッシング対応の経理担当者向け一次見分けチェック&注意喚起文下書き生成
+  「ぎんこういんなりすましパシャっと」〈小規模・自動起業可能〉、およびその投資版
+  「なりすまし電話シールドネット」〈投資・大規模につき要相談、presentations.mdにも
+  簡易プレゼン追記〉。詳細はideas.md本日22:00 UTC欄参照)。実LLM/LINE/Stripe/GCP/
+  Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ
+  追記する(2026-11-08 08:00 UTC記載の運営方針確認は前回オーナーへの直接プッシュ通知
+  〈2026-12-06 18:00 UTC〉から約4時間・24時間未満のため、本時刻は再通知を見送る)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)kura-pasha・oshien-pasha・line-reservation-aiのbudget_cap_
+  auto_disable.pyについても同種のPub/Subエントリポイントラッパー欠落が残っていないかの
+  横展開確認、(3)他venture・アイデア領域の前進。

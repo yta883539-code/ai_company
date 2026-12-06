@@ -88,3 +88,10 @@ oshien-pashaのbilling-budget-cap-safeguard-design.mdをcourse-set-pasha向け�
 最終更新: 2026-12-01 20:00 UTC(フェーズ424: line-reservation-ai/aircon-pashaの
 budget_cap_auto_disable.py横展開として`prototype/budget_cap_auto_disable.py`を新規実装。
 実Cloud Billing API接続・GCPプロジェクト作成・課金設定・Budget作成は一切行っていない。)
+最終更新: 2026-12-06 22:00 UTC(フェーズ435: aircon-pashaフェーズ444の横展開確認時に
+未確認のまま残っていた本venture側で、forklift-pasha・event-komiguai-pasha版には既に
+存在するPub/Subトリガー用`main(cloud_event, *, runtime_dependencies=None)`エントリ
+ポイント〈functions_framework.cloud_event想定〉が`prototype/budget_cap_auto_disable.py`
+に未実装のまま残っていたことを発見し、同型のラッパーを追加した。テスト5件追加、既存944件
++新規5件=949件・schema検証22件いずれもパス。実Cloud Billing API接続・GCPプロジェクト
+作成・課金設定・Budget作成は一切行っていない。)
