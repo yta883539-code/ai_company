@@ -4225,3 +4225,39 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   idempotency_key方式・エラー表示をresult.htmlに同型反映〈読み取り専用のため即時
   再読み込み方式に調整〉し、3関数すべてへの反映が完了。既存テスト206件・schema検証
   22件いずれもパス、回帰なし)
+
+- フェーズ171(2026-12-06 03:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-05 20:00 UTC、約7時間)を前進させた。フェーズ170次回候補(5)「残りの
+  未点検ファイル(one-time-checkout-no-account-design.md・submit-event-form-http-
+  entry-point-design.md・tone-and-manner-guideline.md)の陳腐化点検」に対応し、3ファイル
+  を点検した。one-time-checkout-no-account-design.md・tone-and-manner-guideline.mdは
+  いずれも既存の是正・追記が反映済みで新規の陳腐化記載なしだったが、submit-event-form-
+  http-entry-point-design.md 4節に陳腐化記載を発見した。同節は「`handle_stripe_webhook`・
+  `get_result_page`の同型配線は次回候補として残す」と記載したままだったが、実際には
+  フェーズ111(handle-stripe-webhook-http-entry-point-design.md)・フェーズ112
+  (get-result-page-http-entry-point-design.md)で両関数とも既に実コード化済みであり、
+  本venture全4 Cloud Run functions(`submit_inquiry`・`submit_event_form`・
+  `handle_stripe_webhook`・`get_result_page`)はフェーズ112時点で全て実HTTPSトリガー配線
+  済みになっていた。該当箇所を取り消し線付きで是正し、解消済みフェーズへの参照を追記した
+  (他venture・本venture双方で過去に繰り返されてきた「設計文書の次回候補欄が後続フェーズの
+  完了に追従していない」パターンと同種)。ドキュメントのみの是正でコード変更なし。既存
+  テスト206件(`python3 -m unittest discover -s prototype -p "test_*.py"`)・schema検証
+  22件(`python3 schema/validate_test_cases.py`)いずれも変更なしでパス(回帰なし)。
+  ideas.mdに新規アイデア1件を追加した(詳細はideas.md該当日時欄を参照)。実LLM/Stripe/
+  GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な
+  新規アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし
+  (2026-11-08 08:00 UTC記載の運営方針確認は、直近のオーナーへの直接プッシュ通知
+  〈2026-12-05 18:00 UTC〉から約9時間・24時間未満のため、本時刻は状況記録のみ追記し
+  再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)実`google-cloud-firestore`導入・`_firestore_enabled()`
+  の実装・2アダプタの`get_.*_runtime_dependencies()`への配線、budget_cap_auto_disable.py
+  の実Cloud Functionsデプロイ、4関数の実ホスト名確定・非活性リンクの実URL化は、いずれも
+  承認後の結合実装フェーズに持ち越す、(3)候補5・JANUS系3店舗の層3候補開拓は公式サイトへ
+  の直接アクセス手段が得られてからとする方針に変更なし、(4)候補1(奈良NEVER LAND)を
+  最優先ヒアリング対象とする方針に変更なし、(5)INDEX.md記載の残り未点検ファイル群
+  (admin-search-ui-necessity-design.md等)の陳腐化点検を次回以降も継続する。
+- 最終更新: 2026-12-06 03:00 UTC(フェーズ171: submit-event-form-http-entry-point-design.md
+  4節の陳腐化記載(`handle_stripe_webhook`・`get_result_page`の配線が未着手のままと誤記)
+  を発見・是正。両関数はフェーズ111・112で実コード化済みであることを確認し取り消し線付き
+  で反映。既存テスト206件・schema検証22件いずれもパス、回帰なし)

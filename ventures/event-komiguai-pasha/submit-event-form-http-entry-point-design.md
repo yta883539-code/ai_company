@@ -62,4 +62,10 @@ inquiry-form-http-entry-point-design.md(フェーズ109)と同じ方針(本体�
   (`OneTimeDraftStoreProtocol`実装)・実Stripeクライアント・確定済み`base_url`に
   差し替えるだけで`main()`・`checkout_session_http_entry.py`双方を変更せずに接続できる
   (`submit_inquiry`側と同じ差し替え容易性の方針)。
-- `handle_stripe_webhook`・`get_result_page`の同型配線は次回候補として残す。
+- ~~`handle_stripe_webhook`・`get_result_page`の同型配線は次回候補として残す。~~:
+  フェーズ171で陳腐化記載と判明し是正。`handle_stripe_webhook`はフェーズ111
+  (handle-stripe-webhook-http-entry-point-design.md、`prototype/cloud_function_
+  handle_stripe_webhook.py`)、`get_result_page`はフェーズ112
+  (get-result-page-http-entry-point-design.md、`prototype/cloud_function_
+  get_result_page.py`)でいずれも実コード化済みであり、本venture全4 Cloud Run
+  functionsは既に全て実HTTPSトリガー配線済みである(本節が未更新のまま残っていた)。
