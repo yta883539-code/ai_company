@@ -84,9 +84,14 @@ def receive_checkout_result_request(
   Functionsデプロイ・実スリープ(本番では`time.sleep()`またはクライアント側の再ポーリング
   に置き換える判断自体)はいずれもオーナー承認が必要なアクション(既存の承認待ち事項の範囲内)
   のため本フェーズでは行わない。
-- Cloud Functionsの実エントリポイント`main(request)`(`request.args.get(
-  "checkout_session_id")`からの値取り出し配線自体)は、結果ページのフロントエンド実装
-  (オーナー承認待ち事項)確定後に行う。
+- (フェーズ196で解消)Cloud Functionsの実エントリポイント`main(request)`は
+  stripe_webhook.py・generation_request_handler.pyと同一パターンで実コード化し、
+  `receive_checkout_result_request_combined()`(直前の項目のとおりcombined版のみ)を
+  配線した。本項目はクエリパラメータ名を`checkout_session_id`と記載していたが、これは
+  1節で確定済みのStripe `return_url`の実際のクエリ文字列形式`?session_id=
+  {CHECKOUT_SESSION_ID}`と不一致(本文書内の陳腐化記載)だったため、実コードは1節の
+  `session_id`を採用した(`request.args.get("session_id")`)。結果ページのフロントエンド
+  実装自体は依然未着手(オーナー承認待ち事項確定後の課題)のまま。
 - `access_token`をレスポンス本文に含めたままクライアント側でどう保持するか(3節)は、
   data-retention-policy.mdの観点からの再検討を次回以降の課題として残す。
 

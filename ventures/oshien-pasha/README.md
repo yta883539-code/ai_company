@@ -4911,3 +4911,35 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
 - 最終更新: 2026-12-06 06:00 UTC(フェーズ195: 詳細は上記。generation_request_handler.pyに
   `main(request)`・`get_generation_runtime_dependencies()`を追加。既存テスト60件・
   run_all_tests12ファイルいずれもパス、回帰なし)
+- フェーズ196(2026-12-06 13:00 UTC定例更新、フェーズ195次回候補(1)対応): 残る2件の
+  HTTPエントリポイントのうち、checkout_result_page_handler.pyに`main(request)`・
+  `get_checkout_result_runtime_dependencies()`をstripe_webhook.py・
+  generation_request_handler.pyと対称の構成で追加した。checkout-result-combined-
+  migration-decision.md(フェーズ108)の決定どおり、都度プラン・月額フリーパス両対応の
+  `receive_checkout_result_request_combined()`のみを配線する(月額フリーパス専用の
+  `receive_checkout_result_request()`は呼ばない)。`checkout_session_id`はStripeの
+  `return_url`機能によりクエリ文字列`?session_id={CHECKOUT_SESSION_ID}`として渡るため、
+  `request.args.get("session_id")`から取り出す。この過程でcheckout-result-http-entry-
+  point-design.md 4節がクエリパラメータ名を`checkout_session_id`と誤記していた(1節の
+  確定内容`session_id`と不一致の陳腐化記載)ことを発見し是正した。`get_checkout_result_
+  runtime_dependencies()`は実Stripe API接続がオーナー承認待ち(pending-approval.md参照)
+  のため、`mode_lookup`・`combined_lookup`を同一インスタンス前提で紐付けたインメモリ実装
+  一式を返す。コード変更はcheckout_result_page_handler.pyのみ(`main()`は他venture同様
+  ユニットテスト対象外の配線コードのため新規テスト追加なし、簡易スクリプトでの動作確認は
+  実施済み)。既存テスト60件(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)・run_all_tests.py12ファイルいずれもパス(回帰なし)。残る1件
+  (access_url_resend_handler.py)への同種ラッパー追加、および4件すべて揃った段階での
+  deployment-runbook.md新規作成は、1回の定例更新で手を広げすぎない方針により次回候補に
+  残す。ideas.mdに新規アイデアを追加した(詳細はideas.md本日時欄参照)。実LLM/Stripe/
+  GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記)。
+  次回候補: (1)残る1件のHTTPエントリポイント(access_url_resend_handler.py)への
+  `main(request)`ラッパー追加、(2)4件すべて揃った段階でforklift-pasha/deployment-
+  runbook.mdをテンプレートにした本venture向けdeployment-runbook.mdの新規作成、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 13:00 UTC(フェーズ196: 詳細は上記。checkout_result_page_handler.py
+  に`main(request)`・`get_checkout_result_runtime_dependencies()`を追加、checkout-
+  result-http-entry-point-design.md 4節の陳腐化記載を是正。既存テスト60件・
+  run_all_tests12ファイルいずれもパス、回帰なし)

@@ -14,15 +14,22 @@ stripe-webhook-entry-point-design.md(フェーズ95)3-2節で確定した「決�
 - 実Stripe API呼び出し・実スリープはいずれもオーナー承認待ちの範囲外(テスト容易性のため)
   としてProtocol/Callableで差し替え可能にし、本フェーズではインメモリの偽実装のみ用意する
   (access_url_resend_handler.pyの`StripeSubscriptionLookupProtocol`と同じ考え方)。
+- フェーズ196: checkout-result-http-entry-point-design.md 4節の残課題「Cloud Functionsの
+  実エントリポイント`main(request)`」をstripe_webhook.py・generation_request_handler.py
+  と同一パターンで実コード化した。checkout-result-combined-migration-decision.md
+  (フェーズ108)の決定どおり、`receive_checkout_result_request_combined()`〈都度プラン・
+  月額フリーパス両対応版〉のみを配線する(月額フリーパス専用の
+  `receive_checkout_result_request()`は既存回帰テストの仕様書としての保持のみ)。
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
 from typing import Callable, Optional, Protocol
 
-from fan_pass_store import FanPass
-from one_time_pass_store import OneTimePass
+from fan_pass_store import FanPass, InMemoryFanPassStore
+from one_time_pass_store import OneTimePass, InMemoryOneTimePassStore
 
 MAX_POLL_ATTEMPTS = 5
 POLL_INTERVAL_SECONDS = 1.0
@@ -310,3 +317,59 @@ class InMemoryStripeCheckoutSessionLookup:
 
     def get_subscription_id_for_session(self, checkout_session_id: str) -> "str | None":
         return self._subscription_id_by_session.get(checkout_session_id)
+
+
+def get_checkout_result_runtime_dependencies() -> dict:
+    """functions_framework実行時に注入する依存一式。
+
+    実Stripe API接続(`StripeCheckoutSessionModeLookupProtocol`・
+    `StripeCheckoutSessionLookupProtocol`)はいずれもオーナー承認待ち(pending-approval.md
+    参照)のため、検証用のインメモリ実装(未登録=Webhook未到達と同じ「見つからない」を返す)
+    を返す(stripe_webhook.pyの`get_stripe_runtime_dependencies()`と同じ考え方)。
+    `mode_lookup`は`combined_lookup`内部の同名ルックアップと同一インスタンスでなければ
+    `resolve_checkout_result_combined()`の初回mode判定とポーリングで整合しなくなるため、
+    1回だけ生成してdictの2箇所から参照する。
+    """
+    mode_lookup = InMemoryStripeCheckoutSessionModeLookup()
+    stripe_lookup = InMemoryStripeCheckoutSessionLookup()
+    fan_pass_store = InMemoryFanPassStore()
+    one_time_pass_store = InMemoryOneTimePassStore()
+    combined_lookup = CombinedPassLookup(
+        mode_lookup, stripe_lookup, fan_pass_store, one_time_pass_store
+    )
+    return {"mode_lookup": mode_lookup, "combined_lookup": combined_lookup}
+
+
+def main(request, *, runtime_dependencies: Optional[dict] = None):
+    """Cloud Run functionsのHTTPエントリポイント(`functions_framework`想定)。
+
+    design.md(checkout-result-http-entry-point-design.md)1節のとおり、Stripeの
+    `return_url`機能はCheckout Session IDをクエリ文字列`?session_id={CHECKOUT_SESSION_ID}`
+    として渡すため、GET前提で`request.args.get("session_id")`から取り出す配線のみを行い、
+    `receive_checkout_result_request_combined()`に委譲する(checkout-result-combined-
+    migration-decision.md〈フェーズ108〉の決定どおり、都度プラン非対応の
+    `receive_checkout_result_request()`は本ラッパーから呼ばない)。
+
+    `runtime_dependencies`省略時は`get_checkout_result_runtime_dependencies()`の戻り値
+    (呼び出しごとに新規のインメモリ実装一式)を使うため、事前に紐付け済みの
+    `mode_lookup`・`combined_lookup`をテスト・簡易ローカルサーバーから注入できるようにして
+    ある(stripe_webhook.py・generation_request_handler.pyのmain()と同じ考え方)。
+    """
+    checkout_session_id = request.args.get("session_id")
+    deps = (
+        runtime_dependencies
+        if runtime_dependencies is not None
+        else get_checkout_result_runtime_dependencies()
+    )
+
+    result = receive_checkout_result_request_combined(
+        deps["mode_lookup"], deps["combined_lookup"], checkout_session_id
+    )
+
+    if result.status_code == 200:
+        return (
+            json.dumps(asdict(result.result)),
+            200,
+            {"Content-Type": "application/json"},
+        )
+    return (result.error or "error"), result.status_code
