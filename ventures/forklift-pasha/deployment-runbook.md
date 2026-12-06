@@ -204,3 +204,12 @@ context)`ラッパーと実Cloud Billing API実装(`RealBillingAccountProvider`�
 追記でコード変更なし。既存テスト142件・run_all_tests.py28ファイル・schema検証11件いずれも
 パス(回帰なし)。実GCPプロジェクト作成・Stripeアカウント開設・課金設定・実Billing API
 接続等は一切行っていない。)
+最終更新: 2026-12-06 04:00 UTC(フェーズ293: `budget_cap_auto_disable.py`にPub/Subトリガー
+用`main(cloud_event)`エントリポイントを実コード化した際、ステップ4・6項の本文を更新し、
+前回フェーズ292時点の「Pub/Sub用`main(event, context)`」表記が1st gen(Background
+Functions)形式とtech-stack.md確定済みの2nd gen CloudEvent形式の混同だった陳腐化記載
+であったことを是正した〈この最終更新行自体はフェーズ294時点で、本文編集時に追記漏れと
+なっていたことを発見し事後追記〉。残る未着手事項は`RealBillingAccountProvider`相当の
+実装のみ(実GCPプロジェクト作成後の課題)。既存テスト142件+新規6件=148件・
+run_all_tests.py28ファイル・schema検証11件いずれもパス(回帰なし)。実GCPプロジェクト
+作成・Stripeアカウント開設・課金設定・実Billing API接続等は一切行っていない。)
