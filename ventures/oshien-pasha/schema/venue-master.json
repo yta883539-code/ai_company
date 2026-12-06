@@ -879,6 +879,23 @@
       "prefecture": "大分県"
     },
     {
+      "canonical_name": "サイクルショップコダマ大洲アリーナ(大洲アリーナ)",
+      "aliases": [
+        "大洲アリーナ"
+      ],
+      "region": "福岡・九州圏",
+      "nearest_station": "JR日豊本線 牧駅",
+      "access_mode": "car_or_bus",
+      "access_note": "NAVITIME記載では牧駅から徒歩23分(約1827m)だが、これは大洲総合運動公園全体に対する表示でアリーナ棟固有の距離ではないため、access-mode-alternative-to-walk-minutes-note-design.mdの枠組みに基づきaccess_mode: car_or_busとした(公式のバス路線・停留所名は確認できていません。来場前に大分市公式サイトまたは主催者発表をご確認ください)。",
+      "walk_minutes_note": "徒歩換算の一次情報なし(推定値は本文表示に用いない。access-mode-alternative-to-walk-minutes-note-design.md参照)",
+      "naming_rights": true,
+      "last_verified_date": "2026-12-06",
+      "naming_rights_review_due": null,
+      "verification_note": "フェーズ193(2026-12-06 02:00 UTC)で新規追加(大分県3件目、フェーズ192次回候補(3)対応)。WebSearchでイープラス大分県会場一覧(eplus.jp)に掲載されていることを確認し本サービス対象イベント種別での利用実態ありと判断した。所在地は大分市青葉町1-1、大洲総合運動公園内(イープラス掲載情報)。命名権者はサイクルショップコダマ(名称自体に含まれる形で複数の独立したチケット・会場情報サイトの表記が一致)。大分市の施設利用料資料でも「サイクルショップコダマ大洲アリーナ会議室・研修室」の名称で指定管理導入施設として扱われていることを確認したが、命名権契約の締結日・契約期間・次回更新時期、館内メインアリーナの収容人数は、大分市公式サイト(city.oita.oita.jp、施設紹介PDFを含む)への到達が本実行環境のネットワーク制約(WebFetchでgetaddrinfo ENOTFOUND、既知の制約を再確認)により確認できなかったため、推測日付を記入しない方針(フェーズ15ルール)に基づきnaming_rights_review_dueはnullのまま、収容人数も本フィールドには記載しない。次回以降、ネットワーク制約のない環境またはオーナー自身による大分市公式サイトの直接確認を次の手段とする。",
+      "operational_status": "active",
+      "prefecture": "大分県"
+    },
+    {
       "canonical_name": "都城市総合文化ホール(MJホール)",
       "aliases": [
         "MJホール"
