@@ -6965,3 +6965,37 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   追加し、1st gen/2nd gen形式混同の陳腐化記載をdeployment-runbook.md・billing-budget-
   cap-safeguard-design.mdで是正。既存テスト142件+新規6件=148件・run_all_tests28
   ファイル・schema検証11件いずれもパス、回帰なし)
+- フェーズ294(2026-12-06 11:00 UTC定例更新): 7venture中最も更新が止まっていた
+  forklift-pasha(前回フェーズ293・2026-12-06 04:00 UTC)を今回も選定した。フェーズ293
+  次回候補はいずれも実GCPプロジェクト作成・実ヒアリング結果・ホスティング承認待ちで
+  着手不能だったため、代わりにcloud-monitoring-alert-policy-design.mdの陳腐化記載を
+  棚卸しした。同ファイルはフェーズ192(2026-10-26)作成時点の4関数
+  (`get_checkout_runtime_dependencies()`・`get_stripe_runtime_dependencies()`・
+  `get_deletion_confirmation_runtime_dependencies()`・`get_trial_end_email_runtime_
+  dependencies()`)のみを「対象関数」として記載したまま更新されておらず、その後の
+  各フェーズで実コード化された`get_reissue_runtime_dependencies()`・
+  `get_payment_failure_reminder_runtime_dependencies()`・`get_form_submission_
+  runtime_dependencies()`の3関数(いずれも実Firestore接続を切り替える同種の
+  ランタイム依存構築関数)が未反映のまま残っていた陳腐化記載を発見した
+  (`get_budget_cap_auto_disable_runtime_dependencies()`は実Billing API接続の
+  切替のみで実Firestore接続を伴わないため対象外と判断)。該当箇所(対象関数一覧・
+  「4関数」表記2箇所)を実際の7関数に合わせて是正した(ドキュメントのみ、コード
+  変更なし)。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)148件・`python3 -I prototype/run_all_tests.py`28ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス
+  (回帰なし)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない
+  ためpending-approval.mdには状況記録のみ追記。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)`<form>`の実際のaction配線・送信ボタン有効化は実バックエンド
+  未接続・ホスティング未承認の現状では見送りを継続(承認待ち事項、launch-readiness-
+  checklist.md参照)。(3)承認後の実デプロイ時に、`RealBillingAccountProvider`実装・
+  Billing Budget作成・Pub/Subトピックへのルーティング設定に着手する(実GCPプロジェクト
+  作成後の課題)。(4)1節のログ出力側`.py`実装への`event`フィールド構造化反映(cloud-
+  monitoring-alert-policy-design.md2節記載のスコープ外事項)は、実`google-cloud-firestore`
+  導入とセットの結合実装フェーズに持ち越す。(5)承認待ち事項がオーナーから承認された
+  場合はその着手を最優先。
+- 最終更新: 2026-12-06 11:00 UTC(フェーズ294: 詳細は上記。cloud-monitoring-alert-
+  policy-design.mdの対象関数一覧が4関数のまま陳腐化していた記載を7関数に是正
+  〈ドキュメントのみ、コード変更なし〉。既存テスト148件・run_all_tests28ファイル・
+  schema検証11件いずれもパス、回帰なし)

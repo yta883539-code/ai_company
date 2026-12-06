@@ -57,14 +57,22 @@ LINE非依存・Webフォーム+メール通知構成でchatbot自体が無い�
   として新規に用いる。実際の送信先メールアドレス設定は、GCPプロジェクト作成
   (既存承認待ち事項)後にオーナー自身がCloud Monitoringコンソール上で設定する想定
   とし、本ドキュメントではプレースホルダのみを定義する。
-- 対象関数が4つ(`get_checkout_runtime_dependencies()`・`get_stripe_runtime_
-  dependencies()`・`get_deletion_confirmation_runtime_dependencies()`・
-  `get_trial_end_email_runtime_dependencies()`)あるが、ログベース指標・アラート
-  ポリシーはいずれも1節の共通`event`名で検知するため、関数ごとに個別の指標・
-  ポリシーを分ける必要はない(kura-pashaが意図分類失敗とFirestore構築失敗の
-  2指標に分けた理由は検知対象の種類が異なるためであり、本venture側の4関数は
-  いずれも検知対象が同一〈Firestoreランタイム依存構築失敗〉であるため、kura-pasha
-  とは異なり1指標に集約する)。
+- 対象関数は、本ファイル新規作成時点(フェーズ192)の4つ(`get_checkout_runtime_
+  dependencies()`・`get_stripe_runtime_dependencies()`・
+  `get_deletion_confirmation_runtime_dependencies()`・
+  `get_trial_end_email_runtime_dependencies()`)に加え、その後の各フェーズで実
+  コード化された`get_reissue_runtime_dependencies()`(access-url-reissue-
+  http-entry-point-design.md)・`get_payment_failure_reminder_runtime_
+  dependencies()`(payment-failure-reminder-scheduler-design.md)・
+  `get_form_submission_runtime_dependencies()`(web-form-raw-text-assembly-
+  design.md)の3つを合わせた計7つに増えている(本フェーズで発見・是正した陳腐化
+  記載。`get_budget_cap_auto_disable_runtime_dependencies()`〈billing-budget-
+  cap-safeguard-design.md〉は実Firestore接続ではなく実Billing API接続の切替のみを
+  扱うため対象外)。ログベース指標・アラートポリシーはいずれも1節の共通`event`名で
+  検知するため、関数ごとに個別の指標・ポリシーを分ける必要はない(kura-pashaが
+  意図分類失敗とFirestore構築失敗の2指標に分けた理由は検知対象の種類が異なるため
+  であり、本venture側の7関数はいずれも検知対象が同一〈Firestoreランタイム依存
+  構築失敗〉であるため、kura-pashaとは異なり1指標に集約する)。
 
 ## 3. スコープ外(引き続き次回以降の課題)
 
@@ -73,7 +81,7 @@ LINE非依存・Webフォーム+メール通知構成でchatbot自体が無い�
   store-firestore-adapter-design.md以外の3関数向けアダプタ設計)とセットの結合実装
   フェーズに持ち越す。
 - `resource.type`のリソースラベル値(`service_name`等)は、実プロジェクト作成後に
-  4関数それぞれのデプロイ単位を確認して確定する。
+  7関数それぞれのデプロイ単位を確認して確定する。
 - `get_checkout_runtime_dependencies()`(LP/フォーム経由のチェックアウト起点、
   5.3節)で発生した場合の申込者向けエラー表示自体の文面設計は、本ファイルの
   範囲外(承認後の結合実装フェーズでの別途検討)。
