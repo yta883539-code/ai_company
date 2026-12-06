@@ -21,10 +21,18 @@ run_daily_workshop_checks」(daily_scheduler.py)には選定ロジック・送�
   この関数の中身を実クライアントを返すように差し替えるだけでmain()・
   run_daily_workshop_checks()双方を変更せずに接続できる。
 - `main()`は結果(trial_end_reports/payment_failure_reminders/payment_suspension_owner_
-  notificationsそれぞれのsent/failed件数)をログ出力した上で、呼び出し元(Cloud
+  notifications/deletion_candidate_final_confirmations/member_deletion_candidate_
+  final_confirmationsそれぞれのsent/failed件数)をログ出力した上で、呼び出し元(Cloud
   Scheduler)には常に200を返す。失敗(failed)が残っても次回起動時に自然に再試行される
   設計(daily_scheduler.py参照)のため、本関数が5xxでCloud Schedulerにリトライを促す
   必要はない。
+
+フェーズ続き362: `RunDailyWorkshopChecksResult`にフェーズ233(deletion_candidate_final_
+confirmations)・フェーズ続き342(member_deletion_candidate_final_confirmations)で追加
+された2系統分のログ出力が本関数のログ出力文に反映されておらず、deletion_confirmations
+分は出力済みだがmember_deletion_confirmations分がログに一切現れない欠落があった。実運用
+(Cloud Logging)でこの系統の送達状況のみ監視できない状態だったため、本フェーズで
+ログ出力文に追加した(ログ出力のみの修正、送信ロジック自体に変更なし)。
 """
 
 from __future__ import annotations
@@ -85,7 +93,10 @@ def main(request):
         "payment_failure_sent=%d payment_failure_failed=%d "
         "owner_notifications_sent=%d owner_notifications_failed=%d "
         "deletion_confirmations_sent=%d deletion_confirmations_unreachable=%d "
-        "deletion_confirmations_failed=%d",
+        "deletion_confirmations_failed=%d "
+        "member_deletion_confirmations_sent=%d "
+        "member_deletion_confirmations_unreachable=%d "
+        "member_deletion_confirmations_failed=%d",
         len(result.trial_end_reports.sent),
         len(result.trial_end_reports.failed),
         len(result.payment_failure_reminders.sent),
@@ -95,6 +106,9 @@ def main(request):
         len(result.deletion_candidate_final_confirmations.sent),
         len(result.deletion_candidate_final_confirmations.marked_unreachable),
         len(result.deletion_candidate_final_confirmations.failed),
+        len(result.member_deletion_candidate_final_confirmations.sent),
+        len(result.member_deletion_candidate_final_confirmations.marked_unreachable),
+        len(result.member_deletion_candidate_final_confirmations.failed),
     )
     return "OK", 200
 

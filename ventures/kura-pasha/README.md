@@ -8819,6 +8819,34 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
   (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他venture・
   アイデア領域の前進。
-- 最終更新: 2026-12-06 09:00 UTC(フェーズ続き361: 詳細は上記。deployment-runbook.md
-  見出しの陳腐化記載是正。ドキュメントのみ、コード変更なし、既存テスト372件はパスのまま、
-  回帰なし)
+- フェーズ続き362(2026-12-06 16:00 UTC定例更新): cloud_function_run_daily_workshop_
+  checks.py main()のログ出力文を棚卸ししたところ、`RunDailyWorkshopChecksResult`に
+  フェーズ233(deletion_candidate_final_confirmations)・フェーズ続き342
+  (member_deletion_candidate_final_confirmations)で追加された2系統のうち、
+  deletion_confirmations分はログに反映済みだがmember_deletion_confirmations分が
+  ログ出力文に一切現れておらず、実運用(Cloud Logging)でこの系統(除外メンバーuser_
+  profile向け削除候補最終確認)のsent/marked_unreachable/failed件数だけ監視できない
+  欠落になっていることを発見・是正した(ログ出力のみの修正、送信ロジック自体に変更なし)。
+  あわせて`daily_scheduler.RunDailyWorkshopChecksResult`のdocstringが当初(フェーズ112)
+  の「3系統」のまま、フェーズ233・続き342で実際には5系統構成になった後も更新されていな
+  かった陳腐化記載も是正した。回帰防止として、ログ出力に`member_deletion_confirmations_*`
+  キーが含まれることを確認する`assertLogs`テストを1件追加した。既存テスト372件+新規1件=
+  373件・run_all_tests29ファイル・schema検証32件いずれもパス(回帰なし)。ideas.mdに
+  新規アイデア1件を追加した(詳細はideas.md本日16:00 UTC参照、インボイス登録フリーランス・
+  個人事業主向け「2割特例」(令和8年分が適用対象の最終年〈登録時期により異なるが多くの
+  事業者は令和5〜8年分が対象〉)の適用可否・申告区分一次診断&必要書類チェックリスト
+  生成「にわりとくれいパシャっと」(仮称)、小規模・自動起業可能、ideas.md内「にわりとく
+  れいパシャっと」検索で重複なし初出確認済み。なお同名に近い既出アイデア「かくてい
+  しんこくパシャっと」はフリマアプリ・せどり個人向けの事業的規模判定が対象であり、本件
+  (インボイス登録事業者の2割特例適用可否)とは対象顧客・論点が異なるため別アイデアとして
+  追加し、名称も混同を避けて変更した)。承認が必要な新規アクションは今回発生していない
+  ためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-05 18:00 UTC〉から約22時間・24時間未満の
+  ため、本時刻は再通知を見送った)。実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
+  (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-06 16:00 UTC(フェーズ続き362: 詳細は上記。cloud_function_run_daily_
+  workshop_checks.pyのログ出力欠落(member_deletion_confirmations分)是正。コード修正+
+  回帰テスト1件追加、既存テスト372件+新規1件=373件いずれもパス、回帰なし)

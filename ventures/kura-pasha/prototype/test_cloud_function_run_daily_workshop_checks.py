@@ -79,6 +79,19 @@ class MainEntryPointTest(unittest.TestCase):
             body, status_code = main(_StubRequest())
             self.assertEqual((body, status_code), ("OK", 200))
 
+    def test_log_output_includes_member_deletion_confirmation_counts(self):
+        # フェーズ続き362: member_deletion_candidate_final_confirmations(フェーズ続き342で
+        # RunDailyWorkshopChecksResultに追加)分の件数がログ出力から欠落していた回帰を防ぐ。
+        with self.assertLogs(
+            "cloud_function_run_daily_workshop_checks", level="INFO"
+        ) as log_context:
+            main(_StubRequest())
+
+        combined_output = " ".join(log_context.output)
+        self.assertIn("member_deletion_confirmations_sent=", combined_output)
+        self.assertIn("member_deletion_confirmations_unreachable=", combined_output)
+        self.assertIn("member_deletion_confirmations_failed=", combined_output)
+
 
 if __name__ == "__main__":
     unittest.main()

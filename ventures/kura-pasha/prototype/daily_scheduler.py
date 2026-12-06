@@ -331,7 +331,14 @@ def send_payment_failure_reminders(
 
 @dataclass
 class RunDailyWorkshopChecksResult:
-    """design 2節のCloud Function G 1回の起動での結果一式(3系統それぞれのSendResult相当)。"""
+    """design 2節のCloud Function G 1回の起動での結果一式。
+
+    当初(フェーズ112)は3系統(trial_end_reports/payment_failure_reminders/
+    payment_suspension_owner_notifications)のSendResult相当だったが、フェーズ233
+    (deletion_candidate_final_confirmations)・フェーズ続き342(member_deletion_
+    candidate_final_confirmations)で2系統追加され、現在は5系統構成(docstring自体の
+    「3系統」表記はフェーズ続き362で陳腐化を発見・是正)。
+    """
 
     trial_end_reports: SendResult
     payment_failure_reminders: SendResult
