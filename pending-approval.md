@@ -3,6 +3,28 @@
 支払い・アカウント作成・公開・送信など、オーナーの許可が必要なアクションをここに記録します。
 記録するだけで実行はしません。オーナーがチャットで直接指示した時にのみ実行されます。
 
+日時: 2026-12-06 01:00 UTC
+venture: ventures/kura-pasha/(・リポジトリ全体の運用メモ)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア2件を追加した((1)12月決算法人向け保有暗号資産の期末時価評価・
+評価損益一次算定支援「あんごうしさんパシャっと」〈小規模・自動起業可能〉、(2)その投資版
+である税理士・会計事務所向け複数クライアント暗号資産期末評価プラットフォーム
+「あんごうしさんウォッチ」〈投資・大規模につき要相談、presentations.mdにも簡易プレゼン
+追記〉、いずれもideas.md内検索で重複なし初出確認済み)。7venture中最も更新が止まっていた
+kura-pasha(前回フェーズ続き359・2026-12-05 18:00 UTC、約7時間)をフェーズ続き360として
+前進させ、aircon-pasha(フェーズ442)・course-set-pasha(フェーズ429)・forklift-pasha
+(フェーズ292)で見つかった同種の陳腐化記載(`budget-cap-auto-disable`用Cloud Function
+追加前の「2関数のみ」という前提がdeployment-runbook.mdに残存)が本venture側にも残って
+いることを発見・是正した(ドキュメントのみ、コード変更なし。詳細はventures/kura-pasha/
+README.mdフェーズ続き360参照)。既存テスト372件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP/Firestore/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-05 18:00 UTC)から約7時間・24時間未満のため、本時刻は再通知を見送り、状況記録
+のみ追記する。
+
 日時: 2026-12-06 00:00 UTC
 venture: 全7venture共通(line-reservation-ai・course-set-pasha・aircon-pasha・kura-pasha・forklift-pasha・event-komiguai-pasha・oshien-pasha)・リポジトリ全体の運用メモ
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

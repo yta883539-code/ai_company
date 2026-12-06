@@ -8768,6 +8768,33 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   08:00 UTC記載の運営方針確認について本時刻にオーナーへ再度プッシュ通知した
   (pending-approval.md参照)、得られた場合はその着手を最優先、(4)他venture・アイデア
   領域の前進。
-- 最終更新: 2026-12-05 18:00 UTC(フェーズ続き359: 詳細は上記。prototype/全29test_*.py
-  ファイルの__main__呼び出し漏れ横展開確認、該当なし。既存テスト372件・schema検証32件
-  いずれもパス、回帰なし)
+- フェーズ続き360(2026-12-06 01:00 UTC定例更新): aircon-pasha(フェーズ442)・
+  course-set-pasha(フェーズ429)・forklift-pasha(フェーズ292)で発見・是正済みの
+  同種の陳腐化記載(`budget-cap-auto-disable`用Cloud Function追加前の「Webhook受信用・
+  日次スケジューラ用の2関数のみ」という前提がdeployment-runbook.mdに残存)が本venture
+  側にも残っていることを発見し、同様に是正した。prototype/budget_cap_auto_disable.py・
+  test_budget_cap_auto_disable.py(フェーズ356〜358付近で実コード化済み)自体は反映済み
+  だったが、deployment-runbook.mdのステップ0・ステップ4がいずれも旧「2関数」構成の
+  まま更新されていなかった。ステップ4に関数C(予算上限自動停止、Pub/Subトリガー)を
+  追記し、(a)Pub/Sub用`main(event, context)`エントリポイントのラッパー、(b)実Google
+  Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装、の2点が実GCPプロジェクト
+  未作成(オーナー承認待ち)のため未着手である旨も明記した(ドキュメントのみの是正、
+  コード変更なし)。既存テスト372件(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)いずれもパス(回帰なし)。ideas.mdに新規アイデア2件を追加した(詳細は
+  ideas.md本日01:00 UTC参照、12月決算法人向け保有暗号資産の期末時価評価一次診断
+  「あんごうしさんパシャっと」〈小規模・自動起業可能〉、その投資版である税理士・会計
+  事務所向け複数クライアント暗号資産期末評価プラットフォーム「あんごうしさんウォッチ」
+  〈投資・大規模につき要相談、presentations.mdにも簡易プレゼン追記済み〉、いずれも
+  ideas.md内検索で重複なし初出確認済み)。承認が必要な新規アクションは今回発生して
+  いないためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の運営
+  方針確認は前回オーナーへの直接プッシュ通知〈2026-12-05 18:00 UTC〉から24時間未満の
+  ため、本時刻は再通知を見送った)。実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
+  (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他3venture
+  (aircon-pasha・course-set-pasha・forklift-pasha)が各自のdeployment-runbook.md
+  「他venture構成比較」節を更新しているか未確認のため、クロスベンチャー整合性の次回
+  棚卸し対象として残す、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 01:00 UTC(フェーズ続き360: 詳細は上記。deployment-runbook.mdの
+  陳腐化記載〈budget-cap-auto-disable関数追加前の「2関数」前提〉是正。ドキュメントのみ、
+  コード変更なし、既存テスト372件はパスのまま、回帰なし)

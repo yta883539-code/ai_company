@@ -46,7 +46,7 @@ checkout_session.py・stripe_webhook.py・daily_scheduler.py)は、以下の手�
 
 - オーナーが承認したのは「(1)GCPプロジェクト作成、(2)Firestore有効化
   (`craftsman_workshop`・`user_profile`・`usage_counter`用途)、(3)Cloud Functionsの
-  有効化(Webhook受信用・日次スケジューラ用の2関数)、(4)LLM APIキー取得、
+  有効化(Webhook受信用・日次スケジューラ用・予算上限自動停止用の3関数)、(4)LLM APIキー取得、
   (5)LINE公式アカウント・Messaging APIチャネル開設、(6)Stripeアカウント接続」の
   どこまでかを、pending-approval.mdのオーナー回答文言で再確認する。範囲外のステップ
   (例: 本番ドメイン取得)は別途pending-approval.mdに追記して承認を待つ。
@@ -84,7 +84,7 @@ checkout_session.py・stripe_webhook.py・daily_scheduler.py)は、以下の手�
   Secret Manager参照に差し替えるだけで済む引数設計に既にしてある(コード変更不要、
   注入方法の変更のみ)。
 
-### ステップ4: Cloud Functions デプロイ(2関数)
+### ステップ4: Cloud Functions デプロイ(3関数)
 
 - **関数A: Webhook受信〜生成〜返信**(cloud_function_webhook.py)。LINE Webhookの
   署名検証→受注メモ本文・区分(新規制作/修理)の抽出→FAQコマンド判定
@@ -104,6 +104,16 @@ checkout_session.py・stripe_webhook.py・daily_scheduler.py)は、以下の手�
   処理時間の実測を待って確定する(次の課題として残す)。
 - Python 3.x ランタイム、prototype/配下のコードをそのままエントリポイントとして
   デプロイできる設計(クラウドSDK呼び出し部分のみ後付けで注入するスタブ構成のため)。
+- **関数C: 予算上限自動停止**(budget_cap_auto_disable.py)。Cloud Billing Budgets &
+  alertsが発行する予算アラートをPub/Sub経由で受信し、閾値到達率
+  (`alertThresholdExceeded`)が100%以上の場合に請求先アカウントをプロジェクトから
+  デタッチして課金を強制停止する(billing-budget-cap-safeguard-design.md参照、
+  aircon-pasha・line-reservation-ai・course-set-pasha・event-komiguai-pasha・
+  forklift-pashaで横展開済みと同型構成)。Pub/Subトリガー。本時刻までに
+  `InMemoryBillingAccountProvider`による判定ロジック・テストの実コード化は完了
+  済みだが、(a)Pub/Sub用`main(event, context)`エントリポイントのラッパー、
+  (b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装、
+  の2点は実GCPプロジェクト未作成(オーナー承認待ち)のため未着手のまま残る。
 
 ### ステップ5: LINE公式アカウント・Messaging APIチャネル開設
 
@@ -166,3 +176,9 @@ checkout_session.py・stripe_webhook.py・daily_scheduler.py)は、以下の手�
 最終更新: 2026-09-17 22:00 UTC(フェーズ127: 他3ventureには既にあるが本venture未着手
 だったdeployment-runbook.md自体のcross-venture parityギャップを解消。本venture固有の
 workshop単位課金・複数職人プラン・2関数構成(Webhook受信+日次スケジューラ)を反映)
+
+追記: 2026-12-06 01:00 UTC(フェーズ続き360: aircon-pasha・course-set-pasha・
+forklift-pashaで是正済みの同種の陳腐化記載(`budget-cap-auto-disable`用Cloud Function
+追加前の「2関数のみ」という前提の残存)を本venture側でも発見・是正。ステップ0・ステップ4を
+3関数構成に更新し、関数Cについて(a)Pub/Sub用`main(event, context)`ラッパー、
+(b)実Billing API実装、の2点が未着手である旨を明記。ドキュメントのみの是正、コード変更なし)
