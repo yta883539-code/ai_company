@@ -18,6 +18,11 @@ subscription-cancellation-flow-design.mdで設計した、オーナー自らの�
 - 両モジュールとも「自分が担当しないsuspension_reasonの値には触れない」設計を踏襲する。
   本モジュールは`suspension_reason == "payment_failed"`(dunning側が担当)の店舗には
   一切書き込みを行わない。
+
+命名について(フェーズ続き440追記): ファイル名が`cloud_function_`接頭辞のままだが、
+本モジュールは個別デプロイ対象ではなく、`stripe_webhook_entry_point.py`の統合エントリ
+ポイント(`receive_stripe_webhook()`)が呼び出すハンドラ本体の実装モジュールとして現役で
+使われている。デプロイ単位の一覧はdeployment-runbook.mdステップ4を参照。
 """
 
 from __future__ import annotations

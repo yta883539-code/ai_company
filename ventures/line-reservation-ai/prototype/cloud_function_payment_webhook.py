@@ -31,6 +31,11 @@ payment-failure-dunning-design.md 4節末尾の「決済成功による復旧通
   状態そのものから判定する)。
 - 送信に失敗した場合は状態を一切変更せずに返す。呼び出し側がHTTP 5xxを返して決済代行
   サービスのWebhookリトライに委ねれば、次の再送で同じ分岐に入り再送信される。
+
+命名について(フェーズ続き440追記): ファイル名が`cloud_function_`接頭辞のままだが、
+本モジュールは個別デプロイ対象ではなく、`stripe_webhook_entry_point.py`の統合エントリ
+ポイント(`receive_stripe_webhook()`)が呼び出すハンドラ本体の実装モジュールとして現役で
+使われている。デプロイ単位の一覧はdeployment-runbook.mdステップ4を参照。
 """
 
 from __future__ import annotations

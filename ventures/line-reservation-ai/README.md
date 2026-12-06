@@ -9187,3 +9187,40 @@ Scheduler設定)に通知送信関数群の定期起動ジョブの記載漏れ�
 - 最終更新: 2026-12-06 00:00 UTC(フェーズ続き439: 詳細は上記。deployment-runbook.mdの
   Cloud Functionsデプロイ一覧がStripe課金系関数群の追加に追従していなかった陳腐化記載を
   発見・是正。コード変更なし、既存テスト1092件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き440(2026-12-06 08:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き439から約8時間)本ventureを前進させた。
+フェーズ続き439次回候補(2)「`cloud_function_payment_webhook.py`・`cloud_function_
+subscription_activated_webhook.py`・`cloud_function_subscription_cancelled_webhook.py`が
+現在もハンドラ本体の実装モジュールとして使われている一方、ファイル名が`cloud_function_`
+接頭辞のままで個別デプロイ対象であるかのような誤解を招きうるため、命名またはコメントでの
+位置づけ明確化の要否を検討」に対応した。
+
+deployment-runbook.mdステップ4(フェーズ続き439で是正済み)は既にこの3モジュールが
+「個別デプロイ対象ではない」ことを明記していたが、モジュール本体側の docstring には
+その位置づけが記載されていなかった。ファイル名のリネームは`stripe_webhook_entry_point.py`
+からの`import`文・既存テストの参照パスを広範囲に書き換える必要があり本フェーズの一歩としては
+過大なため、今回はコメントでの明確化を選択し、3モジュールそれぞれのdocstring末尾に
+「ファイル名が`cloud_function_`接頭辞のままだが個別デプロイ対象ではなく、
+`stripe_webhook_entry_point.py`の統合エントリポイントが呼び出すハンドラ本体の実装モジュール
+として使われている」旨と、deployment-runbook.mdステップ4への参照を追記した
+(コメントのみ、ロジック変更なし)。
+
+回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1092件、
+変更なし)・`python3 -I schema/validate_test_cases.py`(28件、変更なし)を実行しいずれも
+パスすることを確認した(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していない
+ためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営方針確認は前回オーナー
+通知〈2026-12-05 18:00 UTC〉から約14時間・24時間未満のため再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)実LLM接続後にソフト閾値超過ログが蓄積された段階で暫定値1,000文字の妥当性を再検討、
+(3)3モジュールのファイル名リネーム自体(`cloud_function_`接頭辞を外す等)を行う場合は、
+`stripe_webhook_entry_point.py`のimport文・既存テストの参照パスの一括書き換えが必要になる
+ため、別フェーズとして着手の要否を検討、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 08:00 UTC(フェーズ続き440: 詳細は上記。cloud_function_payment_
+  webhook.py・cloud_function_subscription_activated_webhook.py・cloud_function_
+  subscription_cancelled_webhook.pyのdocstringに、個別デプロイ対象でないことの明確化
+  コメントを追記。コード変更なし〈コメントのみ〉、既存テスト1092件・schema検証28件
+  いずれもパス、回帰なし)

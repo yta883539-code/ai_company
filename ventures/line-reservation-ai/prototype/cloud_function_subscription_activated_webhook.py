@@ -32,6 +32,11 @@ Webhook(初回のプラン選択・カード登録完了を通知するイベン
   場合(Webhook再送、または決済代行サービス側の設定ミスで無関係なイベントが送られてきた場合)は
   何もしない。二重登録完了メッセージを送らないための冪等性は、`payment_succeeded`側と同じく
   状態そのもの(suspension_reasonが既にtrial_unselectedでない)から判定する。
+
+命名について(フェーズ続き440追記): ファイル名が`cloud_function_`接頭辞のままだが、
+本モジュールは個別デプロイ対象ではなく、`stripe_webhook_entry_point.py`の統合エントリ
+ポイント(`receive_stripe_webhook()`)が呼び出すハンドラ本体の実装モジュールとして現役で
+使われている。デプロイ単位の一覧はdeployment-runbook.mdステップ4を参照。
 """
 
 from __future__ import annotations
