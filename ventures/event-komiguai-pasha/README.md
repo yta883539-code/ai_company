@@ -4315,3 +4315,40 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-06 17:00 UTC(フェーズ173: 詳細は上記。Pub/Subトリガーのエントリポイント
   ラッパー`main(cloud_event, ...)`を新規実コード化。既存テスト206件+新規6件=212件・
   schema検証22件いずれもパス、回帰なし)
+
+- フェーズ174(2026-12-07 02:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-06 17:00 UTC、約9時間)を前進させた。フェーズ173次回候補(2)に対応し、
+  INDEX.md記載の残り未点検ファイルのうちidempotency-key-write-conflict-control-design.md・
+  result-page-ttl-access-design.md・ttl-expiry-result-delivery-refund-design.md・
+  operational-message-templates-draft.md・draft-id-last4-collision-design.mdの5件を
+  点検したが、いずれも既存の是正・取り消し線反映が済んでおり新規の陳腐化記載は見つから
+  なかった。併せて、本venture全体で「4関数」という表記が現在も正しいか(フェーズ163以降
+  実コード化されたPub/Subトリガー用budget_cap_auto_disable.py分を4関数に含めてしまっていないか)
+  を横断grepで確認し、web-form-ui-design.md・web-form-hosting-selection.md・
+  runtime-dependency-switching-design.md・get-result-page-http-entry-point-design.md・
+  inquiry-form-http-entry-point-design.md・billing-budget-cap-safeguard-design.md・
+  custom-domain-vs-default-url-decision.md・cloud-monitoring-alert-policy-design.md・
+  deployment-runbook.mdの該当箇所いずれも「HTTPトリガー4関数+Pub/Subトリガー1関数」を
+  正しく区別済みであることを確認した(cloud-monitoring-alert-policy-design.mdがbudget関数に
+  言及していない点も、同関数がFirestoreではなくBilling API接続の切替のみを扱うため対象外と
+  する設計〈forklift-pashaのcloud-monitoring-alert-policy-design.mdで明記済みの整理と同型〉
+  であり、陳腐化ではないことを確認した)。また`python3 -m unittest discover -s prototype
+  -p "test_*.py"`で現在212件・`python3 schema/validate_test_cases.py`で22/22件がいずれも
+  パスすることを再確認した(ドキュメントのみの点検でコード変更なし、回帰なし)。ideas.mdに
+  新規アイデアを1件追加した(詳細はideas.md該当日時欄を参照)。実LLM/Stripe/GCP API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdへの新規承認依頼はなし(2026-11-08 08:00 UTC
+  記載の運営方針確認は、直近のオーナーへの直接プッシュ通知〈2026-12-06 18:00 UTC〉から
+  約8時間、24時間未満のため本時刻は状況記録のみ追記し再通知は見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)残りの未点検ファイル(INDEX.md記載のうち本フェーズで
+  未確認のもの: llm-system-prompt-draft.md・llm-api-cost-estimate.md・
+  llm-quality-verification-plan.md・output-samples-validation.md・customer-interview-
+  design.md・interview-rehearsal-script.md・legal-notices-draft.md・data-retention-
+  policy.md・vendor-breach-key-rotation-runbook.md等)の陳腐化点検を次回以降も継続する、
+  (3)候補5・JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする
+  方針に変更なし、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし。
+- 最終更新: 2026-12-07 02:00 UTC(フェーズ174: INDEX.md記載の残り未点検ファイル5件を点検し
+  いずれも陳腐化記載なしを確認。併せて「4関数」表記の全文書横断grepでPub/Subトリガー関数
+  との区別が全箇所で正しく保たれていることを確認した。既存テスト212件・schema検証22件
+  いずれもパス、回帰なし、ドキュメント点検のみでコード変更なし)
