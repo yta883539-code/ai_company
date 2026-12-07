@@ -18,6 +18,7 @@ from store_settings_save_flow import (  # noqa: E402
     normalize_faq_info,
     normalize_menus,
     normalize_message_tone,
+    normalize_region_name,
     normalize_repeat_customer_visit_threshold,
     normalize_weekday_business_hours_raw,
 )
@@ -181,6 +182,18 @@ class NormalizeBusinessNameTest(unittest.TestCase):
         self.assertEqual(normalize_business_name("   "), "")
 
 
+class NormalizeRegionNameTest(unittest.TestCase):
+    def test_strips_surrounding_whitespace(self):
+        self.assertEqual(normalize_region_name("  渋谷  "), "渋谷")
+
+    def test_missing_or_non_string_value_returns_empty_string(self):
+        self.assertEqual(normalize_region_name(None), "")
+        self.assertEqual(normalize_region_name(123), "")
+
+    def test_whitespace_only_value_returns_empty_string(self):
+        self.assertEqual(normalize_region_name("   "), "")
+
+
 class HandleStoreSettingsSubmissionTest(unittest.TestCase):
     def setUp(self):
         self.store = InMemoryStoreSettingsStore()
@@ -232,6 +245,19 @@ class HandleStoreSettingsSubmissionTest(unittest.TestCase):
     def test_result_includes_normalized_business_name(self):
         result = self._call(payload=_complete_payload(business_name_raw="〇〇美容室"))
         self.assertEqual(result.business_name, "〇〇美容室")
+
+    def test_writes_region_name_to_store(self):
+        self._call(payload=_complete_payload(region_name_raw="  渋谷  "))
+        self.assertEqual(self.store.get_region_name("Uowner123"), "渋谷")
+        self.assertEqual(self.store.get_business_hours_raw("Uowner123"), "10:00-19:00")
+
+    def test_missing_region_name_raw_writes_empty_string(self):
+        self._call()
+        self.assertEqual(self.store.get_region_name("Uowner123"), "")
+
+    def test_result_includes_normalized_region_name(self):
+        result = self._call(payload=_complete_payload(region_name_raw="渋谷"))
+        self.assertEqual(result.region_name, "渋谷")
 
     def test_writes_message_tone_repeat_threshold_and_faq_info_to_store(self):
         self._call(

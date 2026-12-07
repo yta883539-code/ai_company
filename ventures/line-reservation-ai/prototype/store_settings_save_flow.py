@@ -15,7 +15,8 @@ evaluate_onboarding_completion_message_dispatch()呼び出しまでを結線す�
   (store-settings-save-flow-design.md 2節)が、両者の生値(raw)自体の保存は8節で
   結線した(2026-09-02定例更新)。
 - メッセージトーン・常連客とみなす来店回数・FAQ情報は発火判定には使わないが、
-  Firestoreへの書き込み自体は7節で結線する(2026-08-31定例更新)。
+  Firestoreへの書き込み自体は7節で結線する(2026-08-31定例更新)。店舗名(9節)・
+  地域名(10節、2026-12-07追記)も同様に発火判定には使わないが書き込みのみ結線する。
 - 曜日別営業時間・臨時休業日も同様に発火判定には使わないが、Firestoreへの書き込み自体は
   8節で結線した(2026-09-02定例更新)。`AvailabilitySearcher`が要求する分単位の
   構造化済み値(`weekday_business_hours: dict[int, tuple[int,int]]`・
@@ -99,13 +100,19 @@ class StoreSettingsStoreProtocol(StoreProfileStoreProtocol, Protocol):
     def get_business_name(self, user_id: str) -> str:
         ...
 
+    def set_region_name(self, user_id: str, region_name: str) -> None:
+        ...
+
+    def get_region_name(self, user_id: str) -> str:
+        ...
+
 
 class InMemoryStoreSettingsStore(InMemoryStoreProfileStore):
     """`InMemoryStoreProfileStore`に、design 6節で追加するMVP必須項目フィールド
     (businessHoursRaw・closedWeekdays・slotIntervalMinutes・concurrentCapacity・
-    menus)と、design 7節・8節で追加する任意項目フィールド(messageTone・
-    repeatCustomerVisitThreshold・faqInfo・weekdayBusinessHoursRaw・closedDates)の
-    保持を追加した検証用スタブ。"""
+    menus)と、design 7節・8節・9節・10節で追加する任意項目フィールド(messageTone・
+    repeatCustomerVisitThreshold・faqInfo・weekdayBusinessHoursRaw・closedDates・
+    businessName・regionName)の保持を追加した検証用スタブ。"""
 
     def __init__(self) -> None:
         super().__init__()
@@ -120,6 +127,7 @@ class InMemoryStoreSettingsStore(InMemoryStoreProfileStore):
         self._weekday_business_hours_raw: dict[str, dict] = {}
         self._closed_dates: dict[str, list] = {}
         self._business_name: dict[str, str] = {}
+        self._region_name: dict[str, str] = {}
 
     def set_business_hours_raw(self, user_id: str, business_hours_raw: str) -> None:
         self._business_hours_raw[user_id] = business_hours_raw
@@ -190,6 +198,12 @@ class InMemoryStoreSettingsStore(InMemoryStoreProfileStore):
 
     def get_business_name(self, user_id: str) -> str:
         return self._business_name.get(user_id, "")
+
+    def set_region_name(self, user_id: str, region_name: str) -> None:
+        self._region_name[user_id] = region_name
+
+    def get_region_name(self, user_id: str) -> str:
+        return self._region_name.get(user_id, "")
 
 
 # design 4節: "30分"・"1"のような表示文字列から数字部分を抽出するために使う。
@@ -347,6 +361,16 @@ def normalize_business_name(raw_value: object) -> str:
     return raw_value.strip()
 
 
+def normalize_region_name(raw_value: object) -> str:
+    """design 10.1節: owner-settings-wireframe.mdの「地域名(任意)」欄を正規化する。
+    非文字列・前後空白のみの入力は未設定として扱う(normalize_business_nameと同じ
+    「空欄は未登録として扱う」方針。未入力ならrender_launch_announcement_sns()が
+    地域タグなしの文面を返す、launch_announcement_draft.md参照)。"""
+    if not isinstance(raw_value, str):
+        return ""
+    return raw_value.strip()
+
+
 @dataclass
 class StoreSettingsSubmissionResult:
     """`handle_store_settings_submission()`の結果(design 6節のエントリポイントの
@@ -365,6 +389,7 @@ class StoreSettingsSubmissionResult:
     weekday_business_hours_raw: dict = None  # type: ignore[assignment]
     closed_dates: list = None  # type: ignore[assignment]
     business_name: str = ""
+    region_name: str = ""
     error: Optional[str] = None
 
     def __post_init__(self) -> None:
@@ -419,6 +444,7 @@ def handle_store_settings_submission(
     weekday_business_hours_raw = normalize_weekday_business_hours_raw(payload)
     closed_dates = normalize_closed_dates(payload)
     business_name = normalize_business_name(payload.get("business_name_raw"))
+    region_name = normalize_region_name(payload.get("region_name_raw"))
 
     business_hours_configured = bool(business_hours_raw.strip()) and (
         len(set(closed_weekdays)) < _WEEKDAYS_PER_WEEK
@@ -439,6 +465,7 @@ def handle_store_settings_submission(
     store.set_weekday_business_hours_raw(user_id, weekday_business_hours_raw)
     store.set_closed_dates(user_id, closed_dates)
     store.set_business_name(user_id, business_name)
+    store.set_region_name(user_id, region_name)
 
     dispatched = handle_onboarding_completion_message_dispatch(
         user_id,
@@ -466,4 +493,5 @@ def handle_store_settings_submission(
         weekday_business_hours_raw=weekday_business_hours_raw,
         closed_dates=closed_dates,
         business_name=business_name,
+        region_name=region_name,
     )

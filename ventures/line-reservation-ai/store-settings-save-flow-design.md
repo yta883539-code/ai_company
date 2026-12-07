@@ -247,6 +247,44 @@ follow-unfollow-event-handling-design.md 2節が新設した
 にも渡せる(`StoreProfileStoreProtocol`が`OwnerFollowStatusStoreProtocol`を構造的に
 満たすのと同じ考え方)。テスト6件追加。
 
+## 10. 地域名(region_name)の保存(2026-12-07追記、フェーズ続き445)
+
+owner-settings-wireframe.mdの「地域名(任意)」欄(2026-10-02追記、launch-announcement-
+draft-design.md 6節の残課題「地域タグ用の地域名を店舗設定に追加すべきか」への回答として
+新設)は、`FirestoreStoreDocumentProvider.get_region_name()`・
+`launch_announcement_draft.render_launch_announcement_sns()`側の読み取りコードは既に
+実装済みだったが、本保存フロー側に書き込み経路が存在しないという陳腐化(ワイヤーフレーム
+更新時に9節〈店舗名〉と同様の対応が必要だったが、本設計書・プロトタイプ双方に反映漏れ)が
+あったことを、7venture横断のcross-document parity確認(店舗・オーナー設定・オンボーディング
+関連ドキュメント群が対象)で発見した。9節と同じ「発火判定には使わないが書き込みだけ本
+フローに結線する」対象外項目として統合し是正する。
+
+### 10.1 追加ペイロード項目
+
+```json
+{
+  "region_name_raw": "渋谷"
+}
+```
+
+- `region_name_raw`: owner-settings-wireframe.mdの「地域名(任意)」欄の生文字列。
+  `normalize_region_name()`で前後空白を除去する。非文字列・空白のみの入力は未設定として
+  扱い空文字列を返す(9節のbusiness_name_rawと同じ「空欄は未登録として扱う」方針。未入力でも
+  `render_launch_announcement_sns()`が地域タグなしの文面を返すため機能全体は成立する)。
+
+### 10.2 書き込み先
+
+`stores/{storeId}`ドキュメントの`regionName`(`FirestoreStoreDocumentProvider.
+get_region_name()`が読む既存フィールド名)へ、9節と同じく5節の発火判定用フィールドとは
+独立に全体上書きで書き込む。
+
+### 10.3 プロトタイプ実装方針
+
+`StoreSettingsStoreProtocol`に`set_region_name`・`get_region_name`を追加し、
+`InMemoryStoreSettingsStore`に対応する保持先を追加した。`StoreSettingsSubmissionResult`に
+`region_name`フィールドを追加し、`handle_store_settings_submission()`の戻り値にも含める。
+テスト6件追加(`NormalizeRegionNameTest`3件・`HandleStoreSettingsSubmissionTest`3件)。
+
 ## 残課題
 
 - Googleフォーム自体の作成・GAS配置(外部サービスへの実設定)はオーナー承認待ち。

@@ -9351,3 +9351,49 @@ deny-all、`stores/{storeId}`配下は`{subcollection=**}`のワイルドカー�
   firestore.indexes.json・firestore-composite-index-plan.mdの複合インデックス一覧を
   cross-document parity確認。いずれも陳腐化・記載漏れなし〈是正なし、ドキュメント・コード
   変更なし〉。既存テスト1098件・schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き445(2026-12-07 21:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き444から約7時間)本ventureを前進させた。
+前回の次回候補(3)「待機中の生産的作業として、今回も未対象だった他ドキュメント群(店舗・
+オーナー設定・オンボーディング関連、LINE連携関連)のcross-document parity確認を次回以降も
+継続」に従い、今回は店舗・オーナー設定関連(owner-settings-wireframe.mdとstore_settings_
+save_flow.pyの対応関係)を対象とした。
+
+owner-settings-wireframe.mdの「1. 営業情報設定ページ」が列挙する入力項目を1件ずつ
+store_settings_save_flow.py(design: store-settings-save-flow-design.md)の正規化・書き込み
+処理と突き合わせたところ、「地域名(任意)」欄(2026-10-02追記、launch-announcement-draft-
+design.md 6節の残課題への回答として新設)について、読み取り側(FirestoreStoreDocumentProvider.
+get_region_name()・launch_announcement_draft.render_launch_announcement_sns())は既に
+実装済みである一方、本保存フロー側(handle_store_settings_submission())にはregion_nameの
+正規化・書き込み経路が一切存在しないという陳腐化(ワイヤーフレーム更新時に9節〈店舗名〉と
+同様の対応が必要だったが反映漏れ)を発見した。実装されていた場合、設定画面で地域名を入力して
+保存してもstores/{storeId}.regionNameへ書き込まれず、SNS告知文の地域タグ(launch-
+announcement-draft.md)が常に空扱いになる機能不全を招く内容だったため、本時刻で是正した。
+
+具体的には、store-settings-save-flow-design.mdに9節(店舗名)と同型の10節を新設し、
+`normalize_region_name()`・`StoreSettingsStoreProtocol.set_region_name`/`get_region_name`・
+`InMemoryStoreSettingsStore`の保持先・`StoreSettingsSubmissionResult.region_name`を
+store_settings_save_flow.pyに追加し、`handle_store_settings_submission()`から
+`store.set_region_name(user_id, region_name)`を呼ぶよう結線した。テスト6件追加
+(`NormalizeRegionNameTest`3件・`HandleStoreSettingsSubmissionTest`への3件)。
+
+回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(既存1098件+
+新規6件=1104件)・`python3 -I schema/validate_test_cases.py`(28件、変更なし)を実行し
+いずれもパスすることを確認した(回帰なし)。実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+発生していないためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営方針確認は
+前回オーナー通知〈2026-12-07 18:00 UTC〉から約3時間・24時間未満のため再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)candidate-longlist-draft.mdの優先度B候補(9・11・1・10・17)の目視確認結果がオーナーから
+得られた場合はinterview-request-package.mdの送付準備を再開、(3)待機中の生産的作業として、
+今回対象とした店舗・オーナー設定関連の残り項目(曜日別営業時間・臨時休業日の入力UI側の
+過去日付・重複日付バリデーション等、store-settings-save-flow-design.md「残課題」記載分)の
+cross-document parity確認、およびLINE連携関連ドキュメント群を次回以降に継続、(4)他venture・
+アイデア領域の前進。
+- 最終更新: 2026-12-07 21:00 UTC(フェーズ続き445: 詳細は上記。owner-settings-wireframe.mdの
+  「地域名(任意)」欄がstore_settings_save_flow.py側に書き込み経路を持たない陳腐化〈地域名を
+  入力しても保存されずSNS告知文の地域タグが常に空になる機能不全〉を発見し、design 10節新設・
+  normalize_region_name()等を追加して是正。既存テスト1098件+新規6件=1104件・schema検証28件
+  いずれもパス、回帰なし)
