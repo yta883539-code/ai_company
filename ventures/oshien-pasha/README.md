@@ -5018,3 +5018,29 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
 - 最終更新: 2026-12-07 05:00 UTC(フェーズ199: 詳細は上記。budget_cap_auto_disable.pyに
   Pub/Subエントリポイントのmain()を追加し7venture全てのエントリポイント配線を統一。
   既存テスト60件+新規6件=66件・run_all_tests12ファイルいずれもパス、回帰なし)
+- フェーズ200(2026-12-07 11:00 UTC定例更新、フェーズ199次回候補(2)対応): Webフォーム
+  ホスティング先確定に向けた本venture固有UI要件(ハシゴ複数公演入力)を検証した。
+  multi-venue-hashigo-schema-design.md・llm-system-prompt-draft.md・validate_test_cases.py
+  (フィクスチャN3)がいずれも会場単位オブジェクトの配列化・抽出ルール・機械チェックを
+  整備済みであることを確認し、入力フォーム側に専用UI(会場追加ボタン等)は不要で既存の
+  自由記述1本方針のままで対応可能と判断した。一方、input-form-ui-ux-design.md 2節の
+  プレースホルダー例文・prototype/input-form.htmlが単一会場例(同一会場の昼夜2公演)
+  のみで、複数**会場**にわたるハシゴの例を一度も示していないという残課題を発見した。
+  プレースホルダー本文自体の書き換え(4節のgoods_line_intention専用UI検討時と同様の
+  理由で自由記述1本方針・LP訴求文言との不整合を避けるため見送り)は行わず、lead文直下に
+  ハシゴ入力を促す補足キャプション(`.hashigo-hint`)を追加する方針とし、
+  prototype/input-form.htmlの状態1・状態2両見本に反映した(詳細はinput-form-ui-ux-
+  design.md 7節参照)。ideas.mdに新規アイデア1件を追加した(詳細はideas.md本日時欄参照)。
+  本フェーズはドキュメント・静的HTML(非公開試作)の変更のみであり、実LLM/Stripe/GCP/
+  Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。既存
+  テスト66件・run_all_tests12ファイルいずれもパス(回帰なし、コード変更なし)。承認が
+  必要な新規アクションなし(pending-approval.mdに状況記録のみ追記、運営方針確認の
+  再通知は前回〈2026-12-06 18:00 UTC〉から約17時間・24時間未満のため見送り)。
+  次回候補: (1)補足キャプション追加後のハシゴ抽出精度検証をllm-quality-verification-
+  plan.mdのN3検証項目に追加(実LLM呼び出し運用開始後)、(2)2026-11-08 08:00 UTC記載の
+  運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(3)他
+  venture・アイデア領域の前進。
+- 最終更新: 2026-12-07 11:00 UTC(フェーズ200: 詳細は上記。input-form-ui-ux-design.mdに
+  7節を追加、prototype/input-form.htmlに補足キャプションを追加。コード変更なし、既存
+  テスト66件・run_all_tests12ファイルいずれもパス、回帰なし)

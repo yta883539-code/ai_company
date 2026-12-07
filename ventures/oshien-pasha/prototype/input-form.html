@@ -22,6 +22,12 @@
   - access_tokenはsessionStorageから取得する方針(access-token-client-storage-
     design.md フェーズ101)のため、本画面に入力欄・表示は設けていません
     (このドラフトでも実際のsessionStorage読み取りは行っていません)。
+
+  追記(フェーズ200・2026-12-07 11:00 UTC): input-form-ui-ux-design.md 7節の検討を
+  受けて、「複数会場をまとめてハシゴする場合は会場ごとに日時を分けて書いてください」
+  という補足キャプション(.hashigo-hint)を自由記述lead文の直下に追加しました。
+  自由記述1本の方針(1節)自体は変更せず、プレースホルダー本文は変更していません
+  (キャプションのみの追加)。
 -->
 <html lang="ja">
 <head>
@@ -67,6 +73,9 @@
   }
   .form-card .lead {
     margin: 0 0 16px; font-size: 0.88rem; color: var(--color-muted);
+  }
+  .form-card .hashigo-hint {
+    margin: -8px 0 16px; font-size: 0.78rem; color: var(--color-muted);
   }
   textarea.memo {
     width: 100%; min-height: 160px; resize: vertical;
@@ -128,6 +137,10 @@
       会場・日時・枚数、予算感、グッズ購入希望、グッズ列に並ぶかどうか、
       前後の予定を、思いつくままメモしてください
     </p>
+    <p class="hashigo-hint">
+      複数会場をまとめて「ハシゴ」する場合は、会場ごとに日時を分けて書いてください
+      (例: 12/1◯◯ホール公演、12/2△△アリーナ公演)
+    </p>
     <textarea class="memo" maxlength="2000" placeholder="例: ○○公演 △△ホール
 11/30昼・夜2公演当選、2枚。予算は交通込みで3万円くらい。
 グッズは発売形式次第で買う予定。グッズ列には並びたい。
@@ -149,6 +162,10 @@
     <p class="lead">
       会場・日時・枚数、予算感、グッズ購入希望、グッズ列に並ぶかどうか、
       前後の予定を、思いつくままメモしてください
+    </p>
+    <p class="hashigo-hint">
+      複数会場をまとめて「ハシゴ」する場合は、会場ごとに日時を分けて書いてください
+      (例: 12/1◯◯ホール公演、12/2△△アリーナ公演)
     </p>
     <textarea class="memo" maxlength="2000" disabled>○○公演 △△ホール
 11/30昼・夜2公演当選、2枚。予算は交通込みで3万円くらい。
@@ -172,6 +189,8 @@
     状態2(送信中)の見本表示までは反映済みですが、実際のJSによる状態遷移・文字数カウント・
     空文字列チェック・receive_generation_request()への実送信、およびresult-display.html
     (フェーズ114)との結合は未実装(次回候補)。実LLM呼び出し・外部公開は行っていません。
+    フェーズ200で、ハシゴ(複数会場)入力を促す補足キャプションを追加しました
+    (input-form-ui-ux-design.md 7節参照)。
   </div>
 
 </div>
