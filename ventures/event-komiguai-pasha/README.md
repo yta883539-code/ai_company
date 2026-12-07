@@ -4372,3 +4372,31 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   移す、(3)候補5・JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてから
   とする方針に変更なし、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更
   なし。
+- フェーズ176(2026-12-07 10:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-07 04:00 UTC、約6時間)を前進させた。フェーズ175次回候補(2)に対応し、
+  prototype/配下の実装コードとdeployment-runbook.md・README.mdフェーズログの記述整合性点検を
+  実施した。具体的には、(a)4件のHTTPエントリポイント(cloud_function_submit_event_form.py・
+  cloud_function_submit_inquiry.py・cloud_function_handle_stripe_webhook.py・
+  cloud_function_get_result_page.py)がいずれも`def main(request)`形式であること、
+  (b)予算上限自動停止用Pub/Subトリガー関数(prototype/budget_cap_auto_disable.py)が
+  `def main(cloud_event, *, runtime_dependencies=None)`形式(2nd gen)と
+  `get_budget_cap_auto_disable_runtime_dependencies()`を両方備えていること、をコード上で
+  直接確認し、deployment-runbook.mdが記載する「HTTPエントリポイント4関数(2nd gen)+
+  Pub/Subトリガー関数1件」という構成と完全に一致している(陳腐化・記載漏れなし)ことを
+  確認した。`python3 -m unittest discover -s prototype -p "test_*.py"`で既存テスト212件、
+  `python3 schema/validate_test_cases.py`でschema検証22/22件がいずれもパスすることも
+  再確認した(ドキュメント・コードいずれも変更なし、回帰なし)。ideas.mdに新規アイデア2件を
+  追加した(詳細はideas.md該当日時欄を参照)。実LLM/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdには状況記録のみ追記する(2026-11-08 08:00 UTC
+  記載の運営方針確認は、直近のオーナーへの直接プッシュ通知〈2026-12-06 18:00 UTC〉から
+  約16時間、24時間未満のため本時刻は再通知を見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)prototype/配下の残りのコード(firestore系アダプター群・
+  冪等性キー管理・draft_generation_fn.py等)についても同様の整合性点検を継続する、
+  (3)候補5・JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてからとする
+  方針に変更なし、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし。
+- 最終更新: 2026-12-07 10:00 UTC(フェーズ176: prototype/配下のHTTPエントリポイント4関数・
+  Pub/Subトリガー関数1件の実装とdeployment-runbook.md・README.mdの記述が完全に一致している
+  ことを確認。既存テスト212件・schema検証22件いずれもパス、回帰なし、ドキュメント・コード
+  いずれも変更なし)
