@@ -4969,3 +4969,27 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
 - 最終更新: 2026-12-06 21:00 UTC(フェーズ197: 詳細は上記。access_url_resend_handler.py
   に`main(request)`・`get_resend_runtime_dependencies()`を追加、design.md 5節を是正。
   既存テスト60件・run_all_tests12ファイルいずれもパス、回帰なし)
+- フェーズ198(2026-12-06 23:00 UTC定例更新、フェーズ197次回候補(1)対応): 4件のHTTP
+  エントリポイントすべてに`main(request)`が揃ったことを受けて、deployment-runbook.mdを
+  新規作成した。forklift-pasha/deployment-runbook.mdをテンプレートに、本venture固有の
+  構成(入力チャネルがLINEではなくWeb単体、課金モードがStripe Checkout`mode=payment`
+  〈都度プラン〉と`mode=subscription`〈月額フリーパス〉の2本立てでcheckout-result-
+  combined-migration-decision.mdの`receive_checkout_result_request_combined()`1系統で
+  両方処理、Firestoreは`fan_pass`コレクションのみ永続化〈都度プランは識別子を持たず
+  永続化しない〉)を反映した6ステップ構成(GCPプロジェクト作成→Firestore初期設定→
+  シークレット管理→Cloud Run functionsデプロイ〈5関数〉→Webフォームホスティング→
+  デプロイ後確認)とした。これで本venture(oshien-pasha)のみ未作成だった
+  deployment-runbook.mdのcross-venture parityギャップが解消し、7venture全てに
+  deployment-runbook.mdが揃った。本ドキュメント作成自体はGCPプロジェクト作成・
+  Stripeアカウント開設・課金を一切伴わない机上整理であり、承認前に着手してよい範囲内の
+  作業として実施した(いずれのステップも承認後まで未実行)。ideas.mdに新規アイデアを
+  追加した(詳細はideas.md本日時欄参照)。実LLM/Stripe/GCP/Firestore API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし
+  (pending-approval.mdに状況記録のみ追記)。
+  次回候補: (1)unit-economics-estimate.md相当の原価試算文書の新規作成(暫定予算500円の
+  妥当性再検討の前提作業)、(2)Webフォームホスティング先確定に向けた本venture固有UI要件
+  (ハシゴ複数公演入力)の検証、(3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答の
+  まま7venture共通の最大のボトルネックとして残っている(pending-approval.md参照)ため、
+  オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-06 23:00 UTC(フェーズ198: 詳細は上記。deployment-runbook.mdを新規
+  作成し7venture全てのcross-venture parityギャップを解消。コード変更なし)
