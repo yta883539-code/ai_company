@@ -7986,3 +7986,31 @@ schema検証22件いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP/Fires
 未承認のまま最大のボトルネックとして残っている件)は、直近のオーナーへの直接プッシュ通知
 (2026-12-06 18:00 UTC)から約19時間・24時間未満のため、本時刻は再通知を見送り、状況記録
 のみ追記する。
+
+日時: 2026-12-07 17:00 UTC
+venture: ventures/event-komiguai-pasha/・リポジトリ全体の運用メモ
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(快活フロンティア運営「快活CLUB」への不正アクセス
+事案〈2025年1月のサーバー侵入・会員約729万件の情報漏えいの可能性、パスワードを平文の
+ままSMS送信していた運用上の問題、2025年12月に17歳少年・2026年7月に18歳会社員が相次いで
+逮捕され長期化している事案〉を踏まえた会員向け一次診断&パスワード再設定文下書き生成
+「かいかつパシャっと」、小規模・自動起業可能、scan.netsecurity.ne.jp・j-cast.com・
+kumanichi.com・rocket-boys.co.jp・nippon.com等複数の独立ソースで実在確認・ideas.md内
+「快活」「快活CLUB」「SPACE CREATE」検索いずれも0件で初出確認済み)。投資・大規模版は
+今回起案していないためpresentations.mdへの追記はなし。7venture中最も更新が止まっていた
+event-komiguai-pasha(前回最終更新フェーズ176・2026-12-07 10:00 UTC)を選定し、フェーズ
+177として、prototype/配下のfirestore系アダプター群(firestore_one_time_draft_adapter.py・
+firestore_inquiry_adapter.py・firestore_idempotency_key_index_adapter.py)の実装と
+one-time-draft-and-inquiry-store-firestore-adapter-design.md・idempotency-key-
+write-conflict-control-design.mdの記述整合性点検を実施した。コレクション名
+(one_time_draft/inquiry/idempotency_key_index)・メソッド構成いずれも設計文書の記載と
+完全に一致しており、新たな陳腐化・記載漏れは見つからなかった(ドキュメント・コード
+いずれも変更なし)。既存テスト212件・schema検証22件いずれもパス(回帰なし)。実LLM/
+Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、直近のオーナーへの直接プッシュ通知
+(2026-12-06 18:00 UTC)から約23時間・24時間未満のため、本時刻は再通知を見送り、状況記録
+のみ追記する。なお本時刻時点でideas.mdは85,900行超・約14.9MB、presentations.mdは
+43,849行、pending-approval.md自体も8,000行超に達しており、肥大化傾向に変化はない。

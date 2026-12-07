@@ -4400,3 +4400,36 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   Pub/Subトリガー関数1件の実装とdeployment-runbook.md・README.mdの記述が完全に一致している
   ことを確認。既存テスト212件・schema検証22件いずれもパス、回帰なし、ドキュメント・コード
   いずれも変更なし)
+- フェーズ177(2026-12-07 17:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-07 10:00 UTC、約7時間)を前進させた。フェーズ176次回候補(2)に対応し、
+  firestore系アダプター群・冪等性キー管理・draft_generation_fn.pyについて、設計文書との
+  記述整合性点検を実施した。具体的には、(a)firestore_one_time_draft_adapter.pyの
+  コレクション名`one_time_draft`・メソッド5件(create_draft/get/mark_payment_confirmed/
+  mark_expired_after_payment/mark_generation_result)が
+  one-time-draft-and-inquiry-store-firestore-adapter-design.mdの記載(`one_time_draft/
+  {draft_id}`・5メソッド)と一致、(b)firestore_inquiry_adapter.pyのコレクション名
+  `inquiry`が同design.mdの記載と一致、(c)firestore_idempotency_key_index_adapter.pyの
+  コレクション名`idempotency_key_index`・`reserve_or_get()`の`create()`失敗時フォール
+  バック挙動(AlreadyExists以外の例外も区別せず既存ドキュメント読み取りにフォールバック
+  する、という既知の残課題を含む)がidempotency-key-write-conflict-control-design.md
+  3節の記載と一致、をコード上で直接確認した。いずれも新たな陳腐化・記載漏れは見つからず、
+  是正は発生していない(ドキュメント・コードいずれも変更なし)。
+  `python3 -m unittest discover -s prototype -p "test_*.py"`で既存テスト212件、
+  `python3 schema/validate_test_cases.py`でschema検証22/22件がいずれもパスすることも
+  再確認した(回帰なし)。ideas.mdに新規アイデアを追加した(詳細はideas.md該当日時欄を
+  参照)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記する(2026-11-08 08:00 UTC記載の運営方針確認は、
+  直近のオーナーへの直接プッシュ通知〈2026-12-06 18:00 UTC〉から約23時間、24時間未満の
+  ため本時刻は再通知を見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)prototype/配下の残りのコード(customer_email_
+  matching.py・post_generation_checks.py・generation_retry_and_refund.py・
+  operational_message_templates.py等)についても同様の整合性点検を継続する、
+  (3)候補5・JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてからと
+  する方針に変更なし、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更
+  なし。
+- 最終更新: 2026-12-07 17:00 UTC(フェーズ177: firestore系アダプター群・冪等性キー管理・
+  draft_generation_fn.pyと設計文書の記述整合性点検を実施し、完全に一致していることを確認。
+  既存テスト212件・schema検証22件いずれもパス、回帰なし、ドキュメント・コードいずれも
+  変更なし)
