@@ -7028,3 +7028,34 @@ schema/validate_test_cases.py`(11件)を実行し、既存チェックはいず�
   「最終更新」行にフェーズ293分の追記漏れがあったのを事後追記で是正〈ドキュメントのみ、
   本文内容に変更なし〉。既存テスト148件・run_all_tests28ファイル・schema検証11件いずれも
   パス、回帰なし)
+- フェーズ296(2026-12-07 03:00 UTC定例更新): 7venture中最も更新が止まっていた
+  forklift-pasha(前回フェーズ295・2026-12-06 18:00 UTC)を今回も選定した。フェーズ295
+  次回候補はいずれも実GCPプロジェクト作成・実ヒアリング結果・ホスティング承認待ちで
+  着手不能だったため、ヒーロービジュアル検討系文書の陳腐化を棚卸しした。visual-asset-
+  procurement-cost-review.md(フェーズ107)の「次回候補(2)」が「素材調達の方針選択肢を
+  オーナーに確認する」という未着手の体裁のまま残っていたが、実際には後続のfree-stock-
+  asset-search.md(フェーズ108)・hero-visual-free-asset-candidates.md(フェーズ109)・
+  hero-visual-license-confirmation-and-final-selection.md(フェーズ110)・hero-image-
+  overlay-placement-design.md(フェーズ111)で、簡略化方針の仮採用・候補3への絞り込み・
+  相対位置でのオーバーレイ配置方針具体化まで既に進んでいたことを確認した。本ファイルだけを
+  読んだ後続フェーズが「方針確認が何も進んでいない」と誤認しないよう、後続フェーズへの
+  ポインタと、実際に未了のまま残っている論点(候補3・5のどちらを採用するかのオーナー自身に
+  よる目視確認・最終決定、採用確定後の実ダウンロード・LP実装)を本ファイル末尾に追記した
+  (ドキュメントのみ、コード変更なし)。既存テスト(`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`)148件・`python3 -I prototype/run_all_tests.py`28ファイル・
+  schema検証(`python3 -I schema/validate_test_cases.py`)11件いずれもパス(回帰なし)。
+  実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションは今回発生していないためpending-
+  approval.mdには状況記録のみ追記。
+  次回候補: (1)customer-interview-design.md Q11の実ヒアリング結果(オーナー承認待ち)を
+  踏まえた6.3決定の再検証。(2)候補3(予備: 候補5)についてオーナー自身による目視確認・
+  最終採用決定を仰ぐ(本エージェント単独では画像内容を直接確認できないため)。(3)`<form>`の
+  実際のaction配線・送信ボタン有効化は実バックエンド未接続・ホスティング未承認の現状では
+  見送りを継続(承認待ち事項、launch-readiness-checklist.md参照)。(4)承認後の実デプロイ時に、
+  `RealBillingAccountProvider`実装・Billing Budget作成・Pub/Subトピックへのルーティング
+  設定に着手する(実GCPプロジェクト作成後の課題)。(5)承認待ち事項がオーナーから承認された
+  場合はその着手を最優先。
+- 最終更新: 2026-12-07 03:00 UTC(フェーズ296: 詳細は上記。visual-asset-procurement-
+  cost-review.mdに後続フェーズ108〜111への進捗ポインタと残課題を追記〈ドキュメントのみ、
+  コード変更なし〉。既存テスト148件・run_all_tests28ファイル・schema検証11件いずれも
+  パス、回帰なし)
