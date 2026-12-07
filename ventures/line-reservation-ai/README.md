@@ -9268,3 +9268,48 @@ billing-budget-cap-safeguard-design.mdに解消済み追記を行い、deploymen
   dependencies()`を追加〈forklift-pasha版と同型〉、deployment-runbook.md・billing-
   budget-cap-safeguard-design.mdも更新。テスト6件追加、既存1092件+新規6件=1098件・
   schema検証28件いずれもパス、回帰なし)
+
+## フェーズ続き443(2026-12-07 07:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き442から約8時間)本ventureを前進させた。
+candidate-longlist-draft.mdの直近の申し送り(「候補探索・WebSearch深掘りは一通り打ち止めとし、
+オーナーからの回答を待つ間は各種md間のcross-document parity確認を継続する」)に従い、
+二重定義が食い違うと通知文言が誤表示されうる箇所の棚卸しを行った。
+
+具体的には、concurrent-booking-per-customer-state-overwrite-design.mdで過去に発見された
+「`SYSTEM_ESCALATION_REASONS`に追加しても`_SYSTEM_EVENT_LABELS`への追加を忘れる」という
+事故パターン(フェーズ続き400で発見・是正、以後`SystemEscalationReasonLabelParityTest`で
+自動検証)が、その後に追加されたescalation_reasonについても再発していないかを
+`python3 -I`で両定数を実際に比較して確認した
+(`engine.SYSTEM_ESCALATION_REASONS - engine._SYSTEM_EVENT_LABELS.keys()`が空集合であることを
+確認。逆方向には`_SYSTEM_EVENT_LABELS`側にのみ存在する`unregistered_menu`等のFAQ分類ラベルが
+あるが、これは`_escalation_type_label()`の`.get(reason, reason)`型フォールバック経路とは別の
+用途〈FAQ_TOPIC_LABELS相当〉であり想定通りの差分であることも確認した)。あわせて、
+owner-settings-wireframe.mdが文書化する`suspension_reason`の状態一覧
+(なし/`trial_unselected`/`payment_failed`/`cancelled`、および`cancel_at_period_end`による
+「解約手続き中」)と、実コード側(`cloud_function_payment_webhook.py`・
+`cloud_function_subscription_activated_webhook.py`・`cloud_function_process_event.py`の
+`suspension_reason`リテラル比較、`blocked_but_billing_candidates.py`の
+`_EXCLUDED_SUSPENSION_REASONS`)の値を照合し、文書と実装の間に食い違いがないことを確認した。
+いずれも新たな陳腐化・記載漏れは発見されなかった(是正なし、ドキュメント・コード変更なし)。
+
+また、INDEX.mdが本venture配下の全Markdownファイルを網羅しているか(新規作成ファイルの
+索引追加漏れがないか)を機械的に突き合わせたが、漏れは無かった。
+
+回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1098件、
+変更なし)・`python3 -I schema/validate_test_cases.py`(28件、変更なし)を実行しいずれも
+パスすることを確認した(回帰なし)。実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生して
+いないためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営方針確認は前回オーナー
+通知〈2026-12-06 18:00 UTC〉から約13時間・24時間未満のため再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)candidate-longlist-draft.mdの優先度B候補(9・11・1・10・17)の目視確認結果がオーナーから
+得られた場合はinterview-request-package.mdの送付準備を再開、(3)待機中の生産的作業として、
+今回未対象だった他ドキュメント群(課金・Stripe関連、通知・エスカレーション関連以外の領域)の
+cross-document parity確認を次回以降も継続、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-07 07:00 UTC(フェーズ続き443: 詳細は上記。escalation_reason/
+  _SYSTEM_EVENT_LABELSラベル対応表とsuspension_reason状態一覧〈owner-settings-
+  wireframe.md〉の実装との整合性をcross-document parity確認。いずれも陳腐化・記載漏れなし
+  〈是正なし、ドキュメント・コード変更なし〉。既存テスト1098件・schema検証28件いずれも
+  パス、回帰なし)
