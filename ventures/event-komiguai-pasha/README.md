@@ -4352,3 +4352,23 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   いずれも陳腐化記載なしを確認。併せて「4関数」表記の全文書横断grepでPub/Subトリガー関数
   との区別が全箇所で正しく保たれていることを確認した。既存テスト212件・schema検証22件
   いずれもパス、回帰なし、ドキュメント点検のみでコード変更なし)
+- 最終更新: 2026-12-07 04:00 UTC(フェーズ175: フェーズ174の次回候補(2)に対応し、INDEX.md
+  記載ファイルのうちフェーズ174まで未点検だった残り9件(llm-system-prompt-draft.md・
+  llm-api-cost-estimate.md・llm-quality-verification-plan.md・output-samples-
+  validation.md・customer-interview-design.md・interview-rehearsal-script.md・
+  legal-notices-draft.md・data-retention-policy.md・vendor-breach-key-rotation-
+  runbook.md)をgrepで点検し、いずれもTODO・未定・矛盾する決定・失効済み前提等の陳腐化を
+  示す記載がないことを確認した。これによりINDEX.md記載の全文書に対する陳腐化点検が一巡
+  完了した(ドキュメントのみの点検でコード変更なし)。既存テスト212件・schema検証22件
+  いずれもパス(回帰なし)。ideas.mdに新規アイデアを2件追加した(詳細はideas.md該当日時欄
+  を参照)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行って
+  いない。承認が必要な新規アクションは今回発生していないためpending-approval.mdには
+  状況記録のみ追記する(2026-11-08 08:00 UTC記載の運営方針確認は、直近のオーナーへの直接
+  プッシュ通知〈2026-12-06 18:00 UTC〉から約10時間・24時間未満のため本時刻は再通知を
+  見送る)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)INDEX.md記載文書の陳腐化点検が一巡完了したため、次回
+  以降はprototype/配下の実装コード・テストとREADME.mdフェーズログの記述整合性点検に軸を
+  移す、(3)候補5・JANUS系3店舗の層3候補開拓は公式サイトへの直接アクセス手段が得られてから
+  とする方針に変更なし、(4)候補1(奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更
+  なし。
