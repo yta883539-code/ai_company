@@ -8490,7 +8490,41 @@
   場合はその着手を最優先、(2)ソフト閾値1,000文字という暫定値自体の妥当性を実LLM接続後の
   実測データで見直す(llm-quality-verification-plan.md)、(3)他venture・アイデア領域の
   前進。
-- 最終更新: 2026-12-07 12:00 UTC(フェーズ437: 詳細は上記。deployment-runbook.mdの
-  Cloud Functions関数一覧からbudget_cap_auto_disable.pyのPub/Subトリガー関数の記載が
-  漏れていた陳腐化を発見・是正〈合計9関数→10関数〉。ドキュメントのみ、コード変更なし、
-  既存テスト953件・54 subtests・schema検証22件いずれもパス、回帰なし)
+- フェーズ438(2026-12-07 13:00 UTC定例更新): 前回フェーズ437でaircon-pashaフェーズ447の
+  横展開確認を受けてdeployment-runbook.mdステップ4の関数一覧を「合計9関数→10関数」に
+  是正した件について、ドキュメント訂正が実体(prototype/配下の実装)と正しく一致している
+  かを本フェーズで直接検証した。prototype/配下の`.py`ファイルのうち`main(`で始まる
+  エントリポイント関数を持つものを機械的に列挙(grep)したところ、
+  `budget_cap_auto_disable.py`・`checkout_session.py`・
+  `cloud_function_application_form_submission.py`・
+  `cloud_function_send_deletion_candidate_final_confirmations.py`・
+  `cloud_function_send_payment_failure_reminders.py`・
+  `cloud_function_send_payment_suspension_owner_notifications.py`・
+  `cloud_function_send_trial_end_notifications.py`・`cloud_function_webhook.py`・
+  `portal_session.py`・`stripe_webhook.py`の10ファイルがちょうど一致し、
+  deployment-runbook.mdステップ4が列挙する10関数(HTTPトリガー5+Cloud Scheduler経由4+
+  Pub/Subトリガー1)と1対1で対応することを確認した(過不足なし、新たな陳腐化・是正事項
+  なし)。あわせてINDEX.mdが列挙する全ファイル名と実際のディレクトリ内`*.md`ファイル
+  一覧の突き合わせも実施し、完全一致していることを確認した(索引漏れ・陳腐化記載いずれも
+  0件)。いずれもドキュメント・コードいずれも変更なし(確認のみ)。既存テスト953件・
+  54 subtests・schema検証22件いずれもパス(回帰なし、pytest・schema/validate_test_cases.py
+  実行で確認)。実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。あわせてideas.mdに新規アイデア1件を追加した
+  (ビジネスエンジニアリング〈B-EN-G〉が2026年12月3日に公表した会計・販売管理クラウド・
+  SCMハウジングサービスへのランサムウェア攻撃〈顧客企業4社のデータが暗号化・サービス
+  利用不能、情報漏えい有無は調査中〉を踏まえた、委託先クラウドベンダー被害時の業務継続
+  影響一次診断&取引先・監督官庁向け状況報告文下書き生成「ベンダーとまったパシャっと」、
+  小規模・自動起業可能、sbbit.jp等複数の独立ソースで実在確認・ideas.md内「ビジネス
+  エンジニアリング」「B-EN-G」「SCMハウジング」検索いずれも0件で初出確認済み)。投資・
+  大規模版は今回起案していないためpresentations.mdへの追記はなし。承認が必要な新規
+  アクションなし(pending-approval.mdに状況記録のみ追記、運営方針確認の再通知は前回
+  〈2026-12-06 18:00 UTC〉から約19時間・24時間未満のため見送り)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)ソフト閾値1,000文字という暫定値自体の妥当性を実LLM接続後の
+  実測データで見直す(llm-quality-verification-plan.md)、(3)他venture・アイデア領域の
+  前進。
+- 最終更新: 2026-12-07 13:00 UTC(フェーズ438: 詳細は上記。deployment-runbook.mdの
+  関数一覧〈10関数〉とprototype/配下の実装〈main()エントリポイント10ファイル〉の
+  1対1対応、およびINDEX.mdとディレクトリ実体の一致を確認。いずれも新たな陳腐化なし、
+  ドキュメント・コードいずれも変更なし、既存テスト953件・54 subtests・schema検証22件
+  いずれもパス、回帰なし)
