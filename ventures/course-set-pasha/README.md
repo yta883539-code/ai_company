@@ -8436,3 +8436,35 @@
   場合はその着手を最優先、(2)kura-pasha・oshien-pasha・line-reservation-aiのbudget_cap_
   auto_disable.pyについても同種のPub/Subエントリポイントラッパー欠落が残っていないかの
   横展開確認、(3)他venture・アイデア領域の前進。
+- フェーズ436(2026-12-07 06:00 UTC定例更新): 次回候補(2)の横展開確認を実施したところ、
+  kura-pasha・line-reservation-ai・forklift-pasha・event-komiguai-pasha・oshien-pashaの
+  いずれもbudget_cap_auto_disable.pyに`main(cloud_event, ...)`エントリポイントが既に
+  実装済み(aircon-pasha版は複数行にわたる定義のため前回05:00 UTC確認時のgrep一致漏れが
+  あった可能性があるが、実体として7venture全てで実装済み)であることを確認した。ラッパー
+  欠落は残っていないため追加対応は不要と判断した。代わりに本venture自身のcharacter-limit-
+  fallback-design.md「残課題」(ソフト閾値)に着手し、aircon-pashaフェーズ439・
+  line-reservation-aiフェーズ436で先行実装済みのソフト閾値監視(ハード上限5,000文字未満
+  でも「通常想定を大きく超える長さ」を暫定値1,000文字で検知する、観測ログのみでブロッキング
+  しない仕組み)を本venture側にも横展開した。本ventureは出力を1通に組み立てて送信する構成
+  (check_message_length_within_line_limit()と同じ_build_combined_reply_text_for_
+  length_check()を使用)のため、`check_soft_length_threshold_for_monitoring()`は
+  (field_name, length)のタプルリストではなく、組み立て後の全体長がしきい値超過なら
+  その長さ(int)、以下ならNoneを返す形に適応させ、cloud_function_webhook.pyの
+  `validate_llm_output()`から非ブロッキングなログ記録のみを呼び出す配線を追加した。
+  character-limit-fallback-design.md「残課題」にも解消済みの旨を追記した。テスト4件
+  追加(既存949件+新規4件=953件・54 subtestsいずれもパス、回帰なし)。実LLM/LINE/Stripe/
+  GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  あわせてideas.mdに新規アイデア2件を追加した(NHK報道〈2026年12月4日、セキュリティー
+  会社マクニカまとめ〉による2026年の不正アクセス由来個人情報漏えいが11月末時点で延べ
+  5億8000万件余りに達し、7月以降のAI悪用型サイバー攻撃の増加が一因と疑われるとの報道を
+  踏まえた、専任の情報システム担当者を置かない中小企業向けAI悪用型フィッシング対応力
+  一次自己点検&社内注意喚起文・初動対応メモ下書き生成「AIフィッシングそなえパシャっと」
+  〈小規模・自動起業可能〉、およびその投資版〈投資・大規模につき要相談、presentations.md
+  にも簡易プレゼン追記〉。詳細はideas.md本日06:00 UTC欄参照)。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdには状況記録のみ追記する(2026-11-08 08:00 UTC
+  記載の運営方針確認は前回オーナーへの直接プッシュ通知〈2026-12-06 18:00 UTC〉から
+  約12時間・24時間未満のため、本時刻は再通知を見送る)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)ソフト閾値1,000文字という暫定値自体の妥当性を実LLM接続後の
+  実測データで見直す(llm-quality-verification-plan.md)、(3)他venture・アイデア領域の
+  前進。

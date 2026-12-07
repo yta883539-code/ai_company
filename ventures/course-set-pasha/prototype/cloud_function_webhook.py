@@ -34,7 +34,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "schema"))
 
 from history_export import history_rows_to_csv_text  # noqa: E402
-from post_generation_checks import LENGTH_LIMIT_ERROR_PREFIX, run_all_checks  # noqa: E402
+from post_generation_checks import (  # noqa: E402
+    LENGTH_LIMIT_ERROR_PREFIX,
+    check_soft_length_threshold_for_monitoring,
+    run_all_checks,
+)
 from user_id_linking import (  # noqa: E402
     LinkingCodePurgeThrottle,
     LinkingCodeStoreProtocol,
@@ -1109,6 +1113,20 @@ def validate_llm_output(instance: dict) -> list[str]:
     # run_all_checks内の各チェックは対象フィールドがNoneの場合を安全にスキップする設計の
     # ため、無条件実行に変更する。
     errors += run_all_checks(instance)
+    # character-limit-fallback-design.md「残課題」(ソフト閾値)対応。aircon-pashaフェーズ439・
+    # line-reservation-aiフェーズ436と同じ目的・位置づけ。ハード上限未満の「通常想定を超える
+    # 長さ」を観測するためのログのみで、errorsには混ぜない(生成失敗扱いにしない・送信フローに
+    # 影響させない)。実LLM接続後の実測データ(llm-quality-verification-plan.md)が蓄積するまでの
+    # 暫定的な監視目的。
+    soft_threshold_length = check_soft_length_threshold_for_monitoring(instance)
+    if soft_threshold_length is not None:
+        _logger.warning(
+            "generated output exceeds soft length threshold (monitoring only, not blocking)",
+            extra={
+                "event": "soft_length_threshold_exceeded",
+                "length": soft_threshold_length,
+            },
+        )
     return errors
 
 

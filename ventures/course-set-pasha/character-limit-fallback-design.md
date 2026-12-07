@@ -73,9 +73,16 @@ UTF-16コード単位数を算出する実装とする。
 
 ## 残課題
 
-- 5,000文字という値自体はLINE APIのハード上限であり、実運用上はその手前でソフトな閾値を
-  設けるかどうかは、実LLM接続後の生成品質検証(llm-quality-verification-plan.md)の中で
-  実測データを見ながら検討する(aircon-pashaと同じ位置づけ)。
+- (解消済み・2026-12-07 06:00 UTC: 5,000文字というハード上限の手前で「通常想定を大きく
+  超える長さ」を検知するソフト閾値監視を、aircon-pashaフェーズ439・line-reservation-ai
+  フェーズ436と同じ目的・位置づけ(暫定値1,000文字・観測ログのみ・ブロッキングしない)で
+  本venture側にも追加した。本ventureは出力を1通に組み立てて送信する構成のため、
+  check_message_length_within_line_limit()と同じ_build_combined_reply_text_for_
+  length_check()で組み立て後の全体テキスト長を算出するcheck_soft_length_threshold_for_
+  monitoring()として実装し、cloud_function_webhook.pyのvalidate_llm_output()から
+  非ブロッキングなログ記録のみを呼び出す。テスト4件追加、venture全体953件(既存949件+
+  新規4件)・54 subtestsいずれもパス(回帰なし)。閾値自体の妥当性は実LLM接続後の実測データ
+  (llm-quality-verification-plan.md)を見ながら引き続き検討する)。
 - (解消済み・フェーズ138: `check_message_length_within_line_limit()`をprototype/
   post_generation_checks.pyに実装し、cloud_function_webhook.pyに`LENGTH_LIMIT_FALLBACK_MESSAGE`
   分岐を配線した。テスト8件追加、venture全体431件全件パスを確認済み。詳細はREADME.mdフェーズ

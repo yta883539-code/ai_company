@@ -48,6 +48,15 @@ LINE_TEXT_MESSAGE_UTF16_LIMIT = 5000
 # 選択するための目印。aircon-pashaのpost_generation_checks.pyと同じ命名)。
 LENGTH_LIMIT_ERROR_PREFIX = "LINE_LENGTH_LIMIT_EXCEEDED"
 
+# character-limit-fallback-design.md「残課題」(ソフト閾値)対応。aircon-pashaフェーズ439・
+# line-reservation-aiフェーズ436と同じ暫定値・位置づけ。ハード上限(LINE_TEXT_MESSAGE_
+# UTF16_LIMIT)未満でも「通常想定を大きく超える長さ」をログで検知できるようにするための
+# 暫定値であり、実LLM接続後の実測データ(llm-quality-verification-plan.md)を見て閾値自体の
+# 妥当性を見直す前提の、観測のみを目的とした値である。本チェックはcheck_message_length_
+# within_line_limit()と異なりrun_all_checks()のerrorsには混ぜず、生成・送信フロー自体には
+# 一切影響しない(ブロッキングしない)。
+LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD = 1000
+
 # 厳守事項9の機械チェック用。絵文字そのものを網羅する完全な判定は困難なため、
 # 実際に投稿文で使われやすい絵文字が集中する主要ブロック(顔文字・記号・ピクトグラム等)を
 # 対象としたヒューリスティックとする。
@@ -546,6 +555,28 @@ def check_message_length_within_line_limit(instance):
             f"({length}文字)"
         )
     return errors
+
+
+def check_soft_length_threshold_for_monitoring(instance):
+    """character-limit-fallback-design.md「残課題」(ソフト閾値)対応。aircon-pasha
+    フェーズ439・line-reservation-aiフェーズ436と同じ目的・位置づけの、本venture版。
+
+    本ventureは出力をformat_generated_reply()で1通に組み立てて送信するため、
+    check_message_length_within_line_limit()と同じ_build_combined_reply_text_for_
+    length_check()を使って組み立て後の全体テキスト長を算出し、
+    LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLDを超えている場合にその長さを返す。
+    戻り値はrun_all_checks()のerrorsに混ぜない・生成失敗扱いにしない・送信もそのまま行う
+    (呼び出し元が任意でログ記録等の観測に使うためのみの関数)。status!="generated"の
+    場合やNone(=閾値以下)の場合は検証対象なしとして扱う。
+    """
+    if instance.get("status") != "generated":
+        return None
+
+    combined_text = _build_combined_reply_text_for_length_check(instance)
+    length = len(combined_text.encode("utf-16-le")) // 2
+    if length > LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD:
+        return length
+    return None
 
 
 def check_no_third_party_name_leak_in_public_posts(instance):

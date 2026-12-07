@@ -8,6 +8,7 @@ G1〜G4・OOS1・II1)を再利用し、いずれも後処理チェックに違�
 実行方法: python3 -m unittest test_post_generation_checks -v
 """
 
+import copy
 import sys
 import unittest
 from pathlib import Path
@@ -17,6 +18,7 @@ from validate_test_cases import TEST_CASES  # noqa: E402
 
 from post_generation_checks import (  # noqa: E402
     LENGTH_LIMIT_ERROR_PREFIX,
+    LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD,
     LINE_TEXT_MESSAGE_UTF16_LIMIT,
     check_checkout_notice_consistency,
     check_emoji_usage_rules,
@@ -25,6 +27,7 @@ from post_generation_checks import (  # noqa: E402
     check_message_length_within_line_limit,
     check_no_out_of_scope_topics_in_generated_output,
     check_no_third_party_name_leak_in_public_posts,
+    check_soft_length_threshold_for_monitoring,
     check_subscription_notice_consistency,
     check_unchanged_areas_not_mentioned_as_new,
     check_updated_areas_mentioned_in_text,
@@ -690,6 +693,59 @@ class CheckoutNoticeConsistencyTest(unittest.TestCase):
 
     def test_missing_notice_is_skipped(self):
         self.assertEqual(check_checkout_notice_consistency({}), [])
+
+
+class SoftLengthThresholdForMonitoringTest(unittest.TestCase):
+    """character-limit-fallback-design.md「残課題」(ソフト閾値)対応。
+    aircon-pasha/line-reservation-aiと同じ目的・位置づけの観測専用チェック。
+    run_all_checks()のerrorsとは無関係(ブロッキングしない)ことも確認する。
+    """
+
+    def _base_instance(self, sns_body="通常の投稿文です。", notice_body="通常の告知文です。"):
+        return {
+            "status": "generated",
+            "sns_post": {
+                "body": sns_body,
+                "hashtags": ["#ボルダリング"],
+                "mentions_photo": False,
+            },
+            "line_web_notice": {"body": notice_body},
+            "history_rows": [
+                {
+                    "revision_date": "2026-08-07",
+                    "area": "エリアA",
+                    "tape_color_or_grade_band": "黄テープ",
+                    "count": 8,
+                    "feature_keywords": ["ダイナミック"],
+                },
+            ],
+        }
+
+    def test_short_message_returns_none(self):
+        instance = self._base_instance()
+        self.assertIsNone(check_soft_length_threshold_for_monitoring(instance))
+
+    def test_over_soft_threshold_but_under_hard_limit_returns_length(self):
+        instance = self._base_instance(sns_body="あ" * 1200)
+        length = check_soft_length_threshold_for_monitoring(instance)
+        self.assertIsNotNone(length)
+        self.assertGreater(length, LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD)
+        self.assertLess(length, LINE_TEXT_MESSAGE_UTF16_LIMIT)
+        # ハード上限チェックには引っかからない(ブロッキングしないことの確認)。
+        self.assertEqual(check_message_length_within_line_limit(instance), [])
+
+    def test_non_generated_status_returns_none(self):
+        instance = self._base_instance(sns_body="あ" * 1200)
+        instance["status"] = "out_of_scope"
+        self.assertIsNone(check_soft_length_threshold_for_monitoring(instance))
+
+    def test_run_all_checks_is_unaffected_by_soft_threshold(self):
+        # 厳守事項2〜5等の整合性チェックに抵触しない既存フィクスチャ(G1_basic)を
+        # ベースに、本文長だけをソフト閾値超過になるまで伸ばして確認する。
+        instance = copy.deepcopy(TEST_CASES["G1_basic"])
+        instance["sns_post"]["body"] += "あ" * 1200
+        self.assertIsNotNone(check_soft_length_threshold_for_monitoring(instance))
+        self.assertEqual(run_all_checks(instance), [])
 
 
 class MessageLengthWithinLineLimitTest(unittest.TestCase):
