@@ -482,6 +482,13 @@ API_FAILURE_FALLBACK_MESSAGE = (
 # 1件あたりの文字数上限(UTF-16コード単位)。
 LINE_TEXT_MESSAGE_MAX_LENGTH = 5000
 
+# character-limit-fallback-design.md「ソフト閾値監視」節。aircon-pashaフェーズ439・
+# line-reservation-aiフェーズ436・course-set-pashaフェーズ続き364と同じ目的・位置づけの
+# 本venture版。5,000文字というハード上限の手前で「通常想定を大きく超える長さ」を検知する
+# ための暫定値(観測ログのみ、ブロッキングしない)。閾値自体の妥当性は実LLM接続後の
+# 実測データ(llm-quality-verification-plan.md)を見ながら引き続き検討する。
+LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD = 1000
+
 CHARACTER_LIMIT_FALLBACK_MESSAGE = (
     "生成結果が長くなりすぎたため、下書きを作成できませんでした。お手数ですが、入力"
     "メモを少し短くして再度お送りください。"
@@ -604,6 +611,18 @@ def count_utf16_code_units(text: str) -> int:
 def check_message_length_within_line_limit(text: str) -> bool:
     """テキストがLINE Messaging APIの文字数上限(5,000文字、UTF-16コード単位)以内かどうか。"""
     return count_utf16_code_units(text) <= LINE_TEXT_MESSAGE_MAX_LENGTH
+
+
+def check_soft_length_threshold_for_monitoring(text: str) -> Optional[int]:
+    """character-limit-fallback-design.md「ソフト閾値監視」節対応。LINE_TEXT_MESSAGE_
+    SOFT_LENGTH_THRESHOLDを超えている場合にその長さ(UTF-16コード単位)を返し、
+    以内の場合はNoneを返す。戻り値は呼び出し元が任意でログ記録等の観測に使うためのみの
+    もので、生成失敗扱いにはしない・送信もそのまま行う(check_message_length_within_
+    line_limit()とは独立した非ブロッキングの監視用関数)。"""
+    length = count_utf16_code_units(text)
+    if length > LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD:
+        return length
+    return None
 
 # subscription-cancellation-flow-design.md 「1. 解約意図検知時の案内メッセージ」記載の
 # プレースホルダ文字列(aircon-pasha/course-set-pashaのPORTAL_LINK_PLACEHOLDERと同じ位置づけ)。
@@ -1422,6 +1441,21 @@ def process_memo_event(
             reply_text=CHARACTER_LIMIT_FALLBACK_MESSAGE if reply_sent else None,
             retried=retried, character_limit_exceeded=True,
         )
+
+    # character-limit-fallback-design.md「ソフト閾値監視」節対応。ハード上限未満の
+    # 「通常想定を超える長さ」を観測するためのログのみで、生成失敗扱いにしない・
+    # 送信フローに影響させない(aircon-pasha/course-set-pasha/line-reservation-aiと
+    # 同じ目的・位置づけ)。
+    if instance["status"] == "generated":
+        soft_threshold_length = check_soft_length_threshold_for_monitoring(reply_text)
+        if soft_threshold_length is not None:
+            _logger.warning(
+                "generated output exceeds soft length threshold (monitoring only, not blocking)",
+                extra={
+                    "event": "soft_length_threshold_exceeded",
+                    "length": soft_threshold_length,
+                },
+            )
 
     if limit_notice is not None:
         reply_text = f"{reply_text}\n\n{limit_notice}"

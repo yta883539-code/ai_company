@@ -81,6 +81,30 @@ aircon-pasha版と同じ理由により、上限に収まるよう末尾を切�
   経路(`format_reply_text()`でreply_textを組み立てた直後、`limit_notice`付記の前)に
   チェックを挿入した。
 
+## ソフト閾値監視(横展開)
+
+5,000文字というハード上限の手前で「通常想定を大きく超える長さ」を検知するソフト閾値監視を、
+aircon-pashaフェーズ439・line-reservation-aiフェーズ436・course-set-pashaフェーズ続き364と
+同じ目的・位置づけ(暫定値1,000文字・観測ログのみ・ブロッキングしない)で本venture側にも
+追加した(2026-12-07 08:00 UTC)。
+
+- `check_soft_length_threshold_for_monitoring(text: str) -> Optional[int]`
+  (`LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD = 1000`)を`check_message_length_within_
+  line_limit()`と同じ`cloud_function_webhook.py`に新設した。本ventureは`format_reply_text()`で
+  既に組み立て済みの1本のテキスト(`reply_text`)に対してハード上限チェックを行う構造のため、
+  course-set-pasha版(instance全体を受け取り内部で`_build_combined_reply_text_for_length_
+  check()`を呼ぶ)とは異なり、同じ`reply_text`文字列をそのまま渡すだけで足りる(循環import等の
+  回避目的の複製ロジックは不要)。
+- `process_memo_event()`内、ハード上限チェック(超過時は早期returnする)の直後、
+  `limit_notice`付記の前に、`status == "generated"`の場合のみ呼び出す。戻り値が非Noneの場合、
+  `_logger.warning()`で`event: "soft_length_threshold_exceeded"`・`length`を構造化ログ出力する
+  (`errors`には混ぜない・生成失敗扱いにしない・送信もそのまま行う)。
+- テスト関数2件(境界値確認、`logging.Handler`を使った警告ログ出力確認。check()アサーション
+  合計9件)を`test_cloud_function_webhook.py`に追加した。`run_all_tests.py`29ファイル
+  (該当ファイルはPASS=515)・schema検証32件いずれもパス(回帰なし)。
+- 閾値自体の妥当性は実LLM接続後の実測データ(llm-quality-verification-plan.md)を見ながら
+  引き続き検討する(他venture版と同じ未検証事項)。
+
 ## 未検証事項
 
 - 実LLM接続後、実際にどの程度の頻度で5,000文字超が発生しうるかは未検証(APIキー取得は
@@ -90,4 +114,5 @@ aircon-pasha版と同じ理由により、上限に収まるよう末尾を切�
   LINE Platform側の実際のカウント方式と完全に一致するかは一次情報未確認(aircon-pasha版
   同様の既知の制約として引き継ぐ)。
 
-最終更新: 2026-09-11 08:00 UTC(フェーズ83: 新規作成)
+最終更新: 2026-12-07 08:00 UTC(フェーズ続き364: ソフト閾値監視の横展開を追加。詳細は
+上記「ソフト閾値監視(横展開)」節参照。フェーズ83時点: 新規作成)

@@ -63,6 +63,7 @@ from cloud_function_webhook import (
     receive_webhook,
     verify_line_signature,
     check_message_length_within_line_limit,
+    check_soft_length_threshold_for_monitoring,
     count_utf16_code_units,
 )
 from checkout_session import START_CHECKOUT_POSTBACK_DATA, build_start_checkout_postback_data
@@ -595,6 +596,44 @@ def test_count_utf16_code_units_counts_surrogate_pairs_as_two():
 def test_check_message_length_within_line_limit_boundary():
     check("5000文字ちょうどはTrue", check_message_length_within_line_limit("あ" * 5000) is True)
     check("5001文字はFalse", check_message_length_within_line_limit("あ" * 5001) is False)
+
+
+def test_check_soft_length_threshold_for_monitoring_boundary():
+    # character-limit-fallback-design.md「ソフト閾値監視」節。aircon-pasha/course-set-
+    # pasha/line-reservation-aiと同じ暫定値(1,000文字)の境界確認。
+    check("1000文字ちょうどはNone", check_soft_length_threshold_for_monitoring("あ" * 1000) is None)
+    check("1001文字は長さを返す", check_soft_length_threshold_for_monitoring("あ" * 1001) == 1001)
+
+
+def test_process_memo_event_generated_over_soft_threshold_logs_warning_but_sends_normally():
+    # ソフト閾値(1,000文字)を超えるがハード上限(5,000文字)以内の場合、通常どおり
+    # 下書きを送信し(フォールバックしない)、監視用の警告ログのみを出力することを確認する。
+    over_soft_threshold = copy.deepcopy(TEST_CASES["G1_new_basic"])
+    over_soft_threshold["delivery_notice"]["body"] = "あ" * 1200
+    reply_client = InMemoryReplyClient()
+
+    log_records = []
+    handler = logging.Handler()
+    handler.emit = log_records.append
+    target_logger = logging.getLogger("cloud_function_webhook")
+    previous_level = target_logger.level
+    target_logger.addHandler(handler)
+    target_logger.setLevel(logging.WARNING)
+    try:
+        result = process_memo_event(
+            _make_event("新規、ブリティッシュ、牛革"), _StubLlmCall([over_soft_threshold]), reply_client,
+        )
+    finally:
+        target_logger.removeHandler(handler)
+        target_logger.setLevel(previous_level)
+
+    check("ソフト閾値超過でもhandled=True", result.handled is True)
+    check("ソフト閾値超過でも返信送信済み", result.reply_sent is True)
+    check("character_limit_exceeded=False(ハード上限未満)", result.character_limit_exceeded is False)
+    check("下書き本文はそのまま送信される", "【納品案内の下書き】" in reply_client.sent[0][1])
+    check("soft_length_threshold_exceededのログが1件出力される", len(log_records) == 1)
+    check("ログのevent値がsoft_length_threshold_exceeded", log_records[0].event == "soft_length_threshold_exceeded")
+    check("ログのlengthが1,000文字超", log_records[0].length > 1000)
 
 
 def test_process_memo_event_generated_over_limit_returns_character_limit_fallback():
@@ -4014,6 +4053,8 @@ if __name__ == "__main__":
     test_process_memo_event_generated_includes_three_outputs()
     test_count_utf16_code_units_counts_surrogate_pairs_as_two()
     test_check_message_length_within_line_limit_boundary()
+    test_check_soft_length_threshold_for_monitoring_boundary()
+    test_process_memo_event_generated_over_soft_threshold_logs_warning_but_sends_normally()
     test_process_memo_event_generated_over_limit_returns_character_limit_fallback()
     test_process_memo_event_generated_over_limit_omits_limit_notice_and_trial_end_notification()
     test_process_memo_event_out_of_scope_returns_message_as_is()

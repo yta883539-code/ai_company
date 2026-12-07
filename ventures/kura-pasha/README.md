@@ -8870,7 +8870,28 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)残る
   oshien-pasha側のbudget_cap_auto_disable.py main()横展開は未確認のため、他venture・
   アイデア領域の前進として今後の候補に残す。
-- 最終更新: 2026-12-07 01:00 UTC(フェーズ続き363: 詳細は上記。prototype/budget_cap_
-  auto_disable.pyへのPub/Subエントリポイント`main(cloud_event, ...)`実コード化+
-  ドキュメント表記是正。テスト6件追加、既存テスト373件+新規6件=379件いずれもパス、
-  回帰なし)
+- フェーズ続き364(2026-12-07 08:00 UTC定例更新): character-limit-fallback-design.md
+  「未検証事項」の手前に、aircon-pashaフェーズ439・line-reservation-aiフェーズ436・
+  course-set-pashaフェーズ続き364で横展開済みのソフト閾値監視(5,000文字のハード上限
+  手前で「通常想定を大きく超える長さ」を検知する、暫定値1,000文字・観測ログのみの
+  非ブロッキング機能)が本venture側にのみ未着手で残っていたことを発見し、対応した。
+  本ventureは`format_reply_text()`で既に組み立て済みの1本のテキスト(`reply_text`)に
+  対してハード上限チェックを行う構造のため、`check_soft_length_threshold_for_
+  monitoring(text: str) -> Optional[int]`(`LINE_TEXT_MESSAGE_SOFT_LENGTH_THRESHOLD = 1000`)
+  を`cloud_function_webhook.py`に新設し、`process_memo_event()`内のハード上限チェック
+  (早期return)の直後・`limit_notice`付記の前で、`status == "generated"`の場合のみ
+  呼び出して`_logger.warning(event="soft_length_threshold_exceeded")`を出力する構成とした
+  (course-set-pasha版と異なり、instance全体からの再組み立てロジックの複製は不要だった)。
+  テスト関数2件(境界値確認、`logging.Handler`を使った警告ログ出力確認。check()アサーション
+  合計9件)を追加、`run_all_tests.py`29ファイル(test_cloud_function_webhook.pyはPASS=515)・
+  schema検証32件いずれもパス(回帰なし)。詳細はcharacter-limit-fallback-design.md
+  「ソフト閾値監視(横展開)」節参照。ideas.mdに新規アイデア2件を追加した(詳細は
+  ideas.md本日08:00 UTC参照)。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記。実LLM/LINE/Stripe/GCP/Firestore/Billing
+  API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
+  (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-07 08:00 UTC(フェーズ続き364: 詳細は上記。character-limit-
+  fallback-design.md「ソフト閾値監視」横展開。テスト関数2件追加、test_cloud_function_
+  webhook.pyはPASS=515、run_all_tests.py29ファイルいずれもパス、回帰なし)
