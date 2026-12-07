@@ -3,6 +3,31 @@
 支払い・アカウント作成・公開・送信など、オーナーの許可が必要なアクションをここに記録します。
 記録するだけで実行はしません。オーナーがチャットで直接指示した時にのみ実行されます。
 
+日時: 2026-12-07 01:00 UTC
+venture: ventures/kura-pasha/・リポジトリ全体の運用メモ
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(公正取引委員会・経済産業省による約1,800事業者団体への
+「年末の支払期日遵守・早期支払い要請」〈2026年12月2日発出〉を踏まえた、受託側中小企業・
+個人事業主向け早期支払い依頼文下書き生成「はやばらいようせいパシャっと」、小規模・自動起業
+可能、ideas.md内「1,800団体」「早期支払い」検索でいずれも0件、初出確認済み)。7venture中
+最も更新が止まっていたkura-pasha(前回最終更新フェーズ続き362・2026-12-06 16:00 UTC)を
+選定し、フェーズ続き363として、forklift-pasha・aircon-pasha・course-set-pasha・
+event-komiguai-pasha・line-reservation-aiで横展開済みのprototype/budget_cap_auto_
+disable.pyへのPub/Subエントリポイント`main(cloud_event, ...)`(2nd gen形式)の実コード化が
+本venture・oshien-pashaの2件のみ未着手のまま残っていたうち、本venture側を対応した(forklift-
+pasha版と同型のラッパー追加、docstring・deployment-runbook.md・billing-budget-cap-
+safeguard-design.mdの「main(event, context)」という1st gen形式の陳腐化表記も是正)。
+テスト6件追加、既存テスト373件+新規6件=379件・run_all_tests29ファイル・schema検証32件
+いずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。なお前回(ac2439d、2026-12-07 00:00 UTC、
+oshien-pasha分)はpending-approval.mdへの状況記録追記が漏れていたことを本追記時に確認した
+(次回以降も本ファイルへの定例追記を欠かさないこと)。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件、残るoshien-pasha側のbudget_cap_auto_
+disable.py main()横展開も含む)は、前回オーナーへの直接プッシュ通知(2026-12-06 18:00 UTC)
+から約7時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ追記する。
+
 日時: 2026-12-06 23:00 UTC
 venture: ventures/line-reservation-ai/・リポジトリ全体の運用メモ
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

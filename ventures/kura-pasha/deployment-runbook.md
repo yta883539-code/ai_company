@@ -110,10 +110,11 @@ checkout_session.py・stripe_webhook.py・daily_scheduler.py)は、以下の手�
   デタッチして課金を強制停止する(billing-budget-cap-safeguard-design.md参照、
   aircon-pasha・line-reservation-ai・course-set-pasha・event-komiguai-pasha・
   forklift-pashaで横展開済みと同型構成)。Pub/Subトリガー。本時刻までに
-  `InMemoryBillingAccountProvider`による判定ロジック・テストの実コード化は完了
-  済みだが、(a)Pub/Sub用`main(event, context)`エントリポイントのラッパー、
-  (b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装、
-  の2点は実GCPプロジェクト未作成(オーナー承認待ち)のため未着手のまま残る。
+  `InMemoryBillingAccountProvider`による判定ロジック・テストの実コード化、および
+  (a)Pub/Sub用`main(cloud_event, ...)`エントリポイントのラッパー(2nd gen形式、
+  forklift-pasha版と同型)の実コード化・テスト6件追加が完了済み。
+  (b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装のみ、
+  実GCPプロジェクト未作成(オーナー承認待ち)のため未着手のまま残る。
 
 ### ステップ5: LINE公式アカウント・Messaging APIチャネル開設
 
@@ -182,3 +183,14 @@ forklift-pashaで是正済みの同種の陳腐化記載(`budget-cap-auto-disabl
 追加前の「2関数のみ」という前提の残存)を本venture側でも発見・是正。ステップ0・ステップ4を
 3関数構成に更新し、関数Cについて(a)Pub/Sub用`main(event, context)`ラッパー、
 (b)実Billing API実装、の2点が未着手である旨を明記。ドキュメントのみの是正、コード変更なし)
+
+追記: 2026-12-07 01:00 UTC(フェーズ続き363: forklift-pasha・aircon-pasha・course-set-
+pasha・event-komiguai-pasha・line-reservation-aiで横展開済みの、prototype/budget_cap_
+auto_disable.pyへのPub/Subエントリポイント`main(cloud_event, ...)`(2nd gen形式)の
+実コード化が本venture・oshien-pashaの2件のみ未着手のまま残っていたうち、本venture側を
+対応。本関数自身のdocstring・本runbookが示す「`main(event, context)`」という1st gen
+形式の表記も、forklift-pasha版と同じく2nd gen形式に是正した。テスト6件追加〈main()の
+dict/属性型cloud_event両対応・環境変数未設定時のplaceholder・不正メッセージ時の
+再配信ループ防止等〉、既存テスト373件+新規6件=379件・run_all_tests29ファイル・
+schema検証32件いずれもパス(回帰なし)。ドキュメントのみ、本文の判定ロジック自体に
+変更なし)

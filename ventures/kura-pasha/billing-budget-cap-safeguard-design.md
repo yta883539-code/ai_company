@@ -68,6 +68,10 @@ line-reservation-aiのbilling-budget-cap-safeguard-design.md(2026-11-11 04:00 UT
   〈README.mdフェーズ続き358参照〉。実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`
   相当の実クライアント実装、およびdeployment-runbook.mdへの反映は、実GCPプロジェクト作成後の
   課題として引き続き残る。)
+  (2026-12-07 01:00 UTC追記でさらに一部解消: forklift-pasha版の横展開により、Pub/Sub用
+  `main(cloud_event, ...)`エントリポイントのラッパー〈2nd gen形式〉も実コード化・テスト
+  6件追加済み〈README.mdフェーズ続き363参照〉。残るのは実`RealBillingAccountProvider`
+  実装のみ。)
 - ~~残る横展開先(course-set-pasha・forklift-pasha・oshien-pasha)についても同種のBilling
   Budget安全策設計が未着手のため、次回以降の横展開候補として残す。~~
   (2026-11-16 20:00 UTC追記で解消: course-set-pasha・forklift-pasha・oshien-pashaとも

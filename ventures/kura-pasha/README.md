@@ -8847,6 +8847,30 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
   (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他venture・
   アイデア領域の前進。
-- 最終更新: 2026-12-06 16:00 UTC(フェーズ続き362: 詳細は上記。cloud_function_run_daily_
-  workshop_checks.pyのログ出力欠落(member_deletion_confirmations分)是正。コード修正+
-  回帰テスト1件追加、既存テスト372件+新規1件=373件いずれもパス、回帰なし)
+- フェーズ続き363(2026-12-07 01:00 UTC定例更新): forklift-pasha(フェーズ290)・
+  aircon-pasha(フェーズ444)・course-set-pasha(フェーズ435)・event-komiguai-pasha・
+  line-reservation-ai(フェーズ442)で横展開済みの、prototype/budget_cap_auto_
+  disable.pyへのPub/Subエントリポイント`main(cloud_event, ...)`(2nd gen Cloud
+  Functions形式)の実コード化が、本venture・oshien-pashaの2件のみ未着手のまま残って
+  いたことを踏まえ、本venture側を対応した。forklift-pasha版と同型の
+  `get_budget_cap_auto_disable_runtime_dependencies()`・`main()`ラッパーを追加し、
+  本関数自身のdocstring・deployment-runbook.md・billing-budget-cap-safeguard-
+  design.mdが示していた「Pub/Sub用`main(event, context)`」という1st gen形式の
+  表記も、forklift-pasha版と同じく2nd gen形式に是正した(表記自体の陳腐化で、実装・
+  判定ロジックに変更はない)。テスト6件追加(dict/属性型cloud_event両対応・環境変数
+  `BILLING_ACCOUNT_NAME`未設定時のplaceholderフォールバック・不正メッセージ時の
+  Pub/Sub再配信ループ防止等)、既存テスト373件+新規6件=379件・run_all_tests29ファイル・
+  schema検証32件いずれもパス(回帰なし)。ideas.mdへの新規アイデア追加はoshien-pasha側の
+  前進(フェーズ続き197・deployment-runbook.md作成)と同一実行枠では今回担当外のため
+  本venture側では追記していない(ideas.mdは別途当該実行枠で1〜2件追加済みの前提で分担)。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録
+  のみ追記。実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。
+  次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
+  (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)残る
+  oshien-pasha側のbudget_cap_auto_disable.py main()横展開は未確認のため、他venture・
+  アイデア領域の前進として今後の候補に残す。
+- 最終更新: 2026-12-07 01:00 UTC(フェーズ続き363: 詳細は上記。prototype/budget_cap_
+  auto_disable.pyへのPub/Subエントリポイント`main(cloud_event, ...)`実コード化+
+  ドキュメント表記是正。テスト6件追加、既存テスト373件+新規6件=379件いずれもパス、
+  回帰なし)
