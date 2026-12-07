@@ -55,3 +55,9 @@ line-reservation-ai・kura-pasha・aircon-pashaの3ventureでは、2026-11-11 04
   同種の設計が未着手としていたが、その後の横展開でcourse-set-pasha・forklift-pasha・
   event-komiguai-pashaいずれもbilling-budget-cap-safeguard-design.mdを作成済みであることを
   確認した(本venture側フェーズ133時点)。7venture全ての安全策設計が完了している。
+- [解消済み] 上記の「実コード化した」判定ロジック(`handle_budget_alert`等)は、Pub/Sub
+  トリガーの2nd gen Cloud Functionsエントリポイント(`main(cloud_event, ...)`、他6venture
+  全てが実装済み)が未着手のまま残っていたことが、aircon-pashaフェーズ446の7venture横展開
+  確認で発見された。本venture側prototype/budget_cap_auto_disable.pyにforklift-pasha版と
+  同型のmain()・get_budget_cap_auto_disable_runtime_dependencies()を追加し、7venture全てで
+  エントリポイントの配線が揃った。

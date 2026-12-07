@@ -9354,3 +9354,33 @@
 - 最終更新: 2026-12-06 19:00 UTC(フェーズ445: 詳細は上記。budget_cap_auto_disable.pyの
   main()を1st gen形式から2nd gen形式〈main(cloud_event, ...)〉へ是正。既存テスト867件+
   新規2件=869件・schema検証25件いずれもパス、回帰なし)
+- フェーズ446(2026-12-07 05:00 UTC定例更新、フェーズ445次回候補(1)対応): 7venture中
+  最も更新が止まっていた本venture(前回最終更新フェーズ445・2026-12-06 19:00 UTC、約10時間)
+  を選定し、フェーズ445次回候補(1)「他venture側(kura-pasha・course-set-pasha・
+  line-reservation-ai・oshien-pasha)のbudget_cap_auto_disable.py実装状況」の横展開確認を
+  実施した。kura-pasha・course-set-pasha・line-reservation-ai・forklift-pasha・
+  event-komiguai-pashaはいずれも`main(cloud_event, *, runtime_dependencies=None)`形式
+  (本ventureフェーズ445と同型)のエントリポイントを実装済みだった一方、oshien-pashaのみ
+  判定ロジック本体(`handle_budget_alert`等)は実コード化済みだがPub/Subトリガーの
+  エントリポイント(`main()`)自体が未着手のまま残っていることを発見した(oshien-pasha側
+  design文書〈billing-budget-cap-safeguard-design.md〉の記載は「実コード化した」と
+  完了扱いになっていたが、実際にはmain()本体が存在しない陳腐化だった)。この発見を受けて
+  oshien-pasha側のprototype/budget_cap_auto_disable.pyに本ventureと同型のmain()・
+  get_budget_cap_auto_disable_runtime_dependencies()を追加する是正を実施した(oshien-pasha
+  フェーズ199、詳細はoshien-pasha/README.md参照)。これで7venture全てでbudget_cap_auto_
+  disable.pyのエントリポイント配線が揃った。本venture自身のコード変更は無いため、本venture
+  側の既存テスト869件・schema検証25件は変更なくパス(回帰なし)。ideas.mdに新規アイデアを
+  追加した(詳細はideas.md本日時欄参照)。実LLM/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし
+  (pending-approval.mdに状況記録のみ追記)。
+  次回候補: (1)実`RealBillingAccountProvider`相当の実装は実GCPプロジェクト作成後の課題として
+  全venture共通で未着手のまま残っている、(2)budget_cap_auto_disable.pyのエントリポイント
+  配線が7venture全てで揃ったため、次の横展開候補としてdeployment-runbook.md側の記載
+  (エントリポイント形式の表記)が各venture側で実装と一致しているかの全体点検、(3)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
+  (4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-07 05:00 UTC(フェーズ446: 詳細は上記。7venture横展開確認でoshien-pasha
+  のbudget_cap_auto_disable.py main()未着手を発見、oshien-pasha側で是正〈テスト6件追加・
+  66件パス〉。本venture自身のコード変更なし、既存テスト869件・schema検証25件は変更なく
+  パス)

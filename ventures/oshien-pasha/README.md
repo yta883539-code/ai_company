@@ -4993,3 +4993,28 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-06 23:00 UTC(フェーズ198: 詳細は上記。deployment-runbook.mdを新規
   作成し7venture全てのcross-venture parityギャップを解消。コード変更なし)
+- フェーズ199(2026-12-07 05:00 UTC定例更新): aircon-pashaフェーズ446(本日05:00 UTC)の
+  7venture横展開確認(prototype/budget_cap_auto_disable.pyのPub/Subエントリポイント実装
+  状況)で、本venture側のみ判定ロジック本体(`handle_budget_alert`等)は実コード化済みだが
+  Pub/Subトリガーの2nd gen Cloud Functionsエントリポイント(`main(cloud_event, ...)`、
+  他6venture全てが実装済み)が未着手のまま残っていることが発見された。本フェーズで
+  prototype/budget_cap_auto_disable.pyにforklift-pasha版と同型の
+  `main(cloud_event, *, runtime_dependencies=None)`・
+  `get_budget_cap_auto_disable_runtime_dependencies()`を追加し(`.data`属性経由の
+  envelope取り出し、`BudgetAlertParseError`発生時はPub/Sub再配信ループ防止のためログのみ
+  出力して正常終了、環境変数`BILLING_ACCOUNT_NAME`からの請求先アカウント名取得、を他venture
+  と揃えた)、billing-budget-cap-safeguard-design.md・deployment-runbook.mdの該当記載も
+  是正した。これで7venture全てでbudget_cap_auto_disable.pyのエントリポイント配線が揃った。
+  テスト6件追加、既存テスト60件+新規6件=66件・run_all_tests12ファイルいずれもパス
+  (回帰なし)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部
+  公開・送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに
+  状況記録のみ追記)。
+  次回候補: (1)unit-economics-estimate.md相当の原価試算文書の新規作成(暫定予算500円の
+  妥当性再検討の前提作業、フェーズ198から継続)、(2)Webフォームホスティング先確定に向けた
+  本venture固有UI要件(ハシゴ複数公演入力)の検証、(3)2026-11-08 08:00 UTC記載の運営方針
+  確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(4)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-07 05:00 UTC(フェーズ199: 詳細は上記。budget_cap_auto_disable.pyに
+  Pub/Subエントリポイントのmain()を追加し7venture全てのエントリポイント配線を統一。
+  既存テスト60件+新規6件=66件・run_all_tests12ファイルいずれもパス、回帰なし)

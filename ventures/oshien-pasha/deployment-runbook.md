@@ -100,10 +100,12 @@ draft.md・各Stripe関連設計文書)とprototype/配下のコードは、以�
    `request.form.get("email")`からメールアドレスを取り出し、月額フリーパス契約者が
    クロスデバイスでアクセストークンを再取得する手段を提供する。
 5. **予算上限自動停止**(Pub/Subトリガー): billing-budget-cap-safeguard-design.md・
-   prototype/budget_cap_auto_disable.py `handle_budget_alert()`
-   (`expected_budget_display_name=oshien-pasha-budget`)。他venture同様、実Google Cloud
-   Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装は実GCPプロジェクト作成後でなければ
-   構築できないため、デプロイ時点ではインメモリ実装のまま残し先送りする。
+   prototype/budget_cap_auto_disable.py `main(cloud_event, ...)`(`functions_framework.
+   cloud_event`想定の2nd genエントリポイント、forklift-pasha版と同型。内部で
+   `handle_budget_alert()`〈`expected_budget_display_name=oshien-pasha-budget`〉を呼ぶ)。
+   請求先アカウント名は環境変数`BILLING_ACCOUNT_NAME`から取得する。他venture同様、実Google
+   Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装は実GCPプロジェクト作成後
+   でなければ構築できないため、デプロイ時点ではインメモリ実装のまま残し先送りする。
 
 ### ステップ5: Webフォームホスティング
 
