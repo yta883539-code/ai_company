@@ -8892,6 +8892,30 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
   (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他venture・
   アイデア領域の前進。
-- 最終更新: 2026-12-07 08:00 UTC(フェーズ続き364: 詳細は上記。character-limit-
-  fallback-design.md「ソフト閾値監視」横展開。テスト関数2件追加、test_cloud_function_
-  webhook.pyはPASS=515、run_all_tests.py29ファイルいずれもパス、回帰なし)
+- フェーズ続き365(2026-12-07 15:00 UTC定例更新): firestore-composite-index-plan.md
+  (フェーズ234作成、フェーズ236追記)の集計対象棚卸しを行い、フェーズ続き341/342で
+  `member_user_profile_deletion_candidate.py`に新設された`list_member_deletion_
+  candidates()`が本ドキュメント・`firestore.indexes.json`のいずれにも反映されていない
+  抜け漏れを発見した。フェーズ236で`list_unreachable_deletion_candidates()`について
+  行ったのと同じ観点(ソート・範囲条件を持つFirestoreクエリかどうか)で確認したところ、
+  同関数は`all_unlinked_user_ids()`の全件走査(インメモリ)から`unlinked_at + 365日`を
+  満たすものを抽出するのみで、Firestoreへの範囲・ソート付きクエリとしては発行されない
+  (member-user-profile-deletion-candidate-design.mdが明示する当面の方針どおり)ため、
+  複合インデックスの追加は不要であることを確認し、firestore-composite-index-plan.mdに
+  その確認結果を追記した(ドキュメントのみ、コード変更なし)。既存テスト379件
+  (`python3 -I run_all_tests.py`、run_all_tests.py29ファイル)・schema検証32件
+  いずれもパス(回帰なし、今回いずれも変更なしのため対象外)。ideas.mdに新規アイデア
+  2件を追加した(詳細はideas.md本日15:00 UTC参照、個人情報保護委員会からの「報告徴収」
+  「指導」通知受領時の中小企業向け初動対応支援「いいんかいパシャっと」〈小規模・自動
+  起業可能〉、および同領域の全国弁護士・社労士×中小企業横断マッチング・ベンチマーク
+  プラットフォーム「いいんかいウォッチ」〈投資・大規模〉)。投資版は
+  presentations.mdにも簡易プレゼンを追記した。承認が必要な新規アクションは今回発生して
+  いないためpending-approval.mdには状況記録のみ追記。実LLM/LINE/Stripe/GCP/Firestore/
+  Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
+  (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-07 15:00 UTC(フェーズ続き365: 詳細は上記。firestore-composite-
+  index-plan.mdに`list_member_deletion_candidates()`の索引要否確認を追記。文書追記
+  のみ、コード変更なしのため既存テスト379件・run_all_tests.py29ファイル・schema検証
+  32件いずれも対象外、回帰なし)

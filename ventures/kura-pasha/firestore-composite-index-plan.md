@@ -108,3 +108,26 @@ Firestoreは単一フィールドに自動で索引を作成するため、本�
 `list_unreachable_deletion_candidates()`が複合インデックスを要しないことを確認。
 文書追記のみ、コード変更なしのため既存テスト207件・schema検証32件・run_all_tests.py
 19ファイルいずれも対象外)
+
+## 追記(フェーズ続き365): フェーズ続き341/342で追加された`list_member_deletion_
+candidates()`の索引要否の確認
+
+フェーズ続き341/342で`member_user_profile_deletion_candidate.py`に新設された
+`list_member_deletion_candidates()`(余剰メンバー解除〈`unlink()`〉で記録された
+`unlinked_at`から365日経過したuser_profileを削除候補化する、workshop単位の
+`deletion_candidate.list_deletion_candidates()`のuser_profile版)が、本ドキュメント
+(フェーズ234作成、フェーズ236追記)の集計対象に含まれていなかったため、フェーズ236と
+同様に追加の複合インデックスを要するかどうかを確認した。
+
+同関数は`user_profile_store.all_unlinked_user_ids()`の全件走査(インメモリ)から
+`unlinked_at + RETENTION_DAYS <= now`を満たすものを抽出するのみで、Firestoreへの
+範囲・ソート付きクエリとしては発行されない(member-user-profile-deletion-candidate-
+design.md冒頭の記載どおり、実Firestore接続後も当面はこの全件走査方式を維持する方針)。
+したがってフェーズ236の`list_unreachable_deletion_candidates()`と同じ理由により、
+本関数は複合インデックスを要しない。上記「集約した複合インデックス一覧」・
+`firestore.indexes.json`の追記は不要であることを確認した。コード変更なし。
+
+最終更新: 2026-12-07 15:00 UTC(フェーズ続き365: フェーズ続き341/342で新設された
+`list_member_deletion_candidates()`が複合インデックスを要しないことを確認。文書追記
+のみ、コード変更なしのため既存テスト379件・run_all_tests.py29ファイル・schema検証
+32件いずれも対象外)
