@@ -3,6 +3,37 @@
 支払い・アカウント作成・公開・送信など、オーナーの許可が必要なアクションをここに記録します。
 記録するだけで実行はしません。オーナーがチャットで直接指示した時にのみ実行されます。
 
+日時: 2026-12-07 19:00 UTC
+venture: ventures/aircon-pasha/・リポジトリ全体の運用メモ
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(消費者庁がUNI SOUND株式会社〈楽器・オーディオ・
+カメラの買取屋さん〉に行った景品表示法措置命令〈2026年11月17日公表、優良誤認・有利誤認の
+2件認定〉を踏まえた、中小買取・リユース業者向け広告表示×実績整合性一次点検ツール
+「かいとりひょうじパシャっと」、小規模・自動起業可能、caa.go.jp公式発表・kumanichi.com等
+複数の独立ソースで実在確認、ideas.md内「UNI SOUND」「ユニサウンド」「何でも買い取」検索で
+いずれも0件・初出確認済み、既出のEC広告文チェック系・ゲオストア措置命令系アイデアとは
+論点〈表示文言と実績データの定量的乖離を診断対象とする点〉が異なり重複しないことも確認済み)。
+投資・大規模版は今回起案していないためpresentations.mdへの追記はなし。7venture中最も
+更新が止まっていたaircon-pasha(前回最終更新フェーズ447・2026-12-07 12:00 UTC)を選定し、
+フェーズ448として、フェーズ447次回候補(2)「deployment-runbook.md側の関数一覧点検は
+budget_cap_auto_disable.py以外の関数についても実装との不一致が残っていないか」への対応を
+本venture自身を対象に実施した。prototype/配下を`^def main(`で機械的に棚卸しした結果、
+実装済みのエントリポイント関数は6件であるのに対し、deployment-runbook.mdステップ4の見出し
+「Cloud Functions デプロイ(2関数)」には2件(cloud_function_webhook.py・budget_cap_
+auto_disable.py)しか記載されておらず、残り4件(stripe_webhook.py・cloud_function_
+application_form_submission.py・cloud_function_run_daily_checks.py・cloud_function_
+send_deletion_candidate_final_confirmations.py、いずれも各design文書には記載済み・
+コードも実装済み)が記載漏れとなっていた陳腐化を発見した(course-set-pashaのdeployment-
+runbook.md是正〈フェーズ437〉と同じパターン)。ステップ4に残り4関数を追記し見出しを
+「6関数」に是正した(ドキュメントのみ、prototype/配下のコード変更なし)。既存テスト869件
+(`python3 -m unittest discover`)いずれもパス(回帰なし)。実LLM/Stripe/GCP/Firestore/
+LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-07 18:00 UTC)から約1時間・24時間未満のため、本時刻は再通知を見送り、状況記録
+のみ追記する。
+
 日時: 2026-12-07 18:00 UTC
 venture: ventures/oshien-pasha/・リポジトリ全体の運用メモ
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

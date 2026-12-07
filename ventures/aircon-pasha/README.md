@@ -9420,3 +9420,33 @@
   記載が漏れていたことを発見、course-set-pasha側で是正〈ドキュメントのみ、既存テスト953件・
   54 subtests・schema検証22件パス〉。本venture自身のコード・ドキュメント変更なし、既存
   テスト869件・schema検証25件は変更なくパス)
+- フェーズ448(2026-12-07 19:00 UTC定例更新、フェーズ447次回候補(2)対応): 7venture中
+  最も更新が止まっていた本venture(前回最終更新フェーズ447・2026-12-07 12:00 UTC、約7時間)
+  を選定し、フェーズ447次回候補(2)「deployment-runbook.md側の関数一覧点検はbudget_cap_
+  auto_disable.py以外の関数についても実装との不一致が残っていないか」を、まず本venture
+  自身を対象に実施した。prototype/配下を`^def main(`で機械的に棚卸ししたところ、実装済みの
+  エントリポイント関数は6件(cloud_function_webhook.py・budget_cap_auto_disable.py・
+  stripe_webhook.py・cloud_function_application_form_submission.py・cloud_function_
+  run_daily_checks.py・cloud_function_send_deletion_candidate_final_confirmations.py)
+  であるのに対し、deployment-runbook.mdステップ4の見出しは「Cloud Functions デプロイ
+  (2関数)」のままで、cloud_function_webhook.py・budget_cap_auto_disable.pyの2件しか
+  記載されておらず、残り4件(いずれも各designドキュメントには記載済み・コードも実装済み)が
+  本ドキュメントの関数一覧に反映されないまま取り残されていた陳腐化を発見した。
+  course-set-pashaのdeployment-runbook.md是正(フェーズ437、2026-12-07 12:00 UTC)と
+  同じパターン(機能追加の都度、本ドキュメントへの反映が追従していなかった)であるため、
+  同様の方針でステップ4に残り4関数を追記し、見出しを「6関数」に是正した(各関数のトリガー
+  種別・起動元・参照設計文書を記載)。ドキュメントのみの是正でprototype/配下のコード変更は
+  なし、既存テスト869件(`python3 -m unittest discover`)いずれもパス(回帰なし)。実LLM/
+  Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ
+  追記)。
+  次回候補: (1)同種の関数一覧陳腐化が残っていないか、残り5venture(event-komiguai-pasha・
+  forklift-pasha・kura-pasha・line-reservation-ai・oshien-pasha)のdeployment-runbook.mdに
+  ついても`^def main(`棚卸しと突き合わせる横展開確認、(2)実`RealBillingAccountProvider`
+  相当の実装は実GCPプロジェクト作成後の課題として全venture共通で未着手のまま残っている、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-07 19:00 UTC(フェーズ448: 詳細は上記。deployment-runbook.mdステップ4
+  の「2関数」記載が実際には6関数であった陳腐化を発見・是正〈ドキュメントのみ、既存テスト
+  869件パス、回帰なし〉)

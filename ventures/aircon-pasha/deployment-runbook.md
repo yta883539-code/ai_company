@@ -71,7 +71,15 @@ post_generation_checks.py)は、以下の手順に沿ってそのまま接続で
   Secret Manager参照に差し替えるだけで済む引数設計に既にしてある(コード変更不要、
   注入方法の変更のみ)。
 
-### ステップ4: Cloud Functions デプロイ(2関数)
+### ステップ4: Cloud Functions デプロイ(6関数)
+(フェーズ448是正: 本節は従来「2関数」としていたが、prototype/配下を`^def main(`で
+機械的に棚卸ししたところ、実際には下記6関数が実装済みであり、stripe_webhook.py・
+cloud_function_application_form_submission.py・cloud_function_run_daily_checks.py・
+cloud_function_send_deletion_candidate_final_confirmations.pyの4関数が本ステップの
+一覧から丸ごと記載漏れしていた〈コード自体は実装済み、各design文書には記載済み〉。
+course-set-pashaのdeployment-runbook.mdで2026-12-07 12:00 UTC〈フェーズ437〉に発見・
+是正された「機能追加の都度、本ドキュメントへの反映が追従していなかった」のと同じパターン。)
+
 1. **Webhook受信〜生成〜返信を1関数で完結**(cloud_function_webhook.py)。署名検証→
   施工メモ本文・画像添付有無の抽出→LLM呼び出し(3出力生成)→post_generation_checks.pyによる
   機械チェック(冷媒・電気系統への言及回避等)→usage_counterへの加算・上限接近通知判定→
@@ -99,6 +107,25 @@ post_generation_checks.py)は、以下の手順に沿ってそのまま接続で
   固有の遅れではない)。実デプロイ時は、ステップ1のBilling Budget作成・Pub/Subトピックへの
   ルーティング設定、および環境変数`AIRCON_PASHA_BUDGET_CAP_BILLING_ACCOUNT_NAME`への
   実請求先アカウント名設定後に、(b)を実装してから本関数をデプロイする必要がある。
+3. **Stripe Webhook受信**(stripe_webhook.py `main(request)`、HTTPトリガー、Stripe側の
+  Webhook URLに設定): stripe-webhook-signature-verification-design.md・stripe-webhook-
+  http-entry-point-design.mdの設計通り、`Stripe-Signature`ヘッダの署名検証→
+  `dispatch_stripe_event()`への委譲(`checkout.session.completed`・`customer.
+  subscription.updated`・`customer.subscription.deleted`等)を行う。`event_id_store`に
+  よるべき等性チェック(stripe-event-idempotency-design.md)込み。
+4. **申込フォーム送信受信**(cloud_function_application_form_submission.py
+  `main(request)`、HTTPトリガー、GAS WebhookからのPOST先に設定): application-form-
+  submission-http-entry-point-design.md 5節の設計通り、共有シークレットヘッダ
+  (`X-Form-Webhook-Secret`、環境変数`FORM_WEBHOOK_SHARED_SECRET`)の検証→
+  `receive_application_form_submission()`への委譲を行う。
+5. **日次チェック実行**(cloud_function_run_daily_checks.py `main(request)`、HTTP
+  トリガー、Cloud Scheduler〈日次・暫定JST 04:00〉が起動): trial-end-scheduler-design.md・
+  payment-failure-reminder-scheduler-design.mdの想定通り、`run_daily_checks()`を呼び出す。
+  リクエストボディ・署名ヘッダは参照しない(起動自体がトリガー)。
+6. **退会候補者への最終確認送信**(cloud_function_send_deletion_candidate_final_
+  confirmations.py `main(request)`、HTTPトリガー、Cloud Scheduler〈月次・暫定JST 05:00〉
+  が起動): deletion-candidate-final-confirmation-scheduler-design.mdの想定通り、
+  `run_due_deletion_candidate_final_confirmations()`を呼び出す。
 
 ### ステップ5: LINE公式アカウント・Messaging APIチャネル開設
 - LINE Developersでチャネルを作成し、Channel Secret/Channel Access Tokenを取得、
