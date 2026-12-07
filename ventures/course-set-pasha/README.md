@@ -8468,3 +8468,29 @@
   場合はその着手を最優先、(2)ソフト閾値1,000文字という暫定値自体の妥当性を実LLM接続後の
   実測データで見直す(llm-quality-verification-plan.md)、(3)他venture・アイデア領域の
   前進。
+- フェーズ437(2026-12-07 12:00 UTC、aircon-pashaフェーズ447の横展開確認〈deployment-
+  runbook.md側のPub/Subエントリポイント記載が各venture側の実装と一致しているかの7venture
+  全体点検〉を受けた是正): aircon-pasha側がフェーズ447で実施した7venture横展開確認により、
+  本venture自身のdeployment-runbook.mdステップ4「Cloud Functions デプロイ(実際には合計9
+  関数)」の関数列挙(HTTPトリガー5関数・Cloud Scheduler経由4関数)から、`prototype/
+  budget_cap_auto_disable.py`のPub/Subトリガー関数(予算上限自動停止、`main(cloud_event,
+  *, runtime_dependencies=None)`、2nd gen、expected_budget_display_name既定値
+  `course-set-pasha-budget`)が丸ごと漏れている陳腐化を発見した(billing-budget-cap-
+  safeguard-design.mdには実装済みと記載されている一方、deployment-runbook.md側の関数一覧
+  には一度も反映されていなかった)。コード自体〈handle_budget_alert()`・`main()`〉は
+  フェーズ436以前から実装済みで変更不要なため、deployment-runbook.mdステップ4の見出しを
+  「合計9関数」から「合計10関数」に是正し、「Pub/Subトリガー(1関数)」として10番目の
+  関数(予算上限自動停止)の説明を新規追記した(forklift-pasha・kura-pasha版と同型の記載
+  形式に合わせた)。ドキュメントのみの追記でコード変更なし。既存テスト953件・54 subtests・
+  schema検証22件いずれもパス(回帰なし、pytest・schema/validate_test_cases.py実行で確認)。
+  実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録
+  のみ追記)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)ソフト閾値1,000文字という暫定値自体の妥当性を実LLM接続後の
+  実測データで見直す(llm-quality-verification-plan.md)、(3)他venture・アイデア領域の
+  前進。
+- 最終更新: 2026-12-07 12:00 UTC(フェーズ437: 詳細は上記。deployment-runbook.mdの
+  Cloud Functions関数一覧からbudget_cap_auto_disable.pyのPub/Subトリガー関数の記載が
+  漏れていた陳腐化を発見・是正〈合計9関数→10関数〉。ドキュメントのみ、コード変更なし、
+  既存テスト953件・54 subtests・schema検証22件いずれもパス、回帰なし)

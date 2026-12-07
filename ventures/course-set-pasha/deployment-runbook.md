@@ -77,9 +77,10 @@ webhook-processing-flow-design.md・limit-approaching-notification-design.md等)
   Secret Manager参照に差し替えるだけで済む引数設計に既にしてある(コード変更不要、
   注入方法の変更のみ)。
 
-### ステップ4: Cloud Functions デプロイ(実際には合計9関数。2026-12-05 02:00 UTC訂正:
+### ステップ4: Cloud Functions デプロイ(実際には合計10関数。2026-12-05 02:00 UTC訂正:
 旧版は「1関数のみ」としていたが、runtime-dependency-switching-design.md 5.3節確定済みの
-構成に合わせて下記のとおり是正した)
+構成に合わせて是正、2026-12-07 12:00 UTC追記: 下記9関数の列挙からbudget_cap_auto_
+disable.pyのPub/Subトリガー関数が漏れていた陳腐化を発見・是正し10関数とした)
 - **HTTPトリガー(5関数)**:
   1. `cloud_function_webhook.py`(`process_memo_event`、LINE Webhook): 署名検証→メモ本文の
      抽出→LLM呼び出し(3出力生成)→post_generation_checks.pyによる機械チェック→
@@ -100,6 +101,21 @@ webhook-processing-flow-design.md・limit-approaching-notification-design.md等)
   8. `cloud_function_send_payment_suspension_owner_notifications.py`
      (payment-suspension-owner-notification-design.md「Cloud Function F」)。
   9. `cloud_function_send_deletion_candidate_final_confirmations.py`。
+- **Pub/Subトリガー(1関数)**:
+  10. **予算上限自動停止**(Cloud Billing Budgets & alertsの予算アラート通知を起点とする):
+      billing-budget-cap-safeguard-design.md(提案2項)・`prototype/budget_cap_auto_disable.py`
+      `handle_budget_alert()`相当(`expected_budget_display_name`既定値
+      `course-set-pasha-budget`、暫定予算額月間500円、50%・90%・100%到達時にオーナー宛
+      通知、100%以上到達時のみ請求先アカウントをデタッチ)。他9関数(HTTPトリガー・
+      Cloud Schedulerいずれも`main(request)`形式)とは異なり、本関数のみPub/Subトリガーの
+      ため、tech-stack.md確定済みのGCP Cloud Functions (Python) 2nd gen構成に合わせて
+      `@functions_framework.cloud_event`で受けるCloudEvent 1個(`cloud_event`)を引数と
+      する`main(cloud_event, *, runtime_dependencies=None)`形式でデプロイする。判定ロジック
+      本体・エントリポイントのラッパーともに`prototype/budget_cap_auto_disable.py`に実装済み
+      (billing-budget-cap-safeguard-design.md参照)。残る未着手事項は、実Google Cloud
+      Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装のみで、実GCPプロジェクト
+      作成・Blazeプランへのアップグレード(オーナー承認待ち)後でなければ構築できないため
+      先送りする(他6venture共通の課題)。
 - line-reservation-aiのようなCloud Tasksへのエンキュー・非同期化は、LINE Webhook単体の処理
   (上記1)については応答時間の見込み(LLM呼び出し1回分)がタイムアウト内に収まる想定のため、
   現時点では不要と判断(応答遅延が実測で問題になった場合は、Function A/Bへの分割を再検討)。

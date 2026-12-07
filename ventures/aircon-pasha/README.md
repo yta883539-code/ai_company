@@ -9384,3 +9384,39 @@
   のbudget_cap_auto_disable.py main()未着手を発見、oshien-pasha側で是正〈テスト6件追加・
   66件パス〉。本venture自身のコード変更なし、既存テスト869件・schema検証25件は変更なく
   パス)
+- フェーズ447(2026-12-07 12:00 UTC定例更新、フェーズ446次回候補(2)対応): ideas.mdに
+  新規アイデア1件を追加した(富国生命「フコク生命お客さまマイページ」への不正アクセス公表
+  〈2026年12月2日、約52万人に影響の可能性〉を踏まえた一次診断ツール、小規模・自動起業
+  可能、ideas.md内「フコク生命」検索で過去1件〈裏付け不足で見送り済みの記録のみ〉、
+  本事案を扱ったアイデアは初出であることを確認済み)。7venture中最も更新が止まっていた
+  本venture(前回最終更新フェーズ446・2026-12-07 05:00 UTC、約7時間)を選定し、フェーズ446
+  次回候補(2)「budget_cap_auto_disable.pyのエントリポイント配線が7venture全てで揃った
+  ため、次の横展開候補としてdeployment-runbook.md側の記載(エントリポイント形式の表記)が
+  各venture側で実装と一致しているかの全体点検」を実施した。7venture全ての
+  `prototype/budget_cap_auto_disable.py`の`main()`署名(いずれも`main(cloud_event, *,
+  runtime_dependencies=None)`形式、2nd gen)を確認した上で、各venture側deployment-
+  runbook.mdの記載を横断grep点検したところ、aircon-pasha・event-komiguai-pasha・
+  forklift-pasha・kura-pasha・line-reservation-ai・oshien-pashaの6ventureはいずれも
+  budget_cap_auto_disable.pyのPub/Subエントリポイントを関数一覧に明記済みだった一方、
+  course-set-pashaのみdeployment-runbook.mdステップ4の関数一覧(「実際には合計9関数」、
+  HTTPトリガー5関数・Cloud Scheduler経由4関数の列挙)に、Pub/Subトリガーの本関数が丸ごと
+  記載されていない陳腐化(コード自体は実装済み、billing-budget-cap-safeguard-design.mdには
+  記載済みだが、deployment-runbook.md側の関数一覧には一度も反映されていなかった)を発見
+  した。この発見を受けてcourse-set-pasha側のdeployment-runbook.mdに本関数を10番目の関数
+  として追記する是正を実施した(course-set-pashaフェーズ437、詳細はcourse-set-pasha/
+  README.md参照)。本venture自身のコード・ドキュメント変更は無いため、本venture側の既存
+  テスト869件・schema検証25件は変更なくパス(回帰なし)。実LLM/Stripe/GCP/Firestore/
+  Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な
+  新規アクションなし(pending-approval.mdに状況記録のみ追記)。
+  次回候補: (1)実`RealBillingAccountProvider`相当の実装は実GCPプロジェクト作成後の課題として
+  全venture共通で未着手のまま残っている、(2)deployment-runbook.md側の関数一覧点検は
+  budget_cap_auto_disable.py以外の関数(HTTPトリガー・Cloud Scheduler経由の各関数)についても
+  実装との不一致が残っていないか、7venture全体で横展開確認する、(3)2026-11-08 08:00 UTC
+  記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(4)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-07 12:00 UTC(フェーズ447: 詳細は上記。7venture横展開確認でcourse-
+  set-pashaのdeployment-runbook.mdにbudget_cap_auto_disable.pyのPub/Subエントリポイント
+  記載が漏れていたことを発見、course-set-pasha側で是正〈ドキュメントのみ、既存テスト953件・
+  54 subtests・schema検証22件パス〉。本venture自身のコード・ドキュメント変更なし、既存
+  テスト869件・schema検証25件は変更なくパス)
