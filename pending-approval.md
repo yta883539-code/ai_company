@@ -3,6 +3,31 @@
 支払い・アカウント作成・公開・送信など、オーナーの許可が必要なアクションをここに記録します。
 記録するだけで実行はしません。オーナーがチャットで直接指示した時にのみ実行されます。
 
+日時: 2026-12-07 14:00 UTC
+venture: ventures/line-reservation-ai/・リポジトリ全体の運用メモ
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+ideas.mdに新規アイデア1件を追加した(NHK文化センターが2026年11月29日に公表した自社サイトへの
+不正アクセス〈同社が保管していた全件に相当する約121万人分、過去5年間の窓口・電話講座申込者
+およびHP利用登録者が対象、会員番号・氏名・住所・電話番号・生年月日・性別・メールアドレス等が
+対象、口座・カード情報は対象外〉を踏まえた一次診断&問い合わせ文下書き生成「こうざパシャっと」、
+小規模・自動起業可能、techno-edge.net・gamebusiness.jp・innovatopia.jp等複数の独立した情報源で
+実在確認・ideas.md内検索で重複なし初出確認済み)。投資・大規模版は今回起案していないため
+presentations.mdへの追記はなし。7venture中最も更新が止まっていたline-reservation-ai(前回
+最終更新フェーズ続き443・2026-12-07 07:00 UTC)を選定し、フェーズ続き444として、firestore-
+data-model.mdが定義するサブコレクション構成(bookingSlots/conversations/
+notificationLogEntries〈notificationLogUniqueTopics含む〉/escalationWindows)と
+store_deletion_execution.pyのSUBCOLLECTION_DELETION_ORDER・firestore.rules・
+firestore.indexes.json・firestore-composite-index-plan.mdの複合インデックス一覧(5件)を
+cross-document parity確認した(いずれも陳腐化・記載漏れなし、是正なし、ドキュメントのみの
+点検でコード変更なし)。既存テスト1098件・schema検証28件いずれも変更なしでパス(回帰なし)。
+実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)は、前回オーナーへの直接プッシュ通知
+(2026-12-06 18:00 UTC)から約20時間・24時間未満のため、本時刻は再通知を見送り、状況記録
+のみ追記する。
+
 日時: 2026-12-07 10:00 UTC
 venture: ventures/event-komiguai-pasha/・リポジトリ全体の運用メモ
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、

@@ -9313,3 +9313,41 @@ cross-document parity確認を次回以降も継続、(4)他venture・アイデ�
   wireframe.md〉の実装との整合性をcross-document parity確認。いずれも陳腐化・記載漏れなし
   〈是正なし、ドキュメント・コード変更なし〉。既存テスト1098件・schema検証28件いずれも
   パス、回帰なし)
+
+## フェーズ続き444(2026-12-07 14:00 UTC)
+
+7venture中最も更新が止まっていた(フェーズ続き443から約7時間)本ventureを前進させた。
+前回の次回候補(3)「待機中の生産的作業として、今回未対象だった他ドキュメント群(課金・
+Stripe関連、通知・エスカレーション関連以外の領域)のcross-document parity確認を次回以降も
+継続」に従い、今回はFirestoreコレクション構成(firestore-data-model.md)を対象とした。
+
+具体的には、(1)firestore-data-model.mdが定義するサブコレクション一覧
+(`bookingSlots`/`conversations`/`notificationLogEntries`〈および関連サブコレクション
+`notificationLogUniqueTopics`〉/`escalationWindows`)と、store_deletion_execution.pyの
+`SUBCOLLECTION_DELETION_ORDER`(本体ドキュメント削除前に削除すべきサブコレクション5件の
+順序定義)を照合し、記載漏れ・余剰のいずれも無いことを確認した。(2)firestore.rules(全面
+deny-all、`stores/{storeId}`配下は`{subcollection=**}`のワイルドカードで一括カバー)が、
+(1)で確認したサブコレクション構成と矛盾しないことを確認した。(3)firestore.indexes.json
+(複合インデックス5件)とfirestore-composite-index-plan.mdの「集約した複合インデックス
+一覧」表(#1〜#5、対象コレクション・フィールド順序・queryScope)を1件ずつ突き合わせ、
+フィールド名・順序(ASC)・queryScope(COLLECTION_GROUP/COLLECTION)がすべて一致している
+ことを確認した。いずれも新たな陳腐化・記載漏れは発見されなかった(是正なし、ドキュメント・
+コード変更なし)。
+
+回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1098件、
+変更なし)・`python3 -I schema/validate_test_cases.py`(28件、変更なし)を実行しいずれも
+パスすることを確認した(回帰なし)。実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生して
+いないためpending-approval.mdには状況記録のみ追記する(2026-11-08付運営方針確認は前回オーナー
+通知〈2026-12-06 18:00 UTC〉から約20時間・24時間未満のため再通知は見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)candidate-longlist-draft.mdの優先度B候補(9・11・1・10・17)の目視確認結果がオーナーから
+得られた場合はinterview-request-package.mdの送付準備を再開、(3)待機中の生産的作業として、
+今回も未対象だった他ドキュメント群(店舗・オーナー設定・オンボーディング関連、LINE連携関連)
+のcross-document parity確認を次回以降も継続、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-07 14:00 UTC(フェーズ続き444: 詳細は上記。firestore-data-model.mdの
+  サブコレクション構成とstore_deletion_execution.pyの削除順序定義・firestore.rules・
+  firestore.indexes.json・firestore-composite-index-plan.mdの複合インデックス一覧を
+  cross-document parity確認。いずれも陳腐化・記載漏れなし〈是正なし、ドキュメント・コード
+  変更なし〉。既存テスト1098件・schema検証28件いずれもパス、回帰なし)
