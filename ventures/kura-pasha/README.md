@@ -8958,3 +8958,37 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   `InMemoryWorkshopStore`/`FirestoreWorkshopStore`のメソッド一致をASTで再確認し3者完全
   一致を確認。文書のみ、コード変更なしのため既存テスト379件〈29ファイル〉・schema検証
   32件いずれも再実行し回帰なしを確認)
+- フェーズ続き368(2026-12-08 14:00 UTC定例更新): 7venture中最も更新が止まっていた
+  本venture(kura-pasha、前回最終更新フェーズ続き367・06:00 UTC)を前進させ、
+  llm-api-cost-estimate.md(2026-09-06作成)がHaiku 4.5/Sonnet 5/Opus 5の料金表に
+  基づく試算のまま放置されていた陳腐化を発見・是正した。claude-apiスキル記載の最新
+  料金表(cached: 2026-11-03)を確認したところ、(1)作成時に前提としていた「Sonnet 5の
+  導入価格$2.00/$10.00は期間限定で通常料金$3.00/$15.00に戻る」という想定が現在の公式
+  料金表(Sonnet 5・Sonnet 5.5いずれも$2.00/$10.00)と整合していないこと、(2)後継モデル
+  のOpus 5.5($4.00/$20.00、旧Opus 5より2割安)・Haiku 5.5($0.10/$0.50、旧Haiku 4.5の
+  約1/10)が登場していることを確認し、本ドキュメントの料金表・生成1回あたりコスト試算・
+  キャッシュ試算・pricing-plan.mdとの比較表をいずれも新世代モデルの料金で再計算した
+  (最も保守的な組み合わせがOpus 5約8.48円→Opus 5.5約6.78円に低下、結論〈LLM API原価は
+  事業性を圧迫する主要因にならない〉自体は変更なし)。あわせてpricing-plan.md・
+  unit-economics-estimate.mdが引いていた旧世代モデルの数値(8.48円・5.09円・2.27円等)
+  の参照箇所も新しい数値に是正した。実装・テストコードの変更は伴わないドキュメントのみの
+  修正のため、`python3 -I prototype/run_all_tests.py`(29ファイル・29件)・
+  `python3 schema/validate_test_cases.py`(32件)を再実行しいずれもパス(回帰なし)を
+  確認した。ideas.mdに新規アイデア2件を追加した(詳細はideas.md本日14:00 UTC参照、
+  複数媒体の営業時間・定休日表記ズレ検知&統一告知文下書き生成「えいぎょうじかんパシャっと」
+  〈小規模・自動起業可能〉、および複数店舗・多媒体向け営業時間・店舗情報自動同期プラット
+  フォーム〈投資・大規模〉。投資版はpresentations.mdにも同名プレゼンを追加した)。
+  実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の運営方針確認は
+  前回オーナーへの直接プッシュ通知〈2026-12-08 05:00 UTC〉から約9時間・24時間未満の
+  ため今回は再通知を見送り)。
+  次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、
+  (2)同様の「claude-apiスキル料金表キャッシュ日付以降のモデル世代陳腐化」パターンが
+  他6venture(course-set-pasha・aircon-pasha・event-komiguai-pasha・forklift-pasha・
+  line-reservation-ai・oshien-pasha)のコスト試算文書にも存在する可能性があるため、
+  次回以降の横展開点検候補として記録する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-08 14:00 UTC(フェーズ続き368: 詳細は上記。llm-api-cost-estimate.md
+  の料金表・試算をHaiku 5.5/Sonnet 5.5/Opus 5.5に更新し再計算、pricing-plan.md・
+  unit-economics-estimate.mdの参照数値も是正。文書のみ、コード変更なしのため既存
+  テスト379件〈29ファイル〉・schema検証32件いずれも再実行し回帰なしを確認)
