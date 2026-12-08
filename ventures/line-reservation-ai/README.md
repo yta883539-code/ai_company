@@ -9397,3 +9397,18 @@ cross-document parity確認、およびLINE連携関連ドキュメント群を�
   入力しても保存されずSNS告知文の地域タグが常に空になる機能不全〉を発見し、design 10節新設・
   normalize_region_name()等を追加して是正。既存テスト1098件+新規6件=1104件・schema検証28件
   いずれもパス、回帰なし)
+- 7venture中、line-reservation-ai(前回最終更新フェーズ続き445・2026-12-07 21:00 UTC)が
+  最も更新が止まっていたため選定した。フェーズ続き445の次回候補(3)「LINE連携関連ドキュメント群
+  を次回以降に継続」に対応し、store-settings-save-flow-design.md1節で第一候補と明記済みの
+  「Googleフォーム+GAS Webhook」経路について、顧客向け予約Webhook・Stripe Webhookには
+  存在するHTTPエントリポイント設計(署名/シークレット検証・薄いmain(request)配線)が、
+  オーナー向け店舗設定フォーム側にのみ欠落していたことを発見した(course-set-pashaフェーズ295
+  application-form-submission-http-entry-point-design.mdの先例を横展開)。
+  `store-settings-submission-http-entry-point-design.md`を新設し、共有シークレット認証方式
+  (ヘッダ名`X-Store-Settings-Webhook-Secret`、`hmac.compare_digest()`)・リクエスト/レスポンス
+  形状・`handle_store_settings_submission()`への薄い配線コード断片を設計した。ドキュメントのみ
+  (コード変更なし、実Cloud Functionsデプロイ・環境変数設定・Googleフォーム作成は行っていない)。
+  既存テスト1104件・81 subtestsを再実行しいずれもパス(回帰なし)。実LLM/LINE/Stripe/GCP/
+  Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
+  必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ追記する。
+- 最終更新: 2026-12-08 05:00 UTC(フェーズ続き446: 詳細は上記)

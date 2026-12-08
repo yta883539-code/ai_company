@@ -88,6 +88,7 @@
 
 ## 店舗・オーナー設定・オンボーディング
 - store-settings-save-flow-design.md / owner-settings-wireframe.md
+- store-settings-submission-http-entry-point-design.md
 - owner-faq-routing-design.md / owner-operation-self-service-faq.md / owner-notification-channel-design.md
 - store-deletion-candidate-final-confirmation-design.md
 - store-deletion-candidate-unreachable-owner-review-design.md
