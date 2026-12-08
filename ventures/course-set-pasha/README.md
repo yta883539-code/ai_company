@@ -8589,3 +8589,39 @@
   design.md 29節で「トライアル再開時の扱い」を確定し23.4節の次回候補を解消。INDEX.md
   「インフラ・運用」節の陳腐化棚卸しを実施し新たな陳腐化なしを確認。既存テスト953件・
   54 subtests・schema検証22件いずれもパス、回帰なし。ドキュメントのみの変更でコード変更なし)
+- フェーズ442(2026-12-08 17:00 UTC定例更新): フェーズ441の次回候補(3)「INDEX.md『顧客向け
+  文面・法務』節(インフラ・運用に続き、まだ着手していない最後の未着手カテゴリ)の陳腐化棚卸し」
+  に対応した。同節が列挙する全ファイル(landing-page/・landing-page-copy-draft.md・
+  landing-page-wireframe.md・initial-contact-message-draft.md・onboarding-guide.md・
+  owner-faq-routing-design.md・owner-operation-self-service-faq.md・tone-and-manner-
+  guideline.md・legal-notices-draft.md・restricted-mode-cancellation-message-copy-
+  review.md・third-party-personal-info-inclusion-handling-design.md)の存在を確認し
+  (記載漏れ・存在しないファイルへの参照いずれもなし)、各ファイルの「残課題」記載を
+  読み直した。landing-page-copy-draft.mdの「時給換算」訴求コピー案が参照する
+  `MINUTES_SAVED_PER_GENERATION`(=15分、prototype/trial_end_scheduler.py)・
+  pricing-plan.mdの各プラン上限生成回数(ライト8回/スタンダード15回/セッター複数30回)・
+  料金(1,980円/3,480円/5,980円)を実ファイルと1件ずつ突き合わせたところ、いずれも一致し
+  陳腐化は見つからなかった。owner-faq-routing-design.md6節の全角入力対応
+  (`unicodedata.normalize("NFKC", ...)`)も本venture(`prototype/owner_faq_router.py`)
+  に適用済みであることを確認した(line-reservation-ai・kura-pasha・aircon-pashaへの
+  横展開は各ventureの次回ローテーション時の課題として記載済みのまま、本venture側の対応は
+  完了)。restricted-mode-cancellation-message-copy-review.md5節・third-party-personal-
+  info-inclusion-handling-design.md・legal-notices-draft.md等の残課題もいずれも「実LINE/
+  Stripeアカウント接続後でなければ検証不能」という既知の記載の反復のみで、新たな陳腐化は
+  見つからなかった。これにより「事業・市場」「LLM・チャットボット・生成品質」「課金・
+  Stripe・サブスク状態管理」「LINE連携・申込フォーム」「インフラ・運用」「顧客向け文面・
+  法務」の全6節のcross-document parity確認が一巡した。ドキュメント・コードいずれも変更なし
+  (確認のみ)。既存テスト953件・54 subtests・schema検証22件いずれも再実行しパス(回帰なし)。
+  実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記、
+  運営方針確認の再通知は前回〈2026-12-08 00:00 UTC〉から約17時間・24時間未満のため見送り)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)ソフト閾値1,000文字という暫定値自体の妥当性を実LLM接続後の
+  実測データで見直す(llm-quality-verification-plan.md)、(3)全6節の一巡確認が完了したため、
+  次回以降は頻度を下げ、他venture(line-reservation-ai・kura-pasha・aircon-pasha)への
+  NFKC正規化横展開等、持ち越し中のcross-venture課題を優先的に確認する、(4)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-08 17:00 UTC(フェーズ442: 詳細は上記。INDEX.md「顧客向け文面・法務」節
+  〈全11ファイル〉の陳腐化棚卸しを実施し新たな陳腐化なしを確認。これにより全6節のparity確認が
+  一巡。既存テスト953件・54 subtests・schema検証22件いずれもパス、回帰なし。ドキュメントの
+  みの変更でコード変更なし)
