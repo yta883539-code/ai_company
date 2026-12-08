@@ -89,6 +89,13 @@ pending-approval.md 2026-10-21 03:00 UTC記載の承認待ちの段階、実顧�
   Cloud Billing API未接続)として実コード化済み(フェーズ163、2026-12-03 19:00 UTC)。実デプロイ
   (Cloud Functionsへのデプロイ・Pub/Subトリガー設定)およびdeployment-runbook.md相当文書の新規
   作成は、実GCPプロジェクト作成後の課題として残す。
+- フェーズ180(2026-12-08 16:00 UTC): 7venture共通の最頻出の次回候補であった(b)実Google Cloud
+  Billing APIを呼ぶ`RealBillingAccountProvider`相当を、aircon-pashaフェーズ450で確立済みの
+  パターン(`BillingAccountProvider`プロトコル準拠のI/F適合スケルトン、フェイククライアント注入
+  テスト)を横展開して実コード化した。環境変数`EVENT_KOMIGUAI_PASHA_BILLING_API_ENABLED`・
+  `EVENT_KOMIGUAI_PASHA_GCP_PROJECT_NAME`による切り替えを追加し、いずれか未設定時は従来通り
+  `InMemoryBillingAccountProvider`にフォールバックする(runtime-dependency-switching-design.md
+  と同じ安全側設計)。実GCPプロジェクト自体は依然未作成のため、実APIに対しては未検証のまま残る。
 - フェーズ173(2026-12-06 17:00 UTC): フェーズ172次回候補(2)に対応し、Pub/Subトリガーの
   エントリポイントラッパー`main(cloud_event, ...)`(2nd gen Cloud Functions、
   `functions_framework.cloud_event`想定)をprototype/budget_cap_auto_disable.pyに実コード化
@@ -107,7 +114,12 @@ pending-approval.md 2026-10-21 03:00 UTC記載の承認待ちの段階、実顧�
   横展開対象の棚卸しは、本ドキュメント新規作成フェーズ(2026-11-14 05:00 UTC)をもって7venture
   全ての設計が完了した。
 
-最終更新: 2026-12-06 17:00 UTC(フェーズ173: Pub/Subトリガーのエントリポイントラッパー
+最終更新: 2026-12-08 16:00 UTC(フェーズ180: aircon-pashaフェーズ450確立済みの
+`RealBillingAccountProvider`相当〈プロトコル準拠I/F適合スケルトン〉を横展開して実コード化、
+環境変数`EVENT_KOMIGUAI_PASHA_BILLING_API_ENABLED`・`EVENT_KOMIGUAI_PASHA_GCP_PROJECT_NAME`
+による切り替えを追加。既存テスト212件+新規8件=220件・schema検証22件いずれもパス(回帰なし)。
+実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない)。
+最終更新(旧): 2026-12-06 17:00 UTC(フェーズ173: Pub/Subトリガーのエントリポイントラッパー
 `main(cloud_event, ...)`をprototype/budget_cap_auto_disable.pyに実コード化した
 〈forklift-pashaの既存パターンを横展開〉。既存テスト206件+新規6件=212件・schema検証22件
 いずれもパス(回帰なし)。実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は

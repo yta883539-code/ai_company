@@ -25,6 +25,16 @@ billing-budget-cap-safeguard-design.md(event-komiguai-pasha版)3節で設計し�
   設計上の欠落(同一Pub/Subトピックを他Budgetと共有した場合に誤って他venture用請求先
   アカウントをデタッチしうる)が、本venture側の同名モジュールにも同様に存在することを
   確認し、同じ修正(`expected_budget_display_name`引数追加)を横展開した。
+- フェーズ180: 7venture共通の最頻出の次回候補であった(b)実Google Cloud Billing APIを呼ぶ
+  `RealBillingAccountProvider`相当を、aircon-pashaフェーズ450で確立済みのパターン
+  (`BillingAccountProvider`プロトコル準拠のI/F適合スケルトン、フェイククライアント注入に
+  よるユニットテスト、`google-cloud-billing`未インストールの本実行環境でも実行可能)を
+  本venture向けに横展開して実コード化した。環境変数`EVENT_KOMIGUAI_PASHA_BILLING_API_ENABLED`・
+  `EVENT_KOMIGUAI_PASHA_GCP_PROJECT_NAME`による切り替えを
+  `get_budget_cap_auto_disable_runtime_dependencies()`に追加し、いずれか未設定時は従来通り
+  `InMemoryBillingAccountProvider`にフォールバックする安全側設計とした(runtime-dependency-
+  switching-design.mdと同じ方針)。実GCPプロジェクト自体は依然未作成のため、実APIに対しては
+  未検証のまま残る(本docstring・deployment-runbook.mdに明記)。
 
 設計の参照元: billing-budget-cap-safeguard-design.md(event-komiguai-pasha版)
 """
@@ -113,6 +123,64 @@ class InMemoryBillingAccountProvider:
         self.disabled_billing_account_names.append(billing_account_name)
 
 
+# 実Cloud Billing API有効化の切り替え条件(runtime-dependency-switching-design.md 2節と
+# 同じ命名規則・安全側設計: 未設定時は常にInMemory実装にフォールバックし、承認前の誤接続を防ぐ)。
+BILLING_API_ENABLED_ENV_VAR = "EVENT_KOMIGUAI_PASHA_BILLING_API_ENABLED"
+
+# RealBillingAccountProviderが操作対象を特定するための`projects/{project_id}`形式の文字列
+# (Cloud Billing APIの`get_project_billing_info`/`update_project_billing_info`が要求する形式)。
+# 実GCPプロジェクト作成(オーナー承認待ち)後に値が確定するため、本フェーズでは環境変数経由
+# での注入のみ用意する。
+GCP_PROJECT_NAME_ENV_VAR = "EVENT_KOMIGUAI_PASHA_GCP_PROJECT_NAME"
+
+
+def _billing_api_enabled() -> bool:
+    return os.environ.get(BILLING_API_ENABLED_ENV_VAR) == "1"
+
+
+class RealBillingAccountProvider:
+    """実Google Cloud Billing API(`google-cloud-billing`)を呼ぶ実装(フェーズ180で
+    aircon-pashaフェーズ450の実装を横展開して実コード化)。
+
+    `client`省略時のみ`google.cloud.billing_v1.CloudBillingClient()`を遅延importして構築する
+    (importが発生するのは本クラスが実際に実クライアントで使われる場合のみであり、InMemory経路や
+    本クラスのユニットテストでは発生しない。runtime-dependency-switching-design.md 2節の
+    `google.cloud.firestore`遅延import方針と同じ思想)。
+
+    `update_project_billing_info`へ渡す`project_billing_info`は、Cloud Billing APIクライアント
+    (proto-plusベース)がメッセージ型の代わりに同じフィールド名のdictを受け付ける仕様に従い、
+    `{"billing_account_name": ...}`という素のdictで組み立てる。これにより本クラス自体は
+    `google.cloud.billing_v1`のメッセージ型をimportせずに済み、`client`を注入した状態でのテスト
+    (`google-cloud-billing`未インストール環境でのCI実行を含む)が常に成立する。
+
+    実GCPプロジェクト未作成のため、本実装はGoogle Cloud Billing API公開ドキュメント記載の
+    インターフェース仕様に基づくのみで実APIに対しては未検証(design「未確定・今後の課題」節に
+    明記、本ファイルのテストはフェイククライアントによるI/F適合確認に限る)。"""
+
+    def __init__(self, *, project_name: str, client=None) -> None:
+        self._project_name = project_name
+        if client is not None:
+            self._client = client
+        else:
+            from google.cloud import billing_v1  # 実利用時のみimport(上記docstring参照)
+
+            self._client = billing_v1.CloudBillingClient()
+
+    def is_billing_account_disabled(self, billing_account_name: str) -> bool:
+        info = self._client.get_project_billing_info(name=self._project_name)
+        # 実際に紐づいている請求先アカウントが呼び出し元の想定と異なる場合も、
+        # (この請求先アカウントとしては)デタッチ済みとみなす
+        # (handle_budget_alert()の重複配信ガードと同じ安全側判断)。
+        return (not info.billing_enabled) or (info.billing_account_name != billing_account_name)
+
+    def disable_billing_account(self, billing_account_name: str) -> None:
+        del billing_account_name  # Billing APIはプロジェクト単位でのデタッチのみを提供する
+        self._client.update_project_billing_info(
+            name=self._project_name,
+            project_billing_info={"billing_account_name": ""},
+        )
+
+
 @dataclass(frozen=True)
 class BudgetCapAutoDisableResult:
     disabled: bool
@@ -189,13 +257,25 @@ _PLACEHOLDER_BILLING_ACCOUNT_NAME = "billingAccounts/<請求先アカウントID
 def get_budget_cap_auto_disable_runtime_dependencies() -> dict:
     """main()が使う依存の既定値を組み立てる。
 
-    実Google Cloud Billing API接続(`RealBillingAccountProvider`相当)は実GCP
-    プロジェクト作成・Blazeプランへのアップグレード(オーナー承認待ち、
-    pending-approval.md参照)後でなければ構築できないため、現時点では検証用の
-    `InMemoryBillingAccountProvider()`を返す(他6venture・他Cloud Function横展開分と
-    同じ安全側設計)。承認・実接続後は、この関数の中身を実クライアントを返すように
-    差し替えるだけで`main()`・`handle_budget_alert()`双方を変更せずに接続できる。
+    実Google Cloud Billing API接続(`RealBillingAccountProvider`、フェーズ180でaircon-pasha
+    フェーズ450の実装を横展開)は、環境変数`EVENT_KOMIGUAI_PASHA_BILLING_API_ENABLED`が`"1"`
+    かつ`EVENT_KOMIGUAI_PASHA_GCP_PROJECT_NAME`が設定されている場合のみ構築する
+    (runtime-dependency-switching-design.md 2節と同じ安全側設計)。実GCPプロジェクト自体が
+    未作成(オーナー承認待ち、pending-approval.md参照)の現状ではいずれの環境変数も未設定の
+    ため、本番相当の呼び出しでも従来通り`InMemoryBillingAccountProvider()`にフォールバック
+    する。承認・実接続後は、該当の2環境変数を設定するだけで`main()`・`handle_budget_alert()`
+    双方を変更せずに接続できる。
     """
+    if _billing_api_enabled():
+        project_name = os.environ.get(GCP_PROJECT_NAME_ENV_VAR, "")
+        if project_name:
+            return {"provider": RealBillingAccountProvider(project_name=project_name)}
+        logger.warning(
+            "%sが1だが%sが未設定のため、RealBillingAccountProviderへの切り替えをスキップし"
+            "InMemory実装にフォールバックした",
+            BILLING_API_ENABLED_ENV_VAR,
+            GCP_PROJECT_NAME_ENV_VAR,
+        )
     return {"provider": InMemoryBillingAccountProvider()}
 
 

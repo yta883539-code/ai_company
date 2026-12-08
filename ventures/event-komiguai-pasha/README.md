@@ -4500,3 +4500,33 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   フェーズ172時点の記述のまま取り残され、フェーズ173で既に更新済みだったステップ4本文と
   矛盾していた陳腐化を発見・是正(ログにフェーズ173分を追加、フェーズ172分は参考記録へ
   繰り下げ)。既存テスト212件・schema検証22件いずれもパス、回帰なし、コード変更なし)
+- フェーズ180(2026-12-08 16:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-08 08:00 UTC、約8時間)を前進させた。7venture共通の最頻出の次回候補で
+  あった(b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当を、
+  aircon-pashaフェーズ450で確立済みのパターン(`BillingAccountProvider`プロトコル準拠の
+  I/F適合スケルトン、フェイククライアント注入によるユニットテスト、`google-cloud-billing`
+  未インストールの本実行環境でも実行可能)を本venture向けに横展開して実コード化した
+  (prototype/budget_cap_auto_disable.py)。環境変数`EVENT_KOMIGUAI_PASHA_BILLING_API_ENABLED`・
+  `EVENT_KOMIGUAI_PASHA_GCP_PROJECT_NAME`による切り替えを
+  `get_budget_cap_auto_disable_runtime_dependencies()`に追加し、いずれか未設定時は従来通り
+  `InMemoryBillingAccountProvider`にフォールバックする安全側設計とした(runtime-dependency-
+  switching-design.mdと同じ方針)。実GCPプロジェクト自体は依然未作成のため、実APIに対しては
+  未検証のまま残る(billing-budget-cap-safeguard-design.md・deployment-runbook.mdに明記済み)。
+  `python3 -m unittest discover -s prototype -p "test_*.py"`でテスト8件追加(既存212件+
+  新規8件=220件、全件パス)、`python3 schema/validate_test_cases.py`でschema検証22/22件も
+  パスすることを確認した(回帰なし)。ideas.mdに新規アイデアを2件追加した(シグマ「i-entry」
+  不正アクセス〈2026年12月6日公表〉を踏まえた一次診断「シグマのぞかれパシャっと」〈小規模・
+  自動起業可能〉、同一委託先ベンダー〈スカラコミュニケーションズ〉が複数業種で繰り返し事故を
+  起こす構図を踏まえた委託先ベンダー事故連座リスク監視プラットフォーム〈投資・大規模、
+  presentations.mdにも追記〉、いずれもideas.md内検索で重複なし初出確認済み)。実LLM/Stripe/
+  GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ
+  追記する。次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナー
+  から承認された場合はその着手を最優先、(2)他6venture中まだ`RealBillingAccountProvider`
+  相当が未実装のventure(course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
+  line-reservation-ai)への同パターンの横展開を次回以降も継続する、(3)残りの未点検ファイル
+  (INDEX.md記載の他文書)の陳腐化点検も次回以降継続する、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-08 16:00 UTC(フェーズ180: aircon-pashaフェーズ450確立済みの
+  `RealBillingAccountProvider`相当〈プロトコル準拠I/F適合スケルトン〉を横展開して実コード化、
+  環境変数2件による切り替えを追加。既存テスト212件+新規8件=220件・schema検証22件いずれも
+  パス、回帰なし)

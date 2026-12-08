@@ -126,9 +126,12 @@ web-form-hosting-selection.md選択肢Aの方針通り、フォーム配信(GET)
    確立済みのパターンを横展開)もフェーズ173で実コード化済みであり、他6venture
    (aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
    line-reservation-ai)同様、実デプロイに必要なエントリポイント配線は揃っている。
-   実Google Cloud Billing APIを呼ぶ
-   `RealBillingAccountProvider`相当の実装も、実GCPプロジェクト作成・Blazeプランへの
-   アップグレード(オーナー承認待ち)後でなければ構築できないため先送りする
+   実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当のI/F適合スケルトン
+   (aircon-pashaフェーズ450確立済みパターンの横展開、環境変数
+   `EVENT_KOMIGUAI_PASHA_BILLING_API_ENABLED`・`EVENT_KOMIGUAI_PASHA_GCP_PROJECT_NAME`に
+   よる切り替え)もフェーズ180で実コード化済みだが、実GCPプロジェクト作成・Blazeプランへの
+   アップグレード(オーナー承認待ち)が完了するまでは両環境変数とも未設定のままとなり、
+   実デプロイ後も`InMemoryBillingAccountProvider`にフォールバックし続ける
    (billing-budget-cap-safeguard-design.md「未確定・今後の課題」節)。
 
 HTTPエントリポイント4関数は同一のタイムアウト・同時実行数で揃えるべきではない。関数3(Stripe Webhook受信)
