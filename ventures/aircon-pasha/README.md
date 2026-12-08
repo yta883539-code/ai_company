@@ -9484,3 +9484,43 @@
 - 最終更新: 2026-12-08 02:00 UTC(フェーズ449: 詳細は上記。残り5venture全てのdeployment-
   runbook.md関数件数記載を`^def main(`棚卸しと突き合わせ、新たな陳腐化は無しと確認〈確認のみ、
   コード変更なし、既存テスト869件パス、回帰なし〉)
+- フェーズ450(2026-12-08 11:00 UTC定例更新、フェーズ449次回候補(1)対応): 7venture中
+  最も更新が止まっていた本venture(前回最終更新フェーズ449・2026-12-08 02:00 UTC、約9時間)
+  を選定し、フェーズ449次回候補(1)「実`RealBillingAccountProvider`相当の実装は実GCP
+  プロジェクト作成後の課題として全venture共通で未着手のまま残っている」に対応した。
+  `prototype/budget_cap_auto_disable.py`に`RealBillingAccountProvider`クラスを追加し、
+  `BillingAccountProvider`プロトコル(`is_billing_account_disabled()`・
+  `disable_billing_account()`)に準拠させた。Cloud Billing APIの`get_project_billing_info`/
+  `update_project_billing_info`(`projects/{project_id}`形式のプロジェクト名を扱う)に
+  対応させ、`update_project_billing_info`へは`{"billing_account_name": ""}`という素のdict
+  を渡す設計(proto-plusベースのクライアントがメッセージ型の代わりにdictを受け付ける仕様を
+  利用し、`google.cloud.billing_v1`のメッセージ型importを本クラス自体からは不要にする)
+  とした。`client`省略時のみ`google.cloud.billing_v1.CloudBillingClient()`を遅延import
+  する(runtime-dependency-switching-design.mdと同じ思想)ため、`google-cloud-billing`が
+  未インストールの本実行環境でも、フェイククライアント注入によるユニットテストが成立する
+  (sys.modulesへフェイクモジュールを差し込むテストで、importを伴う既定経路自体も確認済み)。
+  `get_budget_cap_auto_disable_runtime_dependencies()`に環境変数
+  `AIRCON_PASHA_BILLING_API_ENABLED`(`"1"`で有効)・`AIRCON_PASHA_GCP_PROJECT_NAME`による
+  切り替えを追加し、runtime-dependency-switching-design.md 2節と同じ安全側設計(いずれか
+  未設定時は常に`InMemoryBillingAccountProvider`へフォールバック)に揃えた。実GCPプロジェクト
+  ・実Billing Budget自体は依然未作成(オーナー承認待ち)のため両環境変数とも未設定であり、
+  実デプロイまでは従来通りInMemory実装が使われる(挙動変更なし)。残るのは実GCPプロジェクト
+  作成後に実クライアントへ対する最終検証のみであり、billing-budget-cap-safeguard-design.md
+  「未確定・今後の課題」フェーズ450追記・deployment-runbook.mdステップ4-2(b)に反映した。
+  テスト8件追加(877件、既存869件含め全件パス)、schema検証25件(変更なし)いずれもパス
+  (回帰なし)。ideas.mdに新規アイデア1件を追加した(NHKが「随時更新」形式で公表している
+  2026年の不正アクセス・情報漏えい公表企業一覧〈同年11月末時点で延べ5億8,000万件超〉を
+  踏まえ、利用者が使っているサービス一覧を入力するだけで今年1年分の対象可能性をまとめて
+  一次診断する「ことねんパシャっと」。既出venture群が1社ごとの単発診断である点とは異なり、
+  利用者のサービス一覧全体を一度に横断照合する設計思想のため重複なし初出確認済み。詳細は
+  ideas.md本日時欄参照)。投資・大規模版は今回起案していないためpresentations.mdへの追記は
+  なし。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ
+  追記)。
+  次回候補: (1)実GCPプロジェクト作成後、本フェーズのRealBillingAccountProviderを実
+  Cloud Billing APIクライアントに対して最終検証する(オーナー承認待ち)、(2)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
+  (3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-08 11:00 UTC(フェーズ450: 詳細は上記。RealBillingAccountProviderを
+  I/F適合スケルトンとして実コード化〈テスト8件追加、877件全件パス、回帰なし〉)

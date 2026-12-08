@@ -110,6 +110,24 @@ Billing Budget+自動停止」を添えて提示することで、オーナー�
   Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装は、実GCPプロジェクト
   作成(オーナー承認待ち)後の課題として引き続き未着手のまま残る。テスト5件追加、既存テスト
   含め全件パス。)
+  (フェーズ450追記: 全venture共通の最頻出の次回候補であった(b)`RealBillingAccountProvider`
+  相当を、`BillingAccountProvider`プロトコル準拠のI/F適合スケルトンとして実コード化した。
+  `is_billing_account_disabled()`/`disable_billing_account()`をCloud Billing APIの
+  `get_project_billing_info`/`update_project_billing_info`(`projects/{project_id}`形式の
+  プロジェクト名、`update_project_billing_info`へは`{"billing_account_name": ""}`という
+  素のdictを渡すことで`google.cloud.billing_v1`のメッセージ型importを避ける設計、proto-plus
+  クライアントがdictを受け付ける仕様に基づく)に対応させた。`client`省略時のみ
+  `google.cloud.billing_v1.CloudBillingClient()`を遅延import・構築するため、
+  `google-cloud-billing`未インストールの本CI環境でもフェイククライアント注入により
+  ユニットテストが成立する(importを伴う経路自体も、sys.modulesへフェイクモジュールを
+  差し込むテストで確認済み)。`get_budget_cap_auto_disable_runtime_dependencies()`に
+  `AIRCON_PASHA_BILLING_API_ENABLED`(`"1"`で有効)・`AIRCON_PASHA_GCP_PROJECT_NAME`の
+  2環境変数による切り替えを追加し、runtime-dependency-switching-design.md 2節と同じ安全側
+  設計(いずれか未設定時は常にInMemory実装にフォールバック)に揃えた。実GCPプロジェクト・
+  実Billing Budget自体は依然未作成(オーナー承認待ち)のため、本実装はGoogle Cloud Billing API
+  公開ドキュメント記載のI/F仕様に基づく実装に留まり、実APIに対しては未検証のまま残る
+  (実GCPプロジェクト作成後、実クライアントに対する最終確認が必要)。テスト8件追加
+  (877件、既存869件含め全件パス)、schema検証25件(変更なし)いずれもパス。)
   (フェーズ445追記: フェーズ444が実コード化した`main(event, context)`という1st gen
   〈Background Functions〉形式のシグネチャが、tech-stack.md(コンポーネント2)で確定済みの
   2nd gen(Cloud Run functions)構成と矛盾する陳腐化記載であることを発見した(forklift-pasha・

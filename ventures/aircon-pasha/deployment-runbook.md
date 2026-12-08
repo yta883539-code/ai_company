@@ -102,11 +102,17 @@ course-set-pashaのdeployment-runbook.mdで2026-12-07 12:00 UTC〈フェーズ43
   1st gen形式の`main(event, context)`と誤記していたが、フェーズ445でtech-stack.md確定済みの
   2nd gen構成に合わせて是正した。詳細はbilling-budget-cap-safeguard-design.md
   「未確定・今後の課題」フェーズ444・445追記参照)。
-  残るのは(b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装のみ
-  (forklift-pasha等の他venture側も本リポジトリ検索時点で同実装未着手であり、本venture
-  固有の遅れではない)。実デプロイ時は、ステップ1のBilling Budget作成・Pub/Subトピックへの
-  ルーティング設定、および環境変数`AIRCON_PASHA_BUDGET_CAP_BILLING_ACCOUNT_NAME`への
-  実請求先アカウント名設定後に、(b)を実装してから本関数をデプロイする必要がある。
+  (b)実Google Cloud Billing APIを呼ぶ`RealBillingAccountProvider`相当の実装は、フェーズ450で
+  I/F適合済みのスケルトン(フェイククライアントによるユニットテストのみ)として実コード化した
+  (環境変数`AIRCON_PASHA_BILLING_API_ENABLED`=`"1"`かつ`AIRCON_PASHA_GCP_PROJECT_NAME`設定時
+  のみ`get_budget_cap_auto_disable_runtime_dependencies()`が本実装に切り替える安全側設計)。
+  実GCPプロジェクト・実Billing Budgetが未作成の現状では両環境変数とも未設定のため、実デプロイ
+  までは従来通り`InMemoryBillingAccountProvider`が使われる。残るのは、実GCPプロジェクト作成後
+  に実`google-cloud-billing`クライアントへ対して本実装を実際に検証することのみ(forklift-pasha
+  等の他venture側も本リポジトリ検索時点で同実装未着手であり、本venture固有の遅れではない)。
+  実デプロイ時は、ステップ1のBilling Budget作成・Pub/Subトピックへのルーティング設定、
+  環境変数`AIRCON_PASHA_BUDGET_CAP_BILLING_ACCOUNT_NAME`への実請求先アカウント名設定、および
+  上記2環境変数の設定後に本関数をデプロイする必要がある。
 3. **Stripe Webhook受信**(stripe_webhook.py `main(request)`、HTTPトリガー、Stripe側の
   Webhook URLに設定): stripe-webhook-signature-verification-design.md・stripe-webhook-
   http-entry-point-design.mdの設計通り、`Stripe-Signature`ヘッダの署名検証→

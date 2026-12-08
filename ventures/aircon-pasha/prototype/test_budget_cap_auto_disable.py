@@ -8,6 +8,7 @@ import base64
 import json
 import os
 import sys
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -17,14 +18,54 @@ sys.path.insert(0, str(Path(__file__).parent))
 from budget_cap_auto_disable import (  # noqa: E402
     AUTO_DISABLE_THRESHOLD_RATIO,
     BILLING_ACCOUNT_NAME_ENV_VAR,
+    BILLING_API_ENABLED_ENV_VAR,
+    GCP_PROJECT_NAME_ENV_VAR,
     BudgetAlert,
     BudgetAlertParseError,
     InMemoryBillingAccountProvider,
+    RealBillingAccountProvider,
     get_budget_cap_auto_disable_runtime_dependencies,
     handle_budget_alert,
     main,
     parse_budget_alert_pubsub_message,
 )
+
+
+class _FakeCloudBillingClient:
+    """google.cloud.billing_v1.CloudBillingClientの、本テストが使う2メソッドのみを
+    模したフェイク(`google-cloud-billing`未インストール環境でもRealBillingAccountProvider
+    のI/F適合を検証できるようにする)。"""
+
+    def __init__(self, *, billing_enabled: bool, billing_account_name: str) -> None:
+        self.billing_enabled = billing_enabled
+        self.billing_account_name = billing_account_name
+        self.update_calls: list[dict] = []
+
+    def get_project_billing_info(self, *, name: str):
+        self.get_calls_project_name = name
+        return mock.Mock(
+            billing_enabled=self.billing_enabled,
+            billing_account_name=self.billing_account_name,
+        )
+
+    def update_project_billing_info(self, *, name: str, project_billing_info: dict):
+        self.update_calls.append({"name": name, "project_billing_info": project_billing_info})
+        self.billing_account_name = project_billing_info.get("billing_account_name", "")
+        self.billing_enabled = bool(self.billing_account_name)
+
+
+def _patch_fake_google_cloud_billing_v1_module(fake_client):
+    """`google-cloud-billing`が未インストールの本CI環境でも、`RealBillingAccountProvider`の
+    `client`省略時パス(`from google.cloud import billing_v1; billing_v1.CloudBillingClient()`)
+    を実行できるよう、sys.modulesへ最小限のフェイクモジュールを差し込むcontext managerを返す。"""
+    fake_billing_v1 = types.ModuleType("google.cloud.billing_v1")
+    fake_billing_v1.CloudBillingClient = lambda: fake_client
+    fake_cloud_pkg = types.ModuleType("google.cloud")
+    fake_cloud_pkg.billing_v1 = fake_billing_v1
+    return mock.patch.dict(
+        sys.modules,
+        {"google.cloud": fake_cloud_pkg, "google.cloud.billing_v1": fake_billing_v1},
+    )
 
 
 def _make_envelope(payload: dict) -> dict:
@@ -161,6 +202,63 @@ class HandleBudgetAlertTest(unittest.TestCase):
         )
 
 
+class RealBillingAccountProviderTest(unittest.TestCase):
+    """RealBillingAccountProviderのI/F適合確認(フェイククライアント使用、`google-cloud-billing`
+    未インストールの本CI環境でも実行できる。実Cloud Billing APIに対しては未検証、design
+    「未確定・今後の課題」節に明記)。"""
+
+    def test_is_billing_account_disabled_false_when_matching_account_is_enabled(self) -> None:
+        client = _FakeCloudBillingClient(
+            billing_enabled=True, billing_account_name="billingAccounts/AAAA-AAAA-AAAA"
+        )
+        provider = RealBillingAccountProvider(project_name="projects/p", client=client)
+        self.assertFalse(
+            provider.is_billing_account_disabled("billingAccounts/AAAA-AAAA-AAAA")
+        )
+        self.assertEqual(client.get_calls_project_name, "projects/p")
+
+    def test_is_billing_account_disabled_true_when_billing_not_enabled(self) -> None:
+        client = _FakeCloudBillingClient(billing_enabled=False, billing_account_name="")
+        provider = RealBillingAccountProvider(project_name="projects/p", client=client)
+        self.assertTrue(
+            provider.is_billing_account_disabled("billingAccounts/AAAA-AAAA-AAAA")
+        )
+
+    def test_is_billing_account_disabled_true_when_account_name_differs(self) -> None:
+        # design: 想定と異なる請求先アカウントが紐づいている場合も、重複配信ガードの観点では
+        # 「(この請求先アカウントとしては)デタッチ済み」とみなす(handle_budget_alert()参照)。
+        client = _FakeCloudBillingClient(
+            billing_enabled=True, billing_account_name="billingAccounts/BBBB-BBBB-BBBB"
+        )
+        provider = RealBillingAccountProvider(project_name="projects/p", client=client)
+        self.assertTrue(
+            provider.is_billing_account_disabled("billingAccounts/AAAA-AAAA-AAAA")
+        )
+
+    def test_disable_billing_account_sends_empty_billing_account_name(self) -> None:
+        client = _FakeCloudBillingClient(
+            billing_enabled=True, billing_account_name="billingAccounts/AAAA-AAAA-AAAA"
+        )
+        provider = RealBillingAccountProvider(project_name="projects/p", client=client)
+        provider.disable_billing_account("billingAccounts/AAAA-AAAA-AAAA")
+        self.assertEqual(
+            client.update_calls,
+            [{"name": "projects/p", "project_billing_info": {"billing_account_name": ""}}],
+        )
+        # デタッチ後は同クライアントへの再確認でもデタッチ済みと判定できる(状態整合性の確認)。
+        self.assertTrue(
+            provider.is_billing_account_disabled("billingAccounts/AAAA-AAAA-AAAA")
+        )
+
+    def test_default_constructor_lazily_imports_google_cloud_billing_v1(self) -> None:
+        fake_client = _FakeCloudBillingClient(billing_enabled=True, billing_account_name="")
+        with _patch_fake_google_cloud_billing_v1_module(fake_client):
+            provider = RealBillingAccountProvider(project_name="projects/p")
+        # importは`client`省略時のみ発生し、結果のクライアントがそのまま使われる
+        # (runtime-dependency-switching-design.md 2節と同じ遅延import方針)。
+        self.assertIs(provider._client, fake_client)
+
+
 class GetBudgetCapAutoDisableRuntimeDependenciesTest(unittest.TestCase):
     def test_returns_in_memory_provider_and_env_billing_account_name(self) -> None:
         with mock.patch.dict(
@@ -175,6 +273,32 @@ class GetBudgetCapAutoDisableRuntimeDependenciesTest(unittest.TestCase):
             os.environ.pop(BILLING_ACCOUNT_NAME_ENV_VAR, None)
             deps = get_budget_cap_auto_disable_runtime_dependencies()
         self.assertEqual(deps["billing_account_name"], "")
+
+    def test_falls_back_to_in_memory_when_billing_api_flag_unset(self) -> None:
+        with mock.patch.dict(os.environ, {GCP_PROJECT_NAME_ENV_VAR: "projects/p"}, clear=False):
+            os.environ.pop(BILLING_API_ENABLED_ENV_VAR, None)
+            deps = get_budget_cap_auto_disable_runtime_dependencies()
+        self.assertIsInstance(deps["provider"], InMemoryBillingAccountProvider)
+
+    def test_falls_back_to_in_memory_when_project_name_unset_even_if_flag_enabled(self) -> None:
+        # AIRCON_PASHA_GCP_PROJECT_NAME未設定時はRealへ切り替えない(安全側: 誤って
+        # 空のproject_nameでCloud Billing APIを呼ばない)。
+        with mock.patch.dict(os.environ, {BILLING_API_ENABLED_ENV_VAR: "1"}, clear=False):
+            os.environ.pop(GCP_PROJECT_NAME_ENV_VAR, None)
+            deps = get_budget_cap_auto_disable_runtime_dependencies()
+        self.assertIsInstance(deps["provider"], InMemoryBillingAccountProvider)
+
+    def test_returns_real_provider_when_flag_enabled_and_project_name_set(self) -> None:
+        fake_client = _FakeCloudBillingClient(billing_enabled=True, billing_account_name="")
+        with _patch_fake_google_cloud_billing_v1_module(fake_client), mock.patch.dict(
+            os.environ,
+            {BILLING_API_ENABLED_ENV_VAR: "1", GCP_PROJECT_NAME_ENV_VAR: "projects/p"},
+            clear=False,
+        ):
+            deps = get_budget_cap_auto_disable_runtime_dependencies()
+        self.assertIsInstance(deps["provider"], RealBillingAccountProvider)
+        self.assertEqual(deps["provider"]._project_name, "projects/p")
+        self.assertIs(deps["provider"]._client, fake_client)
 
 
 class MainCloudEventEntryPointTest(unittest.TestCase):

@@ -8376,3 +8376,37 @@ ideas.mdに新規アイデア1件を追加した(ハンコヤドットコムが2
 24時間未満のため、本時刻は再通知を見送り、状況記録のみ追記する。なお本時刻時点で
 ideas.mdは85,980行超・presentations.mdは43,849行・pending-approval.md自体も8,270行超に
 達しており、肥大化傾向に変化はない。
+
+日時: 2026-12-08 11:00 UTC
+venture: ventures/aircon-pasha/・リポジトリ全体の運用メモ
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻の定例更新では、
+まず前回セッションがdetached HEAD状態でコミットを続けていたためローカルのmainブランチが
+8コミット分古い状態で起動していたことに気付き、調査の結果origin/main自体は既に最新
+(08c7096、フェーズ449まで)であったため、ローカルmainをorigin/mainへfast-forwardして
+解消した(リモート側の履歴・データ損失はなし、ローカルブランチポインタのみの一時的な
+不整合だった)。ideas.mdに新規アイデア1件を追加した(NHKが「随時更新」形式で公表している
+2026年の不正アクセス・情報漏えい公表企業一覧〈同年11月末時点で延べ5億8,000万件超〉を
+踏まえ、利用者が使っているサービス一覧を入力するだけで今年1年分の対象可能性をまとめて
+一次診断する「ことねんパシャっと」。既出venture群が1社ごとの単発診断である点とは異なり、
+利用者のサービス一覧全体を一度に横断照合する設計思想のため重複なし初出確認済み)。投資・
+大規模版は今回起案していないためpresentations.mdへの追記はなし。7venture中最も更新が
+止まっていたaircon-pasha(前回最終更新フェーズ449・2026-12-08 02:00 UTC)を選定し、
+フェーズ450として、全venture共通の最頻出の次回候補であった(b)実Google Cloud Billing API
+を呼ぶ`RealBillingAccountProvider`相当を、`BillingAccountProvider`プロトコル準拠のI/F
+適合スケルトン(フェイククライアント注入によるユニットテスト、`google-cloud-billing`
+未インストールの本実行環境でも実行可能)として実コード化した。環境変数
+`AIRCON_PASHA_BILLING_API_ENABLED`・`AIRCON_PASHA_GCP_PROJECT_NAME`による切り替えを
+`get_budget_cap_auto_disable_runtime_dependencies()`に追加し、いずれか未設定時は従来通り
+`InMemoryBillingAccountProvider`にフォールバックする安全側設計とした(runtime-dependency-
+switching-design.mdと同じ方針)。実GCPプロジェクト自体は依然未作成のため、実APIに対しては
+未検証のまま残る(design文書・deployment-runbook.mdに明記済み)。テスト8件追加(877件、
+既存869件含め全件パス)、schema検証25件(変更なし)いずれもパス(回帰なし)。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。
+理由: 承認は不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、
+実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が
+未承認のまま最大のボトルネックとして残っている件)について、直近のオーナーへの直接
+プッシュ通知は前回記録(2026-12-08 00:00 UTC、本pending-approval.md参照)から約11時間・
+24時間未満のため、本時刻は再通知を見送り、状況記録のみ追記する。なお本時刻時点で
+ideas.mdは86,009行超・presentations.mdは43,873行・pending-approval.md自体も8,378行超に
+達しており、肥大化傾向に変化はない。
