@@ -1727,3 +1727,73 @@ unittest discover -s prototype -p "test_*.py"`(817件、変更なし)・`python3
 validate_test_cases.py`(21件、変更なし)を実行しいずれも変更なしでパスすることを
 確認した(回帰なし)。承認が必要なアクション(支払い・
 アカウント作成・外部公開・送信等)は今回発生していないためpending-approval.mdへの追記なし)
+
+## 29. トライアル再開(2回目以降のトライアル)時の扱いの確定(フェーズ441)
+
+### 29.1. 背景
+
+23.4節「次回候補」2点目に「トライアル再開(2回目以降のトライアル)時の`trial_generation_count`・
+`trial_area_count`の扱い(リセットすべきか、累計を維持すべきか)の検討(本節で設計対象外とした
+残課題)」が未着手のまま残っていた。7venture中最も更新が止まっていたcourse-set-pashaを
+本フェーズで前進させるにあたり、INDEX.md「インフラ・運用」節(他venture同様の陳腐化棚卸し
+対象カテゴリとしてまだ着手していなかった節)の棚卸しの一環として本件を確認したところ、
+trial-start-anchor-decision.md(フェーズ100)が確定した「`trial_start_at`は初回生成成功時に
+1回だけ設定、以降不変」という既存仕様と、本節の残課題が指摘する「2回目以降のトライアル」が
+そもそも想定として噛み合っていない(現行仕様では`trial_start_at`を書き換える経路が存在せず、
+「2回目のトライアル」を開始する手段自体が設計されていない)ことに気づいたため、本節で
+方針を確定する。
+
+### 29.2. 結論: 再トライアルは提供しない(`trial_start_at`不変の既存仕様を維持)
+
+1ユーザーにつきトライアルは生涯1回のみとし、`trial_start_at`が一度設定された後は
+(アップグレード・解約・再follow等いずれの事象によっても)書き換えない。したがって
+`trial_generation_count`・`trial_area_count`のリセット判定自体も不要であり、どちらも
+単調増加のまま(23.3節の既存記載通り)とする。
+
+### 29.3. 理由
+
+- trial-start-anchor-decision.md(フェーズ100)が既に「`trial_start_at`は初回生成成功時に
+  1回だけ設定、以降不変」と確定しており、`UsageCounterProtocol`にも`trial_start_at`を
+  書き換える・クリアするメソッドは存在しない(`set_trial_start_at_if_unset()`という
+  メソッド名自体が「未設定の場合のみ設定」という不変性を前提にしている)。再トライアルを
+  許可するには新規メソッド(リセット用)の追加が必要になり、既存設計への変更コストが生じる。
+- 解約後に同一ユーザーが再follow・再申込した場合に再トライアルを許可すると、
+  「解約→無料期間だけ使う→再解約」を繰り返す濫用経路が生まれる。unfollow-event-handling-
+  design.md・subscription-cancellation-flow-design.mdのいずれも、解約後のユーザーデータ
+  (`usage_counter`ドキュメント)自体を削除する設計にはなっていないため、再follow時には
+  同一`user_id`の既存ドキュメント(`trial_start_at`設定済み)がそのまま参照され、素朴な
+  実装のままでも自然に「再トライアル不可」という結果になる(新たな防止ロジックの追加は
+  不要)。
+- 他6venture(aircon-pasha・kura-pasha・forklift-pasha・line-reservation-ai・
+  event-komiguai-pasha・oshien-pasha)のtrial関連設計を横展開確認した範囲でも、再トライアルを
+  前提とした設計は見当たらず、本venture単独の判断でも他venture側の整合性を崩さない。
+- 将来的にオーナーが「期間限定キャンペーンとして既存ユーザーにも再度無料枠を提供したい」等の
+  意思決定をする場合は、`trial_start_at`系の仕組みとは別のキャンペーン専用フィールド
+  (例: `campaign_bonus_count`)を新設する方が、既存のトライアル終了判定ロジック
+  (trial-end-notification-design.md)への影響を避けられるため望ましい。本節では
+  そのようなキャンペーン機能自体の設計は対象外とする(オーナーから具体的な要望が出た
+  時点で改めて検討)。
+
+### 29.4. 23.4節・次回候補への反映
+
+23.4節の次回候補2点目(「トライアル再開時の扱いの検討」)は本節により解消した。
+`usage_counter`のドキュメント構造・`UsageCounterProtocol`のメソッド一覧に変更は発生しない
+(既存の「書き換え手段が存在しない」という状態が、そのまま意図した仕様であると確定した
+のみ)。
+
+最終更新: 2026-12-08 10:00 UTC(フェーズ441定例更新: 23.4節に残っていた「トライアル再開時の
+扱い」の検討を行い、再トライアルは提供せず`trial_start_at`不変の既存仕様を維持する方針を
+確定した〈29節〉。あわせてINDEX.md「インフラ・運用」節の陳腐化棚卸し〈他節と同様の手順〉を
+実施し、本節で言及した以外のファイル〈tech-stack.md・firestore-security-rules-draft.md・
+firestore-security-rules-emulator-verification.md・firestore-composite-index-plan.md・
+firestore-runtime-dependency-failure-form-submission-response-design.md・
+runtime-dependency-switching-design.md・api-call-failure-handling.md・
+cloud-functions-generation-decision.md・cloud-monitoring-alert-policy-design.md・
+data-retention-policy.md・vendor-breach-key-rotation-runbook.md・
+billing-budget-cap-safeguard-design.md・deployment-runbook.md・launch-readiness-
+checklist.md・ci-setup.md〉の「残課題」節もあわせて読み直したが、いずれも実Firestore/
+実GCP接続承認待ちである旨の既知事項の反復か、既に他フェーズで解消済みの記載のみで、
+新たな陳腐化は見つからなかった。ドキュメント追加のみでコード変更なし。既存テスト953件・
+54 subtests・schema検証22件いずれも再実行しパス〈回帰なし〉。実LLM/Stripe/GCP/Firestore/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な
+新規アクションなし〈pending-approval.mdに状況記録のみ追記〉)
