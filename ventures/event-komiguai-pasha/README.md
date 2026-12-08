@@ -4433,3 +4433,42 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   draft_generation_fn.pyと設計文書の記述整合性点検を実施し、完全に一致していることを確認。
   既存テスト212件・schema検証22件いずれもパス、回帰なし、ドキュメント・コードいずれも
   変更なし)
+- フェーズ178(2026-12-08 00:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-07 17:00 UTC、約7時間)を前進させた。フェーズ177次回候補(2)に対応し、
+  prototype/配下の残りのコード(customer_email_matching.py・post_generation_checks.py・
+  generation_retry_and_refund.py・operational_message_templates.py)について、設計文書との
+  記述整合性点検を実施した。具体的には、(a)customer_email_matching.pyの
+  normalize_customer_email()/customer_emails_match()(NFKC正規化→空白除去→小文字化、
+  正規化後に空文字列が生じた場合は不一致として扱う)がcustomer-email-normalization-
+  design.md 2〜3節の記載と一致、(b)generation_retry_and_refund.pyのMAX_ATTEMPTS=3
+  (初回+リトライ2回)がttl-expiry-result-delivery-refund-design.md 3-2節「最大2回まで
+  自動リトライ」と一致、(c)operational_message_templates.pyのTEMPLATES辞書9件が、
+  operational-message-templates-draft.md(フェーズ81、A〜Dの5件)・result-page-display-
+  copy-draft.md(フェーズ113、result_page_*の4件)の2文書に分かれて記載されている構成
+  であり、文面・キー名いずれも相違がないことを確認した(2文書に分割されている点は陳腐化
+  ではなく、結果ページ表示文言と運用メール文言を別文書で管理する既存の設計方針であることを
+  確認)、(d)post_generation_checks.pyのcheck_no_out_of_scope_topics_in_generated_output()・
+  check_dispersed_exit_block_count_consistency()はREADME.mdフェーズログ(549行目・
+  1976〜1992行目付近)で導入経緯が記録されており、現在の実装(fee_inquiry_note等の
+  定型応答フィールドを検証対象から除外する設計、ブロック数表記の3箇所間の食い違い検出)が
+  記録内容と一致していることを確認した。いずれも新たな陳腐化・記載漏れは見つからず、
+  是正は発生していない(ドキュメント・コードいずれも変更なし)。
+  `python3 -m unittest discover -s prototype -p "test_*.py"`で既存テスト212件、
+  `python3 schema/validate_test_cases.py`でschema検証22/22件がいずれもパスすることも
+  再確認した(回帰なし)。ideas.mdに新規アイデアを1件追加した(詳細はideas.md該当日時欄を
+  参照)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録を追記する(2026-11-08 08:00 UTC記載の運営方針確認は、
+  直近のオーナーへの直接プッシュ通知〈2026-12-06 18:00 UTC〉から約30時間・24時間を
+  超えたため、本時刻はpending-approval.mdへの記録に加えて再度の直接プッシュ通知を送付する)。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+  された場合はその着手を最優先、(2)prototype/配下でフェーズ176〜178を通じて未点検の
+  残りコード(送信・通知系モジュール、store_adapter群の単体テストとREADME.mdフェーズログの
+  数値表記の突き合わせ等)の点検を次回以降も継続する、(3)候補5・JANUS系3店舗の層3候補
+  開拓は公式サイトへの直接アクセス手段が得られてからとする方針に変更なし、(4)候補1
+  (奈良NEVER LAND)を最優先ヒアリング対象とする方針に変更なし。
+- 最終更新: 2026-12-08 00:00 UTC(フェーズ178: customer_email_matching.py・
+  post_generation_checks.py・generation_retry_and_refund.py・operational_message_
+  templates.pyの実装と設計文書の記述整合性点検を実施し、完全に一致していることを確認。
+  既存テスト212件・schema検証22件いずれもパス、回帰なし、ドキュメント・コードいずれも
+  変更なし)
