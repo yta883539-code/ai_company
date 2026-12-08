@@ -5056,3 +5056,22 @@ naming-rights-review-due-reconfirmation-rule.mdの優先順位(1)に沿って、
   次回候補: (1)2026-11-08 08:00 UTC記載の運営方針確認(実GCP/Stripe/LINEアカウント等の
   実アカウント作成未承認)が7venture共通の最大のボトルネックとして残っている件、
   オーナーから得られた場合はその着手を最優先、(2)他venture・アイデア領域の前進。
+- フェーズ202(2026-12-08 01:00 UTC定例更新、フェーズ201次回候補(2)対応): INDEX.mdと
+  実ファイル一覧の索引整合性点検を実施したところ、他venture(kura-pasha等)で過去に
+  見つかった同種の陳腐化パターンと同じ、INDEX.md作成(フェーズ118時点)以降に追加された
+  3ファイル(deployment-runbook.md〈フェーズ198で新規作成〉・interview-rehearsal-
+  script.md・launch-readiness-checklist.md)がINDEX.mdの索引に未反映のまま残っている
+  記載漏れを発見した。INDEX.mdに「デプロイ・実装・テスト」節へdeployment-runbook.mdを、
+  「顧客ヒアリング・LP・公開準備・法務」節へinterview-rehearsal-script.md・
+  launch-readiness-checklist.mdを追記し、冒頭の文書件数表記も「45件」から実際の58件
+  (INDEX.md・README.mdを除くMarkdown設計文書数)に是正した(ドキュメントのみ、コード
+  変更なし)。既存テスト66件・run_all_tests12ファイルいずれもパス(回帰なし、コード
+  変更なし)。ideas.mdに新規アイデア1件を追加した(詳細はideas.md本日時欄参照)。実LLM/
+  Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行って
+  いない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記)。
+  次回候補: (1)2026-11-08 08:00 UTC記載の運営方針確認が7venture共通の最大のボトル
+  ネックとして残っている件、オーナーから得られた場合はその着手を最優先、(2)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-08 01:00 UTC(フェーズ202: 詳細は上記。INDEX.mdの索引記載漏れ
+  〈deployment-runbook.md等3件〉を是正。コード変更なし、既存テスト66件・
+  run_all_tests12ファイルいずれもパス、回帰なし)

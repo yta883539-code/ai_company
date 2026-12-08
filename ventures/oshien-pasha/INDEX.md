@@ -1,6 +1,6 @@
 # ドキュメント索引(フェーズ時点のスナップショット)
 
-本venture配下のMarkdown設計文書が45件に達し、ファイル名だけでは全体像を
+本venture配下のMarkdown設計文書が58件に達し、ファイル名だけでは全体像を
 把握しにくくなったため、kura-pasha・course-set-pasha・forklift-pasha・
 line-reservation-ai・aircon-pashaと同様にテーマ別の索引を作成した。新しい
 トピックに着手する前に、まず本ファイルで既存文書の有無を確認し、重複する設計の
@@ -14,9 +14,11 @@ line-reservation-ai・aircon-pashaと同様にテーマ別の索引を作成し�
 
 ## 顧客ヒアリング・LP・公開準備・法務
 - customer-interview-design.md
+- interview-rehearsal-script.md(ヒアリング設問12問が8〜12分に収まるかのリハーサル用台本)
 - landing-page-copy-draft.md / landing-page-wireframe.md / landing-page/
 - legal-notices-draft.md / data-retention-policy.md
 - ci-setup.md / vendor-breach-key-rotation-runbook.md / tone-and-manner-guideline.md
+- launch-readiness-checklist.md(公開までの承認待ち事項・未決定の運営判断の一覧)
 
 ## LLM・生成フロー
 - llm-system-prompt-draft.md / llm-quality-verification-plan.md
@@ -57,5 +59,6 @@ line-reservation-ai・aircon-pashaと同様にテーマ別の索引を作成し�
 - cloud-monitoring-alert-policy-design.md
 - billing-budget-cap-safeguard-design.md(月間500円予算上限+閾値100%到達時の自動停止設計。実コード化はprototype/budget_cap_auto_disable.py)
 
-## 実装・テスト
+## デプロイ・実装・テスト
+- deployment-runbook.md(GCPプロジェクト作成・Stripeアカウント開設の承認後に実施する6ステップのデプロイ手順書)
 - prototype/ (run_all_tests.py / input-form.html / result-display.html含む) / schema/
