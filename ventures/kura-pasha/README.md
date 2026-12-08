@@ -8940,8 +8940,21 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   次回候補: (1)実Firestore接続確認はオーナー承認待ちの範囲のため未着手、(2)実デプロイ
   (Cloud Tasksキュー・関数群の結線)はオーナー承認待ちの範囲のため未着手、(3)他venture・
   アイデア領域の前進。
-- 最終更新: 2026-12-07 22:00 UTC(フェーズ続き366: 詳細は上記。INDEX.mdと実ファイル
-  一覧〈115件〉の索引整合性点検を実施し完全一致を確認〈見かけ上の不一致1件は
-  INDEX.md内の行折り返しによるもので索引漏れではないことを確認〉。文書点検のみ、
-  コード変更なしのため既存テスト379件〈29ファイル〉・schema検証32件いずれも
-  再実行し回帰なしを確認)
+- フェーズ続き367(2026-12-08 06:00 UTC定例更新): 7venture中最も更新が止まっていた
+  本venture(kura-pasha)を前進させ、`WorkshopStoreProtocol`・`InMemoryWorkshopStore`・
+  `FirestoreWorkshopStore`の3者(いずれも64メソッド)のメソッド一致をASTベースで機械的に
+  再確認した(workshop-store-firestore-adapter-design.md 32節新設)。フェーズ続き325/326
+  (29節)で一度確認済みの項目だが、その後の変更による新たな齟齬がないかの再点検であり、
+  3者完全一致・差分なしを確認した(ドキュメント・コード変更なし)。既存テスト
+  `python3 -I run_all_tests.py`29ファイル・29件、`schema/validate_test_cases.py`32件
+  いずれも再実行しパス(回帰なし、今回いずれも変更なしのため対象外)。ideas.mdに新規
+  アイデアを追加した(詳細はideas.md本日06:00 UTC参照)。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdには状況記録のみ追記。実LLM/LINE/Stripe/GCP/
+  Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、
+  (2)31節2点目のヒアリング実施はオーナー承認待ちのため未着手、(3)他venture・アイデア
+  領域の前進。
+- 最終更新: 2026-12-08 06:00 UTC(フェーズ続き367: 詳細は上記。`WorkshopStoreProtocol`/
+  `InMemoryWorkshopStore`/`FirestoreWorkshopStore`のメソッド一致をASTで再確認し3者完全
+  一致を確認。文書のみ、コード変更なしのため既存テスト379件〈29ファイル〉・schema検証
+  32件いずれも再実行し回帰なしを確認)

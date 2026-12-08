@@ -1457,3 +1457,23 @@ deletion_candidate・deletion_confirmation系)の実Firestore接続アダプタ�
 2. 優先順位1・2候補(ライディングショップ池上・エクウスワールド)へのヒアリング実施が
    オーナーから承認された場合はその着手を最優先(28節2点目から継続)。
 3. 他venture・アイデア領域の前進。
+
+## 32. 棚卸し: `WorkshopStoreProtocol`/`InMemoryWorkshopStore`/`FirestoreWorkshopStore`の
+メソッド一致再確認(フェーズ続き367)
+
+29節で「計9メソッドのみが唯一の未実コード化項目」と確認し実装を完了させた経緯があるため、
+その後の変更で新たな齟齬が生じていないかを、本フェーズであらためてAST解析による機械的な
+突き合わせで再確認した。`usage_counter_workshop.py`の`WorkshopStoreProtocol`
+(非プライベートメソッド64件)・`InMemoryWorkshopStore`(64件)・
+`firestore_workshop_adapter.py`の`FirestoreWorkshopStore`(64件)の3者を集合比較した
+結果、いずれの方向にも差分(Protocol未実装・実装側のみの余剰メソッド)は見つからず、
+29節時点から変化なく3者完全一致していることを確認した(ドキュメント・コード変更なし)。
+
+既存テスト`python3 -I run_all_tests.py`(29ファイル・29件)・`schema/validate_test_cases.py`
+(32件)をいずれも再実行しパス(回帰なし、今回いずれも変更なしのため対象外)。
+実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、
+(2)31節2点目のヒアリング実施はオーナー承認待ちのため未着手、(3)他venture・アイデア領域の
+前進。
