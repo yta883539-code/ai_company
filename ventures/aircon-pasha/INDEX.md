@@ -76,6 +76,7 @@ line-reservation-aiと同様にテーマ別の索引を作成した。新しい�
 
 ## Firestore・インフラ・監視
 - firestore-provider-adapter-design.md / firestore-security-rules-draft.md
+- line-webhook-event-id-idempotency-design.md(フェーズ451: Firestoreアダプタ実コード化)
 - firestore-security-rules-emulator-verification.md / firestore-composite-index-plan.md
 - full-scan-to-indexed-query-threshold-decision.md
 - runtime-dependency-switching-design.md / cloud-monitoring-alert-policy-design.md

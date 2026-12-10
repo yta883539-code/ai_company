@@ -9524,3 +9524,38 @@
   (3)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-08 11:00 UTC(フェーズ450: 詳細は上記。RealBillingAccountProviderを
   I/F適合スケルトンとして実コード化〈テスト8件追加、877件全件パス、回帰なし〉)
+- フェーズ451(2026-12-10 18:00 UTC定例更新、フェーズ450次回候補(3)対応): 次回候補(1)
+  (実GCPプロジェクト作成後の最終検証)・(2)(運営方針確認の再回答)はいずれもオーナー
+  承認・回答待ちで本フェーズ側からは着手できないため、(3)「他venture・アイデア領域の前進」
+  として、7venture中最も更新が止まっていた本venture(前回最終更新フェーズ450・2026-12-08
+  11:00 UTC)を選定し、line-webhook-event-id-idempotency-design.md「4. 未検証・残課題」に
+  残っていた「InMemory実装の限界」(Firestoreアダプタへの差し替えが必要)に対応した。
+  kura-pashaフェーズ288の`firestore_line_webhook_event_id_adapter.py`
+  (`FirestoreLineWebhookEventIdStore`)を横展開し、本venture`prototype/`配下にも同名
+  ファイルで実コード化した(venture固有のドメイン型に依存しないモジュールのため差分なし
+  で移植可能と確認済み)。`LineWebhookEventIdStoreProtocol`準拠、`firestore_client
+  .collection("line_webhook_event_ids").document(webhook_event_id)`の`get()`/`set()`
+  のみに依存するダックタイピング設計(`google-cloud-firestore`非依存、firestore-provider-
+  adapter-design.md・firestore_user_profile_adapter.pyと同じ方針)。`InMemoryLineWebhook
+  EventIdStore`と異なり能動的なTTL失効は行わず、`expires_at`フィールドをFirestoreネイティブ
+  TTLポリシーに委譲する(kura-pasha版と同じ判断)。着手前に7venture全体を`LineWebhookEvent
+  IdStore`でgrepし、kura-pasha以外に本件のFirestoreアダプタを持つventureが無いことを確認
+  済み(event-komiguai-pasha・forklift-pasha・oshien-pashaは本件自体〈webhookEventId
+  べき等性対策〉がまだ未対応のため対象外)。テスト7件追加(`test_firestore_line_webhook_
+  event_id_adapter.py`、kura-pasha版と同一のフェイクFirestoreクライアントで検証)、既存
+  877件+新規7件=884件全件パス、回帰なし。ideas.mdに新規アイデア2件を追加した(詳細はideas.md
+  本日時欄参照)。投資・大規模版についてもpresentations.mdに1件追記した。実LLM/Stripe/GCP/
+  Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記)。なお本実行環境では
+  前回コミット(2026-12-08 18:04 UTC)から本フェーズ着手(2026-12-10 17:58 UTC)まで約47時間の
+  スケジューラ実行間隔の空白があったことを検出したが、git履行状態(main/origin/main/HEADの
+  一致)自体に不整合は無く、データ損失・矛盾は確認されなかった(参考情報としてのみ記録)。
+  次回候補: (1)実GCPプロジェクト・実Firestore作成後、本フェーズのFirestoreLineWebhook
+  EventIdStoreを実クライアントに対して最終検証する(オーナー承認待ち)、(2)`cloud_function_
+  webhook.py`呼び出し側でInMemory/Firestoreを環境変数で切り替える配線(billing-budget-
+  cap-safeguard-design.mdのランタイム依存切り替えと同じパターンを流用できる見込み)、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-10 18:00 UTC(フェーズ451: 詳細は上記。FirestoreLineWebhookEventIdStore
+  をkura-pashaフェーズ288から横展開して実コード化〈テスト7件追加、884件全件パス、回帰なし〉)

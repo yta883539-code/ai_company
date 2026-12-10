@@ -120,9 +120,22 @@ follow/message/unfollow/postbackいずれのイベント種別でも同期処理
 
 ## 4. 未検証・残課題
 
-- **InMemory実装の限界**: 実Cloud Functions環境では呼び出しをまたいで状態が保持されない
+- ~~**InMemory実装の限界**: 実Cloud Functions環境では呼び出しをまたいで状態が保持されない
   (Stripe版・kura-pasha版と同じ既知の限界)。実装時(オーナー承認後)はFirestoreアダプタへの
-  差し替えが必要(`firestore-provider-adapter-design.md`相当のパターンを流用できる見込み)。
+  差し替えが必要(`firestore-provider-adapter-design.md`相当のパターンを流用できる見込み)。~~
+  (解消済み 2026-12-10: フェーズ451でkura-pashaフェーズ288の`firestore_line_webhook_
+  event_id_adapter.py`(`FirestoreLineWebhookEventIdStore`)をそのまま横展開し、本venture
+  `prototype/`配下にも同名ファイルで実コード化した。venture固有のドメイン型に依存しない
+  モジュールのため差分なしで移植できた。`LineWebhookEventIdStoreProtocol`
+  〈has_processed/mark_processed〉準拠、`firestore_client.collection("line_webhook_
+  event_ids").document(webhook_event_id)`の`get()`/`set()`のみに依存するダックタイピング
+  設計(`google-cloud-firestore`非依存)。`InMemoryLineWebhookEventIdStore`と異なり能動的な
+  TTL失効は行わず、`expires_at`フィールドをFirestoreネイティブTTLポリシーに委譲する
+  (kura-pasha版と同じ判断)。テスト7件追加(`test_firestore_line_webhook_event_id_adapter.py`)、
+  既存877件+新規7件=884件全件パス、回帰なし。残るのは実GCPプロジェクト・実Firestore作成後
+  (オーナー承認待ち)の実クライアントに対する最終検証と、`cloud_function_webhook.py`の
+  呼び出し側で環境変数切り替えにより本アダプタへ実際に差し替える配線(billing-budget-
+  cap-safeguard-design.mdのランタイム依存切り替えと同じパターンを流用できる見込み)のみ。
 - **根本対策の要否**: 本対策は「重複実行を防ぐ」対症療法であり、「2秒タイムアウトに収まる
   よう処理自体を非同期化する」(line-reservation-aiのCloud Tasksエンキューパターンへの
   移行)という根本対策とは別物。course-set-pashaフェーズ369〜372がこの根本対策を
