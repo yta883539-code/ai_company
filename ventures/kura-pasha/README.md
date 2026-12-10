@@ -8992,3 +8992,30 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   の料金表・試算をHaiku 5.5/Sonnet 5.5/Opus 5.5に更新し再計算、pricing-plan.md・
   unit-economics-estimate.mdの参照数値も是正。文書のみ、コード変更なしのため既存
   テスト379件〈29ファイル〉・schema検証32件いずれも再実行し回帰なしを確認)
+- フェーズ続き369(2026-12-10 21:00 UTC定例更新): 7venture中最も更新が止まっていた
+  本venture(kura-pasha、前回最終更新フェーズ続き368・2026-12-08 14:00 UTC)を前進させ、
+  フェーズ続き368「次回候補(2)」で指摘していた「llm-api-cost-estimate.mdのモデル世代
+  陳腐化パターンの他6venture横展開点検」に着手した。他6venture(course-set-pasha・
+  aircon-pasha・event-komiguai-pasha・forklift-pasha・line-reservation-ai・
+  oshien-pasha)の該当ファイルを目視確認し、course-set-pasha・aircon-pasha・
+  line-reservation-aiの3ventureが依然Haiku 4.5/Sonnet 5/Opus 5の旧世代料金表のまま
+  陳腐化していること、event-komiguai-pasha・forklift-pashaは是正済み(forklift-pashaは
+  見出し表記に軽微な残課題あり)、oshien-pashaは該当ファイル自体が存在しないことを
+  確認した(詳細はcross-venture-llm-cost-estimate-staleness-survey.md参照)。本フェーズ
+  では発見・記録のみを行い、他venture側ファイルの編集は行っていない(1フェーズ1venture
+  前進という既存運用パターンを踏まえ、実際の是正は各venture自身の次回選定フェーズに
+  委ねる)。本venture自身のコード・テスト・schemaに変更はないため既存テスト379件
+  〈29ファイル〉・schema検証32件の再実行は不要と判断し実施せず(ドキュメントのみの
+  横断確認のため)。ideas.mdに新規アイデアを追加した(詳細はideas.md本日21:00 UTC参照)。
+  実LLM/LINE/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の運営方針確認に
+  ついて、オーナーへの直接プッシュ通知は前回〈2026-12-10 18:00 UTC〉から約3時間・
+  24時間未満のため今回は再通知を見送り)。
+  次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、
+  (2)course-set-pasha・aircon-pasha・line-reservation-aiの各venture自身の次回選定
+  フェーズでllm-api-cost-estimate.mdをHaiku 5.5/Sonnet 5.5/Opus 5.5へ是正する(本survey
+  を参照元として使用可能)、(3)forklift-pashaの料金表見出し行の旧世代名残存を同venture
+  側で再確認、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-10 21:00 UTC(フェーズ続き369: 詳細は上記。cross-venture-llm-cost-
+  estimate-staleness-survey.md新設。文書のみ、コード変更なし)
