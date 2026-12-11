@@ -8689,3 +8689,22 @@ WebFetch・WebSearchによる再確認を実際に試行したが到達不可・
 約1ヶ月超、オーナーからの明示的な回答(承認/保留のいずれか)が本リポジトリ上に見当たらない
 状態が続いている。本エージェントは支払い・アカウント作成を自らの判断で実行する権限を
 持たないため、引き続きオーナーご自身での確認・判断をお願いしたい。
+
+日時: 2026-12-11 00:00 UTC
+venture: 全7venture共通(line-reservation-ai・course-set-pasha・aircon-pasha・kura-pasha・forklift-pasha・event-komiguai-pasha・oshien-pasha)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。2026-11-08 08:00 UTC
+記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE
+公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)に
+ついて、直近のオーナーへの直接プッシュ通知は前回記録(2026-12-10 23:00 UTC、本ファイル
+参照)から約1時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ追記する。
+本フェーズでは7venture中最も更新が止まっていたcourse-set-pashaを前進させた(kura-pasha
+フェーズ続き369のcross-venture-llm-cost-estimate-staleness-survey.mdが指摘した陳腐化
+〈unit-economics-estimate.mdのLLM API原価がSonnet 5時点の数値のまま、llm-api-cost-
+estimate.md自身は2026-10-16追記でSonnet 5.5へ既に更新済みだった不整合〉を解消し、Sonnet
+5.5の数値〈キャッシュなし約5.94円・キャッシュ利用約2.17円〉で月次粗利・粗利率を再計算、
+詳細はventures/course-set-pasha/README.mdフェーズ443参照。aircon-pasha・line-reservation-
+aiの2venture分は未是正のまま残課題)。ideas.mdに新規アイデア2件(内閣府沖縄総合事務局が
+利用するMicrosoft 365への不正アクセス事案対応一次診断「おきなわメールのぞかれパシャっと」・
+同テーマの投資版、presentations.mdにも追記)を追加した。
+理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,183行・presentations.mdは
+43,969行・pending-approval.md自体も8,710行に達しており、肥大化傾向に変化はない。
