@@ -93,13 +93,19 @@ idempotency-key-write-conflict-control-design.md(フェーズ67)・同5節(フ�
 将来、`inquiry`側削除候補化フローを実コード化する際は、以下を実装チェックリストとして必ず
 確認する。
 
-- [ ] 削除対象として洗い出した`inquiry/{inquiry_id}`を削除する処理と同一トランザクション
+- [x] 削除対象として洗い出した`inquiry/{inquiry_id}`を削除する処理と同一トランザクション
   (または同一バッチ)内で、`idempotency_key_index`から当該`inquiry_id`に対応するドキュメント
-  (`idempotency_key`をドキュメントIDとして逆引きが必要、またはクエリで`inquiry_id`フィールド
-  一致を検索)も削除する。
-- [ ] 上記の逆引きに使うフィールド(`inquiry_id`等)がidempotency-key-write-conflict-control-
-  design.mdの`idempotency_key_index`ドキュメント構造に実際に含まれているかを実装直前に再確認
-  する(本チェックリスト作成時点では文書上のフィールド一覧の再照合までは行っていない)。
+  (クエリで`collection == "inquiry"`かつ`documentId == inquiry_id`の2条件一致を検索。
+  下記項目で判明した実際のフィールド名に合わせて記述を是正、フェーズ183)も削除する。
+- [x] 上記の逆引きに使うフィールドがidempotency-key-write-conflict-control-design.mdの
+  `idempotency_key_index`ドキュメント構造に実際に含まれているかを再確認した(フェーズ183)。
+  同文書2節の確定済み構造は`collection`(`"one_time_draft"`または`"inquiry"`)・
+  `documentId`(発行済みの`draft_id`/`inquiry_id`本体)・`createdAt`(+ 5節の`expireAt`)の
+  3〜4フィールドのみであり、`inquiry_id`という名前のフィールドは存在しない
+  (`inquiry_id`の値は`documentId`フィールドに汎用的に格納される設計)。本文書・上記項目の
+  「`inquiry_id`フィールド一致を検索」という記述はこの構造と矛盾していたため、実装前に
+  見つかった陳腐化として本フェーズで是正した(ドキュメントのみの是正、コード変更なし。
+  逆引きクエリ自体はまだ未実装のため、prototype側への影響もなし)。
 - [ ] 削除漏れがあった場合の検知手段(定期的な整合性チェックバッチ等)の要否は、実装時点の
   件数規模を見て判断する(本フェーズでは要否の結論までは出さない)。
 

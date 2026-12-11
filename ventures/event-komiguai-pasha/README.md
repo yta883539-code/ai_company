@@ -4575,6 +4575,28 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   同パターンの横展開を次回以降も継続する、(3)INDEX.md記載の他文書(deployment-runbook.md・
   data-retention-policy.md等)の陳腐化点検も次回以降継続する、(4)他venture・アイデア領域の
   前進。
-- 最終更新: 2026-12-11 06:00 UTC(フェーズ182: firestore.rulesとfirestore-security-rules-
-  draft.mdの対象コレクション一覧の突合を実施〈3コレクション・deny-all方針とも一致、陳腐化
-  なし〉。既存テスト220件・schema検証22件いずれもパス、回帰なし、結論・コード変更なし)
+- フェーズ183(2026-12-11 13:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-11 06:00 UTC、約7時間)を今回も選定し、フェーズ181〜182の次回候補(3)
+  「残りの未点検ファイル(INDEX.md記載の他文書)の陳腐化点検」のうちdata-retention-
+  policy.mdを点検した。同文書6節の実装チェックリスト2項目目(「逆引きに使うフィールド
+  〈`inquiry_id`等〉がidempotency_key_indexドキュメント構造に実際に含まれているか」)が
+  フェーズ69作成時点で未確認のまま残っていたのを確認し、idempotency-key-write-conflict-
+  control-design.md2節を照合した結果、`idempotency_key_index`の実際のフィールド構造は
+  `collection`・`documentId`・`createdAt`(+5節の`expireAt`)のみで、`inquiry_id`という
+  名前のフィールドは存在しない(値は`documentId`に汎用的に格納される)陳腐化を発見した。
+  data-retention-policy.md6節の該当2項目を是正し(「`inquiry_id`フィールド一致」→
+  「`collection == "inquiry"`かつ`documentId == inquiry_id`の2条件一致」)、チェック済みに
+  更新した(実装自体は未着手のためprototype側への影響なし、ドキュメントのみの是正)。
+  既存テスト220件・schema検証22件いずれも変更なしでパス(回帰なし)。ideas.mdに新規アイデア
+  2件を追加した(詳細はリポジトリルートのコミットメッセージ参照)。実LLM/Stripe/GCP/
+  Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ
+  追記する。次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナー
+  から承認された場合はその着手を最優先、(2)他6venture中まだ`RealBillingAccountProvider`
+  相当が未実装のventure(course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
+  line-reservation-ai)への同パターンの横展開を次回以降も継続する、(3)data-retention-
+  policy.md6節の残り1項目(削除漏れ検知手段の要否)・INDEX.md記載の他文書(deployment-
+  runbook.md等)の陳腐化点検も次回以降継続する、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-11 13:00 UTC(フェーズ183: 詳細は上記。data-retention-policy.md6節の
+  実装チェックリストの陳腐化記載〈存在しない`inquiry_id`フィールドへの参照〉を是正。
+  既存テスト220件・schema検証22件いずれもパス、回帰なし、ドキュメントのみの是正)
