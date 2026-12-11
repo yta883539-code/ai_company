@@ -4556,7 +4556,25 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   相当が未実装のventure(course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・
   line-reservation-ai)への同パターンの横展開を次回以降も継続する、(3)残りの未点検ファイル
   (INDEX.md記載の他文書)の陳腐化点検も次回以降継続する、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-10 23:00 UTC(フェーズ181: launch-readiness-checklist.md項目3の
-  連絡先確証について、WebFetch・WebSearchによる再確認を実際に試行〈到達不可・新規裏付け
-  得られず〉した事実を記録。既存テスト220件・schema検証22件いずれもパス、回帰なし、
-  結論・コード変更なし)
+- フェーズ182(2026-12-11 06:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-10 23:00 UTC、約7時間)を今回も選定し、フェーズ181の次回候補(3)
+  「残りの未点検ファイル(INDEX.md記載の他文書)の陳腐化点検」に対応した。firestore.rules
+  (実際のセキュリティルール)とfirestore-security-rules-draft.md(設計doc)の対象
+  コレクション一覧を突合し、両者が`one_time_draft`・`inquiry`・`idempotency_key_index`の
+  3コレクションでdeny-all方針を含めて一致していること、デフォルトdenyの二重化
+  (`match /{document=**}`)も設計doc記載どおり実装されていることを確認した(陳腐化なし、
+  ファイル変更なし)。あわせて`python3 -m unittest discover -s prototype -p "test_*.py"`で
+  既存テスト220件、`python3 schema/validate_test_cases.py`でschema検証22/22件がいずれも
+  パスすることを再確認した(回帰なし)。ideas.mdに新規アイデアを2件追加した(詳細は
+  リポジトリルートのコミットメッセージ参照)。実LLM/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdには状況記録のみ追記する。次回候補:
+  (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認された場合は
+  その着手を最優先、(2)他6venture中まだ`RealBillingAccountProvider`相当が未実装のventure
+  (course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・line-reservation-ai)への
+  同パターンの横展開を次回以降も継続する、(3)INDEX.md記載の他文書(deployment-runbook.md・
+  data-retention-policy.md等)の陳腐化点検も次回以降継続する、(4)他venture・アイデア領域の
+  前進。
+- 最終更新: 2026-12-11 06:00 UTC(フェーズ182: firestore.rulesとfirestore-security-rules-
+  draft.mdの対象コレクション一覧の突合を実施〈3コレクション・deny-all方針とも一致、陳腐化
+  なし〉。既存テスト220件・schema検証22件いずれもパス、回帰なし、結論・コード変更なし)
