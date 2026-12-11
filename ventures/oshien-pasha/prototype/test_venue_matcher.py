@@ -188,6 +188,18 @@ def test_prefecture_mismatch_detects_susukino_and_kamiyacho() -> None:
     check("prefecture mismatch: 紙屋町 mentions 広島県", "広島県" in note2)
 
 
+def test_prefecture_mismatch_detects_kokubuncho_and_tenmonkan() -> None:
+    # フェーズ207次回候補(1)で追加した地区ニックネーム(国分町→宮城県、天文館→鹿児島県)の検知を確認する。
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("国分町の会場を予約しました", "東京都", aliases)
+    check("prefecture mismatch: 国分町 note is returned", note is not None)
+    check("prefecture mismatch: 国分町 mentions 宮城県", "宮城県" in note)
+
+    note2 = detect_prefecture_mismatch("天文館に前日入りします", "愛知県", aliases)
+    check("prefecture mismatch: 天文館 note is returned", note2 is not None)
+    check("prefecture mismatch: 天文館 mentions 鹿児島県", "鹿児島県" in note2)
+
+
 def test_exact_match_normalizes_fullwidth_space() -> None:
     master = _load_master()
     # バンテリンドーム ナゴヤ(canonical_name自体が半角スペースを含む)に対して、
