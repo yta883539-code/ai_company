@@ -1,4 +1,4 @@
-# 期待JSON出力サンプルの机上検証(2026-08-07 16:00 UTC、2026-08-22 06:00 UTC追記)
+# 期待JSON出力サンプルの机上検証(2026-08-07 16:00 UTC、2026-08-22 06:00 UTC追記、2026-12-11 07:00 UTC追記)
 
 ## 位置づけ
 
@@ -22,7 +22,7 @@ line-reservation-aiのschema/validate_test_cases.pyと同じ設計。
 - スキーマ単体では表現できない`status`⇔null/非nullの依存関係(厳守事項7・8に対応する
   分岐)は`validate_cross_field_rules()`で個別にチェックする。
 
-## サンプルケース(18件、ネガティブテスト3件を含めると21件)
+## サンプルケース(19件、ネガティブテスト3件を含めると22件)
 
 作成当初(2026-08-07 16:00 UTC)は5件だったが、その後の厳守事項追加に伴いschema/
 validate_test_cases.pyへケースが追加され続け、2026-08-22 06:00 UTC時点で9件・
@@ -31,12 +31,20 @@ validate_test_cases.pyへケースが追加され続け、2026-08-22 06:00 UTC�
 本フェーズ(2026-09-20定例更新)で`schema/validate_test_cases.py`のTEST_CASES全件を
 棚卸しし、以下の表を全面更新した。
 
+(2026-12-11 07:00 UTC追記): 定例更新で`python3 schema/validate_test_cases.py`を実行した
+ところ、実行結果が本ファイル記載の「21件」ではなく「22件」になっていることに気付いた。
+removal-only-notice-edge-case-review.md(2026-11-07 16:00 UTC)で追加された
+`G5_removal_only_notice`(TEST_CASES)が、schema/validate_test_cases.pyには実装済みだった
+ものの、本ファイルの一覧表・件数表記への反映が漏れていたことが原因だった。以下の表・件数
+表記をTEST_CASES 19件(G5追加)+ネガティブテスト3件=22件に更新して解消した。
+
 | ケースID | status | 想定シナリオ |
 |---|---|---|
 | G1_basic | generated | 基本ケース。写真言及なし、変更なしエリアなし |
 | G2_with_photo_and_unchanged_areas | generated | 写真言及あり(mentions_photo=true)、変更なしエリア2件を明記 |
 | G3_count_and_date_unextractable | generated | 入力メモから本数・改訂日(西暦)を抽出できず、history_rowのcount/revision_dateがnullになるケース |
 | G4_multi_area_single_memo | generated | フェーズ11(2026-08-07 20:00 UTC)で追加。1回のメモで3エリア(エリアF・G・H)を同時更新し、`history_rows`の要素数が更新エリア数(3)に一致するケース |
+| G5_removal_only_notice | generated | removal-only-notice-edge-case-review.md(2026-11-07 16:00 UTC)で追加。新規課題の追加情報が無く、エリアの課題を撤去・休止したことのみを伝える入力メモのケース。`tape_color_or_grade_band`に「(撤去のみ)」、`feature_keywords`に撤去・休止の理由を記録し、`count`は0とする |
 | OOS1_membership_question | out_of_scope | 会員管理・予約に関する質問への不応答ケース(厳守事項7) |
 | II1_no_area_no_count | insufficient_input | エリア名・本数が不明で再送を促すケース(厳守事項8) |
 | CI1_cancellation_intent_clear | cancellation_intent | フェーズ54(2026-08-15 08:00 UTC)で追加。解約意図が明確なケース。`subscription_procedure_notice`にStripeカスタマーポータルへの案内文が付与される(厳守事項7a) |
@@ -55,13 +63,13 @@ validate_test_cases.pyへケースが追加され続け、2026-08-22 06:00 UTC�
 | NEG2_portal_link_mismatch_is_detected | cancellation_unclear(不正フィクスチャ) | フェーズ225追加。厳守事項7a(iv)違反(`subscription_procedure_notice.includes_portal_link`を誤ってtrueにしてしまう)の検出確認。kura-pashaのNEGATIVE_CASE_PORTAL_LINK_MISMATCHと同型 |
 | NEG3_empty_history_rows_is_detected | generated(不正フィクスチャ) | フェーズ226追加。`history_rows`空配列禁止ルール(status=generatedのとき1件以上必要)違反の検出確認 |
 
-## 結果(2026-09-20定例更新時点)
+## 結果(2026-12-11 07:00 UTC時点)
 
 ```
-合計 21 件中 21 件パス、0 件失敗
+合計 22 件中 22 件パス、0 件失敗
 ```
 
-21件すべて(TEST_CASES 18件+ネガティブテスト3件)が、型・必須項目・`status`に応じた
+22件すべて(TEST_CASES 19件+ネガティブテスト3件)が、型・必須項目・`status`に応じた
 null/非null依存関係のいずれの違反もなくパスした(ネガティブテスト3件は意図的な違反
 フィクスチャであり、`validate_cross_field_rules`がそれぞれの違反を正しく検出できることを
 「検出できた=OK」として確認している)。特に、schema-structured-output-compat-check.mdで

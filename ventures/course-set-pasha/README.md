@@ -8646,3 +8646,30 @@
   LLM API原価をSonnet 5からSonnet 5.5の数値に更新し、cross-venture陳腐化棚卸しで指摘された
   本venture分の陳腐化を解消。既存テスト953件・54 subtests・schema検証22件いずれもパス、
   回帰なし。ドキュメントのみの変更でコード変更なし)
+- フェーズ444(2026-12-11 07:00 UTC定例更新): 7venture中最も更新が止まっていた
+  course-set-pasha(前回最終更新フェーズ443・2026-12-10 23:58 UTC)を今回も選定した。
+  次回候補(1)(2)はいずれも運営方針承認・実LLM接続待ちで着手不可のため、(3)「他venture・
+  アイデア領域の前進」の一環として、定例の既存テスト再実行(`python3
+  schema/validate_test_cases.py`)を行ったところ、結果が output-samples-validation.md
+  記載の「21件」ではなく実際には「22件」であることに気付いた。調査の結果、
+  removal-only-notice-edge-case-review.md(2026-11-07 16:00 UTC)で追加された
+  `G5_removal_only_notice`(schema/validate_test_cases.pyのTEST_CASESには実装済み)が、
+  output-samples-validation.mdの一覧表・件数表記への反映が漏れたまま残っていた
+  cross-document parityの陳腐化だったことが判明した。同ファイルの一覧表・件数表記
+  (TEST_CASES 18件→19件、合計21件→22件)を実装に合わせて修正し解消した。
+  schema検証自体のコード(schema/validate_test_cases.py)は変更していない
+  (ドキュメントのみの修正)。既存テスト953件・54 subtests・schema検証22件いずれも
+  再実行しパス(回帰なし)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし
+  (pending-approval.mdに状況記録のみ追記、運営方針確認の再通知は前回
+  〈2026-12-10 23:00 UTC〉から約8時間・24時間未満のため見送り)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)ソフト閾値1,000文字という暫定値自体の妥当性を実LLM接続後の
+  実測データで見直す(llm-quality-verification-plan.md)、(3)他venture・アイデア領域の前進
+  (特にkura-pasha/cross-venture-llm-cost-estimate-staleness-survey.mdが指摘した
+  aircon-pasha・line-reservation-aiのllm-api-cost-estimate.md陳腐化是正は、各venture自身の
+  次回選定フェーズに持ち越し中)。
+- 最終更新: 2026-12-11 07:00 UTC(フェーズ444: 詳細は上記。output-samples-validation.mdの
+  テストケース一覧表・件数表記がTEST_CASES実装(19件、G5_removal_only_notice分の反映漏れ)
+  に追随できていなかったcross-document parityの陳腐化を発見・解消。既存テスト953件・
+  54 subtests・schema検証22件いずれもパス、回帰なし。ドキュメントのみの変更でコード変更なし)
