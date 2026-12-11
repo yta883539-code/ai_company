@@ -9500,3 +9500,40 @@ policy-design.md等「ウェブフック・監視・決済手段調査」群を�
   エスカレーション」群・「課金・Stripe」群から各1件を抽出しcross-document parity確認を
   実施、いずれも陳腐化なしを確認。コード変更なし、既存テスト1104件・schema検証28件
   いずれもパス、回帰なし)
+
+## フェーズ続き449(2026-12-11 02:00 UTC)
+
+7venture中、line-reservation-ai(前回最終更新フェーズ続き448・2026-12-10 19:00 UTC)が
+依然最も更新が止まっていたため、今回も本ventureを選定した。他venture側(aircon-pashaフェーズ
+452)で、長らく設計のみに留まっていたruntime-dependency-switching-design.md相当の
+環境変数切り替え配線が実コード化されたことを踏まえ、本venture側で同設計(runtime-
+dependency-switching-design.md 3.1節・5節、フェーズ続き325・347で設計)のうち最も単純な
+`get_checkout_runtime_dependencies()`(`store`単体のみが対象)を実コード化した。
+
+`prototype/firestore_store_profile_store.py`の`FirestoreStoreProfileStore`
+(StoreProfileStoreProtocolの大半を実装済みだが、`get_checkout_runtime_dependencies()`
+からは呼び出されておらず未結線だったアダプタ)を、新設した`_firestore_enabled()`
+(環境変数`LINE_RESERVATION_AI_FIRESTORE_ENABLED`が`"1"`の場合のみ真)経由で結線した。
+design 5.1節の方針通り、Firestoreクライアント構築が失敗した場合はInMemoryへ自動フォール
+バックせず、ログ出力の上で例外を再raiseする(二重予約防止の前提が崩れるリスクを避けるため)。
+環境変数未設定時は従来通り`InMemoryStoreProfileStore()`にフォールバックする安全側設計のため、
+実GCPプロジェクト未作成(オーナー承認待ち)の現状では実挙動は変化しない。
+
+テスト3件追加(フラグ未設定時のInMemoryフォールバック明示確認・フラグ有効時のFirestore
+アダプタ結線確認・クライアント構築失敗時の例外再raise確認、aircon-pashaフェーズ452の
+`GetLineWebhookEventIdStoreRuntimeDependencyTest`と同型のfakeモジュール注入構成)。
+既存1104件+新規3件=1107件全件パス、schema検証28件パス、回帰なし。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ
+追記する(2026-11-08付運営方針確認の再通知は前回オーナー通知〈2026-12-10 23:00 UTC〉から
+約3時間・24時間未満のため見送り)。
+
+次回候補: (1)承認待ち事項1〜4がオーナーから承認・回答された場合はその着手を最優先、
+(2)design 3.2節(`get_process_conversation_event_runtime_dependencies()`の`store`)・
+3.3節(`get_stripe_webhook_runtime_dependencies()`の5ストア)も同パターンで実コード化を
+継続(いずれも対応するFirestoreアダプタの要否確認が先行作業として必要)、(3)他venture・
+アイデア領域の前進。
+- 最終更新: 2026-12-11 02:00 UTC(フェーズ続き449: 詳細は上記。`get_checkout_runtime_
+  dependencies()`の`store`をLINE_RESERVATION_AI_FIRESTORE_ENABLED環境変数で切り替え可能に
+  実コード化。テスト3件追加、既存1104件+新規3件=1107件全件パス、schema検証28件パス、
+  回帰なし)

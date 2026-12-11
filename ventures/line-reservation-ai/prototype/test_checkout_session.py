@@ -2,9 +2,12 @@
 """checkout_session.pyの単体テスト。
 checkout-initiation-flow-design.mdのパラメータ・リンク組み立てルールに沿った挙動を確認する。"""
 
+import os
 import sys
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -15,6 +18,7 @@ from checkout_session import (  # noqa: E402
     DEFAULT_LIFF_ID,
     DEFAULT_LINE_BASIC_ID,
     DEFAULT_SUCCESS_URL,
+    FIRESTORE_ENABLED_ENV_VAR,
     PLAN_TO_STRIPE_PRICE_ID_PLACEHOLDER,
     build_checkout_session_params,
     build_liff_checkout_link,
@@ -362,11 +366,16 @@ class CreateCheckoutSessionTest(unittest.TestCase):
 
 
 class GetCheckoutRuntimeDependenciesTest(unittest.TestCase):
+    def tearDown(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+
     def test_returns_store_verify_id_token_placeholder_and_line_return_link(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
         deps = get_checkout_runtime_dependencies()
         self.assertIn("store", deps)
         self.assertIn("verify_id_token", deps)
         self.assertIn("line_return_link", deps)
+        self.assertIsInstance(deps["store"], InMemoryStoreProfileStore)
         self.assertIsNone(deps["store"].get_stripe_customer_id("store123"))
         with self.assertRaises(NotImplementedError):
             deps["verify_id_token"]("some-id-token")
@@ -374,6 +383,48 @@ class GetCheckoutRuntimeDependenciesTest(unittest.TestCase):
             deps["line_return_link"],
             build_line_return_link(DEFAULT_LINE_BASIC_ID),
         )
+
+    def test_falls_back_to_in_memory_when_flag_unset(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        deps = get_checkout_runtime_dependencies()
+        self.assertIsInstance(deps["store"], InMemoryStoreProfileStore)
+
+    def test_returns_firestore_store_when_flag_enabled(self):
+        # runtime-dependency-switching-design.md 5.2節(フェーズ続き325・347で設計、本フェーズで
+        # 実コード化)。aircon-pashaフェーズ452のGetLineWebhookEventIdStoreRuntimeDependencyTest
+        # と同じfakeモジュール注入の構成。
+        from firestore_store_profile_store import FirestoreStoreProfileStore
+
+        fake_client = mock.Mock()
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = lambda: fake_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            deps = get_checkout_runtime_dependencies()
+        self.assertIsInstance(deps["store"], FirestoreStoreProfileStore)
+        self.assertIs(deps["store"]._client, fake_client)
+
+    def test_reraises_without_in_memory_fallback_when_client_construction_fails(self):
+        # design 5.1節: Firestoreクライアント構築失敗時はInMemoryへ自動フォールバックせず
+        # 例外を再raiseする(二重予約防止の前提が崩れるリスクを避けるため)。
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+
+        def _raise_client(*args, **kwargs):
+            raise RuntimeError("boom")
+
+        fake_firestore_module.Client = _raise_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            with self.assertRaises(RuntimeError):
+                get_checkout_runtime_dependencies()
 
 
 class _StubQueryArgs:

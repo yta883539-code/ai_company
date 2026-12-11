@@ -32,6 +32,8 @@
 
 from __future__ import annotations
 
+import logging
+import os
 from dataclasses import dataclass
 from typing import Callable, Optional
 from urllib.parse import quote
@@ -41,6 +43,17 @@ from store_profile_store import (
     InMemoryStoreProfileStore,
     StoreProfileStoreProtocol,
 )
+
+_logger = logging.getLogger(__name__)
+
+# runtime-dependency-switching-design.md 2節: 既出4venture(kura-pasha・aircon-pasha・
+# course-set-pasha・forklift-pasha)と同じ命名規則。未設定時は常にInMemory実装に
+# フォールバックする安全側設計(承認前の誤接続を防ぐ)。
+FIRESTORE_ENABLED_ENV_VAR = "LINE_RESERVATION_AI_FIRESTORE_ENABLED"
+
+
+def _firestore_enabled() -> bool:
+    return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
 
 # design 3節: 実LPドメイン確定までの仮のプレースホルダ。呼び出し元・テストで上書き可能。
 DEFAULT_SUCCESS_URL = "https://example.com/line-reservation-ai/checkout/success"
@@ -356,19 +369,44 @@ def get_checkout_runtime_dependencies() -> dict:
     """`main()`が使う依存の既定値を組み立てる(course-set-pasha/checkout_session.
     get_checkout_runtime_dependencies()と対称の構成)。
 
-    - `store`: `InMemoryStoreProfileStore()`を1つ生成する。実運用ではCloud Function A/B・
-      Stripe Webhook側と同一Firestoreの`stores`コレクションを共有する想定だが、本プロセスでは
-      別プロセス・別インスタンスとして初期化されるため、`owner_user_id`・既存
-      `stripe_customer_id`の引き継ぎは呼び出しをまたいで保持されない(実Firestore接続後に
-      解消される既知の限界、course-set-pasha側と同種)。
+    - `store`: `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数が`"1"`の場合のみ
+      `FirestoreStoreProfileStore`(実Firestore接続)に差し替える
+      (runtime-dependency-switching-design.md 3.1節・5節、フェーズ続き325・347で設計、
+      本フェーズで実コード化)。未設定時は従来通り`InMemoryStoreProfileStore()`を1つ生成する。
+      実運用ではCloud Function A/B・Stripe Webhook側と同一Firestoreの`stores`コレクションを
+      共有する想定だが、InMemory実装のままの場合は別プロセス・別インスタンスとして初期化
+      されるため、`owner_user_id`・既存`stripe_customer_id`の引き継ぎは呼び出しをまたいで
+      保持されない(実Firestore接続後に解消される既知の限界、course-set-pasha側と同種)。
+      Firestoreクライアント構築が失敗した場合はInMemoryへ自動フォールバックせず、ログを
+      出した上で例外を再raiseする(design 5.1節: 二重予約防止の前提が崩れるリスクを避ける
+      ため、設定・権限上の不具合を握り潰さない方針)。
     - `verify_id_token`: `_verify_id_token_not_implemented`。LIFFアプリ実登録後に実装本体へ
       差し替える(design 9節「残課題」)。
     - `line_return_link`: `build_line_return_link(DEFAULT_LINE_BASIC_ID)`。LINE公式アカウント
       開設(オーナー承認待ち、Basic ID確定)後に`DEFAULT_LINE_BASIC_ID`プレースホルダから
       差し替える(design 4節)。
     """
+    if not _firestore_enabled():
+        return {
+            "store": InMemoryStoreProfileStore(),
+            "verify_id_token": _verify_id_token_not_implemented,
+            "line_return_link": build_line_return_link(DEFAULT_LINE_BASIC_ID),
+        }
+    try:
+        from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
+        from firestore_store_profile_store import FirestoreStoreProfileStore
+
+        store = FirestoreStoreProfileStore(firestore_sdk.Client())
+    except Exception:
+        _logger.exception(
+            "%s=1 but Firestore client construction failed; re-raising "
+            "instead of falling back to InMemory to avoid silently losing "
+            "persistence.",
+            FIRESTORE_ENABLED_ENV_VAR,
+        )
+        raise
     return {
-        "store": InMemoryStoreProfileStore(),
+        "store": store,
         "verify_id_token": _verify_id_token_not_implemented,
         "line_return_link": build_line_return_link(DEFAULT_LINE_BASIC_ID),
     }
