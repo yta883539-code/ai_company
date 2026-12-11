@@ -9047,3 +9047,40 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   (5)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-11 04:00 UTC(フェーズ続き370: 詳細は上記。`StripeEventIdStoreProtocol`
   トリオのASTメソッド一致再確認。文書・検証のみ、コード変更なし)
+- フェーズ続き371(2026-12-11 11:00 UTC定例更新、フェーズ続き370次回候補(4)「本venture内の
+  他Protocol/InMemory/Firestoreトリオ(`BlockedButBillingOwnerNotifiedAtStoreProtocol`等)
+  についても同種のASTメソッド一致検証」対応): 7venture中最も更新が止まっていた本venture
+  (kura-pasha、前回最終更新フェーズ続き370・2026-12-11 04:00 UTC)を今回も選定した。
+  `blocked_but_billing_owner_notification.py`のコメントで「`usage_counter_workshop.
+  WorkshopStoreProtocol`(ひいては`InMemoryWorkshopStore`)はこれらのメソッドを既に持つため、
+  構造的に(duck typing)本Protocolを満たす」と記載されていた`BlockedButBillingOwnerNotifiedAt
+  StoreProtocol`(`get_blocked_but_billing_owner_notified_at`/`set_blocked_but_billing_owner_
+  notified_at`の2メソッド)について、フェーズ続き367・369と同種のASTベースのメソッド一致
+  検証を実施した。`WorkshopStoreProtocol`(usage_counter_workshop.py)・`InMemoryWorkshopStore`
+  (同)・`FirestoreWorkshopStore`(firestore_workshop_adapter.py)の3者いずれも、両メソッドを
+  シグネチャ(引数名)完全一致で実装していることをASTで確認し、コメントの「構造的に満たす」
+  という主張が実装レベルでも裏付けられていることを検証した(メソッド欠落・余剰なし)。本件は
+  検証のみでコード変更は伴わない。回帰確認として`python3 -I -m unittest discover -s prototype
+  -p "test_*.py"`(29ファイル・379件、変更なし)・`python3 -I schema/validate_test_cases.py`
+  (32件、変更なし)を実行しいずれもパス(回帰なし)を確認した。ideas.mdに新規アイデア2件
+  (個別被害企業名を一切冠さない中立ブランドの月次ダイジェスト&自社リスク一次チェック
+  「ろうえいウォッチパシャっと」〈小規模・自動起業可能〉、同発展版の月次インテリジェンス
+  サブスクリプション基盤〈投資・大規模、presentations.mdにも追記〉、いずれもideas.md内
+  検索で重複なし初出確認済み。pending-approval.md2026-12-11 09:00 UTC記載の「実在企業名を
+  用いたサービス名称・事案の詳細記述には商標・信用毀損・誤情報のリスクがある」という課題
+  認識への対応として、被害企業名に依存しないサービス形態を提案した)を追加した。実LLM/
+  Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.md
+  には状況記録のみ追記(2026-11-08 08:00 UTC記載の運営方針確認について、オーナーへの直接
+  プッシュ通知は前回〈2026-12-11 09:00 UTC〉から約2時間・24時間未満のため今回は再通知を
+  見送り)。
+  次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、
+  (2)course-set-pasha・aircon-pasha・line-reservation-aiの各venture自身の次回選定フェーズで
+  llm-api-cost-estimate.mdをHaiku 5.5/Sonnet 5.5/Opus 5.5へ是正する(フェーズ続き369のsurvey
+  参照)、(3)forklift-pashaの料金表見出し行の旧世代名残存を同venture側で再確認、
+  (4)本venture内に残る未検証のProtocol/実装トリオ(`LineWebhookEventIdStoreProtocol`
+  〈cloud_function_webhook.py〉と`InMemoryLineWebhookEventIdStore`・`firestore_line_webhook_
+  event_id_adapter.py`の対応クラス等)についても同種のASTメソッド一致検証を次回以降の候補
+  とする、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-11 11:00 UTC(フェーズ続き371: 詳細は上記。`BlockedButBillingOwnerNotifiedAt
+  StoreProtocol`トリオのASTメソッド一致検証。文書・検証のみ、コード変更なし)
