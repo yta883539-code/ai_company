@@ -8779,3 +8779,23 @@ SaaS特化型ベンダーリスク監視プラットフォーム〈投資・大�
 いずれもideas.md内検索で重複なし初出確認済み)を追加した。
 理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,197行・presentations.mdは
 43,977行・pending-approval.md自体も8,710行に達しており、肥大化傾向に変化はない。
+
+日時: 2026-12-11 04:00 UTC
+venture: 全7venture共通(line-reservation-ai・course-set-pasha・aircon-pasha・kura-pasha・forklift-pasha・event-komiguai-pasha・oshien-pasha)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。2026-11-08 08:00 UTC
+記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE
+公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)に
+ついて、直近のオーナーへの直接プッシュ通知は前回記録(2026-12-10 23:00 UTC、本ファイル
+参照)から約5時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ追記する。
+本フェーズでは7venture中最も更新が止まっていたkura-pashaをフェーズ続き370として前進させ、
+フェーズ続き367と同種のASTベースのメソッド一致検証を`StripeEventIdStoreProtocol`/
+`InMemoryStripeEventIdStore`/`FirestoreStripeEventIdStore`の3者に実施し完全一致を確認した
+(文書・検証のみ、コード変更なし)。既存テスト379件(29ファイル)・schema検証32件いずれも
+再実行し回帰なしを確認した。ideas.mdに新規アイデア2件(宿泊施設向けチャネルマネージャー
+「tripla Link」不正アクセス事案〈2026年12月3日公表、世界約2,000施設・国内38施設〉を
+踏まえた、既出の事業者向け「トリプラのぞかれパシャっと」とは異なり宿泊者本人を対象顧客
+とする一次診断「やどのぞかれパシャっと」〈小規模・自動起業可能〉、同テーマの宿泊業界共通
+ゲスト向け通知自動化プラットフォーム〈投資・大規模、presentations.mdにも追記〉、いずれも
+ideas.md内検索で重複なし初出確認済み)を追加した。
+理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,239行・presentations.mdは
+44,001行・pending-approval.md自体も8,801行に達しており、肥大化傾向に変化はない。

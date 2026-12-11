@@ -9019,3 +9019,31 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   側で再確認、(4)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-10 21:00 UTC(フェーズ続き369: 詳細は上記。cross-venture-llm-cost-
   estimate-staleness-survey.md新設。文書のみ、コード変更なし)
+- フェーズ続き370(2026-12-11 04:00 UTC定例更新): 7venture中最も更新が止まっていた
+  本venture(kura-pasha、前回最終更新フェーズ続き369・2026-12-10 21:00 UTC)を前進させた。
+  フェーズ続き367で`WorkshopStoreProtocol`/`InMemoryWorkshopStore`/`FirestoreWorkshopStore`
+  の3者について行ったASTベースのメソッド一致再確認と同種の検証を、未検証のまま残っていた
+  `StripeEventIdStoreProtocol`(`prototype/stripe_webhook.py`)/`InMemoryStripeEventIdStore`
+  (同ファイル)/`FirestoreStripeEventIdStore`(`prototype/firestore_stripe_event_id_adapter.py`)
+  の3者に対して実施し、いずれも`has_processed`・`mark_processed`の2メソッドで完全一致する
+  ことを確認した(メソッド欠落・余剰なし)。本件は文書化・検証のみでコード変更は伴わない。
+  回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(29ファイル・
+  379件、変更なし)・`python3 -I schema/validate_test_cases.py`(32件、変更なし)を実行し
+  いずれもパス(回帰なし)を確認した。ideas.mdに新規アイデア2件(宿泊施設向けチャネル
+  マネージャー「tripla Link」不正アクセス事案〈2026年12月3日公表〉を踏まえた、既出の
+  事業者向け「トリプラのぞかれパシャっと」とは異なり宿泊者本人を対象顧客とする一次診断
+  「やどのぞかれパシャっと」〈小規模・自動起業可能〉、同テーマの宿泊業界共通ゲスト向け
+  通知自動化プラットフォーム〈投資・大規模、presentations.mdにも追記〉、いずれもideas.md
+  内検索で重複なし初出確認済み)を追加した。実LLM/Stripe/GCP/Firestore/LINE/Billing API
+  接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の
+  運営方針確認について、オーナーへの直接プッシュ通知は前回〈2026-12-10 23:00 UTC〉から
+  約5時間・24時間未満のため今回は再通知を見送り)。
+  次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、
+  (2)course-set-pasha・aircon-pasha・line-reservation-aiの各venture自身の次回選定
+  フェーズでllm-api-cost-estimate.mdをHaiku 5.5/Sonnet 5.5/Opus 5.5へ是正する(フェーズ
+  続き369のsurvey参照)、(3)forklift-pashaの料金表見出し行の旧世代名残存を同venture側で
+  再確認、(4)本venture内の他Protocol/InMemory/Firestoreトリオ(`BlockedButBillingOwnerNotifiedAtStoreProtocol`等)についても同種のASTメソッド一致検証が未実施であれば次回以降の候補とする、
+  (5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-11 04:00 UTC(フェーズ続き370: 詳細は上記。`StripeEventIdStoreProtocol`
+  トリオのASTメソッド一致再確認。文書・検証のみ、コード変更なし)
