@@ -4597,6 +4597,27 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   line-reservation-ai)への同パターンの横展開を次回以降も継続する、(3)data-retention-
   policy.md6節の残り1項目(削除漏れ検知手段の要否)・INDEX.md記載の他文書(deployment-
   runbook.md等)の陳腐化点検も次回以降継続する、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-11 13:00 UTC(フェーズ183: 詳細は上記。data-retention-policy.md6節の
-  実装チェックリストの陳腐化記載〈存在しない`inquiry_id`フィールドへの参照〉を是正。
+- フェーズ184(2026-12-11 20:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-11 13:00 UTC、約7時間)を今回も選定し、フェーズ183の次回候補(3)
+  「data-retention-policy.md6節の残り1項目(削除漏れ検知手段の要否)」に対応した。従来
+  「実装時点の件数規模を見て判断する」として結論を先送りにしていた同項目について、
+  本フェーズで判断を下した。`inquiry`削除候補化フロー自体が未実装・実`inquiry`件数も
+  ゼロ(未ローンチ)の現時点では専用の整合性チェックバッチは不要と結論し、代わりに
+  再検討のトリガー(`inquiry`削除候補化フローの実コード化時点、または削除処理の
+  バッチ分割運用開始時点のいずれか早い方で、月間削除件数が目視確認困難な規模〈目安2桁
+  超〉に達したら導入を再検討)を明記して先送りを解消し、チェック済みとした
+  (data-retention-policy.mdを修正、ドキュメントのみの是正、コード変更なし)。あわせて
+  `python3 -m unittest discover -s prototype -p "test_*.py"`で既存テスト220件、
+  `python3 schema/validate_test_cases.py`でschema検証22/22件がいずれもパスすることを
+  再確認した(回帰なし)。ideas.mdに新規アイデアを追加した(詳細はリポジトリルートの
+  コミットメッセージ参照)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdには状況記録のみ追記する。次回候補:
+  (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認された場合は
+  その着手を最優先、(2)他6venture中まだ`RealBillingAccountProvider`相当が未実装のventure
+  (course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・line-reservation-ai)への
+  同パターンの横展開を次回以降も継続する、(3)INDEX.md記載の他文書(deployment-runbook.md
+  等)の陳腐化点検も次回以降継続する、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-11 20:00 UTC(フェーズ184: 詳細は上記。data-retention-policy.md6節の
+  削除漏れ検知手段の要否について、先送りにしていた結論を下し再検討トリガーを明記。
   既存テスト220件・schema検証22件いずれもパス、回帰なし、ドキュメントのみの是正)
