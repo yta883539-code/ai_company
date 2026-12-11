@@ -9084,3 +9084,34 @@ send_payment_failure_reminders()・run_daily_workshop_checks()〉を実装。テ
   とする、(5)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-11 11:00 UTC(フェーズ続き371: 詳細は上記。`BlockedButBillingOwnerNotifiedAt
   StoreProtocol`トリオのASTメソッド一致検証。文書・検証のみ、コード変更なし)
+- フェーズ続き372(2026-12-11 18:00 UTC定例更新、フェーズ続き371次回候補(4)「本venture内に
+  残る未検証のProtocol/実装トリオ(`LineWebhookEventIdStoreProtocol`等)についても同種のAST
+  メソッド一致検証」対応): 7venture中最も更新が止まっていた本venture(kura-pasha、前回最終
+  更新フェーズ続き371・2026-12-11 11:00 UTC)を今回も選定した。`LineWebhookEventIdStore
+  Protocol`(`cloud_function_webhook.py`、`has_processed`/`mark_processed`の2メソッド)・
+  `InMemoryLineWebhookEventIdStore`(同)・`FirestoreLineWebhookEventIdStore`
+  (`firestore_line_webhook_event_id_adapter.py`)の3者に対して、フェーズ続き367・369・371と
+  同種のASTベースのメソッド一致検証を実施した。3者いずれも`has_processed`・`mark_processed`
+  をシグネチャ(位置引数名・キーワード専用引数名)完全一致で実装していることをASTで確認した
+  (メソッド欠落・余剰なし。`__init__`はProtocol側に定義がないため対象外、想定通り)。本件は
+  文書化・検証のみでコード変更は伴わない。回帰確認として`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`(29ファイル・379件、変更なし)・`python3 -I schema/validate_test_
+  cases.py`(32件、変更なし)を実行しいずれもパス(回帰なし)を確認した。ideas.mdに新規アイデア
+  2件(大和総研が内藤証券から運用を受託するネット取引システム「Financial Plate/WB4」への不正
+  アクセス〈2026年10月14日発生・15日公表、最大631名〉対応一次診断「ないとうのぞかれパシャっと」
+  〈小規模・自動起業可能〉、同テーマの証券会社向け委託先取引システムベンダー横断不正アクセス
+  早期警戒プラットフォーム〈投資・大規模、presentations.mdにも追記〉、いずれもideas.md内検索
+  で重複なし初出確認済み)を追加した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の運営
+  方針確認について、オーナーへの直接プッシュ通知は前回〈2026-12-11 09:00 UTC〉から約9時間・
+  24時間未満のため今回は再通知を見送り)。
+  次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、
+  (2)course-set-pasha・aircon-pasha・line-reservation-aiの各venture自身の次回選定フェーズで
+  llm-api-cost-estimate.mdをHaiku 5.5/Sonnet 5.5/Opus 5.5へ是正する(フェーズ続き369のsurvey
+  参照)、(3)forklift-pashaの料金表見出し行の旧世代名残存を同venture側で再確認、(4)本venture
+  内の他Protocol/InMemory/Firestoreトリオについてもう棚卸しを行い、未検証のものが残っていれば
+  次回以降の候補とする(フェーズ続き367・369・371・372で主要トリオの検証は一巡した可能性が
+  高く、次回はまず棚卸し自体を行う)、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-11 18:00 UTC(フェーズ続き372: 詳細は上記。`LineWebhookEventIdStore
+  Protocol`トリオのASTメソッド一致検証。文書・検証のみ、コード変更なし)
