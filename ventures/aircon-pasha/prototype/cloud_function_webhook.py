@@ -1649,6 +1649,59 @@ class InMemoryLineWebhookEventIdStore:
         )
 
 
+# 実Firestore接続への切り替え条件(budget_cap_auto_disable.pyのBILLING_API_ENABLED_ENV_VAR/
+# GCP_PROJECT_NAME_ENV_VARと同じ命名規則・安全側設計: いずれか未設定時は常にInMemory実装に
+# フォールバックし、承認前の誤接続を防ぐ。GCP_PROJECT_NAME_ENV_VAR自体はbudget_cap_auto_
+# disable.pyと同じ値を指すが、circular import回避のため文字列として独立して持つ
+# 〈firestore_line_webhook_event_id_adapter.pyのDEFAULT_LINE_WEBHOOK_EVENT_ID_TTL_SECONDS
+# 独立定義と同じ方針〉)。
+FIRESTORE_ENABLED_ENV_VAR = "AIRCON_PASHA_FIRESTORE_ENABLED"
+GCP_PROJECT_NAME_ENV_VAR = "AIRCON_PASHA_GCP_PROJECT_NAME"
+
+
+def get_line_webhook_event_id_store_runtime_dependency() -> LineWebhookEventIdStoreProtocol:
+    """get_runtime_dependencies()が`webhook_event_id_store`に渡す依存関係を組み立てる
+    ファクトリ(README次回候補(2)「`cloud_function_webhook.py`呼び出し側でInMemory/
+    Firestoreを環境変数で切り替える配線」、フェーズ452で実コード化)。
+
+    環境変数`AIRCON_PASHA_FIRESTORE_ENABLED`が`"1"`かつ`AIRCON_PASHA_GCP_PROJECT_NAME`が
+    設定されている場合のみ、`firestore_line_webhook_event_id_adapter.
+    FirestoreLineWebhookEventIdStore`を実`google.cloud.firestore.Client`で構築する
+    (budget_cap_auto_disable.pyの`get_budget_cap_auto_disable_runtime_dependencies()`と
+    同じ安全側設計)。実GCPプロジェクト自体が未作成(オーナー承認待ち、pending-approval.md
+    参照)の現状ではいずれの環境変数も未設定のため、本番相当の呼び出しでも従来通り
+    `InMemoryLineWebhookEventIdStore()`にフォールバックする(=本関数を
+    `get_runtime_dependencies()`に組み込んでも承認前の実挙動自体は変化しない。既存の
+    「`webhook_event_id_store`省略時はNoneでべき等性チェック自体をスキップする」挙動から
+    「InMemory実装〈プロセス起動ごとにリセット〉でべき等性チェックは行う」挙動へ変わる点
+    のみが差分であり、この変化自体はcourse-set-pasha等の既存ventureが`get_runtime_
+    dependencies()`で他ストアに対して採っている方針〈未接続時もInMemory実装でAPIの形は
+    満たす〉と揃える意味もある)。
+
+    `google.cloud.firestore`は実際にFirestoreへ接続する場合のみ遅延importする
+    (`RealBillingAccountProvider`の`google.cloud.billing_v1`遅延import方針と同じ思想、
+    `google-cloud-firestore`未インストールの本実行環境でも本関数自体は呼び出し可能)。
+    """
+    if os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1":
+        project_name = os.environ.get(GCP_PROJECT_NAME_ENV_VAR, "")
+        if project_name:
+            from google.cloud import firestore  # 実利用時のみimport(上記docstring参照)
+            from firestore_line_webhook_event_id_adapter import (
+                FirestoreLineWebhookEventIdStore,
+            )
+
+            return FirestoreLineWebhookEventIdStore(
+                firestore.Client(project=project_name)
+            )
+        _logger.warning(
+            "%sが1だが%sが未設定のため、FirestoreLineWebhookEventIdStoreへの切り替えを"
+            "スキップしInMemory実装にフォールバックした",
+            FIRESTORE_ENABLED_ENV_VAR,
+            GCP_PROJECT_NAME_ENV_VAR,
+        )
+    return InMemoryLineWebhookEventIdStore()
+
+
 # ---------------------------------------------------------------------------
 # Webhook本体のイベント種別ディスパッチ
 # (フェーズ111・112(follow/unfollow)・フェーズ113(message)で実装した3つのイベント処理
@@ -2081,8 +2134,16 @@ def get_runtime_dependencies() -> dict:
     スキップする既存の安全側フォールバックを持つため、未接続のまま`main()`を呼び出しても
     例外にはならない。承認・実クレデンシャル取得後は、この関数の中身を実クライアントを
     返すように差し替えるだけで`main()`・`receive_webhook()`双方を変更せずに接続できる。
+
+    `webhook_event_id_store`のみ、`get_line_webhook_event_id_store_runtime_dependency()`
+    (フェーズ452で追加)を呼んで含める。LINE/LLM/プロフィール/連携コード等の他の依存関係と
+    異なり、`AIRCON_PASHA_FIRESTORE_ENABLED`+`AIRCON_PASHA_GCP_PROJECT_NAME`が未設定でも
+    `InMemoryLineWebhookEventIdStore()`を返す(実GCPプロジェクト未作成でも安全に呼び出せる)
+    ため、他の依存関係のように全体を空の辞書で待つ必要がない。
     """
-    return {}
+    return {
+        "webhook_event_id_store": get_line_webhook_event_id_store_runtime_dependency(),
+    }
 
 
 def main(request):

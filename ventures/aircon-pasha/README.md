@@ -9559,3 +9559,40 @@
   その着手を最優先、(4)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-10 18:00 UTC(フェーズ451: 詳細は上記。FirestoreLineWebhookEventIdStore
   をkura-pashaフェーズ288から横展開して実コード化〈テスト7件追加、884件全件パス、回帰なし〉)
+- フェーズ452(2026-12-11 01:00 UTC定例更新、フェーズ451次回候補(2)対応): 7venture中
+  最も更新が止まっていた本venture(前回最終更新フェーズ451・2026-12-10 18:00 UTC)を
+  再度選定し、フェーズ451次回候補(2)「`cloud_function_webhook.py`呼び出し側でInMemory/
+  Firestoreを環境変数で切り替える配線」を実コード化した。`budget_cap_auto_disable.py`の
+  `get_budget_cap_auto_disable_runtime_dependencies()`(フェーズ444)と同じ安全側パターンで、
+  `cloud_function_webhook.py`に`get_line_webhook_event_id_store_runtime_dependency()`を
+  新設: 環境変数`AIRCON_PASHA_FIRESTORE_ENABLED`が`"1"`かつ`AIRCON_PASHA_GCP_PROJECT_NAME`
+  が設定されている場合のみ、フェーズ451で実コード化した
+  `firestore_line_webhook_event_id_adapter.FirestoreLineWebhookEventIdStore`を実
+  `google.cloud.firestore.Client`(遅延import、`RealBillingAccountProvider`の
+  `google.cloud.billing_v1`遅延import方針と同じ思想)で構築し、いずれか未設定時は従来通り
+  `InMemoryLineWebhookEventIdStore()`にフォールバックする。これを`get_runtime_
+  dependencies()`に`webhook_event_id_store`として組み込んだ。実GCPプロジェクト自体は
+  依然未作成(オーナー承認待ち)のため両環境変数とも未設定のままであり、本番相当の呼び出しでも
+  実際の挙動は変わらない。ただし従来の`get_runtime_dependencies()`は空辞書を返し
+  `webhook_event_id_store`自体が`None`(=べき等性チェックをスキップ)だったため、本フェーズ
+  以降は未承認の現状でも`InMemoryLineWebhookEventIdStore()`が渡りべき等性チェックが機能する
+  点が実質的な改善である(プロセス起動ごとにリセットされる既知の限界は残る)。テスト3件追加
+  (`GetLineWebhookEventIdStoreRuntimeDependencyTest`、budget_cap_auto_disable.pyの
+  `GetBudgetCapAutoDisableRuntimeDependenciesTest`と同型のフェイクFirestoreモジュール
+  差し込みで検証)、既存の`test_get_runtime_dependencies_output_is_accepted_by_receive_
+  webhook`を新しい戻り値形に更新、既存884件+新規3件=887件全件パス、schema検証25件もパス、
+  回帰なし。ideas.mdに新規アイデア2件を追加した(詳細はideas.md本日時欄参照)。投資・大規模版
+  についてもpresentations.mdに1件追記した。実LLM/Stripe/GCP/Firestore/LINE/Billing API
+  接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクション
+  なし(pending-approval.mdに状況記録のみ追記、運営方針確認の再通知は前回〈2026-12-10
+  23:00 UTC〉から約2時間・24時間未満のため見送り)。
+  次回候補: (1)実GCPプロジェクト・実Firestore作成後、本フェーズのFirestore切り替え配線を
+  実クライアントに対して最終検証する(オーナー承認待ち)、(2)他の依存関係(LINE/LLM/
+  プロフィール/連携コード等)についても同種のInMemoryデフォルトを検討する(現状は空の
+  Noneのままで、今回のwebhook_event_id_storeのみ先行させた)、(3)2026-11-08 08:00 UTC
+  記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(4)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-11 01:00 UTC(フェーズ452: 詳細は上記。`get_line_webhook_event_id_store_
+  runtime_dependency()`を新設し`get_runtime_dependencies()`に配線〈テスト3件追加、887件
+  全件パス、schema検証25件パス、回帰なし〉)

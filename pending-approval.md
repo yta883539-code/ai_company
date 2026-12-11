@@ -8708,3 +8708,25 @@ aiの2venture分は未是正のまま残課題)。ideas.mdに新規アイデア2
 同テーマの投資版、presentations.mdにも追記)を追加した。
 理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,183行・presentations.mdは
 43,969行・pending-approval.md自体も8,710行に達しており、肥大化傾向に変化はない。
+
+
+日時: 2026-12-11 01:00 UTC
+venture: 全7venture共通(line-reservation-ai・course-set-pasha・aircon-pasha・kura-pasha・forklift-pasha・event-komiguai-pasha・oshien-pasha)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。2026-11-08 08:00 UTC
+記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE
+公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)に
+ついて、直近のオーナーへの直接プッシュ通知は前回記録(2026-12-10 23:00 UTC、本ファイル
+参照)から約2時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ追記する。
+本フェーズでは7venture中最も更新が止まっていたaircon-pashaをフェーズ452として前進させ、
+前回フェーズ451の次回候補(2)「cloud_function_webhook.py呼び出し側でInMemory/Firestoreを
+環境変数で切り替える配線」を実コード化した(環境変数AIRCON_PASHA_FIRESTORE_ENABLED・
+AIRCON_PASHA_GCP_PROJECT_NAME未設定時は従来通りInMemory実装にフォールバックする安全側設計、
+budget_cap_auto_disable.pyの既存パターンを流用。実GCPプロジェクト未作成のため実際の接続・
+支払い・アカウント作成は一切行っていない)。テスト3件追加、既存884件+新規3件=887件全件パス、
+schema検証25件パス、回帰なし。ideas.mdに新規アイデア2件(カーブスHD子会社の委託先
+「i-entry」不正アクセス事案〈2026年12月9日公表、最大32万8,453件〉対応一次診断「カーブス
+のぞかれパシャっと」〈小規模・自動起業可能〉、同テーマの広告反響管理・リード獲得フォーム
+SaaS特化型ベンダーリスク監視プラットフォーム〈投資・大規模、presentations.mdにも追記〉、
+いずれもideas.md内検索で重複なし初出確認済み)を追加した。
+理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,197行・presentations.mdは
+43,977行・pending-approval.md自体も8,710行に達しており、肥大化傾向に変化はない。

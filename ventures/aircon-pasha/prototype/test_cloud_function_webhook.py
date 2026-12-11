@@ -18,8 +18,10 @@ import hmac
 import json
 import os
 import sys
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "schema"))
@@ -42,6 +44,8 @@ from cloud_function_webhook import (  # noqa: E402
     UPDATE_PAYMENT_METHOD_POSTBACK_DATA,
     VALIDATION_FAILURE_FALLBACK_MESSAGE,
     DEFAULT_LINE_WEBHOOK_EVENT_ID_TTL_SECONDS,
+    FIRESTORE_ENABLED_ENV_VAR,
+    GCP_PROJECT_NAME_ENV_VAR,
     InMemoryApplicationFormLinkProvider,
     InMemoryCheckoutSessionClient,
     InMemoryLineWebhookEventIdStore,
@@ -60,6 +64,7 @@ from cloud_function_webhook import (  # noqa: E402
     format_reply_text,
     format_trial_end_condition_a_notice,
     format_welcome_message,
+    get_line_webhook_event_id_store_runtime_dependency,
     get_runtime_dependencies,
     is_sync_faq_memo_event,
     main,
@@ -2520,16 +2525,66 @@ class MainEntryPointTest(unittest.TestCase):
         self.assertEqual(status_code, 401)
 
     def test_get_runtime_dependencies_output_is_accepted_by_receive_webhook(self):
-        # 現時点(オーナー承認待ち)では空辞書(=全依存関係が未接続)を返す。
-        # receive_webhook()にそのまま**kwargsとして渡せる(dispatch_webhook_events()側の
-        # None未接続時フォールバックにより例外を起こさない)ことを確認する。
+        # 現時点(オーナー承認待ち)ではLINE/LLM/プロフィール/連携コード等は未接続のまま
+        # (webhook_event_id_storeのみフェーズ452からInMemoryLineWebhookEventIdStoreを
+        # 既定で含む)だが、receive_webhook()にそのまま**kwargsとして渡せる
+        # (dispatch_webhook_events()側のNone未接続時フォールバックにより例外を起こさない)
+        # ことを確認する。
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
         deps = get_runtime_dependencies()
-        self.assertEqual(deps, {})
+        self.assertEqual(set(deps.keys()), {"webhook_event_id_store"})
+        self.assertIsInstance(deps["webhook_event_id_store"], InMemoryLineWebhookEventIdStore)
         body = json.dumps({"events": [{"type": "unfollow"}]}).encode("utf-8")
 
         result = receive_webhook(body, self._signed(body), self.SECRET, **deps)
 
         self.assertEqual(result.status_code, 200)
+
+
+class GetLineWebhookEventIdStoreRuntimeDependencyTest(unittest.TestCase):
+    """get_line_webhook_event_id_store_runtime_dependency()(フェーズ452)の挙動を検証する。
+    budget_cap_auto_disable.pyのGetBudgetCapAutoDisableRuntimeDependenciesTestと同じ構成。"""
+
+    def tearDown(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        os.environ.pop(GCP_PROJECT_NAME_ENV_VAR, None)
+
+    def test_falls_back_to_in_memory_when_flag_unset(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        with mock.patch.dict(os.environ, {GCP_PROJECT_NAME_ENV_VAR: "projects/p"}, clear=False):
+            store = get_line_webhook_event_id_store_runtime_dependency()
+        self.assertIsInstance(store, InMemoryLineWebhookEventIdStore)
+
+    def test_falls_back_to_in_memory_when_project_name_unset_even_if_flag_enabled(self):
+        # AIRCON_PASHA_GCP_PROJECT_NAME未設定時はFirestoreへ切り替えない(安全側:
+        # budget_cap_auto_disable.pyの同種フォールバックと同じ判断)。
+        with mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            os.environ.pop(GCP_PROJECT_NAME_ENV_VAR, None)
+            store = get_line_webhook_event_id_store_runtime_dependency()
+        self.assertIsInstance(store, InMemoryLineWebhookEventIdStore)
+
+    def test_returns_firestore_store_when_flag_enabled_and_project_name_set(self):
+        from firestore_line_webhook_event_id_adapter import (
+            FirestoreLineWebhookEventIdStore,
+        )
+
+        fake_client = mock.Mock()
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = lambda project: fake_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(
+            os.environ,
+            {FIRESTORE_ENABLED_ENV_VAR: "1", GCP_PROJECT_NAME_ENV_VAR: "projects/p"},
+            clear=False,
+        ):
+            store = get_line_webhook_event_id_store_runtime_dependency()
+        self.assertIsInstance(store, FirestoreLineWebhookEventIdStore)
+        self.assertIs(store._collection, fake_client.collection.return_value)
+        fake_client.collection.assert_called_once_with("line_webhook_event_ids")
 
 
 class PaymentSuspensionSchedulerToPaymentSuspendedWiringTest(unittest.TestCase):
