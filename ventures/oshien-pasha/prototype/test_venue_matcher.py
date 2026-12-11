@@ -156,6 +156,26 @@ def test_prefecture_mismatch_detects_hakata_and_tenjin() -> None:
     check("prefecture mismatch: 天神 mentions 福岡県", "福岡県" in note2)
 
 
+def test_prefecture_mismatch_detects_umeda_and_namba() -> None:
+    # フェーズ182で追加した地区ニックネーム(梅田・難波→大阪府)の検知を確認する。
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("梅田のホテルを予約しました", "東京都", aliases)
+    check("prefecture mismatch: 梅田 note is returned", note is not None)
+    check("prefecture mismatch: 梅田 mentions 大阪府", "大阪府" in note)
+
+    note2 = detect_prefecture_mismatch("難波で前乗りします", "愛知県", aliases)
+    check("prefecture mismatch: 難波 note is returned", note2 is not None)
+    check("prefecture mismatch: 難波 mentions 大阪府", "大阪府" in note2)
+
+
+def test_prefecture_mismatch_detects_kanayama() -> None:
+    # フェーズ182で追加した地区ニックネーム(金山→愛知県)の検知を確認する。
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("金山駅から向かいます", "大阪府", aliases)
+    check("prefecture mismatch: 金山 note is returned", note is not None)
+    check("prefecture mismatch: 金山 mentions 愛知県", "愛知県" in note)
+
+
 def test_exact_match_normalizes_fullwidth_space() -> None:
     master = _load_master()
     # バンテリンドーム ナゴヤ(canonical_name自体が半角スペースを含む)に対して、
@@ -502,6 +522,8 @@ if __name__ == "__main__":
     test_prefecture_mismatch_detects_makuhari_district_nickname()
     test_prefecture_mismatch_detects_minatomirai_and_shin_yokohama()
     test_prefecture_mismatch_detects_hakata_and_tenjin()
+    test_prefecture_mismatch_detects_umeda_and_namba()
+    test_prefecture_mismatch_detects_kanayama()
     test_exact_match_normalizes_fullwidth_space()
     test_alias_match()
     test_alias_match_bellunadome_old_name()
