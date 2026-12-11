@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -63,6 +64,17 @@ from stripe_webhook import (
     route_stripe_event,
     verify_stripe_signature,
 )
+
+_logger = logging.getLogger(__name__)
+
+# checkout_session.FIRESTORE_ENABLED_ENV_VAR・conversation_event_processor_assembly.
+# FIRESTORE_ENABLED_ENV_VARと同じ環境変数(runtime-dependency-switching-design.md 3.3節・
+# 5節、フェーズ続き325・347で設計、本フェーズで`store_profile_store`分のみ実コード化)。
+FIRESTORE_ENABLED_ENV_VAR = "LINE_RESERVATION_AI_FIRESTORE_ENABLED"
+
+
+def _firestore_enabled() -> bool:
+    return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
 
 
 def _event_time_from_created(parsed: dict) -> Optional[datetime]:
@@ -429,14 +441,24 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
     """`main()`が使う依存の既定値を組み立てる(design 8節、course-set-pasha/stripe_webhook.
     get_stripe_runtime_dependencies()と対称の構成)。
 
-    `dunning_store`/`subscription_store`/`cancellation_store`/`store_profile_store`/
-    `event_id_store`はいずれも本プロセス内で1つずつ生成する`InMemory*`実装(`store_profile_
-    store`は`resolve_store_id_by_customer`が使う`InMemoryStoreProfileStore`インスタンスと
-    同一のものを返す、フェーズ続き220で`subscription_plan_sync`用に追加)。実運用ではLINE側
-    Cloud Function (cloud_function_process_event.py・cloud_function_webhook.py)と同一
-    Firestoreの各コレクションを共有する想定だが、本プロセスでは別プロセス・別インスタンス
-    として初期化されるため、呼び出しをまたいで状態が保持されない(course-set-pasha/
-    aircon-pashaの同名ファクトリと同じ既知の限界)。
+    - `store_profile_store`(`resolve_store_id_by_customer`が使う`InMemoryStoreProfileStore`
+      インスタンスと同一のものを返す、フェーズ続き220で`subscription_plan_sync`用に追加):
+      `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数が`"1"`の場合のみ`FirestoreStoreProfileStore`
+      (checkout_session.get_checkout_runtime_dependencies()・conversation_event_processor_
+      assembly.get_process_conversation_event_runtime_dependencies()と同一のアダプタクラスを
+      再利用)に差し替える(runtime-dependency-switching-design.md 3.3節・5節、フェーズ続き325・
+      347で設計、本フェーズで`store_profile_store`分のみ実コード化)。未設定時は従来通り
+      `InMemoryStoreProfileStore()`を1つ生成する。Firestoreクライアント構築が失敗した場合は
+      InMemoryへ自動フォールバックせず、ログを出した上で例外を再raiseする(design 5.1節:
+      dunning_store・subscription_store等の冪等性チェック前提が崩れるリスクを避けるため、
+      設定・権限上の不具合を握り潰さない方針)。
+    - `dunning_store`/`subscription_store`/`cancellation_store`/`event_id_store`は本フェーズでは
+      対象外で、引き続き本プロセス内で1つずつ生成する`InMemory*`実装のまま(design 3.3節の
+      残り4ストアは次回以降の継続対象)。実運用ではLINE側Cloud Function
+      (cloud_function_process_event.py・cloud_function_webhook.py)と同一Firestoreの各
+      コレクションを共有する想定だが、InMemory実装のままの場合は別プロセス・別インスタンス
+      として初期化されるため、呼び出しをまたいで状態が保持されない(course-set-pasha/
+      aircon-pashaの同名ファクトリと同じ既知の限界)。
 
     `push_client`・`portal_link_provider`は意図的に返り値へ含めない。実LINE Messaging
     API接続(Channel Access Token取得)・実Stripe Billing Portalセッション作成API接続は
@@ -447,7 +469,22 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
     session-provider-design.md 4節)がそれぞれ効く(course-set-pasha/aircon-pashaの
     stripe_webhook.get_stripe_runtime_dependencies()と同じ判断)。
     """
-    store = InMemoryStoreProfileStore()
+    if not _firestore_enabled():
+        store = InMemoryStoreProfileStore()
+    else:
+        try:
+            from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
+            from firestore_store_profile_store import FirestoreStoreProfileStore
+
+            store = FirestoreStoreProfileStore(firestore_sdk.Client())
+        except Exception:
+            _logger.exception(
+                "%s=1 but Firestore client construction failed; re-raising "
+                "instead of falling back to InMemory to avoid silently losing "
+                "persistence.",
+                FIRESTORE_ENABLED_ENV_VAR,
+            )
+            raise
     return {
         "resolve_store_id_by_customer": make_resolve_store_id_by_customer(store),
         "dunning_store": InMemoryStoreDunningStateStore(),

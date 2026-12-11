@@ -9,9 +9,12 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 import time
+import types
 import unittest
 from datetime import datetime, timezone
+from unittest import mock
 
 from cloud_function_process_event import InMemoryLinePushClient, LinePushDeliveryError
 from cloud_function_send_dunning_notifications import StoreDunningState
@@ -24,6 +27,7 @@ from portal_session import InMemoryPortalLinkProvider
 from store_profile_store import InMemoryStoreProfileStore
 from stripe_webhook import InMemoryStripeEventIdStore
 from stripe_webhook_entry_point import (
+    FIRESTORE_ENABLED_ENV_VAR,
     InMemoryStoreCancellationStateStore,
     InMemoryStoreDunningStateStore,
     InMemoryStoreSubscriptionStateStore,
@@ -1371,6 +1375,65 @@ class _StubFlaskRequest:
 
     def get_data(self) -> bytes:
         return self._body
+
+
+class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
+    """get_stripe_webhook_runtime_dependencies()の`store_profile_store`Firestore切り替え
+    (runtime-dependency-switching-design.md 3.3節、本フェーズで実コード化)。
+    checkout_session.GetCheckoutRuntimeDependenciesTest・conversation_event_processor_
+    assembly.GetProcessConversationEventRuntimeDependenciesTestと同型のfakeモジュール
+    注入の構成。"""
+
+    def tearDown(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+
+    def test_falls_back_to_in_memory_when_flag_unset(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        deps = get_stripe_webhook_runtime_dependencies()
+        self.assertIsInstance(deps["store_profile_store"], InMemoryStoreProfileStore)
+        self.assertIs(
+            deps["resolve_store_id_by_customer"].__self__, deps["store_profile_store"]
+        )
+
+    def test_returns_firestore_store_when_flag_enabled(self):
+        from firestore_store_profile_store import FirestoreStoreProfileStore
+
+        fake_client = mock.Mock()
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = lambda: fake_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            deps = get_stripe_webhook_runtime_dependencies()
+        self.assertIsInstance(deps["store_profile_store"], FirestoreStoreProfileStore)
+        self.assertIs(deps["store_profile_store"]._client, fake_client)
+        self.assertIs(
+            deps["resolve_store_id_by_customer"].__self__, deps["store_profile_store"]
+        )
+        self.assertIsInstance(deps["dunning_store"], InMemoryStoreDunningStateStore)
+        self.assertIsInstance(deps["event_id_store"], InMemoryStripeEventIdStore)
+
+    def test_reraises_without_in_memory_fallback_when_client_construction_fails(self):
+        # design 3.3節・5.1節: Firestoreクライアント構築失敗時はInMemoryへ自動フォール
+        # バックせず例外を再raiseする(checkout_session・conversation_event_processor_
+        # assembly側と同じ方針)。
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+
+        def _raise_client(*args, **kwargs):
+            raise RuntimeError("boom")
+
+        fake_firestore_module.Client = _raise_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            with self.assertRaises(RuntimeError):
+                get_stripe_webhook_runtime_dependencies()
 
 
 class MainEntryPointTest(unittest.TestCase):

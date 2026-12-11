@@ -9597,3 +9597,49 @@ API接続・支払い・アカウント作成・外部公開・送信は一切�
 - 最終更新: 2026-12-11 15:00 UTC(フェーズ続き451: 詳細は上記。design 3.2節の`store`
   Firestoreアダプタを実コード化。新規テスト16件、既存1107件+新規16件=1123件全件パス、
   schema検証28件パス、回帰なし)
+
+## フェーズ続き452(2026-12-11 22:00 UTC)
+
+フェーズ451次回候補(2)に対応し、runtime-dependency-switching-design.md 3.3節
+「`get_stripe_webhook_runtime_dependencies()`の5ストア」のうち、既存の`FirestoreStoreProfileStore`
+アダプタ(checkout_session.py・conversation_event_processor_assembly.pyで既に実装済み)を
+そのまま再利用できる`store_profile_store`分のみを実コード化した(design 3.3節が挙げる
+`dunning_store`・`subscription_store`・`cancellation_store`・`event_id_store`の4ストアは
+対応するFirestoreアダプタ自体が未設計のため、本フェーズでは対象外のまま残した)。
+
+`prototype/stripe_webhook_entry_point.py`に`checkout_session.py`・`conversation_event_
+processor_assembly.py`と同一の`FIRESTORE_ENABLED_ENV_VAR`(`LINE_RESERVATION_AI_FIRESTORE_
+ENABLED`)・`_firestore_enabled()`を追加し(`import logging`・`_logger`も新設)、
+`get_stripe_webhook_runtime_dependencies()`内で`store_profile_store`(および同じ`store`
+インスタンスを使う`resolve_store_id_by_customer`)をフラグ有効時のみ`FirestoreStoreProfileStore`
+に差し替えるよう結線した。design 5.1節の方針通り、Firestoreクライアント構築が失敗した場合は
+InMemoryへ自動フォールバックせず、ログ出力の上で例外を再raiseする(dunning_store・
+subscription_store等の冪等性チェック前提が崩れるリスクを避けるため)。`dunning_store`・
+`subscription_store`・`cancellation_store`・`event_id_store`の4ストアは本フェーズでは変更せず、
+引き続き`InMemory*`実装のまま。環境変数未設定時は従来通りの挙動のため、実GCPプロジェクト
+未作成(オーナー承認待ち)の現状では実挙動は変化しない。
+
+テスト3件追加(`GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest`、aircon-pasha・
+conversation_event_processor_assembly側の同型テストと同じfakeモジュール注入構成:
+フラグ未設定時のInMemoryフォールバック・フラグ有効時のFirestoreストア差し替え〈`resolve_
+store_id_by_customer`が同一インスタンスを指すことの確認を含む〉・クライアント構築失敗時の
+例外再raise確認)。既存1123件+新規3件=1126件全件パス、schema検証28件パス、回帰なし。
+ideas.mdに新規アイデア2件を追加した(学校推薦型選抜向け調査書所見・推薦書下書き生成アシスト
+「すいせんしょパシャっと」〈小規模・自動起業可能〉・その投資版〈投資・大規模、
+presentations.mdにも追記〉、詳細はideas.md本日22:00 UTC欄参照)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記)。起動時にdetached
+HEAD状態(直前フェーズ451〈15:00 UTC〉時点のコミットそのものを指す状態、ローカル分岐・
+データ損失は発生していなかった)を検知し、`git fetch`でorigin/mainが27コミット先行している
+ことを確認した上で`git checkout main && git merge --ff-only origin/main`によりデータ損失
+なく解消した。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)design 3.3節の残り4ストア
+(`dunning_store`・`subscription_store`・`cancellation_store`・`event_id_store`)はFirestore
+アダプタ自体が未設計のため、まず対応するアダプタ設計(kura-pashaのworkshop-store-
+firestore-adapter-design.mdに相当する文書)の要否・方針を検討するのが次の一歩、
+(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-11 22:00 UTC(フェーズ続き452: 詳細は上記。design 3.3節の
+  `store_profile_store`分をFirestoreアダプタに実コード化。新規テスト3件、既存1123件+
+  新規3件=1126件全件パス、schema検証28件パス、回帰なし)
