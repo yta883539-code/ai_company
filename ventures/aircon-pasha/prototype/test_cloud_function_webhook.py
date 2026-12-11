@@ -66,6 +66,7 @@ from cloud_function_webhook import (  # noqa: E402
     format_welcome_message,
     get_line_webhook_event_id_store_runtime_dependency,
     get_runtime_dependencies,
+    get_user_profile_store_runtime_dependency,
     is_sync_faq_memo_event,
     main,
     OTHER_NEEDS_HUMAN_CUSTOMER_REPLY_TEXT,
@@ -2525,15 +2526,16 @@ class MainEntryPointTest(unittest.TestCase):
         self.assertEqual(status_code, 401)
 
     def test_get_runtime_dependencies_output_is_accepted_by_receive_webhook(self):
-        # 現時点(オーナー承認待ち)ではLINE/LLM/プロフィール/連携コード等は未接続のまま
-        # (webhook_event_id_storeのみフェーズ452からInMemoryLineWebhookEventIdStoreを
-        # 既定で含む)だが、receive_webhook()にそのまま**kwargsとして渡せる
-        # (dispatch_webhook_events()側のNone未接続時フォールバックにより例外を起こさない)
-        # ことを確認する。
+        # 現時点(オーナー承認待ち)ではLINE/LLM/連携コード等は未接続のまま(webhook_event_
+        # id_store・profile_storeの2つのみ、フェーズ452・453からそれぞれInMemoryLine
+        # WebhookEventIdStore・InMemoryUserProfileStoreを既定で含む)だが、receive_
+        # webhook()にそのまま**kwargsとして渡せる(dispatch_webhook_events()側のNone
+        # 未接続時フォールバックにより例外を起こさない)ことを確認する。
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
         deps = get_runtime_dependencies()
-        self.assertEqual(set(deps.keys()), {"webhook_event_id_store"})
+        self.assertEqual(set(deps.keys()), {"webhook_event_id_store", "profile_store"})
         self.assertIsInstance(deps["webhook_event_id_store"], InMemoryLineWebhookEventIdStore)
+        self.assertIsInstance(deps["profile_store"], InMemoryUserProfileStore)
         body = json.dumps({"events": [{"type": "unfollow"}]}).encode("utf-8")
 
         result = receive_webhook(body, self._signed(body), self.SECRET, **deps)
@@ -2585,6 +2587,49 @@ class GetLineWebhookEventIdStoreRuntimeDependencyTest(unittest.TestCase):
         self.assertIsInstance(store, FirestoreLineWebhookEventIdStore)
         self.assertIs(store._collection, fake_client.collection.return_value)
         fake_client.collection.assert_called_once_with("line_webhook_event_ids")
+
+
+class GetUserProfileStoreRuntimeDependencyTest(unittest.TestCase):
+    """get_user_profile_store_runtime_dependency()(フェーズ453)の挙動を検証する。
+    GetLineWebhookEventIdStoreRuntimeDependencyTestと同じ構成(環境変数を共有するため
+    テストパターンも同一)。"""
+
+    def tearDown(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        os.environ.pop(GCP_PROJECT_NAME_ENV_VAR, None)
+
+    def test_falls_back_to_in_memory_when_flag_unset(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        with mock.patch.dict(os.environ, {GCP_PROJECT_NAME_ENV_VAR: "projects/p"}, clear=False):
+            store = get_user_profile_store_runtime_dependency()
+        self.assertIsInstance(store, InMemoryUserProfileStore)
+
+    def test_falls_back_to_in_memory_when_project_name_unset_even_if_flag_enabled(self):
+        with mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            os.environ.pop(GCP_PROJECT_NAME_ENV_VAR, None)
+            store = get_user_profile_store_runtime_dependency()
+        self.assertIsInstance(store, InMemoryUserProfileStore)
+
+    def test_returns_firestore_store_when_flag_enabled_and_project_name_set(self):
+        from firestore_user_profile_adapter import FirestoreUserProfileStore
+
+        fake_client = mock.Mock()
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = lambda project: fake_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(
+            os.environ,
+            {FIRESTORE_ENABLED_ENV_VAR: "1", GCP_PROJECT_NAME_ENV_VAR: "projects/p"},
+            clear=False,
+        ):
+            store = get_user_profile_store_runtime_dependency()
+        self.assertIsInstance(store, FirestoreUserProfileStore)
+        self.assertIs(store._profiles, fake_client.collection.return_value)
+        fake_client.collection.assert_any_call("user_profile")
 
 
 class PaymentSuspensionSchedulerToPaymentSuspendedWiringTest(unittest.TestCase):

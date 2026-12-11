@@ -8869,3 +8869,33 @@ kenkakyo-proposal-draft.mdの「想定送付先」節(提案パスC)について
 支払い・アカウント作成・外部公開・送信は一切行っていない。
 理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,253行・presentations.mdは
 44,009行・pending-approval.md自体も8,825行に達しており、肥大化傾向に変化はない。
+
+日時: 2026-12-11 08:00 UTC
+venture: 全7venture共通(line-reservation-ai・course-set-pasha・aircon-pasha・kura-pasha・
+forklift-pasha・event-komiguai-pasha・oshien-pasha)
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。2026-11-08 08:00 UTC
+記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE
+公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)に
+ついて、直近のオーナーへの直接プッシュ通知は前回記録(2026-12-10 23:00 UTC、本ファイル
+参照)から約9時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ追記する。
+本フェーズでは7venture中最も更新が止まっていたaircon-pasha(前回最終更新フェーズ452・
+2026-12-11 01:00 UTC)を選定し、フェーズ452次回候補(2)「LINE/LLM/プロフィール/連携
+コード等の他の依存関係についても同種のInMemoryデフォルトを検討する」のうち、既にFirestore
+アダプタとInMemory実装の両方が実コード化済みで横展開しやすい`profile_store`を対象に、
+`get_user_profile_store_runtime_dependency()`を新設し`get_runtime_dependencies()`に
+配線した(詳細はventures/aircon-pasha/README.mdフェーズ453参照)。テスト3件追加、既存
+887件+新規3件=890件全件パス、schema検証(TEST_CASES21件)もパス、回帰なし。起動時に
+git状態(main/origin/main/HEADの一致)を確認したところ、ローカルmainブランチの参照が
+直前のコミット(e239489、07:03 UTC)1件分だけ古いまま残っていた不整合を検出したが、
+origin/mainは既にe239489を指しており、データ損失・分岐は無いことを確認してfast-forward
+で解消した(参考情報としてのみ記録)。ideas.mdに新規アイデア2件(物語コーポレーション
+〈焼肉きんぐ・丸源ラーメン・ゆず庵等運営〉の委託先運用システム不正アクセス〈2026年11月26日
+公表、合計79,799件、顧客問い合わせ・SNS撮影問い合わせ・社内コンテスト応募〈従業員・
+内定者のみ〉の3層が対象〉対応一次診断「モノガタリといあわせパシャっと」〈小規模・自動
+起業可能、既出の2026年10月5日公表・公式アプリ会員約1,079万件事案とは対象システム・対象
+情報・対象者層が異なり重複なし確認済み〉、同テーマの委託先起点インシデント対応統合
+プラットフォーム〈投資・大規模、presentations.mdにも追記〉、いずれもideas.md内検索で
+重複なし初出確認済み)を追加した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,295行・presentations.mdは
+44,033行・pending-approval.md自体も8,871行(本追記前)に達しており、肥大化傾向に変化はない。

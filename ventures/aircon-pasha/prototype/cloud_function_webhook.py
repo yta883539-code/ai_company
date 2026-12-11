@@ -72,6 +72,7 @@ from trial_end_scheduler import (  # noqa: E402
     format_minutes_saved_line,
 )
 from user_id_linking import (  # noqa: E402
+    InMemoryUserProfileStore,
     LinkingCodeStoreProtocol,
     UserProfile,
     UserProfileStoreProtocol,
@@ -1702,6 +1703,47 @@ def get_line_webhook_event_id_store_runtime_dependency() -> LineWebhookEventIdSt
     return InMemoryLineWebhookEventIdStore()
 
 
+def get_user_profile_store_runtime_dependency() -> UserProfileStoreProtocol:
+    """get_runtime_dependencies()が`profile_store`に渡す依存関係を組み立てるファクトリ
+    (フェーズ452次回候補(2)「LINE/LLM/プロフィール/連携コード等の他の依存関係についても
+    同種のInMemoryデフォルトを検討する」の実装、`get_line_webhook_event_id_store_runtime_
+    dependency()`と同じ環境変数・安全側フォールバック設計をそのまま転用)。
+
+    環境変数`AIRCON_PASHA_FIRESTORE_ENABLED`が`"1"`かつ`AIRCON_PASHA_GCP_PROJECT_NAME`が
+    設定されている場合のみ、`firestore_user_profile_adapter.FirestoreUserProfileStore`を
+    実`google.cloud.firestore.Client`で構築する。実GCPプロジェクト自体が未作成(オーナー
+    承認待ち、pending-approval.md参照)の現状ではいずれの環境変数も未設定のため、本番相当の
+    呼び出しでも従来通り`InMemoryUserProfileStore()`にフォールバックする(=本関数を
+    `get_runtime_dependencies()`に組み込んでも承認前の実挙動自体は変化しない。既存の
+    「`profile_store`省略時はNoneで連携・トライアル等のプロフィール依存処理自体をスキップ
+    する」挙動から「InMemory実装〈プロセス起動ごとにリセット〉でプロフィール依存処理は
+    行うが連携情報は永続化されない」挙動へ変わる点のみが差分)。
+
+    `webhook_event_id_store`と同じFirestoreプロジェクト設定を共有する前提のため、
+    専用の環境変数は設けず既存の`FIRESTORE_ENABLED_ENV_VAR`/`GCP_PROJECT_NAME_ENV_VAR`を
+    再利用する(1つのGCPプロジェクトに`line_webhook_event_ids`・`user_profile`・
+    `stripe_customer_index`の各コレクションを同居させる設計、firestore-security-rules-
+    draft.mdの対象コレクション一覧と一致)。
+
+    `google.cloud.firestore`は実際にFirestoreへ接続する場合のみ遅延importする
+    (`get_line_webhook_event_id_store_runtime_dependency()`と同じ思想)。
+    """
+    if os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1":
+        project_name = os.environ.get(GCP_PROJECT_NAME_ENV_VAR, "")
+        if project_name:
+            from google.cloud import firestore  # 実利用時のみimport(上記docstring参照)
+            from firestore_user_profile_adapter import FirestoreUserProfileStore
+
+            return FirestoreUserProfileStore(firestore.Client(project=project_name))
+        _logger.warning(
+            "%sが1だが%sが未設定のため、FirestoreUserProfileStoreへの切り替えを"
+            "スキップしInMemory実装にフォールバックした",
+            FIRESTORE_ENABLED_ENV_VAR,
+            GCP_PROJECT_NAME_ENV_VAR,
+        )
+    return InMemoryUserProfileStore()
+
+
 # ---------------------------------------------------------------------------
 # Webhook本体のイベント種別ディスパッチ
 # (フェーズ111・112(follow/unfollow)・フェーズ113(message)で実装した3つのイベント処理
@@ -2126,23 +2168,24 @@ def receive_webhook(
 def get_runtime_dependencies() -> dict:
     """receive_webhook()に渡す実クライアント一式を組み立てるファクトリ。
 
-    実LINE Messaging API・実LLM API・実ユーザープロフィール/連携コードストア接続は、いずれも
-    実GCPプロジェクト作成・実LINE公式アカウント開設(オーナー承認待ち、pending-approval.md参照)
-    後でなければ実クライアントを構築できないため、現時点では空の辞書(=全依存関係が未接続の
-    `None`扱い)を返す(course-set-pashaのget_runtime_dependencies()と同じ設計)。
+    実LINE Messaging API・実LLM API・実連携コードストア接続は、いずれも実GCPプロジェクト
+    作成・実LINE公式アカウント開設(オーナー承認待ち、pending-approval.md参照)後でなければ
+    実クライアントを構築できないため、これらは依然`None`扱い(=辞書に含めない)のままと
+    する(course-set-pashaのget_runtime_dependencies()と同じ設計)。
     dispatch_webhook_events()側は`reply_client`/`llm_call`等が`None`のときイベント処理を
     スキップする既存の安全側フォールバックを持つため、未接続のまま`main()`を呼び出しても
     例外にはならない。承認・実クレデンシャル取得後は、この関数の中身を実クライアントを
     返すように差し替えるだけで`main()`・`receive_webhook()`双方を変更せずに接続できる。
 
-    `webhook_event_id_store`のみ、`get_line_webhook_event_id_store_runtime_dependency()`
-    (フェーズ452で追加)を呼んで含める。LINE/LLM/プロフィール/連携コード等の他の依存関係と
-    異なり、`AIRCON_PASHA_FIRESTORE_ENABLED`+`AIRCON_PASHA_GCP_PROJECT_NAME`が未設定でも
-    `InMemoryLineWebhookEventIdStore()`を返す(実GCPプロジェクト未作成でも安全に呼び出せる)
-    ため、他の依存関係のように全体を空の辞書で待つ必要がない。
+    `webhook_event_id_store`(フェーズ452)・`profile_store`(フェーズ453、本フェーズで追加)
+    の2つは、`AIRCON_PASHA_FIRESTORE_ENABLED`+`AIRCON_PASHA_GCP_PROJECT_NAME`が未設定でも
+    それぞれ`InMemoryLineWebhookEventIdStore()`/`InMemoryUserProfileStore()`を返す
+    (実GCPプロジェクト未作成でも安全に呼び出せる)ため、他の依存関係のように全体を空の
+    辞書で待つ必要がなく、常に辞書へ含める。
     """
     return {
         "webhook_event_id_store": get_line_webhook_event_id_store_runtime_dependency(),
+        "profile_store": get_user_profile_store_runtime_dependency(),
     }
 
 

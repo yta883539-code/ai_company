@@ -9596,3 +9596,47 @@
 - 最終更新: 2026-12-11 01:00 UTC(フェーズ452: 詳細は上記。`get_line_webhook_event_id_store_
   runtime_dependency()`を新設し`get_runtime_dependencies()`に配線〈テスト3件追加、887件
   全件パス、schema検証25件パス、回帰なし〉)
+- フェーズ453(2026-12-11 08:00 UTC定例更新、フェーズ452次回候補(2)対応): 7venture中
+  最も更新が止まっていた本venture(前回最終更新フェーズ452・2026-12-11 01:00 UTC)を
+  再度選定し、フェーズ452次回候補(2)「LINE/LLM/プロフィール/連携コード等の他の依存関係
+  についても同種のInMemoryデフォルトを検討する」のうち、既にFirestoreアダプタ
+  (`firestore_user_profile_adapter.FirestoreUserProfileStore`)とInMemory実装
+  (`user_id_linking.InMemoryUserProfileStore`)の両方が実コード化済みで横展開しやすい
+  `profile_store`を対象に着手した。`cloud_function_webhook.py`に`get_user_profile_
+  store_runtime_dependency()`を新設し、`get_line_webhook_event_id_store_runtime_
+  dependency()`(フェーズ452)と同じ環境変数(`AIRCON_PASHA_FIRESTORE_ENABLED`+
+  `AIRCON_PASHA_GCP_PROJECT_NAME`)・同じ安全側フォールバック設計を転用: いずれか
+  未設定時は`InMemoryUserProfileStore()`、両方設定済みの場合のみ`google.cloud.firestore`
+  を遅延importして`FirestoreUserProfileStore`を構築する。`webhook_event_id_store`と
+  同じGCPプロジェクト上で`user_profile`/`stripe_customer_index`コレクションを共用する
+  想定のため専用の環境変数は設けていない(firestore-security-rules-draft.mdの対象
+  コレクション一覧と一致)。これを`get_runtime_dependencies()`に`profile_store`として
+  追加配線した。実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため両環境変数とも
+  未設定のままであり、本番相当の呼び出しでも実際の挙動は変わらない。ただし従来の
+  `get_runtime_dependencies()`は`profile_store`自体が`None`(=連携・トライアル等の
+  プロフィール依存処理をスキップ)だったため、本フェーズ以降は未承認の現状でも
+  `InMemoryUserProfileStore()`が渡りプロフィール依存処理が機能する点が実質的な改善である
+  (プロセス起動ごとにリセットされる既知の限界は残る、フェーズ452のwebhook_event_id_store
+  と同じ性質)。テスト3件追加(`GetUserProfileStoreRuntimeDependencyTest`、
+  `GetLineWebhookEventIdStoreRuntimeDependencyTest`と同型のフェイクFirestoreモジュール
+  差し込みで検証)、既存の`test_get_runtime_dependencies_output_is_accepted_by_receive_
+  webhook`を新しい戻り値形(`{"webhook_event_id_store", "profile_store"}`)に更新、
+  既存887件+新規3件=890件全件パス、schema検証(`ValidateLlmOutputTest.test_all_fixture_
+  cases_pass_validation`、TEST_CASES21件)もパス、回帰なし。ideas.mdに新規アイデア2件を
+  追加した(詳細はideas.md本日時欄参照)。投資・大規模版についてもpresentations.mdに1件
+  追記した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに
+  状況記録のみ追記、運営方針確認の再通知は前回〈2026-12-10 23:00 UTC〉から約9時間・
+  24時間未満のため見送り)。
+  次回候補: (1)実GCPプロジェクト・実Firestore作成後、本フェーズのFirestore切り替え配線を
+  実クライアントに対して最終検証する(オーナー承認待ち)、(2)残る依存関係(LINE Messaging
+  API返信クライアント・LLM呼び出し・連携コードストア等)は実クレデンシャル自体が無いと
+  InMemory化しても意味を持たない(連携コードストアはInMemoryLinkingCodeStoreが既に
+  あるが実LINEアカウント連携前は呼び出し経路自体が発生しない)ため、現時点では
+  webhook_event_id_store・profile_storeの2つで打ち止めとし、無理に対象を広げない、
+  (3)2026-11-08 08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大の
+  ボトルネックとして残っている(pending-approval.md参照)ため、オーナーから得られた場合は
+  その着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-11 08:00 UTC(フェーズ453: 詳細は上記。`get_user_profile_store_
+  runtime_dependency()`を新設し`get_runtime_dependencies()`に配線〈テスト3件追加、890件
+  全件パス、schema検証21件パス、回帰なし〉)
