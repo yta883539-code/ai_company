@@ -9640,3 +9640,36 @@
 - 最終更新: 2026-12-11 08:00 UTC(フェーズ453: 詳細は上記。`get_user_profile_store_
   runtime_dependency()`を新設し`get_runtime_dependencies()`に配線〈テスト3件追加、890件
   全件パス、schema検証21件パス、回帰なし〉)
+- フェーズ454(2026-12-11 16:00 UTC定例更新、kura-pashaフェーズ続き371次回候補(2)対応):
+  7venture中最も更新が止まっていた本venture(前回最終更新フェーズ453・2026-12-11 08:00 UTC)
+  を今回も選定した。kura-pashaフェーズ続き371の次回候補(2)「course-set-pasha・aircon-pasha・
+  line-reservation-aiの各venture自身の次回選定フェーズでllm-api-cost-estimate.mdをHaiku 5.5/
+  Sonnet 5.5/Opus 5.5へ是正する」に対応し、本venture側のllm-api-cost-estimate.md(作成日
+  2026-08-17、旧世代のHaiku 4.5・Sonnet 5・Opus 5の料金を記載したまま陳腐化していた)を
+  claude-apiスキル記載の現行料金(キャッシュ日時2026-11-03、Haiku 5.5 $0.10/$0.50・
+  Sonnet 5.5 $2.00/$10.00・Opus 5.5 $4.00/$20.00、Sonnet 5.5のキャッシュ読み取りは明示値
+  $0.10/100万トークン)に是正した。生成1回あたりのコスト試算表(シナリオA/B)・プロンプト
+  キャッシュ適用時試算(Sonnet 5.5、約1.77円に是正・削減率約62%)・pricing-plan.mdとの比較表
+  (Opus 5.5・シナリオB・キャッシュなし約9.24円を基準に再計算、最安従量単価40円に対して約23%)
+  をいずれも再計算し、結論部分のモデル名表記もSonnet 5.5/Opus 5.5に更新した。現行Claude 5
+  世代はOpus 5単体の旧料金(約11.55円)より総じて割安であり、「LLM API原価は事業性を圧迫する
+  主要因にならない」という既存の結論はより強まる形で維持されることを確認した。文書のみの
+  是正でコード変更は伴わないため、既存テスト890件・schema検証25件を実行しいずれもパス
+  (回帰なし)を確認した。同venture内のunit-economics-estimate.mdもSonnet 5のシナリオB
+  (6.93円)を前提にした統合試算表を持つため同様に陳腐化しているが、月次粗利表全体の再計算を
+  要する別スコープの作業のため本フェーズでは着手せず次回候補として残す。ideas.mdに新規アイデア
+  は本フェーズでは追加しない(次回候補(4)で引き続き検討)。実LLM/Stripe/GCP/Firestore/LINE/
+  Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な
+  新規アクションなし(pending-approval.mdに状況記録のみ追記、運営方針確認の再通知は前回
+  〈2026-12-10 23:00 UTC〉から約17時間と24時間未満のため見送り)。
+  次回候補: (1)unit-economics-estimate.mdの月次粗利試算表をHaiku 5.5/Sonnet 5.5/Opus 5.5の
+  新料金で再計算する(本フェーズの是正を踏まえた統合試算の更新)、(2)course-set-pasha・
+  line-reservation-ai側の同種llm-api-cost-estimate.mdも同パターンで是正する(各venture自身の
+  次回選定フェーズで)、(3)実GCPプロジェクト・実Firestore作成後、フェーズ452/453のFirestore
+  切り替え配線を実クライアントに対して最終検証する(オーナー承認待ち)、(4)2026-11-08 08:00 UTC
+  記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして残っている
+  (pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、(5)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-11 16:00 UTC(フェーズ454: 詳細は上記。llm-api-cost-estimate.mdをHaiku 5.5/
+  Sonnet 5.5/Opus 5.5の現行料金に是正。文書のみ、コード変更なし。既存テスト890件・schema検証
+  25件いずれもパス、回帰なし)

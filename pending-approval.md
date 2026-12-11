@@ -9070,3 +9070,17 @@ dependencies()`の`store`」のFirestoreアダプタを実コード化した(新
 重複なし初出確認済み)。
 理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,409行超・presentations.mdは
 44,100行超・pending-approval.md自体も9,070行超に達しており、肥大化傾向に変化はない。
+
+日時: 2026-12-11 16:00 UTC
+venture: aircon-pasha
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本フェーズでは7venture中
+最も更新が止まっていたaircon-pashaを前進させ、kura-pashaフェーズ続き371次回候補(2)を受けて
+llm-api-cost-estimate.md(旧世代モデルHaiku 4.5・Sonnet 5・Opus 5の料金表記のまま陳腐化)を
+claude-apiスキル記載の現行料金(Haiku 5.5/Sonnet 5.5/Opus 5.5)に是正した(文書のみ、コード
+変更なし、既存テスト890件・schema検証25件いずれもパス、回帰なし。詳細はventures/aircon-pasha/
+README.mdフェーズ454参照)。ideas.mdに新規アイデア2件(Claude API利用コード・プロンプト陳腐化
+診断「のりかえパシャっと」〈小規模・自動起業可能〉・その投資版〈投資・大規模、
+presentations.mdにも追記〉、いずれもideas.md内検索で重複なし初出確認済み)を追加した。
+2026-11-08 08:00 UTC記載の運営方針確認への回答は依然ない。直近のオーナーへの直接プッシュ通知
+(2026-12-10 23:00 UTC)から約17時間・24時間未満のため、本時刻は再通知を見送る。
+理由: 承認は不要(状況記録のみ)。
