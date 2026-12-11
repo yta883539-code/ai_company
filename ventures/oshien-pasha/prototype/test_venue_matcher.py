@@ -176,6 +176,18 @@ def test_prefecture_mismatch_detects_kanayama() -> None:
     check("prefecture mismatch: 金山 mentions 愛知県", "愛知県" in note)
 
 
+def test_prefecture_mismatch_detects_susukino_and_kamiyacho() -> None:
+    # フェーズ206次回候補(1)で追加した地区ニックネーム(すすきの→北海道、紙屋町→広島県)の検知を確認する。
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("すすきのの会場を予約しました", "東京都", aliases)
+    check("prefecture mismatch: すすきの note is returned", note is not None)
+    check("prefecture mismatch: すすきの mentions 北海道", "北海道" in note)
+
+    note2 = detect_prefecture_mismatch("紙屋町に前日入りします", "愛知県", aliases)
+    check("prefecture mismatch: 紙屋町 note is returned", note2 is not None)
+    check("prefecture mismatch: 紙屋町 mentions 広島県", "広島県" in note2)
+
+
 def test_exact_match_normalizes_fullwidth_space() -> None:
     master = _load_master()
     # バンテリンドーム ナゴヤ(canonical_name自体が半角スペースを含む)に対して、
@@ -524,6 +536,7 @@ if __name__ == "__main__":
     test_prefecture_mismatch_detects_hakata_and_tenjin()
     test_prefecture_mismatch_detects_umeda_and_namba()
     test_prefecture_mismatch_detects_kanayama()
+    test_prefecture_mismatch_detects_susukino_and_kamiyacho()
     test_exact_match_normalizes_fullwidth_space()
     test_alias_match()
     test_alias_match_bellunadome_old_name()

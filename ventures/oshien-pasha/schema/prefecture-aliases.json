@@ -1,5 +1,5 @@
 {
-  "_comment": "venue-matcher-prefecture-mismatch-detection.md(フェーズ179)参照。自由記述メモ中の地名表現(英語の都市名・日本語の都市名/旧国名ニックネーム等)から都道府県を推定するための初期辞書。主要な大都市・各venture対象会場が所在する都道府県のみを収録した初期版であり、網羅的ではない(未収録の地名表現は検知対象外、false negativeになるのみでfalse positiveは生じない設計、残課題参照)。キーは正規化前の表記そのまま(_normalize()で正規化してから突き合わせる)。フェーズ181で、既収録の都道府県内にあるがまだ辞書に無かった地方都市・地区ニックネーム(幕張・みなとみらい・新横浜・博多・天神)を追加した(いずれも既存prefectureの範囲内の追加であり新規都道府県の追加ではない。英語表記はスペース・ハイフンを含む表記〈Minato Mirai・Shin-Yokohama等〉は_normalize()が小文字化を行わない現仕様では表記ゆれに弱く誤検知回避を優先する既定方針に合わないため、今回は見送り日本語表記のみを追加した)。フェーズ182で、同じ方針のまま大阪府(梅田・難波)・愛知県(金山)の地区ニックネームを追加した。いずれも2文字以上かつ一般的な単語の部分文字列として出現しにくい固有の地名を優先して選定したが、1文字のニックネーム(例:愛知県「栄」)は一般語・人名との誤検知リスクが高いため今回は見送った(部分文字列マッチである現仕様の制約を踏まえた判断、詳細はvenue-matcher-prefecture-mismatch-detection.md参照)。",
+  "_comment": "venue-matcher-prefecture-mismatch-detection.md(フェーズ179)参照。自由記述メモ中の地名表現(英語の都市名・日本語の都市名/旧国名ニックネーム等)から都道府県を推定するための初期辞書。主要な大都市・各venture対象会場が所在する都道府県のみを収録した初期版であり、網羅的ではない(未収録の地名表現は検知対象外、false negativeになるのみでfalse positiveは生じない設計、残課題参照)。キーは正規化前の表記そのまま(_normalize()で正規化してから突き合わせる)。フェーズ181で、既収録の都道府県内にあるがまだ辞書に無かった地方都市・地区ニックネーム(幕張・みなとみらい・新横浜・博多・天神)を追加した(いずれも既存prefectureの範囲内の追加であり新規都道府県の追加ではない。英語表記はスペース・ハイフンを含む表記〈Minato Mirai・Shin-Yokohama等〉は_normalize()が小文字化を行わない現仕様では表記ゆれに弱く誤検知回避を優先する既定方針に合わないため、今回は見送り日本語表記のみを追加した)。フェーズ182で、同じ方針のまま大阪府(梅田・難波)・愛知県(金山)の地区ニックネームを追加した。いずれも2文字以上かつ一般的な単語の部分文字列として出現しにくい固有の地名を優先して選定したが、1文字のニックネーム(例:愛知県「栄」)は一般語・人名との誤検知リスクが高いため今回は見送った(部分文字列マッチである現仕様の制約を踏まえた判断、詳細はvenue-matcher-prefecture-mismatch-detection.md参照)。フェーズ206次回候補(1)に対応し、同じ方針で北海道(すすきの)・広島県(紙屋町)の地区ニックネームを追加した(いずれも既存prefectureの範囲内、3文字以上で一般語との誤検知リスクが低い固有地名を優先選定)。",
   "entries": [
     { "pattern": "Tokyo", "prefecture": "東京都" },
     { "pattern": "東京", "prefecture": "東京都" },
@@ -46,12 +46,14 @@
     { "pattern": "札幌", "prefecture": "北海道" },
     { "pattern": "Hokkaido", "prefecture": "北海道" },
     { "pattern": "北海道", "prefecture": "北海道" },
+    { "pattern": "すすきの", "prefecture": "北海道" },
     { "pattern": "Sendai", "prefecture": "宮城県" },
     { "pattern": "仙台", "prefecture": "宮城県" },
     { "pattern": "Miyagi", "prefecture": "宮城県" },
     { "pattern": "宮城", "prefecture": "宮城県" },
     { "pattern": "Hiroshima", "prefecture": "広島県" },
     { "pattern": "広島", "prefecture": "広島県" },
+    { "pattern": "紙屋町", "prefecture": "広島県" },
     { "pattern": "Kagawa", "prefecture": "香川県" },
     { "pattern": "Takamatsu", "prefecture": "香川県" },
     { "pattern": "高松", "prefecture": "香川県" },
