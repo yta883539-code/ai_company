@@ -32,6 +32,8 @@ checkout_session.py/stripe_webhook_entry_point.pyと同じ「本体は依存注�
 
 from __future__ import annotations
 
+import logging
+import os
 import sys
 from pathlib import Path
 from typing import Optional
@@ -40,6 +42,16 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from datetime import datetime, timezone  # noqa: E402
 from typing import Callable  # noqa: E402
+
+_logger = logging.getLogger(__name__)
+
+# checkout_session.FIRESTORE_ENABLED_ENV_VARと同じ環境変数(runtime-dependency-switching-
+# design.md 3.2節)。
+FIRESTORE_ENABLED_ENV_VAR = "LINE_RESERVATION_AI_FIRESTORE_ENABLED"
+
+
+def _firestore_enabled() -> bool:
+    return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
 
 from business_hours_assembly import build_availability_searcher_for_store  # noqa: E402
 from cloud_function_process_event import (  # noqa: E402
@@ -192,21 +204,49 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
     """main()が使う依存の既定値を組み立てる(checkout_session.
     get_checkout_runtime_dependencies()と対称の構成)。
 
-    - `store`: `InMemoryStoreSettingsStore()`を1つ生成する。実運用ではCloud Function A・
-      Stripe Webhook側と同一Firestoreの`stores`コレクションを共有する想定だが、本プロセスでは
-      別プロセス・別インスタンスとして初期化されるため、店舗設定・会話状態は呼び出しをまたいで
-      保持されない(実Firestore接続後に解消される既知の限界、checkout_session側と同種)。
+    - `store`: `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数が`"1"`の場合のみ
+      `FirestoreStoreSettingsStore`(実Firestore接続)に差し替える
+      (runtime-dependency-switching-design.md 3.2節、本フェーズで実コード化。
+      checkout_session.get_checkout_runtime_dependencies()のstore切り替えと同型)。
+      未設定時は従来通り`InMemoryStoreSettingsStore()`を1つ生成する。実運用ではCloud
+      Function A・Stripe Webhook側と同一Firestoreの`stores`コレクションを共有する想定
+      だが、InMemory実装のままの場合は別プロセス・別インスタンスとして初期化されるため、
+      店舗設定・会話状態は呼び出しをまたいで保持されない(実Firestore接続後に解消される
+      既知の限界、checkout_session側と同種)。Firestoreクライアント構築が失敗した場合は
+      InMemoryへ自動フォールバックせず、ログを出した上で例外を再raiseする
+      (checkout_session側と同じ方針: 営業時間・休業日判定の前提が崩れるリスクを避ける
+      ため、設定・権限上の不具合を握り潰さない)。
     - `push_client`: `InMemoryLinePushClient()`。実LINE Messaging API接続
       (公式アカウント開設・チャネルアクセストークン発行)はオーナー承認待ちのため、
-      承認後に実クライアントへ差し替える。
+      承認後に実クライアントへ差し替える(design 3.2節: 本フラグの対象外)。
     - `llm_call`: `_llm_call_not_implemented`。実LLM API接続はオーナー承認待ちのため、
-      承認後にスタブを実API呼び出し関数へ差し替える(design「次にやること」参照)。
+      承認後にスタブを実API呼び出し関数へ差し替える(design「次にやること」参照、design
+      3.2節: 本フラグの対象外)。
     - `conversation_state_store`/`confirmed_reply_recorder`/`store_profile`は未指定(None)の
       まま返す。いずれも省略時の後方互換動作(hydrate/dehydrateしない等)に委ねる、実Firestore
       実装への差し替えを待つ課題として残す。
     """
+    if not _firestore_enabled():
+        return {
+            "store": InMemoryStoreSettingsStore(),
+            "push_client": InMemoryLinePushClient(),
+            "llm_call": _llm_call_not_implemented,
+        }
+    try:
+        from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
+        from firestore_store_settings_store import FirestoreStoreSettingsStore
+
+        store = FirestoreStoreSettingsStore(firestore_sdk.Client())
+    except Exception:
+        _logger.exception(
+            "%s=1 but Firestore client construction failed; re-raising "
+            "instead of falling back to InMemory to avoid silently losing "
+            "persistence.",
+            FIRESTORE_ENABLED_ENV_VAR,
+        )
+        raise
     return {
-        "store": InMemoryStoreSettingsStore(),
+        "store": store,
         "push_client": InMemoryLinePushClient(),
         "llm_call": _llm_call_not_implemented,
     }

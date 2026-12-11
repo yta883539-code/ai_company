@@ -3,11 +3,14 @@
 conversation-event-processor-assembly-design.md 4節で残っていた最上位の組み立て関数
 build_conversation_event_processor_for_payload()を検証する。"""
 
+import os
 import sys
+import types
 import unittest
 import unittest.mock
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -17,6 +20,7 @@ from cloud_function_process_event import (  # noqa: E402
     MissingDestinationError,
 )
 from conversation_event_processor_assembly import (  # noqa: E402
+    FIRESTORE_ENABLED_ENV_VAR,
     build_conversation_event_processor_for_payload,
     get_process_conversation_event_runtime_dependencies,
     main,
@@ -156,7 +160,11 @@ class _StubFlaskRequest:
 
 
 class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
+    def tearDown(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+
     def test_returns_expected_keys(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
         deps = get_process_conversation_event_runtime_dependencies()
         self.assertEqual(set(deps.keys()), {"store", "push_client", "llm_call"})
         self.assertIsInstance(deps["store"], InMemoryStoreSettingsStore)
@@ -166,6 +174,48 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
         deps = get_process_conversation_event_runtime_dependencies()
         with self.assertRaises(NotImplementedError):
             deps["llm_call"]()
+
+    def test_falls_back_to_in_memory_when_flag_unset(self):
+        os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        deps = get_process_conversation_event_runtime_dependencies()
+        self.assertIsInstance(deps["store"], InMemoryStoreSettingsStore)
+
+    def test_returns_firestore_store_when_flag_enabled(self):
+        # runtime-dependency-switching-design.md 3.2節(本フェーズで実コード化)。
+        # checkout_session.GetCheckoutRuntimeDependenciesTestと同じfakeモジュール注入の構成。
+        from firestore_store_settings_store import FirestoreStoreSettingsStore
+
+        fake_client = mock.Mock()
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = lambda: fake_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            deps = get_process_conversation_event_runtime_dependencies()
+        self.assertIsInstance(deps["store"], FirestoreStoreSettingsStore)
+        self.assertIs(deps["store"]._client, fake_client)
+        self.assertIsInstance(deps["push_client"], InMemoryLinePushClient)
+
+    def test_reraises_without_in_memory_fallback_when_client_construction_fails(self):
+        # design 3.2節: Firestoreクライアント構築失敗時はInMemoryへ自動フォールバックせず
+        # 例外を再raiseする(checkout_session側と同じ方針)。
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+
+        def _raise_client(*args, **kwargs):
+            raise RuntimeError("boom")
+
+        fake_firestore_module.Client = _raise_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            with self.assertRaises(RuntimeError):
+                get_process_conversation_event_runtime_dependencies()
 
 
 class MainEntryPointTest(unittest.TestCase):

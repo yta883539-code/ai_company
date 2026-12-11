@@ -9559,3 +9559,41 @@ oshien-pasha)のREADME.mdも同様に約49万〜57万文字規模まで肥大化
 領域の前進。
 - 最終更新: 2026-12-11 09:00 UTC(フェーズ続き450: 詳細は上記。README.mdの肥大化を課題
   として記録し、ideas.mdへの共通化基盤提案に反映。コード変更・テスト実行なし)
+
+## フェーズ続き451(2026-12-11 15:00 UTC)
+
+フェーズ450次回候補(2)に対応し、runtime-dependency-switching-design.md 3.2節
+「`get_process_conversation_event_runtime_dependencies()`の`store`」のFirestoreアダプタを
+実コード化した。checkout_session.get_checkout_runtime_dependencies()(design 3.1節、既存実装)
+と同型の方針: 新規`prototype/firestore_store_settings_store.py`に
+`FirestoreStoreSettingsStore(FirestoreStoreProfileStore)`を追加し、
+business_hours_assembly.build_availability_searcher_for_store()が実際に読み出す5フィールド
+(businessHoursRaw・weekdayBusinessHoursRaw・closedWeekdays・closedDates・
+slotIntervalMinutes)のget/setのみを実装した(concurrentCapacity・menus等の残りのフィールドは、
+store_settings_save_flow.py側のGAS Webhookエントリポイント自体が未実装のため対象外として
+残した)。設計時点では確定していなかった判断として、`weekdayBusinessHoursRaw`はInMemory実装
+では`dict[int, str]`だがFirestoreのmap型フィールドはキーに文字列しか使えないため、書き込み時に
+`str(weekday)`へ変換し、読み出し時に`parse_weekday_business_hours_raw()`の契約(`dict[int,
+...]`)に合わせて`int()`へ復元する処理を追加した(非数値・範囲外キーは
+normalize_weekday_business_hours_raw()と同じ基準で防御的に除外)。
+`conversation_event_processor_assembly.get_process_conversation_event_runtime_dependencies()`に
+`LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数での切り替え配線を追加(checkout_session側と
+同じ「クライアント構築失敗時はInMemoryへ自動フォールバックせず例外を再raise」方針)。
+`push_client`・`llm_call`はdesign 3.2節の記載通り本フラグの対象外のまま。
+新規テスト: `test_firestore_store_settings_store.py`(13件、FirestoreStoreProfileStoreテストと
+同型のフェイクFirestoreクライアントで検証)、`test_conversation_event_processor_assembly.py`に
+Firestore切り替え系4件を追加(フラグ未設定時のInMemoryフォールバック・フラグ有効時の
+Firestoreストア差し替え・クライアント構築失敗時の例外再raise)。既存1107件+新規16件=1123件
+全件パス、schema検証28件パス、回帰なし。実GCPプロジェクト自体は依然未作成(オーナー承認待ち)
+のため環境変数は未設定のままで、本番相当の呼び出しでも実際の挙動は変わらない。ideas.mdに新規
+アイデア2件を追加した(詳細はideas.md本日時欄参照)。実LLM/Stripe/GCP/Firestore/LINE/Billing
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクション
+なし(pending-approval.mdに状況記録のみ追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)design 3.3節
+(`get_stripe_webhook_runtime_dependencies()`の5ストア)も同パターンで実コード化を継続、
+(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-11 15:00 UTC(フェーズ続き451: 詳細は上記。design 3.2節の`store`
+  Firestoreアダプタを実コード化。新規テスト16件、既存1107件+新規16件=1123件全件パス、
+  schema検証28件パス、回帰なし)

@@ -9043,3 +9043,30 @@ origin/mainへの反映を確認した(データ損失なし、支払い・ア�
 おりデータ損失は発生していないが、復旧作業自体が毎時タスクの時間を消費している。可能であれば
 スケジュール実行環境のセッション起動・コンテナ再利用設定(detached HEADで開始される原因)に
 ついてご確認いただけると、再発防止・復旧コスト削減につながる。
+
+日時: 2026-12-11 15:00 UTC
+venture: 全7venture共通(line-reservation-ai・course-set-pasha・aircon-pasha・kura-pasha・forklift-pasha・event-komiguai-pasha・oshien-pasha)、および運用基盤全体
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本フェーズ開始時にも
+`git status`でHEADがdetached状態(直前フェーズ14:00 UTCのコミット37be58eがdetached HEAD上で
+作成されローカルmainに反映されていなかった)であることを検知した。2026-11-20・2026-12-11
+10:00 UTC・12:00 UTCに続き本日4回目の再発。幸い`git fetch origin main`でorigin/main自体は
+既にHEAD(37be58e)まで反映済み(前フェーズのpushは成功していた)であることを確認できたため、
+`git update-ref refs/heads/main HEAD`でローカルmain参照をHEADに合わせ、
+`git symbolic-ref HEAD refs/heads/main`でdetachedを解消するのみで復旧できた(pushは不要、
+データ損失なし)。2026-11-08 08:00 UTC記載の運営方針確認(二択: (1)いずれか1ventureだけでも
+実アカウント作成等を承認、(2)当面すべて保留とし整理・重複排除側に作業時間を再配分)への
+回答は依然ない。直近のオーナーへの直接プッシュ通知(2026-12-10 23:00 UTC)から約16時間・
+24時間未満かつ状況に変化がないため、本時刻は再通知を見送り、状況記録のみ追記する。
+本フェーズでは7venture中最も更新が止まっていたline-reservation-aiを前進させ、
+runtime-dependency-switching-design.md 3.2節「`get_process_conversation_event_runtime_
+dependencies()`の`store`」のFirestoreアダプタを実コード化した(新規
+`prototype/firestore_store_settings_store.py`、`LINE_RESERVATION_AI_FIRESTORE_ENABLED`
+環境変数での切り替え配線、新規テスト16件、既存1107件+新規16件=1123件全件パス、schema検証
+28件パス、回帰なし。詳細はventures/line-reservation-ai/README.mdフェーズ続き451参照)。
+実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため環境変数は未設定のままで、本番
+相当の呼び出しでも実際の挙動は変わらない。ideas.mdに新規アイデア2件を追加した(年末年始
+帰省ラッシュの出発タイミング一次アドバイス「きせいタイミングパシャっと」〈小規模・自動起業
+可能〉・その投資版〈投資・大規模、presentations.mdにも追記〉、いずれもideas.md内検索で
+重複なし初出確認済み)。
+理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,409行超・presentations.mdは
+44,100行超・pending-approval.md自体も9,070行超に達しており、肥大化傾向に変化はない。
