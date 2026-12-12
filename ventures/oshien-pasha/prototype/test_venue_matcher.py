@@ -212,6 +212,18 @@ def test_prefecture_mismatch_detects_shimotori_and_funaimachi() -> None:
     check("prefecture mismatch: 府内町 mentions 大分県", "大分県" in note2)
 
 
+def test_prefecture_mismatch_detects_shianbashi_and_tachibanadori() -> None:
+    # フェーズ209次回候補(1)で追加した地区ニックネーム(思案橋→長崎県、橘通→宮崎県)の検知を確認する。
+    aliases = _load_prefecture_aliases()
+    note = detect_prefecture_mismatch("思案橋の会場を予約しました", "東京都", aliases)
+    check("prefecture mismatch: 思案橋 note is returned", note is not None)
+    check("prefecture mismatch: 思案橋 mentions 長崎県", "長崎県" in note)
+
+    note2 = detect_prefecture_mismatch("橘通に前日入りします", "愛知県", aliases)
+    check("prefecture mismatch: 橘通 note is returned", note2 is not None)
+    check("prefecture mismatch: 橘通 mentions 宮崎県", "宮崎県" in note2)
+
+
 def test_exact_match_normalizes_fullwidth_space() -> None:
     master = _load_master()
     # バンテリンドーム ナゴヤ(canonical_name自体が半角スペースを含む)に対して、
@@ -563,6 +575,7 @@ if __name__ == "__main__":
     test_prefecture_mismatch_detects_susukino_and_kamiyacho()
     test_prefecture_mismatch_detects_kokubuncho_and_tenmonkan()
     test_prefecture_mismatch_detects_shimotori_and_funaimachi()
+    test_prefecture_mismatch_detects_shianbashi_and_tachibanadori()
     test_exact_match_normalizes_fullwidth_space()
     test_alias_match()
     test_alias_match_bellunadome_old_name()
