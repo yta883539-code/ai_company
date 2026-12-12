@@ -9727,3 +9727,37 @@ UTC欄参照)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い�
 - 最終更新: 2026-12-12 12:00 UTC(フェーズ続き454: 詳細は上記。`get_stripe_webhook_
   runtime_dependencies()`に`event_id_store`のFirestore切り替えを結線。既存アサーション
   拡張のみでテスト総数1132件のまま全件パス、schema検証28件パス、回帰なし)
+
+## フェーズ続き455(2026-12-12 19:00 UTC)
+
+7venture中、line-reservation-ai(前回最終更新フェーズ続き454・2026-12-12 12:00 UTC)が
+依然最も更新が止まっていたため、今回も本ventureを選定した。フェーズ454次回候補(2)
+「`dunning_store`・`subscription_store`・`cancellation_store`の3ストアのFirestore
+アダプタ設計(design 3.3節残り3ストア)」に対応し、新規ドキュメント
+`dunning-store-firestore-adapter-design.md`を作成して`dunning_store`
+(`StoreDunningStateStoreProtocol`)分の設計を行った(コード変更なし、設計のみ)。
+
+`StoreDunningState`の7フィールドのうち4フィールド(`store_id`・`suspension_reason`・
+`payment_failure_detected_at`・`message_tone`)は`firestore-data-model.md`の
+`stores/{storeId}`既存フィールドをそのまま再利用できることを確認した。新規フィールドと
+して`sentEventKeys`(string配列)を定義し、`owner_line_user_id`・`payment_page_url`は
+既存フィールドとの重複有無が未確認のため次回候補として残した。設計作業中に、`config`
+(`DunningConfig`、プラン別の猶予期間構成)について、現状の実装
+(`cloud_function_payment_webhook.py`・`cloud_function_send_dunning_notifications.py`)が
+いずれも`DUNNING_CONFIG_A_7DAYS`を無条件にハードコードしており、
+payment-failure-dunning-design.md 5節で想定されていた`plan`別の二択
+(`DUNNING_CONFIG_A_7DAYS`/`DUNNING_CONFIG_B_14DAYS`)が実際には未結線のままだったという
+新事実を発見した。これを踏まえ、`config`はFirestoreへ重複永続化せず`plan`から都度導出する
+方針を採用した(導出関数自体の実装は次回候補)。ideas.mdに新規アイデア2件を追加した
+(詳細はideas.md本日19:00 UTC欄参照)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし
+(pending-approval.mdに状況記録のみ追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`dunning-store-firestore-adapter-
+design.md`4節の要確認事項(`owner_line_user_id`/`payment_page_url`の既存フィールド重複
+確認・`config_for_plan`導出関数の実装)、(3)`subscription_store`・`cancellation_store`の
+Firestoreアダプタ設計、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-12 19:00 UTC(フェーズ続き455: 詳細は上記。`dunning_store`の
+  Firestoreアダプタ設計を新規作成、`config`非永続化方針の根拠となる未結線事実を発見。
+  ドキュメントのみ、コード変更・テスト実行対象の変更なし)

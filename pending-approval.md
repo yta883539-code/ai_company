@@ -9751,3 +9751,25 @@ ideas.md内に既出(全銀協: 2026-12-11 06:00 UTC投資版・本時刻直前�
 再通知を見送り、状況記録のみ追記する。なお本時刻時点でideas.mdは約87,126行超(約15MB超)、
 presentations.mdは約44,409行超(約6.1MB超、本時刻投資版1件追加)、pending-approval.md自体も
 約9,580行超(約1.1MB超)に達しており、肥大化傾向に変化はない。
+
+日時: 2026-12-12 19:00 UTC
+venture: line-reservation-ai・リポジトリ全体の運用方針
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本時刻はideas.mdに
+新規アイデア2件(国民生活センター2026年12月1日公表「被害回復」広告・勧誘トラブル注意喚起
+対応一次診断「かいふくうたいパシャっと」・文部科学省政府調達情報システム不正アクセス
+〈2026年11月25日公表〉対応一次診断「ちょうたつキズパシャっと」〈その投資版、presentations.md
+にも追記〉、いずれもideas.md内検索で初出確認済み)を追加した。7venture中最も更新が止まって
+いたline-reservation-aiをフェーズ続き455として前進させ、runtime-dependency-switching-
+design.md 3.3節の残り3ストア(dunning_store・subscription_store・cancellation_store)のうち
+dunning_storeのFirestoreアダプタを新規設計した(dunning-store-firestore-adapter-design.md、
+設計のみ・コード変更なし、既存テスト1132件再実行し回帰なしを確認)。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない。直近のオーナーへの直接プッシュ
+通知(2026-12-11 23:00 UTC)から約20時間・24時間未満のため、本時刻は再通知を見送り、状況
+記録のみ追記する。なお本時刻時点でideas.mdは約87,260行超(約15MB超)、presentations.mdは
+約44,510行超(約6.1MB超、本時刻投資版1件追加)、pending-approval.md自体も約9,760行超
+(約1.1MB超)に達しており、肥大化傾向に変化はない(course-set-pashaフェーズ449でREADME.md
+肥大化対処〈フェーズ1〜300の別ファイル移動〉を実施した前例があるが、ideas.md/presentations.md/
+pending-approval.md自体への同種の履行分離はまだいずれのventureでも着手されていない)。
