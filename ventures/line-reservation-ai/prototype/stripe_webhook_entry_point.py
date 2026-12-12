@@ -452,9 +452,17 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
       InMemoryへ自動フォールバックせず、ログを出した上で例外を再raiseする(design 5.1節:
       dunning_store・subscription_store等の冪等性チェック前提が崩れるリスクを避けるため、
       設定・権限上の不具合を握り潰さない方針)。
-    - `dunning_store`/`subscription_store`/`cancellation_store`/`event_id_store`は本フェーズでは
-      対象外で、引き続き本プロセス内で1つずつ生成する`InMemory*`実装のまま(design 3.3節の
-      残り4ストアは次回以降の継続対象)。実運用ではLINE側Cloud Function
+    - `event_id_store`(`StripeEventIdStoreProtocol`、フェーズ続き453で`FirestoreStripeEventIdStore`
+      を実コード化済み):`store_profile_store`と同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`
+      環境変数で差し替える(runtime-dependency-switching-design.md 3.3節、本フェーズで結線)。
+      ただし`FirestoreStripeEventIdStore`は読み取り失敗時に例外を再raiseせず「未処理」
+      (False)に倒す設計(stripe-event-id-store-firestore-adapter-design.md 2節、Stripe側の
+      正常な再送処理をブロックしないための安全側判断)のため、Firestoreクライアント構築
+      自体の失敗は`store_profile_store`と同様に再raiseする一方、構築後の読み取りエラーは
+      アダプタ内部で吸収される(両者で failure mode が異なる点に注意)。
+    - `dunning_store`/`subscription_store`/`cancellation_store`は本フェーズでは対象外で、
+      引き続き本プロセス内で1つずつ生成する`InMemory*`実装のまま(design 3.3節の残り3ストアは
+      次回以降の継続対象)。実運用ではLINE側Cloud Function
       (cloud_function_process_event.py・cloud_function_webhook.py)と同一Firestoreの各
       コレクションを共有する想定だが、InMemory実装のままの場合は別プロセス・別インスタンス
       として初期化されるため、呼び出しをまたいで状態が保持されない(course-set-pasha/
@@ -471,12 +479,16 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
     """
     if not _firestore_enabled():
         store = InMemoryStoreProfileStore()
+        event_id_store: StripeEventIdStoreProtocol = InMemoryStripeEventIdStore()
     else:
         try:
             from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
             from firestore_store_profile_store import FirestoreStoreProfileStore
+            from firestore_stripe_event_id_adapter import FirestoreStripeEventIdStore
 
-            store = FirestoreStoreProfileStore(firestore_sdk.Client())
+            firestore_client = firestore_sdk.Client()
+            store = FirestoreStoreProfileStore(firestore_client)
+            event_id_store = FirestoreStripeEventIdStore(firestore_client)
         except Exception:
             _logger.exception(
                 "%s=1 but Firestore client construction failed; re-raising "
@@ -491,7 +503,7 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
         "subscription_store": InMemoryStoreSubscriptionStateStore(),
         "cancellation_store": InMemoryStoreCancellationStateStore(),
         "store_profile_store": store,
-        "event_id_store": InMemoryStripeEventIdStore(),
+        "event_id_store": event_id_store,
     }
 
 

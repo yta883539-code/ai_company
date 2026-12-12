@@ -9688,3 +9688,42 @@ dependencies()`への`event_id_store`結線(`store_profile_store`分と同じ環
 - 最終更新: 2026-12-12 05:00 UTC(フェーズ続き453: 詳細は上記。`event_id_store`の
   Firestoreアダプタを新規設計・実コード化。新規テスト6件、既存1126件+新規6件=1132件
   全件パス、schema検証28件パス、回帰なし)
+
+## フェーズ続き454(2026-12-12 12:00 UTC)
+
+7venture中、line-reservation-ai(前回最終更新フェーズ続き453・2026-12-12 05:00 UTC)が
+依然最も更新が止まっていたため、今回も本ventureを選定した。フェーズ453次回候補(2)
+「`get_stripe_webhook_runtime_dependencies()`への`event_id_store`結線(`store_profile_store`分
+と同じ環境変数パターン)」に対応し、`prototype/stripe_webhook_entry_point.py`の
+`get_stripe_webhook_runtime_dependencies()`を結線した。
+
+`LINE_RESERVATION_AI_FIRESTORE_ENABLED=1`時、`store_profile_store`用に構築した
+Firestoreクライアント(`firestore_sdk.Client()`)を`event_id_store`
+(`FirestoreStripeEventIdStore`)にも渡す形にし、1プロセス内で1クライアントインスタンスを
+共有する構成にした(2インスタンスを別々に構築する案もあったが、同一Firestoreプロジェクトへの
+接続であり、他venture側のFirestoreアダプタ群もプロセス内でクライアントを共有する前例に
+揃えた)。未設定時は従来通り`InMemoryStripeEventIdStore()`を生成する。Firestoreクライアント
+構築自体が失敗した場合の再raise方針は`store_profile_store`側と共通だが、
+`FirestoreStripeEventIdStore`自身は構築後の読み取り失敗時に例外を再raiseせず「未処理」
+(False)に倒す設計(stripe-event-id-store-firestore-adapter-design.md 2節)のため、
+両ストアでfailure modeが異なる点をdocstringに明記した。
+
+テストは既存の`GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest.
+test_returns_firestore_store_when_flag_enabled`を拡張し、フラグ有効時に`event_id_store`が
+`FirestoreStripeEventIdStore`に切り替わること・`store_profile_store`と同じFirestoreクライアント
+インスタンスを共有すること(`fake_client.collection`呼び出し・`Client()`呼び出し回数で検証)を
+追加確認した(新規テスト関数の追加ではなく既存テストへのアサーション追加のため、テスト総数は
+1132件のまま変化なし)。既存1132件全件パス、schema検証28件パス、回帰なし。実GCPプロジェクト
+自体は依然未作成(オーナー承認待ち)のため、本結線は結合実装時の差し替え経路を先行配線した
+のみであり実挙動は変化しない。ideas.mdに新規アイデア2件を追加した(詳細はideas.md本日12:00
+UTC欄参照)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに
+状況記録のみ追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`dunning_store`・
+`subscription_store`・`cancellation_store`の3ストアのFirestoreアダプタ設計(design 3.3節
+残り3ストア)、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-12 12:00 UTC(フェーズ続き454: 詳細は上記。`get_stripe_webhook_
+  runtime_dependencies()`に`event_id_store`のFirestore切り替えを結線。既存アサーション
+  拡張のみでテスト総数1132件のまま全件パス、schema検証28件パス、回帰なし)

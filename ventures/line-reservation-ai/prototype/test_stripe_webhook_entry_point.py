@@ -1397,10 +1397,12 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
 
     def test_returns_firestore_store_when_flag_enabled(self):
         from firestore_store_profile_store import FirestoreStoreProfileStore
+        from firestore_stripe_event_id_adapter import FirestoreStripeEventIdStore
 
         fake_client = mock.Mock()
+        fake_client_factory = mock.Mock(return_value=fake_client)
         fake_firestore_module = types.ModuleType("google.cloud.firestore")
-        fake_firestore_module.Client = lambda: fake_client
+        fake_firestore_module.Client = fake_client_factory
         fake_cloud_pkg = types.ModuleType("google.cloud")
         fake_cloud_pkg.firestore = fake_firestore_module
         with mock.patch.dict(
@@ -1414,7 +1416,11 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
             deps["resolve_store_id_by_customer"].__self__, deps["store_profile_store"]
         )
         self.assertIsInstance(deps["dunning_store"], InMemoryStoreDunningStateStore)
-        self.assertIsInstance(deps["event_id_store"], InMemoryStripeEventIdStore)
+        # event_id_storeもstore_profile_storeと同じ環境変数で切り替わり、同一の
+        # Firestoreクライアントインスタンスを共有する(本フェーズで結線)。
+        self.assertIsInstance(deps["event_id_store"], FirestoreStripeEventIdStore)
+        fake_client.collection.assert_any_call("processed_stripe_events")
+        fake_client_factory.assert_called_once()
 
     def test_reraises_without_in_memory_fallback_when_client_construction_fails(self):
         # design 3.3節・5.1節: Firestoreクライアント構築失敗時はInMemoryへ自動フォール
