@@ -4657,3 +4657,38 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-12 03:00 UTC(フェーズ185: 詳細は上記。runtime-dependency-switching-
   design.md 3.1節の`submit_event_form`の`draft_store`Firestore切り替えを実コード化。
   新規テスト3件、既存220件+新規3件=223件・schema検証22件いずれもパス、回帰なし)
+- フェーズ186(2026-12-12 10:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-12 03:00 UTC、約7時間)を今回も選定し、フェーズ185の次回候補(2)
+  「design 3.2〜3.4節の残り3経路(`handle_stripe_webhook`・`get_result_page`・
+  `submit_inquiry`)への同パターンのFirestore切り替えの実コード化」のうち、design 3.2節の
+  `handle_stripe_webhook`の`draft_store`Firestore切り替えを実コード化した。
+  `cloud_function_submit_event_form.py`(フェーズ185)と同じ命名規則・方針(環境変数
+  `EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED`が`"1"`の場合のみ既存の
+  `FirestoreOneTimeDraftStore`アダプタに差し替え、未設定時は従来通り
+  `InMemoryOneTimeDraftStore`を返す。クライアント構築失敗時はdesign 5.1節の方針通り
+  InMemoryへ自動フォールバックせず例外を再raise)を`cloud_function_handle_stripe_webhook.py`
+  へ横展開した。design 3.2節で対象外と明記されている`event_id_store`
+  (`InMemoryStripeEventIdStore`)は変更していない。新規テスト3件(フラグ未設定時の
+  InMemoryフォールバック・フラグ有効時のFirestoreOneTimeDraftStore切り替え・クライアント
+  構築失敗時の例外再raise、submit_event_form側の同種テストと同型のfakeモジュール注入)を
+  test_cloud_function_handle_stripe_webhook.pyに追加し、既存テスト223件+新規3件=226件
+  (`python3 -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+  (`python3 schema/validate_test_cases.py`)いずれもパス(回帰なし)。実`google-cloud-
+  firestore`ライブラリの実接続・実GCPプロジェクト作成はオーナー承認待ちのため行っておらず、
+  本フェーズのコードは未設定時(既定)は一切新しい経路を通らない。ideas.mdに新規アイデア
+  2件を追加した(株式会社情報通信ネットワーク運営「JTNマップ」・連携先「登記簿図書館」
+  不正アクセス〈2026年12月1日公表、合計約28万件〉対応一次診断「とうきぼのぞかれパシャっと」
+  〈小規模・自動起業可能〉、出光興産運営カーシェアリングサービス「idemitsuオートシェア」
+  不正アクセス〈2026年12月9日第一報公表、会員情報1,523件・会員が緊急連絡先として登録した
+  第三者の情報1,474件の合計2,997件〉対応一次診断「オートシェアのぞかれパシャっと」〈小規模・
+  自動起業可能〉、いずれもideas.md内検索で重複なし初出確認済み)。実LLM/Stripe/GCP/
+  Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ
+  追記する。次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナー
+  から承認された場合はその着手を最優先、(2)design 3.3〜3.4節の残り2経路
+  (`get_result_page`・`submit_inquiry`)への同パターンのFirestore切り替えの実コード化、
+  (3)他6venture中まだ`RealBillingAccountProvider`相当が未実装のventureへの同パターンの
+  横展開を次回以降も継続する、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-12 10:00 UTC(フェーズ186: 詳細は上記。runtime-dependency-switching-
+  design.md 3.2節の`handle_stripe_webhook`の`draft_store`Firestore切り替えを実コード化。
+  新規テスト3件、既存223件+新規3件=226件・schema検証22件いずれもパス、回帰なし)

@@ -20,6 +20,7 @@ webhook`関数)。
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 from pathlib import Path
@@ -32,18 +33,51 @@ from stripe_webhook import (  # noqa: E402
     receive_stripe_webhook,
 )
 
+_logger = logging.getLogger(__name__)
+
+# runtime-dependency-switching-design.md 2節・3.2節・5.2節(フェーズ63・64で設計、本フェーズで
+# `draft_store`分を実コード化。cloud_function_submit_event_form.pyと同じ命名規則)。
+FIRESTORE_ENABLED_ENV_VAR = "EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED"
+
+
+def _firestore_enabled() -> bool:
+    return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
+
 
 def get_handle_stripe_webhook_runtime_dependencies() -> dict:
     """main()が使う依存の既定値を組み立てる(`get_submit_event_form_runtime_
     dependencies()`・`get_submit_inquiry_runtime_dependencies()`と対称の構成)。
 
-    実Firestore接続はオーナー承認後でなければ構築できないため、現時点では検証用の
-    InMemory実装を返す。呼び出しごとに新規生成されるため、実Cloud Functions環境でも
-    呼び出しをまたいで状態(draft・処理済みevent_id)が保持されない既知の限界が残る
-    (他Cloud Function同様、実接続後に解消される)。
+    `draft_store`(design 3.2節): `EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED`環境変数が`"1"`の
+    場合のみ`FirestoreOneTimeDraftStore`に差し替える。未設定時は従来通り
+    `InMemoryOneTimeDraftStore()`を返す。Firestoreクライアント構築が失敗した場合は
+    InMemoryへ自動フォールバックせず、ログを出した上で例外を再raiseする
+    (cloud_function_submit_event_form.pyと同じdesign 5.1節・5.2節の方針)。
+
+    `event_id_store`(`InMemoryStripeEventIdStore`)はdesign 3.2節の対象外のまま検証用の
+    InMemory実装を返す(本フェーズでは変更しない。呼び出しごとに新規生成されるため、実
+    Cloud Functions環境でも呼び出しをまたいで処理済みevent_idが保持されない既知の限界が
+    残る)。
     """
+    if not _firestore_enabled():
+        draft_store = InMemoryOneTimeDraftStore()
+    else:
+        try:
+            from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
+
+            from firestore_one_time_draft_adapter import FirestoreOneTimeDraftStore
+
+            draft_store = FirestoreOneTimeDraftStore(firestore_sdk.Client())
+        except Exception:
+            _logger.exception(
+                "%s=1 but Firestore client construction failed; re-raising "
+                "instead of falling back to InMemory to avoid silently losing "
+                "persistence.",
+                FIRESTORE_ENABLED_ENV_VAR,
+            )
+            raise
     return {
-        "draft_store": InMemoryOneTimeDraftStore(),
+        "draft_store": draft_store,
         "event_id_store": InMemoryStripeEventIdStore(),
     }
 
