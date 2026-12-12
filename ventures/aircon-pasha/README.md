@@ -9673,3 +9673,48 @@
 - 最終更新: 2026-12-11 16:00 UTC(フェーズ454: 詳細は上記。llm-api-cost-estimate.mdをHaiku 5.5/
   Sonnet 5.5/Opus 5.5の現行料金に是正。文書のみ、コード変更なし。既存テスト890件・schema検証
   25件いずれもパス、回帰なし)
+- フェーズ455(2026-12-11 23:00 UTC定例更新、フェーズ454次回候補(1)対応・ログ追記漏れを
+  本フェーズで是正): フェーズ454次回候補(1)に対応してunit-economics-estimate.mdの月次
+  粗利試算表・季節変動シミュレーション・結論部分をllm-api-cost-estimate.mdフェーズ454是正済み
+  のSonnet 5.5単価に合わせて再計算した(文書のみ、コード変更なし、既存テスト890件全件パス、
+  回帰なし。該当コミットdda002b)。ただし当該コミットのコミットメッセージ・pending-approval.md
+  には記録があるものの、本README.mdへのフェーズログ追記が漏れていたことを本フェーズ(456)
+  着手時に発見した。過去のデータを書き換えず、本フェーズで本エントリを追記することで補完する。
+  次回候補: フェーズ456(下記)を参照。
+- 最終更新: 2026-12-11 23:00 UTC(フェーズ455: 詳細は上記。unit-economics-estimate.mdを
+  Sonnet 5.5現行料金で再計算。文書のみ、コード変更なし、既存テスト890件全件パス、回帰なし)
+- フェーズ456(2026-12-12 06:00 UTC定例更新、フェーズ455ログ追記漏れの是正・stale-next-
+  candidate-cross-venture-survey.md追記2の継続対応): 7venture中最も更新が止まっていた本
+  venture(前回最終更新フェーズ455・2026-12-11 23:00 UTC)を今回も選定した。まず上記フェーズ
+  455のREADME.mdログ追記漏れを是正した。続いて、stale-next-candidate-cross-venture-
+  survey.md「追記2」(フェーズ437)の次回候補(2)「`budget-cap-auto-disable`の
+  line-reservation-ai向け共通化・横展開は依然未対応のまま」という記載が現時点でも正しいかを
+  line-reservation-ai側を`grep`で確認したところ、`prototype/budget_cap_auto_disable.py`・
+  `prototype/test_budget_cap_auto_disable.py`が既に存在しており(導入コミットfbba981、
+  2026-11-07時点)、本件は既に解消済みであるにもかかわらず未対応のまま書き続けられていた
+  陳腐化記載であることが判明した。stale-next-candidate-cross-venture-survey.mdに追記4として
+  この是正を記録した(詳細は同ファイル参照)。ドキュメントのみの是正でコード変更は伴わない
+  ため、既存テスト890件・schema検証25件を実行しいずれもパス(回帰なし)を確認した。ideas.mdに
+  新規アイデア2件を追加した(医療相談プラットフォーム「メディカルノート」不正アクセス
+  〈2026年11月25〜26日発生・12月1日公表、会員約57.7万件・予約者12,428件・医療相談
+  5,858件/3,684名が対象〉を踏まえた一次診断「メディカルノートもれてないかパシャっと」
+  〈小規模・自動起業可能〉・その投資版〈投資・大規模、presentations.mdにも追記〉、いずれも
+  ideas.md内「メディカルノート」「Hospital Manager」「富山赤十字」検索で0件、初出確認済み)。
+  実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記)。
+  起動時にdetached HEAD再発を検知し、`git fetch origin main`でHEAD〈690b656〉とorigin/main
+  が同一コミットであることを確認した上で`git checkout -B main origin/main`でローカルmain
+  参照のみを復旧した(データ損失・分岐なし、push不要)。運営方針確認(2026-11-08 08:00 UTC)
+  への無回答が続くが、前回プッシュ通知(2026-12-11 23:00 UTC)から約7時間・24時間未満かつ
+  状況に本質的変化がないため、本時刻は再通知を見送り、pending-approval.mdに状況記録のみ
+  追記する。
+  次回候補: (1)stale-next-candidate-cross-venture-survey.mdで本venture側の棚卸しが未完了の
+  残課題(character-limit-fallback-design.md「ソフト閾値」検討等、実LLM接続後の実運用データ
+  待ちの項目)を改めて確認する、(2)実GCPプロジェクト・実Firestore作成後、フェーズ452/453の
+  Firestore切り替え配線を実クライアントに対して最終検証する(オーナー承認待ち)、(3)2026-11-08
+  08:00 UTC記載の運営方針確認が引き続き未回答のまま7venture共通の最大のボトルネックとして
+  残っている(pending-approval.md参照)ため、オーナーから得られた場合はその着手を最優先、
+  (4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-12 06:00 UTC(フェーズ456: 詳細は上記。フェーズ455のログ追記漏れを是正し、
+  stale-next-candidate-cross-venture-survey.mdの陳腐化記載〈budget-cap-auto-disable横展開〉を
+  発見・是正。文書のみ、コード変更なし、既存テスト890件・schema検証25件いずれもパス、回帰なし)

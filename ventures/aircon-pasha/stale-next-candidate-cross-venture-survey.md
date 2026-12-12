@@ -162,7 +162,35 @@ vendor-breach-key-rotation-runbook.md)は、本venture自身が次回以降選�
 
 次回候補: (1)本venture自身の棚卸しは一区切りとなったため、次回以降選定された際は
 character-limit-fallback-design.md「ソフト閾値」検討等、実LLM接続後の実運用データを要する
-項目(いずれも承認待ち)以外の未着手領域があるかを改めて探索する、(2)`budget-cap-auto-disable`の
-line-reservation-ai向け共通化・横展開は依然未対応のまま、(3)2026-11-08 08:00 UTC記載の
-運営方針確認(pending-approval.md参照)が引き続き7venture共通の最大のボトルネックであり、
-オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+項目(いずれも承認待ち)以外の未着手領域があるかを改めて探索する、(2)~~`budget-cap-auto-disable`の
+line-reservation-ai向け共通化・横展開は依然未対応のまま~~(フェーズ456で是正、下記追記4参照)、
+(3)2026-11-08 08:00 UTC記載の運営方針確認(pending-approval.md参照)が引き続き7venture共通の
+最大のボトルネックであり、オーナーから得られた場合はその着手を最優先、(4)他venture・
+アイデア領域の前進。
+
+## 追記4(フェーズ456、2026-12-12 06:00 UTC): 次回候補(2)の陳腐化を発見・是正
+
+上記次回候補(2)「`budget-cap-auto-disable`のline-reservation-ai向け共通化・横展開は依然
+未対応のまま」という記載が現時点でも正しいかを、本フェーズでline-reservation-ai側を
+`grep -rl "budget_cap_auto_disable\|BudgetCapAutoDisable" ventures/line-reservation-ai`
+で確認した。結果、`ventures/line-reservation-ai/prototype/budget_cap_auto_disable.py`・
+`ventures/line-reservation-ai/prototype/test_budget_cap_auto_disable.py`が既に存在しており
+(導入コミットfbba981、2026-11-07時点のREADME.md記載による)、本件は既に解消済みであった。
+つまり上記次回候補(2)は、フェーズ438(2026-12-04)時点では未対応だったものがその後
+line-reservation-ai側で対応されたにもかかわらず、本ファイル側の記載が更新されず「未対応」
+のまま書き続けられていた陳腐化記載であったと判定する。本件はcloud-monitoring-alert-
+policy-design.md・フェーズ362で発見したパターンと同種(README.md以外の個別design.mdファイル
+末尾の「次回候補」記載が、本venture以外の場所での対応によって解消されたことに追従できず
+陳腐化する構造的リスク)である。コード変更・新規テストはなし(ドキュメント確認・取り消し線
+是正のみ)。既存テスト890件・schema検証25件は未変更のためパスのまま(回帰なし)。実LLM/LINE/
+Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な
+新規アクションは今回発生していない。
+
+次回候補: (1)本venture自身の棚卸しは一区切りのため、次回以降選定された際はcharacter-
+limit-fallback-design.md「ソフト閾値」検討等、実LLM接続後の実運用データを要する項目
+(いずれも承認待ち)以外の未着手領域があるかを改めて探索する、(2)他venture側の個別
+design.mdファイルの「次回候補」記載についても、本venture側の記載と同様に他venture側の
+対応によって陳腐化している可能性があるため、各venture自身が次回選定された際に自己確認
+することが望ましい(本venture側からの一律棚卸しは範囲外とする)、(3)2026-11-08 08:00 UTC
+記載の運営方針確認(pending-approval.md参照)が引き続き7venture共通の最大のボトルネックで
+あり、オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
