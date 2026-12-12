@@ -9826,3 +9826,45 @@ venture: oshien-pasha・ideas.md/presentations.md全体の運用方針
 ideas.mdは約87,320行超(約15.3MB超、本時刻2件追加)、presentations.mdは約44,520行超
 (約6.1MB超、本時刻1件追加)、pending-approval.md自体も約9,820行超(約1.15MB超)に達して
 おり、肥大化傾向に変化はない。
+
+日時: 2026-12-12 22:00 UTC
+venture: kura-pasha・ideas.md/presentations.md全体の運用方針
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。起動時にHEADがdetached
+状態であることを検知した(直前フェーズ・2026-12-12 21:00 UTCコミット66e11e2そのものを指す
+状態。origin/main=66e11e2と同一コミットであり分岐はなかったため、`git checkout -B main
+origin/main`によりローカルmainをHEADへ付け直して復旧した。データ損失・未反映コミットは
+発生していない)。ideas.mdに新規アイデア2件を追加した(西松屋チェーン運営「西松屋」会員情報
+不正アクセス〈日本経済新聞企業一覧2026年12月11日付見出し「会員情報214万件漏洩か 氏名や
+クレカ情報は含まず」、見出し以外の本文・独立複数ソースでの再現確認ができておらず既出の
+「トイザらすのぞかれパシャっと」と同程度に確度が低い情報として明記〉対応一次診断「にしまつや
+のぞかれパシャっと」〈小規模・自動起業可能〉、ideas.md内検索0件で初出確認済み。"のぞかれ
+パシャっと"シリーズ(50件超)を横断する消費者向け継続マッチング統合ポータル「まとめてのぞかれ
+ウォッチ」〈投資・大規模、presentations.mdにも簡易プレゼンを追記〉、既出の統合系アイデア
+〈B2Bダッシュボード・月次ダイジェスト等〉とは対象・機能が異なり初出であることを確認済み)。
+7venture中最も更新が止まっていたkura-pashaをフェーズ続き376として前進させ、
+subscription-updated-event-order-guard-design.md(フェーズ198)の次回候補「他venture
+(aircon-pasha・course-set-pasha・line-reservation-ai)の`customer.subscription.updated`
+ハンドラに同種のガード欠落がないかの横断確認」に対応した(新規ファイル
+subscription-updated-event-order-guard-cross-venture-survey.md作成)。調査の結果、
+course-set-pasha(`_is_stale_subscription_state_event()`)・line-reservation-ai
+(`handle_subscription_updated()`の`state.last_subscription_updated_event_time`比較、
+本venture設計を明示的に引用した既存の横展開実装)はいずれも既に同種ガード対応済みで
+あることを確認し、aircon-pashaの`subscription_cancellation_notification.py:
+handle_subscription_cancellation_update()`のみ`event_time`引数自体が存在せずガードが
+未導入であることを特定した(次回aircon-pasha選定時の最優先候補として記録)。本調査は
+文書・コード確認のみで、いずれのventureのコードも変更していない(読み取り確認のみ)。
+本venture(kura-pasha)側の既存テスト379件・schema検証32件を再実行し回帰なしを確認した。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない。直近のオーナーへの直接プッシュ
+通知(2026-12-11 23:00 UTC、運営方針確認の定例分)から約23時間・24時間未満かつ状況に本質的
+変化がないため、本時刻も定例分の再通知を見送り、状況記録のみ追記する(次回〈2026-12-12
+23:00 UTC〉時点で24時間を超過する見込みのため、次回フェーズでの再通知判断を予定)。なお
+2026-12-12 13:00 UTC(aircon-pashaフェーズ457)で実施済みの「ハウステンボスのぞかれ
+パシャっと」年表記誤りに関する別件プッシュ通知についても、その後オーナーからの応答は確認
+できていない。本時刻時点でideas.mdは約87,340行超(約15.3MB超、本時刻2件追加)、
+presentations.mdは約44,530行超(約6.1MB超、本時刻1件追加)、pending-approval.md自体も
+約9,860行超(約1.15MB超)に達しており、肥大化傾向に変化はない。
