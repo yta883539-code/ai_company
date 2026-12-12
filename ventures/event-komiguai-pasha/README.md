@@ -4621,3 +4621,39 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-11 20:00 UTC(フェーズ184: 詳細は上記。data-retention-policy.md6節の
   削除漏れ検知手段の要否について、先送りにしていた結論を下し再検討トリガーを明記。
   既存テスト220件・schema検証22件いずれもパス、回帰なし、ドキュメントのみの是正)
+- フェーズ185(2026-12-12 03:00 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-11 20:00 UTC、約7時間)を今回も選定し、フェーズ184の次回候補(3)
+  「INDEX.md記載の他文書(deployment-runbook.md等)の陳腐化点検」に対応してdeployment-
+  runbook.mdを点検したが、フェーズ173(Pub/Subエントリポイントラッパー)・フェーズ180
+  (`RealBillingAccountProvider`相当スケルトン)いずれも既に反映済みで陳腐化記載は
+  見つからなかった(点検完了、是正なし)。あわせて、runtime-dependency-switching-
+  design.md(フェーズ63・64)3.1節・5.2節が設計のみに留めていた`submit_event_form`の
+  `draft_store`Firestore切り替えを、line-reservation-aiのstripe_webhook_entry_point.py
+  `get_stripe_webhook_runtime_dependencies()`(フェーズ続き325・347で設計・本日
+  02:00 UTC台フェーズで`store_profile_store`分を実コード化)と同型のパターンで
+  prototype/cloud_function_submit_event_form.pyへ実コード化した(`EVENT_KOMIGUAI_
+  PASHA_FIRESTORE_ENABLED`環境変数が`"1"`の場合のみ既存のFirestoreOneTimeDraftStore
+  アダプタ〈firestore_one_time_draft_adapter.py、フェーズ153で実コード化済み〉に
+  差し替え、未設定時は従来通りInMemoryOneTimeDraftStoreを返す。クライアント構築失敗時は
+  design 5.1節の方針通りInMemoryへ自動フォールバックせず例外を再raise)。
+  `checkout_session_creator`・`base_url`・`idempotency_store`は design 3.1節の対象外の
+  まま変更していない。新規テスト3件(フラグ未設定時のInMemoryフォールバック・フラグ有効時
+  のFirestoreOneTimeDraftStore切り替え・クライアント構築失敗時の例外再raise、
+  line-reservation-ai側の同種テストと同型のfakeモジュール注入)を
+  test_cloud_function_submit_event_form.pyに追加し、既存テスト220件+新規3件=223件
+  (`python3 -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+  (`python3 schema/validate_test_cases.py`)いずれもパス(回帰なし)。実`google-cloud-
+  firestore`ライブラリの実接続・実GCPプロジェクト作成はオーナー承認待ちのため行っておらず、
+  本フェーズのコードは未設定時(既定)は一切新しい経路を通らない。ideas.mdに新規アイデア
+  2件を追加した(詳細はリポジトリルートのコミットメッセージ参照)。実LLM/Stripe/GCP/
+  Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ
+  追記する。次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナー
+  から承認された場合はその着手を最優先、(2)design 3.2〜3.4節の残り3経路
+  (`handle_stripe_webhook`・`get_result_page`・`submit_inquiry`)への同パターンの
+  draft_store/inquiry_store Firestore切り替えの実コード化、(3)他6venture中まだ
+  `RealBillingAccountProvider`相当が未実装のventureへの同パターンの横展開を次回以降も
+  継続する、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-12 03:00 UTC(フェーズ185: 詳細は上記。runtime-dependency-switching-
+  design.md 3.1節の`submit_event_form`の`draft_store`Firestore切り替えを実コード化。
+  新規テスト3件、既存220件+新規3件=223件・schema検証22件いずれもパス、回帰なし)

@@ -191,7 +191,19 @@ def get_submit_event_form_runtime_dependencies() -> dict:
   当該設計は翌フェーズ(フェーズ65)でweb-form-ui-design.mdとして新規作成済み
   (2026-12-01 09:00 UTC台フェーズで発見・是正、記載漏れだった)。
 
-最終更新: 2026-10-26 22:00 UTC(フェーズ64: フェーズ63次回候補(1)「実クライアント
+最終更新(フェーズ185): 2026-12-12 03:00 UTC(フェーズ185: 3.1節・5.2節で設計のみに
+留めていた`submit_event_form`の`draft_store`Firestore切り替えを、
+prototype/cloud_function_submit_event_form.pyへ実コード化した(line-reservation-aiの
+`get_stripe_webhook_runtime_dependencies()`と同型のtry/except+re-raise構成、既存の
+FirestoreOneTimeDraftStoreアダプタ〈フェーズ153で実コード化済み〉を利用)。4節が
+「実コード化は承認後の結合実装フェーズに持ち越す」としていた記載のうち、`submit_event_form`
+分のみ前倒しで解消した(未設定時〈既定〉は新しい経路を通らないコード変更のため、実
+Firestore接続・承認は不要と判断)。3.2〜3.4節(`handle_stripe_webhook`・`get_result_page`・
+`submit_inquiry`)は未着手のまま残る。新規テスト3件、既存テスト220件+新規3件=223件・
+schema検証22件いずれもパス(回帰なし)。実LLM/Stripe/GCP/Firestore API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。)
+
+最終更新(フェーズ64、参考): 2026-10-26 22:00 UTC(フェーズ64: フェーズ63次回候補(1)「実クライアント
 構築失敗時の例外処理方針の本venture側への横展開」に対応し、既出4venture
 (kura-pasha・aircon-pasha・course-set-pasha・forklift-pasha)の各ファイル6節で
 確立済みの「ログ+re-raise、InMemory自動フォールバック禁止」方針を5節として
