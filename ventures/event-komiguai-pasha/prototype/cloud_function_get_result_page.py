@@ -18,6 +18,8 @@ get-result-page-http-entry-point-design.md(フェーズ112)3節で設計した�
 
 from __future__ import annotations
 
+import logging
+import os
 import sys
 from pathlib import Path
 
@@ -26,17 +28,46 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from result_page_entry import receive_result_page_request  # noqa: E402
 from stripe_webhook import InMemoryOneTimeDraftStore  # noqa: E402
 
+_logger = logging.getLogger(__name__)
+
+# runtime-dependency-switching-design.md 2節・3.3節・5節(フェーズ63・64で設計、本フェーズで
+# `draft_store`(読み込みのみ)分を実コード化。cloud_function_submit_event_form.py・
+# cloud_function_handle_stripe_webhook.pyと同じ命名規則)。
+FIRESTORE_ENABLED_ENV_VAR = "EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED"
+
+
+def _firestore_enabled() -> bool:
+    return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
+
 
 def get_get_result_page_runtime_dependencies() -> dict:
     """main()が使う依存の既定値を組み立てる(他3関数の`get_submit_*_runtime_dependencies()`
     と対称の構成)。
 
-    実Firestore接続はオーナー承認後でなければ構築できないため、現時点では検証用の
-    InMemory実装を返す。呼び出しごとに新規生成されるため、実Cloud Functions環境でも
-    呼び出しをまたいで状態(draft)が保持されない既知の限界が残る(他3関数同様、実接続後に
-    解消される)。
+    `draft_store`(design 3.3節、読み込みのみ): `EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED`
+    環境変数が`"1"`の場合のみ`FirestoreOneTimeDraftStore`に差し替える。未設定時は従来通り
+    `InMemoryOneTimeDraftStore()`を返す。Firestoreクライアント構築が失敗した場合はInMemoryへ
+    自動フォールバックせず、ログを出した上で例外を再raiseする(design 5.1節・5.2節の方針、
+    cloud_function_submit_event_form.py・cloud_function_handle_stripe_webhook.pyと同じ)。
     """
-    return {"draft_store": InMemoryOneTimeDraftStore()}
+    if not _firestore_enabled():
+        draft_store = InMemoryOneTimeDraftStore()
+    else:
+        try:
+            from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
+
+            from firestore_one_time_draft_adapter import FirestoreOneTimeDraftStore
+
+            draft_store = FirestoreOneTimeDraftStore(firestore_sdk.Client())
+        except Exception:
+            _logger.exception(
+                "%s=1 but Firestore client construction failed; re-raising "
+                "instead of falling back to InMemory to avoid silently losing "
+                "persistence.",
+                FIRESTORE_ENABLED_ENV_VAR,
+            )
+            raise
+    return {"draft_store": draft_store}
 
 
 def main(request):

@@ -191,7 +191,15 @@ def get_submit_event_form_runtime_dependencies() -> dict:
   当該設計は翌フェーズ(フェーズ65)でweb-form-ui-design.mdとして新規作成済み
   (2026-12-01 09:00 UTC台フェーズで発見・是正、記載漏れだった)。
 
-最終更新(フェーズ185): 2026-12-12 03:00 UTC(フェーズ185: 3.1節・5.2節で設計のみに
+最終更新(フェーズ187): 2026-12-12 17:00 UTC(フェーズ187: 3.3節で設計のみに留めていた
+`get_result_page`の`draft_store`(読み込みのみ)Firestore切り替えを、
+prototype/cloud_function_get_result_page.pyへ実コード化した(cloud_function_handle_stripe_
+webhook.py〈フェーズ186〉と同型のtry/except+re-raise構成)。3.4節(`submit_inquiry`)のみ
+未着手のまま残る。新規テスト3件、既存226件+新規3件=229件・schema検証22件いずれもパス
+(回帰なし)。実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。)
+
+最終更新(フェーズ185、参考): 2026-12-12 03:00 UTC(フェーズ185: 3.1節・5.2節で設計のみに
 留めていた`submit_event_form`の`draft_store`Firestore切り替えを、
 prototype/cloud_function_submit_event_form.pyへ実コード化した(line-reservation-aiの
 `get_stripe_webhook_runtime_dependencies()`と同型のtry/except+re-raise構成、既存の
