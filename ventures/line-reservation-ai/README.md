@@ -9643,3 +9643,48 @@ firestore-adapter-design.mdに相当する文書)の要否・方針を検討す�
 - 最終更新: 2026-12-11 22:00 UTC(フェーズ続き452: 詳細は上記。design 3.3節の
   `store_profile_store`分をFirestoreアダプタに実コード化。新規テスト3件、既存1123件+
   新規3件=1126件全件パス、schema検証28件パス、回帰なし)
+
+## フェーズ続き453(2026-12-12 05:00 UTC)
+
+7venture中、line-reservation-ai(前回最終更新フェーズ続き452・2026-12-11 22:00 UTC)が
+依然最も更新が止まっていたため、今回も本ventureを選定した。フェーズ452次回候補(2)
+「design 3.3節の残り4ストア(`dunning_store`・`subscription_store`・`cancellation_store`・
+`event_id_store`)はFirestoreアダプタ自体が未設計のため、まず対応するアダプタ設計の要否・
+方針を検討する」に対応し、4ストアのうち最も単純な`event_id_store`
+(`StripeEventIdStoreProtocol`、stripe-event-idempotency-design.md)について、kura-pashaの
+stripe-event-id-store-firestore-adapter-design.mdの前例をそのまま横展開する形で設計した
+(新規`stripe-event-id-store-firestore-adapter-design.md`)。
+
+kura-pashaとの差分として、(1)本ventureのfirestore.rulesは`match /{document=**} { allow
+read, write: if false; }`という全コレクション共通のdeny-allフォールバックを既に持つため、
+新規コレクション`processed_stripe_events`追加のための`firestore.rules`変更は不要と判断した
+(kura-pashaはコレクション個別列挙方式のため追加が必要だった)、(2)読み取り失敗時の
+フォールバック方針は、本venture既存の`FirestoreStoreProfileStore`等(例外再raise、二重予約
+防止の前提保護が目的)とは異なり、kura-pashaと同じ「未処理(False)に倒す」安全側判断を
+採用した(Stripe側の正常な再送処理自体をブロックしないことを優先するため、二重予約防止とは
+目的が異なる)。
+
+設計に基づき`prototype/firestore_stripe_event_id_adapter.py`の`FirestoreStripeEventIdStore`を
+実コード化した(google-cloud-firestore SDKを直接importせず、`firestore_client`を
+コンストラクタ注入する既存アダプタと同型の方針)。`get_stripe_webhook_runtime_dependencies()`
+への実際の結線(`LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数経由の`event_id_store`差し替え)
+は本フェーズでは行わず、アダプタの机上実装のみに留めた(design.md 3節)。
+
+新規テスト: `test_firestore_stripe_event_id_adapter.py`(6件、kura-pashaの同名テストファイルと
+同型のフェイクFirestoreクライアントで検証。未処理時のfalse・mark後のtrue・processed_atの
+書き込み・mark_processedの冪等性・event_id間の独立性・読み取り失敗時のfalseフォールバックを
+確認)。既存1126件+新規6件=1132件全件パス、schema検証28件パス、回帰なし。実GCPプロジェクト
+自体は依然未作成(オーナー承認待ち)のため、本クラスは結合実装時の差し替え先として先行実装した
+のみであり実挙動は変化しない。ideas.mdに新規アイデア2件を追加した(詳細はideas.md本日05:00
+UTC欄参照)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに
+状況記録のみ追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`get_stripe_webhook_runtime_
+dependencies()`への`event_id_store`結線(`store_profile_store`分と同じ環境変数パターン)、
+(3)`dunning_store`・`subscription_store`・`cancellation_store`の3ストアのFirestore
+アダプタ設計、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-12 05:00 UTC(フェーズ続き453: 詳細は上記。`event_id_store`の
+  Firestoreアダプタを新規設計・実コード化。新規テスト6件、既存1126件+新規6件=1132件
+  全件パス、schema検証28件パス、回帰なし)

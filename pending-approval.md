@@ -9385,3 +9385,28 @@ ideas.mdに新規アイデア2件(「サポート詐欺」被害自己診断&直
 再通知を見送り、状況記録のみ追記する。
 理由: 承認は不要(状況記録のみ)。なお本時刻時点でideas.mdは86,600行超・presentations.mdは
 44,198行超・pending-approval.md自体も9,282行超に達しており、肥大化傾向に変化はない。
+
+日時: 2026-12-12 05:00 UTC
+venture: line-reservation-ai・リポジトリ全体の運用基盤
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。本フェーズ開始時にもHEADが
+detached状態であることを検知した(`git fetch origin main`後に確認した結果、detached HEAD
+〈bc886b5〉とorigin/mainは実際には同一コミットを指しており分岐はなかった。ローカルの`main`
+ブランチ参照のみが古い状態〈17d6d17〉だったため、`git checkout -B main origin/main`でローカル
+mainをHEADへ付け直して復旧した。データ損失・未反映コミットは発生していない)。7venture中
+最も更新が止まっていたline-reservation-ai(前回最終更新フェーズ続き452・2026-12-11 22:00 UTC)
+を選定し、フェーズ452次回候補(2)に対応してruntime-dependency-switching-design.md 3.3節の
+残り4ストアのうち`event_id_store`について、kura-pashaのstripe-event-id-store-firestore-
+adapter-design.mdの前例を横展開する形でFirestoreアダプタを新規設計・実コード化した(新規
+`stripe-event-id-store-firestore-adapter-design.md`・`prototype/firestore_stripe_event_id_
+adapter.py`・新規テスト6件、既存1126件+新規6件=1132件全件パス、schema検証28件パス、回帰
+なし。詳細はventures/line-reservation-ai/README.mdフェーズ続き453参照)。ideas.mdに新規
+アイデア2件(食事代補助の非課税限度額引き上げ〈令和8年度税制改正・国税庁法令解釈通達、月
+3,500円→7,500円、2026年4月1日適用〉を踏まえたセルフチェック・規程改定文下書き生成
+「しょくじほじょパシャっと」〈小規模・自動起業可能〉・その投資版〈投資・大規模、
+presentations.mdにも追記〉、いずれもideas.md内「食事代補助」「食事補助.*非課税」検索で
+0件、初出確認済み)を追加した。2026-11-08 08:00 UTC記載の運営方針確認への回答は依然ない。
+直近のオーナーへの直接プッシュ通知(2026-12-11 23:00 UTC)から約6時間・24時間未満かつ
+状況に本質的な変化がないため、本時刻は再通知を見送り、状況記録のみ追記する。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
