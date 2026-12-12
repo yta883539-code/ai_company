@@ -99,6 +99,19 @@ Billing Budget+自動停止」を添えて提示することで、オーナー�
   引数(既定値`"aircon-pasha-budget"`)を追加し、アラートの`budget_display_name`が一致しない
   場合はデタッチを呼ばずスキップするように是正した(テスト1件追加、既存テスト含め全件パス)。
   line-reservation-ai向けの共通化は依然未対応のまま次回候補として残す。)
+  (フェーズ457是正: 上記フェーズ433・434・435の「line-reservation-ai向けの共通化は未対応の
+  まま/依然未対応のまま次回候補として残す」という記載は、stale-next-candidate-cross-venture-
+  survey.md追記4(フェーズ456)で判明した陳腐化記載と同種であることを本フェーズで確認した。
+  `ventures/line-reservation-ai/prototype/budget_cap_auto_disable.py`を確認した結果、
+  フェーズ続き430〜432で本ファイルのフェーズ433・434・435と同内容(重複デタッチ防止・
+  budget_display_name検証を含む)がline-reservation-ai側へ横展開済みであり、フェーズ続き442で
+  Pub/Subトリガー用`main()`エントリポイントのラッパーも追加済みであった(「共通化」=共有
+  モジュール化ではなく、各venture固有ファイルへの横展開という本リポジトリの既定パターンで
+  解消されている)。よって上記3箇所の「未対応のまま」は陳腐化記載であり、本注記により是正
+  する(過去の記載自体は履行記録としてそのまま保持し、取り消し線は付さない)。ドキュメント
+  確認のみでコード変更・新規テストはなし。既存テスト890件・schema検証25件は未変更のため
+  パスのまま(回帰なし)。実LLM/LINE/Stripe/GCP API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。)
   (フェーズ444追記: deployment-runbook.mdステップ4-2が未着手として挙げていた(a)Pub/Sub用
   `main(event, context)`エントリポイントのラッパーを実コード化した。背景関数の`event`引数
   (`{"data": "<base64>", "attributes": {...}}`形式)を`parse_budget_alert_pubsub_message()`が
