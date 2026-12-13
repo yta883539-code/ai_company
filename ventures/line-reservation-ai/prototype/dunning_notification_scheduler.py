@@ -55,6 +55,24 @@ DUNNING_CONFIG_B_14DAYS = DunningConfig(
 )
 
 
+def config_for_plan(plan: str | None) -> DunningConfig:
+    """`plan`(store_profile_store.PLAN_MONTHLY_BOOKING_LIMITSのキー)からDunningConfigを
+    導出する(dunning-store-firestore-adapter-design.md 2.1節・4節)。
+
+    config A/B(7日構成/14日構成)のどちらを使うかは決済代行サービスの選定に紐づく判断で、
+    オーナー承認待ち(pending-approval.md参照)のまま未決着。プランごとに異なるconfigを
+    割り当てるという新たな商品方針も本リポジトリの他ドキュメント(pricing-plan.md等)には
+    存在しないため、本関数はその方針を先取りして決めるものではない。cloud_function_
+    payment_webhook.py/cloud_function_send_dunning_notifications.pyが現状無条件に使っている
+    DUNNING_CONFIG_A_7DAYSを、planの値(未設定・未知の値を含めすべて)に関わらずそのまま
+    返すことで、既存の実挙動を変えずに「configをplanから都度導出する」という2.1節の方針を
+    関数化したに留まる。将来、決済代行サービスの選定やプラン別の構成差別化が決定した場合は、
+    本関数の中身だけを変更すれば済む設計とする。
+    """
+    del plan  # 現時点では全plan共通でconfig Aを返す(上記docstring参照)。
+    return DUNNING_CONFIG_A_7DAYS
+
+
 @dataclass(frozen=True)
 class DunningEvent:
     event_type: str  # "detected" / "reminder" / "suspended"

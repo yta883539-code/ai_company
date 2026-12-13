@@ -9761,3 +9761,46 @@ Firestoreアダプタ設計、(4)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-12 19:00 UTC(フェーズ続き455: 詳細は上記。`dunning_store`の
   Firestoreアダプタ設計を新規作成、`config`非永続化方針の根拠となる未結線事実を発見。
   ドキュメントのみ、コード変更・テスト実行対象の変更なし)
+
+## フェーズ続き456(2026-12-13 03:57 UTC)
+
+7venture中、line-reservation-ai(前回最終更新フェーズ続き455・2026-12-12 19:00 UTC)が
+依然最も更新が止まっていたため、今回も本ventureを選定した。フェーズ455次回候補(1)
+「`owner_line_user_id`/`payment_page_url`の既存フィールドとの重複確認・`config_for_plan`
+導出関数の実装」に対応した。
+
+`owner_line_user_id`は`prototype/firestore_store_profile_store.py`の`get_owner_user_id`/
+`set_owner_user_id`が読み書きする`ownerUserId`フィールド(`stores/{storeId}`)と同一である
+ことをコード上で確認した(クラス独自の命名の違いに過ぎない)。`payment_page_url`は、
+`cloud_function_send_trial_end_reports.py`等の既存コードがいずれもFirestoreへ保存せず
+`build_liff_checkout_link(store_id)`で都度組み立てていることを確認し、本venture内に
+「固定の決済ページURLを保存するフィールド」という前提自体が無いことが分かったため、
+`dunning-store-firestore-adapter-design.md`の新規フィールド`paymentPageUrl`案を撤回し、
+他箇所と同じ都度算出方式に設計変更した。
+
+`config_for_plan(plan)`を`prototype/dunning_notification_scheduler.py`に実コード化した。
+決済代行サービスの選定(config A/B の二択)・プラン別の構成差別化はいずれも未決着のため、
+`plan`の値(未設定・未知の値含む)に関わらず現状のハードコード値`DUNNING_CONFIG_A_7DAYS`を
+返すのみとし、新たな商品方針を先取りして決めることは避けた(将来決定した場合は本関数の
+中身だけを変更すればよい設計)。`dunning-store-firestore-adapter-design.md`3節のコード例を
+上記2点に合わせて更新し、4節の「要確認」2件をいずれも解消した。INDEX.mdに本ドキュメントへの
+リンクが漏れていたため追加した。
+
+新規テスト3件(`ConfigForPlanTests`、既知3プラン名・未知プラン名・None入力のいずれも
+config Aを返すことを確認)。既存1132件+新規3件=1135件全件パス、schema検証28件パス、
+回帰なし。実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、
+`FirestoreStoreDunningStateStore`クラス本体の実コード化は次回候補に持ち越した。
+ideas.mdに新規アイデア1件を追加した(詳細はideas.md本日03:57 UTC欄参照)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ
+追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`dunning-store-firestore-
+adapter-design.md`3節のコード例(`FirestoreStoreDunningStateStore`)自体の実コード化・
+テスト追加、(3)`subscription_store`・`cancellation_store`のFirestoreアダプタ設計、
+(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-13 03:57 UTC(フェーズ続き456: 詳細は上記。`config_for_plan`を
+  実コード化、`owner_line_user_id`/`payment_page_url`の要確認2件をコード調査で解消し
+  design doc 3節を更新。新規テスト3件、既存1132件+新規3件=1135件全件パス、
+  schema検証28件パス、回帰なし)

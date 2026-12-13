@@ -71,6 +71,7 @@
 - subscription-updated-event-order-guard-design.md / customer-subscription-updated-event-routing-design.md
 - dunning-state-clear-on-subscription-deleted-design.md
 - payment-failure-detected-at-event-order-guard-design.md / payment-failure-dunning-design.md
+- dunning-store-firestore-adapter-design.md
 - billing-upgrade-flow-design.md
 - blocked-but-billing-detection-design.md / blocked-but-billing-owner-email-notification-design.md
 - trial-end-scheduler-design.md / trial-to-paid-billing-flow-consistency-check.md / trial-start-anchor-decision.md

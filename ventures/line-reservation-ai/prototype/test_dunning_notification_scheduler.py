@@ -13,6 +13,7 @@ from dunning_notification_scheduler import (
     DUNNING_CONFIG_B_14DAYS,
     DunningConfig,
     compute_dunning_schedule,
+    config_for_plan,
     render_dunning_message,
     render_payment_confirmed_in_grace_message,
     render_recovery_message,
@@ -186,6 +187,22 @@ class ToneVariantTests(unittest.TestCase):
             render_payment_confirmed_in_grace_message(),
             render_payment_confirmed_in_grace_message(tone="standard"),
         )
+
+
+class ConfigForPlanTests(unittest.TestCase):
+    """dunning-store-firestore-adapter-design.md 2.1節・4節の`config_for_plan()`。
+    現時点ではplanの値に関わらずconfig Aを返す(商品方針・決済代行サービス選定が
+    未決着のため既存の実挙動を変えない)。"""
+
+    def test_known_plan_names_all_return_config_a(self):
+        for plan in ("スタータープラン", "スタンダードプラン", "プロプラン"):
+            self.assertIs(config_for_plan(plan), DUNNING_CONFIG_A_7DAYS)
+
+    def test_unknown_plan_returns_config_a(self):
+        self.assertIs(config_for_plan("存在しないプラン"), DUNNING_CONFIG_A_7DAYS)
+
+    def test_none_plan_returns_config_a(self):
+        self.assertIs(config_for_plan(None), DUNNING_CONFIG_A_7DAYS)
 
 
 if __name__ == "__main__":
