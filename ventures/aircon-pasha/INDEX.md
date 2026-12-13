@@ -8,7 +8,7 @@ line-reservation-aiと同様にテーマ別の索引を作成した。新しい�
 整理のみを目的とし、内容の要約・ステータス追跡は行わない)。
 
 ## 事業・市場・コスト試算
-- market-research.md / tech-stack.md / pricing-plan.md / unit-economics-estimate.md
+- market-research.md / competitor-comparison.md / tech-stack.md / pricing-plan.md / unit-economics-estimate.md
 - support-cost-estimate.md / support-cost-selfservice-reduction.md
 - llm-api-cost-estimate.md / subscription-billing-cost-estimate.md
 - content-generation-time-estimate.md / line-price-revision-2026-check.md
