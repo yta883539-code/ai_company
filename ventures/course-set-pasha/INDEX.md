@@ -6,7 +6,7 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 提案への対応の一環)。内容の要約・ステータス追跡は行わず一覧整理のみ。
 
 ## 事業・市場
-- market-research.md / pricing-plan.md / unit-economics-estimate.md
+- market-research.md / competitor-comparison.md / pricing-plan.md / unit-economics-estimate.md
 - customer-interview-design.md / interview-candidate-selection-criteria.md
 - interview-rehearsal-script.md / interview-request-package.md / candidate-longlist-draft.md
 - llm-api-cost-estimate.md / subscription-billing-cost-estimate.md

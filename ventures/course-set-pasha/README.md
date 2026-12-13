@@ -3704,3 +3704,23 @@
 - 最終更新: 2026-12-12 18:00 UTC(フェーズ449: README.md肥大化対処としてフェーズ1〜300の
   詳細ログをREADME-archive-phase1-300.mdへ無変更で移動。移動前後をdiffで確認、テスト953件・
   schema検証22件は回帰なし)
+- フェーズ450(2026-12-13 01:57 UTC定例更新): 7venture中最も更新が止まっていたため本フェーズで
+  選定。market-research.md「競合・代替手段の仮説」節の「汎用SNS投稿作成AIツールは存在するが
+  ボルダリングジム特有の語彙を踏まえた定型化はされていない」という仮説をWebSearch(「クライミング
+  ジム ボルダリングジム SNS 投稿 自動化 AI ツール」)で検証するcompetitor-comparison.mdを新規
+  作成した。結果、業種特化のSNS投稿自動化ツールは見つからず仮説を反証する情報はなかった(汎用
+  ツールは投稿文・画像生成・予約投稿・反応時間帯分析が中心で、ジム特有の語彙定型化や課題入れ替え
+  履歴記録には非対応)。あわせて、一部記事が指摘する非公式自動投稿ツールのX利用規約違反リスクは、
+  本ventureが投稿操作自体を行わず下書き生成までに留める設計(README.md「概要」節に既記載)のため
+  該当しないことを再確認した(設計変更なし)。INDEX.mdの「事業・市場」節にcompetitor-comparison.md
+  を追記。文書のみでコード変更なし、`python3 -m unittest discover -s prototype -p "test_*.py"`
+  (953件)・`python3 schema/validate_test_cases.py`(22件)いずれも変更なしでパス(回帰なし)。
+  承認が必要なアクション(支払い・アカウント作成・外部公開・送信等)は本フェーズでは発生していない
+  ためpending-approval.mdへの追記なし。次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が
+  引き続き未回答のため、得られた場合はその着手を最優先、(2)他venture(aircon-pasha・kura-pasha・
+  forklift-pasha等)へのREADME.md分割手順の横展開(各venture側のローテーション時に判断、継続)、
+  (3)告知文下書きへの「投稿推奨タイミング」一言追加案(competitor-comparison.md記載、
+  llm-system-prompt-draft.md改訂候補)、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-13 01:57 UTC(フェーズ450: market-research.mdの競合仮説をWebSearchで検証する
+  competitor-comparison.mdを新規作成。業種特化の競合は見つからず仮説を再確認。文書のみ、テスト
+  953件・schema検証22件は回帰なし)
