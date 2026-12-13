@@ -23,7 +23,23 @@ Firestore `inquiry`コレクションへの書き込み自体の実装」(フェ
   他venture共通の「時刻はDI」方針を踏襲)。
 
 設計の参照元: inquiry-handling-design.md(フェーズ15・2節・4節)、
-prototype/inquiry_intake.py(フェーズ85)、prototype/form_submission_intake.py(フェーズ2)
+prototype/inquiry_intake.py(フェーズ85)、prototype/form_submission_intake.py(フェーズ2)、
+inquiry-response-drafting-wiring-design.md(フェーズ189・2節・3節、フェーズ190で実コード化)
+
+フェーズ190追記:
+- `handle_inquiry_form_submission()`に`draft_store`・`base_url`を追加した(いずれも省略可、
+  既定`None`)。`draft_store`を渡した場合のみ、受付と同じ処理内で`inquiry_intake.
+  build_inquiry_response()`を呼び、その戻り値(`response_type`・`customer_reply`・
+  `owner_summary`・`requires_owner_action`)を`inquiry`ドキュメントへ埋め込む
+  (inquiry-response-drafting-wiring-design.md 2.1節の方針)。`draft_store`省略時(既定)は
+  従来どおりドキュメントに下書き関連フィールドを含めない(既存呼び出し元・既存テストへの
+  後方互換を優先し、他venture共通の「フラグ・依存未設定時は新しい経路を通らない」方針を
+  本モジュールでも踏襲した。design.md自体は`draft_store`を必須引数として想定していたが、
+  本フェーズでは`idempotency_store`・`now`と同じ「省略可・既定で旧動作」のDI方式に
+  揃えた)。
+- `draft_store`を渡したが重複検知(同一`idempotency_key`での再送)により`document`が
+  `None`になる場合は、`draft_store.get()`自体を呼ばない(2.4節の既存方針どおり、
+  重複時は下書き生成も実行しない)。
 """
 
 from __future__ import annotations
@@ -33,7 +49,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
-from inquiry_intake import INQUIRY_CATEGORIES
+from inquiry_intake import INQUIRY_CATEGORIES, InquiryRecord, build_inquiry_response
 
 # inquiry-handling-design.md 2節: draft_id・customer_email・categoryの3項目は必須
 # (detailは自由記述のため未入力を許容する)。
@@ -96,12 +112,19 @@ def build_missing_fields_message(missing_fields: list[str]) -> str:
     return f"{labels}が未入力です。入力のうえ再度送信してください。"
 
 
-def build_inquiry_document(form: InquiryFormInput, created_at: str) -> dict:
+def build_inquiry_document(
+    form: InquiryFormInput, created_at: str, *, response: Optional[dict] = None
+) -> dict:
     """検証済みのInquiryFormInputから、inquiry-handling-design.md 2節の
     `inquiry/{inquiry_id}`ドキュメント相当のdictを組み立てる。
 
     引数:
     - created_at: 呼び出し側が注入する受付時刻(本モジュールは時刻取得を行わない)。
+    - response: `inquiry_intake.build_inquiry_response()`の戻り値(フェーズ190、
+      inquiry-response-drafting-wiring-design.md 2.1節)。省略時(既定)はドキュメントに
+      下書き関連フィールドを含めない(後方互換)。渡した場合、`response_type`・
+      `customer_reply`・`owner_summary`・`requires_owner_action`の4フィールドを
+      そのままマージする。
 
     必須項目の欠落・categoryが4区分外の場合はValueErrorを送出する(呼び出し側は
     find_missing_required_fieldsで事前にチェックした上で呼ぶ想定)。
@@ -114,7 +137,7 @@ def build_inquiry_document(form: InquiryFormInput, created_at: str) -> dict:
     if form.category not in INQUIRY_CATEGORIES:
         raise ValueError(f"unknown inquiry category: {form.category}")
 
-    return {
+    document = {
         "draft_id": form.draft_id,
         "customer_email": form.customer_email,
         "category": form.category,
@@ -123,6 +146,12 @@ def build_inquiry_document(form: InquiryFormInput, created_at: str) -> dict:
         "created_at": created_at,
         "resolved_at": None,
     }
+    if response is not None:
+        document["response_type"] = response["response_type"]
+        document["customer_reply"] = response["customer_reply"]
+        document["owner_summary"] = response["owner_summary"]
+        document["requires_owner_action"] = response["requires_owner_action"]
+    return document
 
 
 def _default_inquiry_id_factory() -> str:
@@ -139,10 +168,21 @@ def handle_inquiry_form_submission(
     idempotency_store=None,
     now: Optional[datetime] = None,
     inquiry_id_factory: Callable[[], str] = _default_inquiry_id_factory,
+    draft_store=None,
+    base_url: Optional[str] = None,
 ) -> dict:
     """Webフォーム送信の受信処理エントリーポイント(骨格)。
     form_submission_intake.handle_form_submission・checkout_session_creation.
     create_checkout_session_for_event_memo(フェーズ107)と対になる、問い合わせフォーム側の入口。
+
+    `draft_store`(`stripe_webhook.OneTimeDraftStoreProtocol`相当、省略可、フェーズ190・
+    inquiry-response-drafting-wiring-design.md 2節)を渡した場合、`inquiry_intake.
+    build_inquiry_response()`を呼んで下書き(`response_type`・`customer_reply`・
+    `owner_summary`・`requires_owner_action`)を組み立て、`document`へ埋め込む。
+    `draft_exists`は`draft_store.get(form.draft_id)`がNoneでないかで判定し、Noneでない
+    場合のみ`result_page_url`(`{base_url}/result/{form.draft_id}`)を渡す(design 2.2節)。
+    `generation_result_text`は本フェーズの対象外のため常にNoneのまま渡す(design 2.3節)。
+    `draft_store`省略時(既定)はドキュメントに下書き関連フィールドを含めない(後方互換)。
 
     `idempotency_store`(idempotency_key_index_store.IdempotencyKeyIndexStoreProtocol相当、
     省略可)を渡した場合、`raw_payload["idempotency_key"]`をキーに`collection="inquiry"`で
@@ -185,8 +225,20 @@ def handle_inquiry_form_submission(
     if inquiry_id != candidate_inquiry_id:
         # 既存のidempotency_keyが既にinquiry_idを確保済み(フェーズ107の
         # draft_id != candidate_draft_idと同型)。先行リクエストが同内容で書き込み済み
-        # のはずなので、今回はドキュメントを再構築せずdocument=Noneを返す。
+        # のはずなので、今回はドキュメントを再構築せずdocument=Noneを返す
+        # (draft_store.get()も呼ばない。重複時は下書き生成自体を実行しない)。
         return {"status": "accepted", "inquiry_id": inquiry_id, "document": None}
 
-    document = build_inquiry_document(form, created_at)
+    response = None
+    if draft_store is not None:
+        draft = draft_store.get(form.draft_id)
+        draft_exists = draft is not None
+        result_page_url = f"{base_url}/result/{form.draft_id}" if draft_exists else None
+        response = build_inquiry_response(
+            InquiryRecord(draft_id=form.draft_id, category=form.category, detail=form.detail),
+            draft_exists,
+            result_page_url,
+        )
+
+    document = build_inquiry_document(form, created_at, response=response)
     return {"status": "accepted", "inquiry_id": inquiry_id, "document": document}

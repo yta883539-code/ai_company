@@ -113,7 +113,7 @@ result_page_url = f"{RESULT_PAGE_BASE_URL}/result/{draft_id}" if draft_exists el
 
 ## 5. 次回候補
 
-1. 本設計(2節・3節)を実コード化する。
+1. ~~本設計(2節・3節)を実コード化する。~~ → フェーズ190で実コード化済み(6節参照)。
 2. `generation_result_text`取得のための`OneTimeDraft`フィールド確認(2.3節)。
 3. 他6venture中まだ同種の「判定ロジックは実装済みだが配線先が存在しない」孤立モジュールが
    残っていないかの横断確認。
@@ -121,3 +121,23 @@ result_page_url = f"{RESULT_PAGE_BASE_URL}/result/{draft_id}" if draft_exists el
 
 最終更新: 2026-12-13 07:57 UTC(フェーズ189: 新規作成。設計のみ、コード変更なし。
 既存テスト232件・schema検証22件を再実行し、いずれもパス(回帰なし)を確認した)。
+
+## 6. フェーズ190: 実コード化の記録
+
+3節の想定どおり`inquiry_form_intake.handle_inquiry_form_submission()`・
+`inquiry_form_http_entry.receive_inquiry_form_submission()`・
+`cloud_function_submit_inquiry.get_submit_inquiry_runtime_dependencies()`の3箇所に
+`draft_store`(・`base_url`)を実装した。設計からの差分は2点:
+
+- `draft_store`は3節が必須引数を想定していたが、`idempotency_store`・`now`と同じ
+  「省略可・既定`None`で旧動作」のDI方式に揃えた(既存呼び出し元・既存テストへの
+  後方互換を優先)。
+- `result_page_url`組み立て用の`RESULT_PAGE_BASE_URL`(2.2節)という専用定数は
+  実際には存在せず、`checkout_session_creation.py`と同じ呼び出し側DIパラメータ
+  (`base_url`)方式だったため、そちらに合わせた。
+
+新規テスト8件、既存232件+新規8件=240件・schema検証22件いずれもパス(回帰なし、
+詳細はREADME.mdフェーズ190ログ参照)。
+
+最終更新: 2026-12-13 14:57 UTC(フェーズ190: 6節を追記。2節・3節を実コード化。
+既存テスト232件+新規8件=240件・schema検証22件いずれもパス、回帰なし)。

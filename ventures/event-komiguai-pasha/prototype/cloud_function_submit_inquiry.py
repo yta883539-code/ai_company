@@ -24,8 +24,16 @@ inquiry-form-http-entry-point-design.md(フェーズ109)4節で設計した、�
   組み込まれていないため、本フェーズの対象から除外する(3.4節の記載がこの点で先取りし過ぎていた
   ことの是正。次回候補に記載)。`idempotency_store`も同節で言及されておらず対象外のまま
   InMemory実装を維持する(3.2節が`event_id_store`を対象外と明記した整理と同様の扱い)。
+- フェーズ190: inquiry-response-drafting-wiring-design.md 2節・3節を実コード化し、
+  `draft_store`(`one_time_draft`、読み込みのみ)・`base_url`を依存に追加した。
+  `cloud_function_get_result_page.py`の`draft_store`切り替えと同じ命名規則・方針
+  (`EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED`が"1"の場合のみ`FirestoreOneTimeDraftStore`、
+  未設定時は`InMemoryOneTimeDraftStore`、クライアント構築失敗時は例外を再raise)。
+  `base_url`は実ドメイン確定(実GCPプロジェクト作成、オーナー承認待ち)までの仮値として
+  `cloud_function_submit_event_form.py`の`PLACEHOLDER_BASE_URL`と同じ値を用いる。
 
-設計の参照元: inquiry-form-http-entry-point-design.md
+設計の参照元: inquiry-form-http-entry-point-design.md、
+inquiry-response-drafting-wiring-design.md(フェーズ189)
 """
 
 from __future__ import annotations
@@ -41,10 +49,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from idempotency_key_index_store import InMemoryIdempotencyKeyIndexStore  # noqa: E402
 from inquiry_collection_store import InMemoryInquiryCollection  # noqa: E402
 from inquiry_form_http_entry import receive_inquiry_form_submission  # noqa: E402
+from stripe_webhook import InMemoryOneTimeDraftStore  # noqa: E402
 
 _logger = logging.getLogger(__name__)
 
 FIRESTORE_ENABLED_ENV_VAR = "EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED"
+
+# cloud_function_submit_event_form.pyのPLACEHOLDER_BASE_URLと同じ仮値(フェーズ190)。
+# 実ドメイン確定(実GCPプロジェクト作成、オーナー承認待ち)まではこの仮値を使う。
+PLACEHOLDER_BASE_URL = "https://example.invalid"
 
 
 def _firestore_enabled() -> bool:
@@ -62,16 +75,26 @@ def get_submit_inquiry_runtime_dependencies() -> dict:
     他3関数と同じ)。`idempotency_store`は本フェーズの対象外のため常にInMemory実装を返す
     (呼び出しごとに新規生成されるため、実Cloud Functions環境でも呼び出しをまたいで状態
     (idempotency_key)が保持されない既知の限界が残る)。
+
+    `draft_store`(design 2.2節、`one_time_draft`読み込みのみ、フェーズ190で追加):
+    `EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED`環境変数が`"1"`の場合のみ
+    `FirestoreOneTimeDraftStore`に差し替える。未設定時は従来通り`InMemoryOneTimeDraftStore()`
+    を返す(`cloud_function_get_result_page.py`の`draft_store`切り替えと同じ方針)。
+    `base_url`(フェーズ190で追加)は実ドメイン確定までの仮値`PLACEHOLDER_BASE_URL`を返す。
     """
     if not _firestore_enabled():
         collection = InMemoryInquiryCollection()
+        draft_store = InMemoryOneTimeDraftStore()
     else:
         try:
             from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
 
             from firestore_inquiry_adapter import FirestoreInquiryCollection
+            from firestore_one_time_draft_adapter import FirestoreOneTimeDraftStore
 
-            collection = FirestoreInquiryCollection(firestore_sdk.Client())
+            firestore_client = firestore_sdk.Client()
+            collection = FirestoreInquiryCollection(firestore_client)
+            draft_store = FirestoreOneTimeDraftStore(firestore_client)
         except Exception:
             _logger.exception(
                 "%s=1 but Firestore client construction failed; re-raising "
@@ -83,6 +106,8 @@ def get_submit_inquiry_runtime_dependencies() -> dict:
     return {
         "collection": collection,
         "idempotency_store": InMemoryIdempotencyKeyIndexStore(),
+        "draft_store": draft_store,
+        "base_url": PLACEHOLDER_BASE_URL,
     }
 
 

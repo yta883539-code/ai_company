@@ -13,10 +13,12 @@ from unittest import mock
 
 from cloud_function_submit_inquiry import (
     FIRESTORE_ENABLED_ENV_VAR,
+    PLACEHOLDER_BASE_URL,
     get_submit_inquiry_runtime_dependencies,
     main,
 )
 from inquiry_collection_store import InMemoryInquiryCollection
+from stripe_webhook import InMemoryOneTimeDraftStore
 
 
 class _StubRequest:
@@ -66,9 +68,14 @@ class GetSubmitInquiryRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
         deps = get_submit_inquiry_runtime_dependencies()
         self.assertIsInstance(deps["collection"], InMemoryInquiryCollection)
+        # フェーズ190: inquiry-response-drafting-wiring-design.md 2節・3節で追加した
+        # draft_store・base_urlも、フラグ未設定時はInMemory・仮値を返す。
+        self.assertIsInstance(deps["draft_store"], InMemoryOneTimeDraftStore)
+        self.assertEqual(deps["base_url"], PLACEHOLDER_BASE_URL)
 
     def test_returns_firestore_collection_when_flag_enabled(self):
         from firestore_inquiry_adapter import FirestoreInquiryCollection
+        from firestore_one_time_draft_adapter import FirestoreOneTimeDraftStore
 
         fake_client = mock.Mock()
         fake_firestore_module = types.ModuleType("google.cloud.firestore")
@@ -82,6 +89,9 @@ class GetSubmitInquiryRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
             deps = get_submit_inquiry_runtime_dependencies()
         self.assertIsInstance(deps["collection"], FirestoreInquiryCollection)
         self.assertIs(deps["collection"]._inquiries, fake_client.collection("inquiry"))
+        # draft_storeも同じfirestore_clientから構築されたFirestoreOneTimeDraftStoreになること。
+        self.assertIsInstance(deps["draft_store"], FirestoreOneTimeDraftStore)
+        self.assertIs(deps["draft_store"]._drafts, fake_client.collection("one_time_draft"))
 
     def test_reraises_without_in_memory_fallback_when_client_construction_fails(self):
         # design 3.4節・5.1節: Firestoreクライアント構築失敗時はInMemoryへ自動フォール

@@ -1,5 +1,31 @@
 # 承認待ちアクション
 
+日時: 2026-12-13 14:57 UTC
+venture: event-komiguai-pasha・ideas.md全体の運用方針
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。7venture中最も更新が
+止まっていたevent-komiguai-pasha(前回最終更新フェーズ189・2026-12-13 07:57 UTC)をフェーズ190
+として前進させ、inquiry-response-drafting-wiring-design.md(フェーズ189)2節・3節を実コード化
+した(`inquiry_form_intake.handle_inquiry_form_submission()`・`inquiry_form_http_entry.
+receive_inquiry_form_submission()`・`cloud_function_submit_inquiry.
+get_submit_inquiry_runtime_dependencies()`に`draft_store`・`base_url`を追加し、問い合わせ
+受付時点で返信下書き・オーナー向け要約を`inquiry`ドキュメントへ埋め込む配線を実装。いずれも
+省略可・既定`None`で後方互換を維持し、`EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED`未設定時
+〈既定〉は新しい経路を通らない設計。新規テスト8件、既存232件+新規8件=240件・schema検証22件
+いずれもパス、回帰なし)。ideas.mdに新規アイデア2件(SNS・マッチングアプリ経由の投資勧誘・
+送金要求早期気づきセルフチェック「そのひとほんとうにパシャっと」〈小規模・自動起業可能、
+警察庁2026年12月4日公表の令和8年10月末時点暫定値〈SNS型投資詐欺1,041.5億円・SNS型ロマンス
+詐欺392.4億円〉で実在確認、ideas.md内「SNS型投資詐欺」「SNS型ロマンス詐欺」「国際ロマンス
+詐欺」検索で重複なし初出確認済み〉・その発展版〈金融機関・暗号資産交換業者・SNS/マッチング
+アプリ運営事業者横断の早期送金ブロック連携基盤、投資・大規模、presentations.mdにも簡易
+プレゼン追記〉)を追加した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。2026-11-08 08:00 UTC記載の運営方針確認
+(実GCPプロジェクト・Firestore・Stripeアカウント等の実アカウント作成が未承認のまま最大の
+ボトルネックとして残っている件)への回答は依然確認できていないが、直近のオーナーへの直接
+プッシュ通知(2026-12-12 22:57 UTC)から約16時間・24時間未満であり、自ら定めた24時間の
+再通知閾値に達していないため、本フェーズでの再通知は見送る(次回24時間超過が見込まれる
+2026-12-13 22:57 UTC前後のフェーズでの再通知判断を予定)。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+
 日時: 2026-12-13 13:57 UTC
 venture: aircon-pasha・ideas.md全体の運用方針
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。7venture中最も更新が

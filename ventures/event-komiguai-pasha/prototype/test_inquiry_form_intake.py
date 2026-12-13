@@ -16,6 +16,7 @@ from inquiry_form_intake import (
     handle_inquiry_form_submission,
     parse_inquiry_form_payload,
 )
+from stripe_webhook import InMemoryOneTimeDraftStore
 
 
 class ParseInquiryFormPayloadTest(unittest.TestCase):
@@ -104,6 +105,38 @@ class BuildInquiryDocumentTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_inquiry_document(form, created_at="2026-11-02T20:00:00Z")
 
+    def test_response_none_by_default_omits_draft_fields(self):
+        # フェーズ190: draft_store省略時(既定)は後方互換のためresponse関連フィールドを
+        # ドキュメントに含めない。
+        form = InquiryFormInput(
+            draft_id="abc123", customer_email="a@example.com", category="再送希望"
+        )
+        document = build_inquiry_document(form, created_at="2026-11-02T20:00:00Z")
+        self.assertNotIn("response_type", document)
+        self.assertNotIn("customer_reply", document)
+        self.assertNotIn("owner_summary", document)
+        self.assertNotIn("requires_owner_action", document)
+
+    def test_response_fields_are_merged_when_given(self):
+        # フェーズ190: inquiry-response-drafting-wiring-design.md 2.1節のとおり、
+        # build_inquiry_response()の戻り値4フィールドをそのままマージする。
+        form = InquiryFormInput(
+            draft_id="abc123", customer_email="a@example.com", category="メール未着"
+        )
+        response = {
+            "response_type": "resend_before_ttl",
+            "customer_reply": "再送のご案内です。",
+            "owner_summary": None,
+            "requires_owner_action": "send_after_confirmation",
+        }
+        document = build_inquiry_document(
+            form, created_at="2026-11-02T20:00:00Z", response=response
+        )
+        self.assertEqual(document["response_type"], "resend_before_ttl")
+        self.assertEqual(document["customer_reply"], "再送のご案内です。")
+        self.assertIsNone(document["owner_summary"])
+        self.assertEqual(document["requires_owner_action"], "send_after_confirmation")
+
 
 class HandleInquiryFormSubmissionTest(unittest.TestCase):
     def test_missing_fields_does_not_build_document(self):
@@ -146,6 +179,122 @@ class HandleInquiryFormSubmissionTest(unittest.TestCase):
         self.assertEqual(second["inquiry_id"], "inquiry-id-2")
         self.assertIsNotNone(first["document"])
         self.assertIsNotNone(second["document"])
+
+
+class HandleInquiryFormSubmissionDraftStoreWiringTest(unittest.TestCase):
+    """フェーズ190: inquiry-response-drafting-wiring-design.md 2節・3節の実コード化
+    (draft_store・base_urlを渡した場合の下書き生成の配線)の確認。4類型を1件ずつ検証する。"""
+
+    BASE_URL = "https://example.invalid"
+
+    def test_type1_resend_before_ttl_embeds_customer_reply_with_result_page_url(self):
+        draft_store = InMemoryOneTimeDraftStore()
+        draft_store.create_draft("draft-1", event_memo={"capacity": "100人"})
+        result = handle_inquiry_form_submission(
+            {
+                "draft_id": "draft-1",
+                "customer_email": "a@example.com",
+                "category": "メール未着",
+            },
+            created_at="2026-12-13T07:00:00Z",
+            draft_store=draft_store,
+            base_url=self.BASE_URL,
+        )
+        document = result["document"]
+        self.assertEqual(document["response_type"], "resend_before_ttl")
+        self.assertIn(f"{self.BASE_URL}/result/draft-1", document["customer_reply"])
+        self.assertIsNone(document["owner_summary"])
+        self.assertEqual(document["requires_owner_action"], "send_after_confirmation")
+
+    def test_type2_resend_after_ttl_when_draft_not_found(self):
+        draft_store = InMemoryOneTimeDraftStore()
+        result = handle_inquiry_form_submission(
+            {
+                "draft_id": "draft-expired",
+                "customer_email": "a@example.com",
+                "category": "再送希望",
+            },
+            created_at="2026-12-13T07:00:00Z",
+            draft_store=draft_store,
+            base_url=self.BASE_URL,
+        )
+        document = result["document"]
+        self.assertEqual(document["response_type"], "resend_after_ttl")
+        self.assertIsNotNone(document["customer_reply"])
+        self.assertEqual(document["requires_owner_action"], "send_after_confirmation")
+
+    def test_type3_quality_refund_request_builds_owner_summary(self):
+        draft_store = InMemoryOneTimeDraftStore()
+        draft_store.create_draft("draft-2", event_memo={"capacity": "50人"})
+        result = handle_inquiry_form_submission(
+            {
+                "draft_id": "draft-2",
+                "customer_email": "a@example.com",
+                "category": "返金希望",
+                "detail": "出力内容が期待と違いました",
+            },
+            created_at="2026-12-13T07:00:00Z",
+            draft_store=draft_store,
+            base_url=self.BASE_URL,
+        )
+        document = result["document"]
+        self.assertEqual(document["response_type"], "quality_refund_request")
+        self.assertIsNone(document["customer_reply"])
+        self.assertIn("draft-2", document["owner_summary"])
+        self.assertEqual(document["requires_owner_action"], "owner_judgment_required")
+
+    def test_type4_uncategorized_requires_manual_review(self):
+        draft_store = InMemoryOneTimeDraftStore()
+        result = handle_inquiry_form_submission(
+            {
+                "draft_id": "draft-3",
+                "customer_email": "a@example.com",
+                "category": "その他",
+                "detail": "その他のお問い合わせです",
+            },
+            created_at="2026-12-13T07:00:00Z",
+            draft_store=draft_store,
+            base_url=self.BASE_URL,
+        )
+        document = result["document"]
+        self.assertEqual(document["response_type"], "uncategorized")
+        self.assertIsNone(document["customer_reply"])
+        self.assertEqual(document["requires_owner_action"], "manual_review_required")
+
+    def test_duplicate_idempotency_key_does_not_call_draft_store(self):
+        # 2.4節: 重複検知時(document=None)はdraft_store.get()自体を呼ばない。
+        class _ExplodingDraftStore:
+            def get(self, draft_id):
+                raise AssertionError("draft_store.get() must not be called on duplicate")
+
+        idempotency_store = InMemoryIdempotencyKeyIndexStore()
+        payload = {
+            "draft_id": "draft-4",
+            "customer_email": "a@example.com",
+            "category": "再送希望",
+            "idempotency_key": "idem-draft-wiring-1",
+        }
+        fixed_now = datetime(2026, 12, 13, 7, 0, 0, tzinfo=timezone.utc)
+        # 1回目は重複ではないのでdraft_store.get()が呼ばれる想定(素のInMemory実装を使う)。
+        handle_inquiry_form_submission(
+            payload,
+            created_at="2026-12-13T07:00:00Z",
+            idempotency_store=idempotency_store,
+            now=fixed_now,
+            draft_store=InMemoryOneTimeDraftStore(),
+            base_url=self.BASE_URL,
+        )
+        # 2回目(同一idempotency_key)は重複検知によりdocument=Noneとなるため、
+        # draft_store.get()が呼ばれたら即座に失敗する_ExplodingDraftStoreを渡して確認する。
+        second = handle_inquiry_form_submission(
+            payload,
+            created_at="2026-12-13T07:05:00Z",
+            idempotency_store=idempotency_store,
+            now=fixed_now,
+            draft_store=_ExplodingDraftStore(),
+            base_url=self.BASE_URL,
+        )
+        self.assertIsNone(second["document"])
 
 
 class HandleInquiryFormSubmissionIdempotencyTest(unittest.TestCase):

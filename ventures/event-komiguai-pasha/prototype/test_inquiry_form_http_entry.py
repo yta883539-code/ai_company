@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from idempotency_key_index_store import InMemoryIdempotencyKeyIndexStore
 from inquiry_collection_store import InMemoryInquiryCollection
 from inquiry_form_http_entry import receive_inquiry_form_submission
+from stripe_webhook import InMemoryOneTimeDraftStore
 
 FIXED_NOW = datetime(2026, 11, 10, 6, 0, 0, tzinfo=timezone.utc)
 
@@ -88,6 +89,25 @@ class ReceiveInquiryFormSubmissionTest(unittest.TestCase):
         self.assertEqual(second.inquiry_id, first.inquiry_id)
         # 再送時はcollection.add()が再度呼ばれない(document=None検知のため件数は変化しない)。
         self.assertEqual(len(collection._documents), 1)
+
+    def test_draft_store_and_base_url_are_passed_through_to_document(self):
+        # フェーズ190: draft_store・base_urlを渡した場合、inquiry_form_intake.
+        # handle_inquiry_form_submission()への委譲を経て、組み立てたdocumentに
+        # response関連フィールドが埋め込まれること(本関数自体は薄い配線のまま)。
+        collection = InMemoryInquiryCollection()
+        draft_store = InMemoryOneTimeDraftStore()
+        draft_store.create_draft("draft-abc123", event_memo={"capacity": "80人"})
+        result = receive_inquiry_form_submission(
+            VALID_BODY,
+            collection=collection,
+            now=FIXED_NOW,
+            draft_store=draft_store,
+            base_url="https://example.invalid",
+        )
+        self.assertEqual(result.status_code, 200)
+        written = collection.get(result.inquiry_id)
+        self.assertEqual(written["response_type"], "resend_before_ttl")
+        self.assertIn("https://example.invalid/result/draft-abc123", written["customer_reply"])
 
     def test_to_json_body_shape(self):
         result = receive_inquiry_form_submission(

@@ -4791,5 +4791,48 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   `generation_result_text`取得のための`OneTimeDraft`フィールド確認、(3)他6venture中
   同種の「判定ロジックは実装済みだが配線先が存在しない」孤立モジュールが残っていないかの
   横断確認、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-13 07:57 UTC(フェーズ189: 詳細は上記。設計のみ、コード変更なし。
-  既存テスト232件・schema検証22件いずれもパス、回帰なし)
+- フェーズ190(2026-12-13 14:57 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-13 07:57 UTC、約7時間)を今回も選定し、フェーズ189次回候補(1)
+  「inquiry-response-drafting-wiring-design.md 2節・3節の実コード化」に着手した。
+  `inquiry_form_intake.handle_inquiry_form_submission()`に`draft_store`・`base_url`
+  (いずれも省略可、既定`None`)を追加し、渡された場合のみ`inquiry_intake.
+  build_inquiry_response()`を呼んで`response_type`・`customer_reply`・`owner_summary`・
+  `requires_owner_action`の4フィールドを`inquiry`ドキュメントへマージするよう
+  `build_inquiry_document()`を拡張した(design 2.1節)。`draft_exists`は
+  `draft_store.get(draft_id)`がNoneでないかで判定し、`result_page_url`は
+  `{base_url}/result/{draft_id}`を組み立てて渡す(design 2.2節。design自体は専用定数
+  `RESULT_PAGE_BASE_URL`の再利用を想定していたが、実際にはcheckout_session_creation.py
+  (フェーズ53)の`base_url`と同じ呼び出し側DIパラメータ方式であったため、設計の想定を
+  是正しつつ同じDI方式に揃えた)。`generation_result_text`は設計どおり本フェーズの対象外
+  としてNoneのまま渡した(design 2.3節)。重複検知(同一`idempotency_key`での再送)時は
+  `draft_store.get()`自体を呼ばない(design 2.4節)ことも確認した。design.md自体は
+  `draft_store`を必須引数として想定していたが、本フェーズでは`idempotency_store`・`now`と
+  同じ「省略可・既定で旧動作」のDI方式に揃え、既存呼び出し元・既存テストへの後方互換を
+  優先した(この設計差分はinquiry_form_intake.pyのフェーズ190追記として明記した)。
+  `inquiry_form_http_entry.receive_inquiry_form_submission()`にも同じ2引数を追加して
+  素通しし(本関数は薄い配線のまま変更なし)、`cloud_function_submit_inquiry.py`の
+  `get_submit_inquiry_runtime_dependencies()`に`draft_store`(`cloud_function_get_
+  result_page.py`と同じFirestore/InMemory切り替えパターン)・`base_url`
+  (`cloud_function_submit_event_form.py`と同じ`PLACEHOLDER_BASE_URL`仮値)を追加した。
+  新規テスト8件(`build_inquiry_document`のresponse有無2件、`handle_inquiry_form_
+  submission`の類型1〜4・重複時非呼び出しの5件、`receive_inquiry_form_submission`の
+  素通し1件)を追加し、既存テスト232件+新規8件=240件(`python3 -I -m unittest discover
+  -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_
+  cases.py`)いずれもパス(回帰なし)を確認した。実`google-cloud-firestore`ライブラリの
+  実接続・実GCPプロジェクト作成はオーナー承認待ちのため行っておらず、`draft_store`・
+  `base_url`とも未設定時(既定)は一切新しい経路を通らない(`EVENT_KOMIGUAI_PASHA_
+  FIRESTORE_ENABLED`未設定時は`InMemoryOneTimeDraftStore`のまま)。これにより
+  inquiry-response-drafting-wiring-design.md 2節・3節の実コード化が完了した。
+  ideas.mdに新規アイデアを追加した(詳細はリポジトリルートのコミットメッセージ参照)。
+  起動時のdetached HEADが発生していた場合はgit checkout -B main origin/mainで解消。
+  運営方針確認(2026-11-08 08:00 UTC)への無回答は継続中だが、前回プッシュ通知
+  (2026-12-12 22:57 UTC)から約16時間・24時間未満のため再通知は見送り、pending-
+  approval.mdに状況記録のみ追記する。実LLM/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)`generation_result_text`取得のための`OneTimeDraft`フィールド確認
+  (design 2.3節、フェーズ189次回候補(2)から持ち越し)、(2)他6venture中同種の孤立
+  モジュール横断確認(フェーズ189次回候補(3)から持ち越し)、(3)他venture・アイデア
+  領域の前進。
+- 最終更新: 2026-12-13 14:57 UTC(フェーズ190: 詳細は上記。inquiry-response-drafting-
+  wiring-design.md 2節・3節を実コード化。新規テスト8件、既存232件+新規8件=240件・
+  schema検証22件いずれもパス、回帰なし)

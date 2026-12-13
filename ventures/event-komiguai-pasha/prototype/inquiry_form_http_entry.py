@@ -17,7 +17,12 @@ handle_inquiry_form_submission()`への委譲〜Firestore `inquiry`コレクシ�
   本関数がその役割を担う。
 
 設計の参照元: inquiry-form-http-entry-point-design.md、prototype/inquiry_form_intake.py
-(フェーズ108)、prototype/stripe_webhook.py(フェーズ99)
+(フェーズ108)、prototype/stripe_webhook.py(フェーズ99)、
+inquiry-response-drafting-wiring-design.md(フェーズ189、フェーズ190で実コード化)
+
+フェーズ190追記: `draft_store`・`base_url`(いずれも省略可、既定`None`)を追加し、そのまま
+`inquiry_form_intake.handle_inquiry_form_submission()`へ委譲する(本関数自体は下書き生成の
+判定ロジックを持たない、薄い配線のまま)。
 """
 
 from __future__ import annotations
@@ -54,6 +59,8 @@ def receive_inquiry_form_submission(
     collection: InquiryCollectionProtocol,
     idempotency_store=None,
     now: Optional[datetime] = None,
+    draft_store=None,
+    base_url: Optional[str] = None,
 ) -> InquiryFormReceiveResult:
     """design 3節・4節の処理順序(JSONパース → ペイロード検証・inquiry_id発行 →
     Firestore書き込み)を実装する。
@@ -85,6 +92,8 @@ def receive_inquiry_form_submission(
         resolved_now.isoformat(),
         idempotency_store=idempotency_store,
         now=resolved_now,
+        draft_store=draft_store,
+        base_url=base_url,
     )
 
     if result["status"] == "missing_fields":
