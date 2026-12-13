@@ -138,10 +138,9 @@ class FirestoreStoreDunningStateStore:
    (`subscription_store`とはフィールド構成が異なる別クラスである点に注意、
    subscription-deleted-event-routing-design.md 3節)。
 4. 1.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線。
-5. `last_payment_event_time`(payment-failure-detected-at-event-order-guard-design.md、
+5. ~~`last_payment_event_time`(payment-failure-detected-at-event-order-guard-design.md、
    本設計〈2節・3節〉より後に`StoreDunningState`へ追加されたフィールド)のFirestore
-   永続化設計(フェーズ続き457で発見。6節参照。現状は本アダプタの対象外で常に`None`を
-   返す)。
+   永続化設計。~~ **完了**(フェーズ続き458、7節)。
 
 ## 6. 実コード化(フェーズ続き457)
 
@@ -172,3 +171,28 @@ adapter.py`へ実装した(`FirestoreStoreDunningStateStore`)。3節のコード
 最終更新: 2026-12-13 10:57 UTC(フェーズ続き457: 上記の通り`FirestoreStoreDunningState
 Store`を実コード化。`last_payment_event_time`が本設計の対象外のまま残っている事実を発見し
 5節に次回候補として追加)。
+
+## 7. last_payment_event_timeの永続化(フェーズ続き458)
+
+5節5.の次回候補に対応した。`stores/{storeId}`ドキュメントに新規フィールド
+`lastPaymentEventTime`(他の日時フィールドと同じくFirestoreのtimestamp型、未設定時は
+キー自体が存在しない)を追加し、`FirestoreStoreDunningStateStore.get_dunning_state()`/
+`set_dunning_state()`の両方でこのフィールドを読み書きするようにした
+(`prototype/firestore_store_dunning_state_adapter.py`)。他の日時フィールド
+(`paymentFailureDetectedAt`)と同じ素朴な読み書きであり、`config`・`payment_page_url`
+(2.1節・4節)のような「都度導出」方針は採らない(`last_payment_event_time`自体が
+「Stripeイベントの`created`時刻」という外部からの入力値であり、店舗の他の状態から
+導出できる値ではないため)。
+
+新規テスト2件(保存済み`lastPaymentEventTime`からの復元、`set_dunning_state()`→
+`get_dunning_state()`のround-trip)に加え、既存の「保存済みフィールドからの復元」
+テストも`lastPaymentEventTime`を含む入力に更新した。既存1141件+新規1件(正味、
+1件は既存テストの更新)=1142件全件パス、schema検証28件パス、回帰なし。実GCP
+プロジェクト自体は依然未作成(オーナー承認待ち)のため、実Firestore環境での
+`cloud_function_payment_webhook.py`側の順序ガード(payment-failure-detected-at-event-
+order-guard-design.md)が再起動をまたいで有効になることの実機確認は引き続き未着手。
+
+最終更新: 2026-12-13 17:57 UTC(フェーズ続き458: `last_payment_event_time`の
+Firestore永続化〈`lastPaymentEventTime`〉を実装。新規テスト、既存1141件+新規1件=
+1142件全件パス、schema検証28件パス、回帰なし。5節の次回候補はすべて解消し、
+残るは5節2.〜4.〈subscription_store・cancellation_store・結線〉のみ)。

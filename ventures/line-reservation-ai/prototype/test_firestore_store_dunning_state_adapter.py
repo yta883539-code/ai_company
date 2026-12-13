@@ -71,6 +71,7 @@ class FirestoreStoreDunningStateStoreTest(unittest.TestCase):
 
     def test_get_dunning_state_builds_state_from_stored_fields(self):
         detected_at = datetime(2026, 8, 17, 10, 0)
+        last_event_at = datetime(2026, 8, 17, 9, 55)
         self.client._store["store-1"] = {
             "ownerUserId": "owner-1",
             "paymentFailureDetectedAt": detected_at,
@@ -78,6 +79,7 @@ class FirestoreStoreDunningStateStoreTest(unittest.TestCase):
             "suspensionReason": None,
             "sentEventKeys": ["detected"],
             "plan": "standard",
+            "lastPaymentEventTime": last_event_at,
         }
         state = self.adapter.get_dunning_state("store-1")
         self.assertEqual(state.store_id, "store-1")
@@ -91,8 +93,7 @@ class FirestoreStoreDunningStateStoreTest(unittest.TestCase):
         self.assertEqual(state.message_tone, "gentle")
         self.assertIsNone(state.suspension_reason)
         self.assertEqual(state.sent_event_keys, {"detected"})
-        # last_payment_event_timeは本アダプタの対象外(モジュールdocstring参照)。
-        self.assertIsNone(state.last_payment_event_time)
+        self.assertEqual(state.last_payment_event_time, last_event_at)
 
     def test_get_dunning_state_defaults_missing_owner_and_tone(self):
         self.client._store["store-1"] = {"suspensionReason": "payment_failed"}
@@ -100,6 +101,9 @@ class FirestoreStoreDunningStateStoreTest(unittest.TestCase):
         self.assertEqual(state.owner_line_user_id, "")
         self.assertEqual(state.message_tone, "standard")
         self.assertEqual(state.sent_event_keys, set())
+        # lastPaymentEventTime未保存(本ガード導入前からの既存店舗等)はNoneのまま
+        # (payment-failure-detected-at-event-order-guard-design.md 2節の後方互換方針通り)。
+        self.assertIsNone(state.last_payment_event_time)
 
     def test_set_dunning_state_merges_without_clobbering_other_fields(self):
         self.client._store["store-1"] = {
@@ -108,6 +112,7 @@ class FirestoreStoreDunningStateStoreTest(unittest.TestCase):
             "businessName": "店舗A",
         }
         detected_at = datetime(2026, 8, 17, 10, 0)
+        last_event_at = datetime(2026, 8, 17, 9, 55)
         state = StoreDunningState(
             store_id="store-1",
             owner_line_user_id="owner-1",
@@ -117,6 +122,7 @@ class FirestoreStoreDunningStateStoreTest(unittest.TestCase):
             message_tone="standard",
             suspension_reason=None,
             sent_event_keys={"detected", "reminder:midpoint"},
+            last_payment_event_time=last_event_at,
         )
         self.adapter.set_dunning_state("store-1", state)
         stored = self.client._store["store-1"]
@@ -124,9 +130,27 @@ class FirestoreStoreDunningStateStoreTest(unittest.TestCase):
         self.assertEqual(stored["messageTone"], "standard")
         self.assertIsNone(stored["suspensionReason"])
         self.assertEqual(stored["sentEventKeys"], ["detected", "reminder:midpoint"])
+        self.assertEqual(stored["lastPaymentEventTime"], last_event_at)
         # マージ書き込みのため、既存の無関係フィールドは消えない。
         self.assertEqual(stored["ownerUserId"], "owner-1")
         self.assertEqual(stored["businessName"], "店舗A")
+
+    def test_set_then_get_dunning_state_round_trips_last_payment_event_time(self):
+        last_event_at = datetime(2026, 8, 17, 9, 55)
+        state = StoreDunningState(
+            store_id="store-1",
+            owner_line_user_id="owner-1",
+            payment_failure_detected_at=datetime(2026, 8, 17, 10, 0),
+            config=DUNNING_CONFIG_A_7DAYS,
+            payment_page_url=build_liff_checkout_link("store-1"),
+            sent_event_keys={"detected"},
+            last_payment_event_time=last_event_at,
+        )
+        self.adapter.set_dunning_state("store-1", state)
+        self.assertEqual(
+            self.adapter.get_dunning_state("store-1").last_payment_event_time,
+            last_event_at,
+        )
 
     def test_set_dunning_state_writes_sent_event_keys_sorted(self):
         self.client._store["store-1"] = {}

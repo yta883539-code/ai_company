@@ -9849,3 +9849,33 @@ Firestore永続化設計(本フェーズで新規発見)、(3)`subscription_stor
   adapter.py`新規作成、`last_payment_event_time`が設計対象外のまま残っていた事実を
   発見しdesign.md 5節へ次回候補化。新規テスト6件、既存1135件+新規6件=1141件全件パス、
   schema検証28件パス、回帰なし)
+
+## フェーズ続き458(2026-12-13 17:57 UTC)
+
+7venture中、line-reservation-ai(前回最終更新フェーズ続き457・2026-12-13 10:57 UTC)が
+依然最も更新が止まっていたため、今回も本ventureを選定した。フェーズ457次回候補(2)
+「`last_payment_event_time`のFirestore永続化設計」に対応した。
+
+`dunning-store-firestore-adapter-design.md`5節5.の通り、`stores/{storeId}`ドキュメントに
+新規フィールド`lastPaymentEventTime`を追加し、`FirestoreStoreDunningStateStore`の
+`get_dunning_state()`/`set_dunning_state()`で読み書きするよう実装した
+(`prototype/firestore_store_dunning_state_adapter.py`)。他の日時フィールドと同じ素朴な
+読み書きとし、`config`・`payment_page_url`のような「都度導出」方針は採らなかった
+(外部〈Stripeイベントの`created`〉から渡される値であり店舗の他状態から導出できないため、
+design.md 7節に判断根拠を追記)。
+
+新規テスト(保存済み値からの復元を既存テストに統合、新規round-tripテスト1件)。
+既存1141件+新規1件=1142件全件パス、schema検証28件パス、回帰なし。実GCPプロジェクト
+自体は依然未作成(オーナー承認待ち)のため、実Firestore環境での順序ガード有効性の実機
+確認は引き続き未着手。ideas.mdに新規アイデア2件を追加した(詳細はideas.md本日17:57 UTC
+欄参照)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションなし(pending-approval.mdへの
+追記なし)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`subscription_store`・
+`cancellation_store`のFirestoreアダプタ設計、(3)`FirestoreStoreDunningStateStore`の
+`get_stripe_webhook_runtime_dependencies()`への結線、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-13 17:57 UTC(フェーズ続き458: 詳細は上記。`lastPaymentEventTime`の
+  Firestore永続化を実装、既存1141件+新規1件=1142件全件パス、schema検証28件パス、
+  回帰なし)

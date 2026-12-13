@@ -11,11 +11,10 @@ design.md 3節の方針により、`get_dunning_state()`・`set_dunning_state()`
 
 `StoreDunningState`(cloud_function_send_dunning_notifications.py)には本設計時点より後に
 `last_payment_event_time`(payment-failure-detected-at-event-order-guard-design.md)が
-追加されているが、design.md 3節のコード例はこのフィールドを対象にしていない。本アダプタも
-これに合わせて対象外とし、`get_dunning_state()`は常に`last_payment_event_time=None`を
-返す(Firestoreへ未保存のため)。これは本フェーズで新たに確認した次回候補であり、config・
-payment_page_url(design.md 4節で確認済み)とは異なり未着手のまま残る(詳細はdesign.mdの
-追記を参照)。
+追加されている。design.md 5節5.(フェーズ続き457で発見)を受け、本フェーズで新規フィールド
+`lastPaymentEventTime`として永続化対応した(design.md 5節1.と同じ`stores/{storeId}`
+ドキュメント内、新規コレクションなし)。他の日時フィールド(`paymentFailureDetectedAt`)と
+同じく、未設定時は`None`(Firestore上は未設定キー)として扱う。
 """
 
 from __future__ import annotations
@@ -34,7 +33,7 @@ class FirestoreStoreDunningStateStore:
     """StoreDunningStateStoreProtocolのstores/{storeId}向け実Firestore接続実装
     (design.md 3節)。configフィールドは永続化せず`plan`から`config_for_plan()`で都度導出し、
     payment_page_urlも永続化せず`build_liff_checkout_link()`で都度組み立てる(design.md 2.1節・
-    4節)。last_payment_event_timeは本アダプタの対象外(モジュールdocstring参照)。
+    4節)。last_payment_event_timeは`lastPaymentEventTime`として永続化する(design.md 5節5.)。
     """
 
     def __init__(self, firestore_client, *, liff_id: str = DEFAULT_LIFF_ID) -> None:
@@ -59,6 +58,7 @@ class FirestoreStoreDunningStateStore:
             message_tone=data.get("messageTone", "standard"),
             suspension_reason=data.get("suspensionReason"),
             sent_event_keys=set(data.get("sentEventKeys", [])),
+            last_payment_event_time=data.get("lastPaymentEventTime"),
         )
 
     def set_dunning_state(self, store_id: str, state: StoreDunningState) -> None:
@@ -68,6 +68,7 @@ class FirestoreStoreDunningStateStore:
                 "messageTone": state.message_tone,
                 "suspensionReason": state.suspension_reason,
                 "sentEventKeys": sorted(state.sent_event_keys),
+                "lastPaymentEventTime": state.last_payment_event_time,
             },
             merge=True,
         )
