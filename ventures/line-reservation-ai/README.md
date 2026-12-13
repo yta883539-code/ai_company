@@ -9804,3 +9804,48 @@ adapter-design.md`3節のコード例(`FirestoreStoreDunningStateStore`)自体�
   実コード化、`owner_line_user_id`/`payment_page_url`の要確認2件をコード調査で解消し
   design doc 3節を更新。新規テスト3件、既存1132件+新規3件=1135件全件パス、
   schema検証28件パス、回帰なし)
+
+## フェーズ続き457(2026-12-13 10:57 UTC)
+
+7venture中、line-reservation-ai(前回最終更新フェーズ続き456・2026-12-13 03:57 UTC)が
+依然最も更新が止まっていたため、今回も本ventureを選定した。フェーズ456次回候補(2)
+「`dunning-store-firestore-adapter-design.md`3節のコード例(`FirestoreStoreDunningState
+Store`)自体の実コード化・テスト追加」に対応した。
+
+design.md 3節のコード例をほぼそのまま`prototype/firestore_store_dunning_state_adapter.py`
+へ実装した。3節のコード例と異なり、`get_dunning_state()`・`set_dunning_state()`はいずれも
+例外をtry/exceptで捕捉せずそのまま呼び出し元へ伝播させる方針を採った
+(`FirestoreStoreProfileStore`の一部メソッドのような「失敗時は未設定扱いにフォールバック」
+は採らない。課金状態の整合性に関わるため安全側ではなく明示的なエラーとする判断、design.md
+3節に追記)。
+
+実装中に、`StoreDunningState`(`cloud_function_send_dunning_notifications.py`)が
+design.md作成時点(2節の7フィールド)より後に`last_payment_event_time`フィールドを
+追加されており(payment-failure-detected-at-event-order-guard-design.md)、design.md
+3節のコード例がこのフィールドを対象にしていなかったという新事実を発見した。
+`payment-failure-detected-at-event-order-guard-design.md`自体もFirestore側のフィールド名を
+定義していないことをgrepで確認し、Firestore永続化は現状どの設計書にも存在しないことを
+確認した。本アダプタの`get_dunning_state()`は`last_payment_event_time=None`を返す(実
+Firestore接続後は、決済Webhook側の順序ガードがプロセス再起動のたびにリセットされるリスクを
+抱えたままになる点に注意)。design.md 5節に次回候補として追加した(詳細はdesign.md 6節)。
+
+新規テスト6件(未登録店舗・dunning未検知店舗はNone、保存済みフィールドからの復元
+〈`last_payment_event_time`がNoneになることを含む〉、owner/tone欠落時のデフォルト、
+`merge=True`書き込みで無関係フィールドを消さないこと、`sentEventKeys`がソート済みで
+書き込まれること、をそれぞれ検証)。既存1135件+新規6件=1141件全件パス、schema検証28件
+パス、回帰なし。実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、
+`get_stripe_webhook_runtime_dependencies()`への結線は次回候補に持ち越した。ideas.mdに
+新規アイデア2件を追加した(詳細はideas.md本日10:57 UTC欄参照)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`last_payment_event_time`の
+Firestore永続化設計(本フェーズで新規発見)、(3)`subscription_store`・
+`cancellation_store`のFirestoreアダプタ設計、(4)`FirestoreStoreDunningStateStore`の
+`get_stripe_webhook_runtime_dependencies()`への結線、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-13 10:57 UTC(フェーズ続き457: 詳細は上記。
+  `FirestoreStoreDunningStateStore`を実コード化し`firestore_store_dunning_state_
+  adapter.py`新規作成、`last_payment_event_time`が設計対象外のまま残っていた事実を
+  発見しdesign.md 5節へ次回候補化。新規テスト6件、既存1135件+新規6件=1141件全件パス、
+  schema検証28件パス、回帰なし)

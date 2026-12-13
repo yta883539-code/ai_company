@@ -130,16 +130,45 @@ class FirestoreStoreDunningStateStore:
 
 ## 5. 残課題・次回候補
 
-1. 本ドキュメント3節のコード例(`FirestoreStoreDunningStateStore`)自体の実コード化
-   (`prototype/firestore_store_dunning_state_adapter.py`新規作成)・テスト追加。
+1. ~~本ドキュメント3節のコード例(`FirestoreStoreDunningStateStore`)自体の実コード化
+   (`prototype/firestore_store_dunning_state_adapter.py`新規作成)・テスト追加。~~
+   **完了**(フェーズ続き457、6節)。
 2. `subscription_store`(`StoreSubscriptionStateStoreProtocol`)のFirestoreアダプタ設計。
 3. `cancellation_store`(`StoreCancellationStateStoreProtocol`)のFirestoreアダプタ設計
    (`subscription_store`とはフィールド構成が異なる別クラスである点に注意、
    subscription-deleted-event-routing-design.md 3節)。
 4. 1.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線。
+5. `last_payment_event_time`(payment-failure-detected-at-event-order-guard-design.md、
+   本設計〈2節・3節〉より後に`StoreDunningState`へ追加されたフィールド)のFirestore
+   永続化設計(フェーズ続き457で発見。6節参照。現状は本アダプタの対象外で常に`None`を
+   返す)。
 
-最終更新: 2026-12-13 03:57 UTC(フェーズ続き456: `config_for_plan`導出関数を
-`dunning_notification_scheduler.py`に実コード化〈新規テスト3件〉。あわせて
-`owner_line_user_id`/`payment_page_url`の「要確認」2件をコード調査で解消し、3節の
-コード例を更新した〈`payment_page_url`は新規フィールドを追加せず`build_liff_checkout_
-link()`で都度算出する方針に変更〉。クラス本体の実コード化は次回候補に持ち越し)。
+## 6. 実コード化(フェーズ続き457)
+
+5節1.の通り、3節のコード例をほぼそのまま`prototype/firestore_store_dunning_state_
+adapter.py`へ実装した(`FirestoreStoreDunningStateStore`)。3節のコード例と異なり、
+`get_dunning_state()`・`set_dunning_state()`はいずれも例外をtry/exceptで捕捉せず
+そのまま呼び出し元へ伝播させる(2節「読み取り失敗時フォールバック」方針の通り、
+`FirestoreStoreProfileStore`の一部メソッドのような「失敗時は未設定扱いにフォールバック」
+を採らない。課金状態の整合性に関わるため安全側ではなく明示的なエラーとする判断)。
+
+実装中に、`StoreDunningState`(`cloud_function_send_dunning_notifications.py`)が本設計
+時点(2節時点の7フィールド)より後に`last_payment_event_time`フィールドを追加されており
+(payment-failure-detected-at-event-order-guard-design.md)、本設計のコード例がこの
+フィールドを対象にしていなかったという事実を新たに確認した。影響範囲を確認したところ、
+当該order-guard設計ドキュメント自体もFirestore側のフィールド名を定義しておらず
+(grep確認済み)、Firestore永続化は現状どの設計書にも存在しない。したがって本アダプタの
+`get_dunning_state()`は`last_payment_event_time=None`を返す(実Firestore接続後は、
+決済Webhook側の順序ガードがプロセス再起動のたびにリセットされるリスクを抱えたままになる
+点に注意。5節5.で次回候補化)。
+
+新規テスト6件(`test_firestore_store_dunning_state_adapter.py`: 未登録店舗・dunning未検知
+店舗はNone、保存済みフィールドからの復元〈`last_payment_event_time`がNoneになることを
+含む〉、owner/tone欠落時のデフォルト、`merge=True`書き込みで無関係フィールドを消さないこと、
+`sentEventKeys`がソート済みで書き込まれること、をそれぞれ検証)。既存1135件+新規6件=1141件
+全件パス、schema検証28件パス、回帰なし。実GCPプロジェクト自体は依然未作成(オーナー承認待ち)
+のため、`get_stripe_webhook_runtime_dependencies()`への結線(5節4.)は引き続き次回候補。
+
+最終更新: 2026-12-13 10:57 UTC(フェーズ続き457: 上記の通り`FirestoreStoreDunningState
+Store`を実コード化。`last_payment_event_time`が本設計の対象外のまま残っている事実を発見し
+5節に次回候補として追加)。
