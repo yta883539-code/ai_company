@@ -4723,3 +4723,45 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   design.md 3.3節の`get_result_page`の`draft_store`(読み込みのみ)Firestore切り替えを
   実コード化。新規テスト3件、既存226件+新規3件=229件・schema検証22件いずれもパス、
   回帰なし)
+- フェーズ188(2026-12-13 00:57 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-12 17:00 UTC、約8時間)を今回も選定し、フェーズ187の次回候補(2)
+  「design 3.4節の残り1経路(`submit_inquiry`)への同パターンのFirestore切り替えの
+  実コード化」に着手した。着手前に`submit_inquiry`の実装(`inquiry_form_http_entry.
+  receive_inquiry_form_submission()`)を確認したところ、design 3.4節が対象とする
+  `inquiry_store`(書き込み)・`draft_store`(`draft_id`存在確認読み込み)のうち、
+  `draft_store`は実際には同関数の引数に存在しないことが判明した(類型1〜2の
+  `one_time_draft`照会はinquiry-handling-design.mdフェーズ15・3節が示す「受付後、
+  オーナー確認を経て返信下書きを生成する」別フロー側の処理であり、受付時点の
+  `submit_inquiry`自体が行う処理ではなかった)。design 3.4節側にこの点を是正する
+  追記を行った上で、本フェーズでは実在する`inquiry_store`(= `collection`、`inquiry`
+  書き込み)のみをFirestore切り替え対象として実コード化した。`cloud_function_get_
+  result_page.py`(フェーズ187)と同じ命名規則・方針(環境変数`EVENT_KOMIGUAI_PASHA_
+  FIRESTORE_ENABLED`が`"1"`の場合のみ既存の`FirestoreInquiryCollection`アダプタ
+  (one-time-draft-and-inquiry-store-firestore-adapter-design.mdフェーズ153で設計済み)
+  に差し替え、未設定時は従来通り`InMemoryInquiryCollection`を返す。クライアント構築
+  失敗時はInMemoryへ自動フォールバックせず例外を再raise)を`cloud_function_submit_
+  inquiry.py`へ横展開した。design 3.4節で言及されていない`idempotency_store`
+  (`InMemoryIdempotencyKeyIndexStore`)は対象外のまま変更していない(3.2節が
+  `event_id_store`を対象外と明記した整理と同様の扱い)。新規テスト3件(フラグ未設定時の
+  InMemoryフォールバック・フラグ有効時のFirestoreInquiryCollection切り替え・クライアント
+  構築失敗時の例外再raise、他3関数の同種テストと同型のfakeモジュール注入)を
+  test_cloud_function_submit_inquiry.pyに追加し、既存テスト229件+新規3件=232件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+  (`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)。これにより
+  design 3節(4関数)が定めたFirestore切り替え対象(`inquiry_store`を除く`draft_store`
+  3経路+今回の`inquiry_store`1経路)の実コード化が一巡した。実`google-cloud-firestore`
+  ライブラリの実接続・実GCPプロジェクト作成はオーナー承認待ちのため行っておらず、本フェーズ
+  のコードは未設定時(既定)は一切新しい経路を通らない。ideas.mdに新規アイデア2件を追加した
+  (詳細はリポジトリルートのコミットメッセージ参照)。実LLM/Stripe/GCP/Firestore/Billing
+  API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+  アクションは今回発生していないためpending-approval.mdには状況記録のみ追記する。
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから
+  承認された場合はその着手を最優先、(2)類型1〜2の返信下書き生成フロー(inquiry-handling-
+  design.mdフェーズ15・3節)自体の設計・実コード化に着手した時点で、その関数への
+  `draft_store`Firestore切り替えを改めて検討する、(3)他6venture中まだ
+  `RealBillingAccountProvider`相当が未実装のventureへの同パターンの横展開を次回以降も
+  継続する、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-13 00:57 UTC(フェーズ188: 詳細は上記。runtime-dependency-switching-
+  design.md 3.4節の`submit_inquiry`の`inquiry_store`(`collection`)Firestore切り替えを
+  実コード化、同節の`draft_store`記載の是正。新規テスト3件、既存229件+新規3件=232件・
+  schema検証22件いずれもパス、回帰なし)

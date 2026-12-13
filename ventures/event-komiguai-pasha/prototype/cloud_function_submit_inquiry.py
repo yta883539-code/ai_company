@@ -14,12 +14,24 @@ inquiry-form-http-entry-point-design.md(フェーズ109)4節で設計した、�
   `receive_inquiry_form_submission()`双方を変更せずに接続できる。
 - 本venture(event-komiguai-pasha)の`submit_inquiry`はブラウザから直接呼ばれるHTTPSトリガー
   であり、aircon-pasha版のような共有シークレット検証は行わない(design 2節)。
+- runtime-dependency-switching-design.md 3.4節・5節(フェーズ63・64で設計、本フェーズ(フェーズ
+  188)で`collection`(`inquiry`書き込み、同節の「`inquiry_store`」に対応)分を実コード化。
+  `cloud_function_submit_event_form.py`等他3関数と同じ命名規則・方針)。同節が合わせて言及する
+  `draft_store`(`draft_id`参照時の存在確認読み込み)は、`receive_inquiry_form_submission()`
+  (inquiry_form_http_entry.py)に`draft_store`引数自体が存在せず、類型1〜2の`one_time_draft`
+  照会はinquiry-handling-design.mdフェーズ15・3節が示す通り受付後の返信下書き生成(オーナー
+  確認後に実行する別フロー、未着手)側の処理であって`submit_inquiry`エントリポイント自体には
+  組み込まれていないため、本フェーズの対象から除外する(3.4節の記載がこの点で先取りし過ぎていた
+  ことの是正。次回候補に記載)。`idempotency_store`も同節で言及されておらず対象外のまま
+  InMemory実装を維持する(3.2節が`event_id_store`を対象外と明記した整理と同様の扱い)。
 
 設計の参照元: inquiry-form-http-entry-point-design.md
 """
 
 from __future__ import annotations
 
+import logging
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,18 +42,46 @@ from idempotency_key_index_store import InMemoryIdempotencyKeyIndexStore  # noqa
 from inquiry_collection_store import InMemoryInquiryCollection  # noqa: E402
 from inquiry_form_http_entry import receive_inquiry_form_submission  # noqa: E402
 
+_logger = logging.getLogger(__name__)
+
+FIRESTORE_ENABLED_ENV_VAR = "EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED"
+
+
+def _firestore_enabled() -> bool:
+    return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
+
 
 def get_submit_inquiry_runtime_dependencies() -> dict:
     """main()が使う依存の既定値を組み立てる(他Cloud Functionの
     get_*_runtime_dependencies()と対称の構成)。
 
-    実Firestore接続は実GCPプロジェクト作成自体がオーナー承認後でなければ構築できないため、
-    現時点では検証用のInMemory実装を返す。呼び出しごとに新規生成されるため、実Cloud
-    Functions環境でも呼び出しをまたいで状態(受付済みinquiry・idempotency_key)が保持されない
-    既知の限界が残る(他Cloud Function同様、実Firestore接続後に解消される)。
+    `collection`(design 3.4節、`inquiry`書き込み): `EVENT_KOMIGUAI_PASHA_FIRESTORE_ENABLED`
+    環境変数が`"1"`の場合のみ`FirestoreInquiryCollection`に差し替える。未設定時は従来通り
+    `InMemoryInquiryCollection()`を返す。Firestoreクライアント構築が失敗した場合はInMemoryへ
+    自動フォールバックせず、ログを出した上で例外を再raiseする(design 5.1節・5.2節の方針、
+    他3関数と同じ)。`idempotency_store`は本フェーズの対象外のため常にInMemory実装を返す
+    (呼び出しごとに新規生成されるため、実Cloud Functions環境でも呼び出しをまたいで状態
+    (idempotency_key)が保持されない既知の限界が残る)。
     """
+    if not _firestore_enabled():
+        collection = InMemoryInquiryCollection()
+    else:
+        try:
+            from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
+
+            from firestore_inquiry_adapter import FirestoreInquiryCollection
+
+            collection = FirestoreInquiryCollection(firestore_sdk.Client())
+        except Exception:
+            _logger.exception(
+                "%s=1 but Firestore client construction failed; re-raising "
+                "instead of falling back to InMemory to avoid silently losing "
+                "persistence.",
+                FIRESTORE_ENABLED_ENV_VAR,
+            )
+            raise
     return {
-        "collection": InMemoryInquiryCollection(),
+        "collection": collection,
         "idempotency_store": InMemoryIdempotencyKeyIndexStore(),
     }
 

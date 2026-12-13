@@ -86,6 +86,17 @@ Firestoreストア(`InMemoryOneTimeDraftStore`・`InMemoryInquiryStore`)の
 inquiry-handling-design.mdフェーズ15・1節の類型1〜2で必要)の両方をFirestore
 実装に差し替える。
 
+**フェーズ188追記(是正)**: 上記の`draft_store`部分は先取りし過ぎていたことが
+判明した。`inquiry_form_http_entry.receive_inquiry_form_submission()`(`submit_inquiry`
+エントリポイント本体)には`draft_store`引数自体が存在せず、類型1〜2の`one_time_draft`
+照会はinquiry-handling-design.mdフェーズ15・3節が示す通り「受付後、オーナー確認を経て
+返信文下書きを生成する」別フロー(未着手、本venture未実装)側の処理であって、
+`submit_inquiry`エントリポイント自体が受付時点で行う処理ではない。したがって本節が
+対象とするFirestore切り替えは実際には`inquiry_store`(= `collection`、`inquiry`書き込み)
+のみであり、本フェーズで実コード化した(`cloud_function_submit_inquiry.py`)。`draft_store`
+切り替えは、類型1〜2の返信下書き生成フロー自体が別途設計・実装された時点で改めて検討する
+(次回候補)。
+
 ## 4. 未検証・残課題
 
 - `_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化は、実
