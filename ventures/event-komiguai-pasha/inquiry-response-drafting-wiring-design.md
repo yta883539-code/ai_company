@@ -141,3 +141,42 @@ result_page_url = f"{RESULT_PAGE_BASE_URL}/result/{draft_id}" if draft_exists el
 
 最終更新: 2026-12-13 14:57 UTC(フェーズ190: 6節を追記。2節・3節を実コード化。
 既存テスト232件+新規8件=240件・schema検証22件いずれもパス、回帰なし)。
+
+## 7. フェーズ191: `generation_result_text`用フィールドの確認結果(2.3節の次回候補(1))
+
+2.3節で「次回確認」としていた`OneTimeDraft`の生成結果フィールドを
+`prototype/stripe_webhook.py`で確認した。結果:
+
+- 該当フィールドは`OneTimeDraft.generated_output: Optional[dict]`(get-result-page-
+  http-entry-point-design.mdフェーズ112で追加)。`status="generated"`時に
+  `schema/output.schema.json`準拠のLLM構造化出力dict(`checklist`・`staffing_plan`・
+  `notice_board_text`・`near_miss_record_template`・`fee_inquiry_note`の5キー)が
+  そのまま保存される。`mark_generation_result()`が書き込み口。
+- `build_inquiry_response()`(inquiry_intake.pyフェーズ85)が受け取る
+  `generation_result_text`は**文字列**(`Optional[str]`)だが、`generated_output`は
+  **dict**であり、型が一致しない。したがって2.3節が想定していた「そのまま読み出す」
+  だけでは配線できず、`generated_output`(dict)→`generation_result_text`(str)への
+  要約整形関数が別途必要であることが判明した(design差分として新規に発見)。
+- 整形時の留意点: `generated_output`は`status="generated"`以外(TTL失効・生成失敗等)は
+  `None`のままであり、類型3(品質不満返金)の問い合わせが来た時点で必ず値が入っている
+  保証はない(TTL失効後に返金希望が来るケースもあり得る)。したがって整形関数は
+  `generated_output is None`時に空文字やエラーではなく`None`を返し、
+  `build_inquiry_response()`側の既存フォールバック(「オーナーが別途確認してください」)が
+  そのまま機能するようにする必要がある。
+- 整形内容の候補: `fee_inquiry_note`は厳守事項7(料金プラン言及不可)の確認用フィールドで
+  オーナー向け要約には不要と考えられるため、`checklist`の項目数・`staffing_plan.focus`・
+  `notice_board_text`の有無程度の短い要約(詳細本文は結果ページURL〈2.2節で既出〉から
+  オーナー自身が確認する前提)に留めるのが妥当と考えられるが、具体的なフォーマットは
+  次回以降に持ち越す。
+
+本フェーズはフィールド調査・設計差分の記録のみで、コード変更は行っていない
+(既存テスト240件・schema検証22件を再実行し、回帰なしを確認済み)。
+
+次回候補: (1)上記整形関数(`generated_output` dict → `generation_result_text` str)の
+設計・実コード化、(2)他6venture中同種の孤立モジュール横断確認(フェーズ189次回候補(2)から
+持ち越し)、(3)他venture・アイデア領域の前進。
+
+最終更新: 2026-12-13 22:57 UTC(フェーズ191: 7節を新規追加。`generated_output`
+フィールドの型〈dict〉を確認し、2.3節が前提としていた「文字列をそのまま読み出す」設計との
+型不一致を発見・記録した。設計調査のみ、コード変更なし。既存テスト240件・schema検証22件を
+再実行し、回帰なしを確認した)。

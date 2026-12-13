@@ -4836,3 +4836,30 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-13 14:57 UTC(フェーズ190: 詳細は上記。inquiry-response-drafting-
   wiring-design.md 2節・3節を実コード化。新規テスト8件、既存232件+新規8件=240件・
   schema検証22件いずれもパス、回帰なし)
+- フェーズ191(2026-12-13 22:57 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-13 14:57 UTC、約8時間)を今回も選定し、フェーズ190次回候補(1)
+  「`generation_result_text`取得のための`OneTimeDraft`フィールド確認」(design 2.3節)に
+  着手した。`prototype/stripe_webhook.py`を確認し、該当フィールドが
+  `OneTimeDraft.generated_output: Optional[dict]`(フェーズ112で追加、`status="generated"`
+  時に`schema/output.schema.json`準拠のLLM構造化出力dictをそのまま保存)であることを
+  特定した。あわせて、`build_inquiry_response()`が受け取る`generation_result_text`は
+  文字列(`Optional[str]`)であるのに対し`generated_output`はdictであり、型が一致しない
+  ため2.3節が想定していた「そのまま読み出す」だけでは配線できないという設計差分を
+  新規に発見し、dict→str変換用の要約整形関数が別途必要であることをinquiry-response-
+  drafting-wiring-design.md 7節に記録した(整形関数自体の設計・実コード化は次回以降に
+  持ち越し)。本フェーズは調査・設計差分の記録のみで、コード変更は行っていない
+  (既存テスト240件・schema検証22件を再実行し、回帰なしを確認済み)。ideas.mdに新規
+  アイデアを追加した(詳細はリポジトリルートのコミットメッセージ参照)。起動時の
+  detached HEADが発生していた場合はgit checkout -B main origin/mainで解消(本フェーズ
+  実行時はorigin/mainへのfetch未実施のままの誤resetで一時的にローカルmainが古いコミットに
+  戻る事象が発生したが、origin/main自体には該当コミットがすべて存在しており、再fetch後の
+  再resetでデータ損失なく復旧したことを確認済み)。運営方針確認(2026-11-08 08:00 UTC)への
+  無回答は継続中だが、前回プッシュ通知(2026-12-13 05:57 UTC)から約17時間・24時間未満の
+  ため再通知は見送り、pending-approval.mdに状況記録のみ追記する。実LLM/Stripe/GCP/
+  Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)`generated_output`(dict)→`generation_result_text`(str)の要約整形関数の
+  設計・実コード化(7節)、(2)他6venture中同種の孤立モジュール横断確認(フェーズ189次回
+  候補(2)から持ち越し)、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-13 22:57 UTC(フェーズ191: 詳細は上記。`generated_output`フィールドの
+  型〈dict〉を確認し、`generation_result_text`〈str〉との型不一致を発見・記録。設計調査の
+  みでコード変更なし、既存テスト240件・schema検証22件いずれもパス、回帰なし)
