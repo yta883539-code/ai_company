@@ -57,7 +57,8 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
   生成フローの配線設計・実コード化・`generation_result_text`用フィールド確認・
   `summarize_generated_output()`要約整形関数の実コード化)
 - cross-venture-isolated-module-audit.md(フェーズ193〜。他6venture横断の「判定ロジックは
-  実装済みだが配線先が存在しない孤立モジュール」監査の進捗記録。oshien-pashaまで調査済み)
+  実装済みだが配線先が存在しない孤立モジュール」監査の進捗記録。oshien-pasha・aircon-pasha・
+  kura-pasha・course-set-pashaまで調査済み、残りforklift-pasha・line-reservation-ai)
 
 ## インフラ・運用
 - tech-stack.md / firebase.json / firestore.rules

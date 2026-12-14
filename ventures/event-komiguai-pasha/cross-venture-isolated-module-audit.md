@@ -81,14 +81,41 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
   既存テスト379件+新規2件=381件・schema検証32件いずれもパス・回帰なし。詳細は
   kura-pasha/README.mdフェーズ続き382参照)。
 
+### course-set-pasha(調査済み、本フェーズ)
+
+- oshien-pasha・kura-pasha調査時と同じ手法(`prototype/`配下64ファイル中test_*.py以外の
+  トップレベル関数定義のうち、同一ファイル内を含む本体コード側のどこからも呼び出されて
+  いないものを機械抽出)で、全152個の定義済みトップレベル関数のうち4件を検出した。
+- `deletion_candidate_final_confirmation.py`の`render_unreachable_deletion_candidates_report()`:
+  aircon-pasha・kura-pashaで既に確認済みの同型パターンで、
+  deletion-candidate-final-confirmation-design.md 7節に「実際の削除実行バッチ自体は本設計の
+  スコープ外(オーナーが対話セッションで個別に判断する運用)」と明記されている意図的な
+  未配線であることを確認した(修正不要)。
+- `liff_usage_status.py`の`get_current_usage_status()`・`format_usage_status_line()`、
+  `liff_plan_card_action.py`の`resolve_plan_card_action()`:
+  いずれもliff-plan-selection-ui-wireframe.mdが参照するLIFF画面(「現在のご利用状況」欄・
+  プランカードのボタン遷移先)の表示ロジックを実LIFF SDK接続なしで検証可能にしたもので、
+  各モジュール自身のdocstringに「実LIFF SDK接続・実Firestore接続はいずれもオーナー承認後の
+  課題として引き続き未着手」(liff_usage_status.py)と明記されている。oshien-pashaの
+  `apply_venue_match_postprocessing()`型の「配線漏れが疑われるケース」とは異なり、他の
+  Cloud Functions HTTPエントリポイント(`cloud_function_webhook.py`等)側にもこの3関数を
+  呼び出す設計が一切存在しないことを確認した。これは「配線先であるLIFSフロントエンド
+  自体がまだ存在しない(=実LIFF接続着手前)」ことによる未配線であり、oshien-pashaのケース
+  (バックエンド内で配線されるはずが漏れていた)とは性質が異なる。次回course-set-pashaが
+  選定されたフェーズで、LIFF用HTTPエントリポイント設計(`liff-status-http-entry-point-
+  design.md`相当)が未着手である旨をINDEX.mdの「既知の運営課題」に追記するかどうかを
+  検討する(いずれにせよ実LIFF SDK接続自体はオーナー承認待ちのため、設計の追記のみ)。
+
 ### 未調査(次回以降)
 
-- course-set-pasha / forklift-pasha / line-reservation-ai の3ventureは本フェーズでは
-  未着手。次回以降のフェーズで1〜2venture/回のペースで継続する。
+- forklift-pasha / line-reservation-ai の2ventureは本フェーズでは未着手。次回以降の
+  フェーズで1〜2venture/回のペースで継続する。
 
 ## 次回フェーズへの引き継ぎ
 
-- 本監査の継続(残り3venture: course-set-pasha・forklift-pasha・line-reservation-ai)。
+- 本監査の継続(残り2venture: forklift-pasha・line-reservation-ai)。
+- course-set-pashaが次に選定されたフェーズで、LIFF用HTTPエントリポイントが未設計である旨の
+  記録をINDEX.mdの「既知の運営課題」に追記するか検討する(上記course-set-pasha調査結果参照)。
 - oshien-pashaが次に選定されたフェーズで、上記2件(`apply_venue_match_postprocessing`・
   `run_all_checks`)の配線修正(または意図的に配線しない設計判断であればその理由の明記)を
   検討する。
