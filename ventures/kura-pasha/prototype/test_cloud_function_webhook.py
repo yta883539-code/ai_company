@@ -65,6 +65,7 @@ from cloud_function_webhook import (
     check_message_length_within_line_limit,
     check_soft_length_threshold_for_monitoring,
     count_utf16_code_units,
+    validate_llm_output,
 )
 from checkout_session import START_CHECKOUT_POSTBACK_DATA, build_start_checkout_postback_data
 from chatbot_intent_router import (
@@ -4012,6 +4013,24 @@ def test_receive_webhook_with_all_dependencies_none_does_not_raise():
     check("llm_call未接続のためmessage_resultsは空", result.dispatch_result.message_results == [])
 
 
+def test_validate_llm_output_accepts_clean_generated_instance():
+    errors = validate_llm_output(TEST_CASES["G1_new_basic"])
+    check("スキーマ適合・後処理チェックとも問題ない出力はエラーなし", errors == [])
+
+
+def test_validate_llm_output_now_runs_post_generation_checks():
+    # フェーズ続き382で発見・是正: run_all_checks()はpost_generation_checks.py自身
+    # (作成時から存在)にのみ定義されており、validate_llm_output()には配線されて
+    # いなかった(event-komiguai-pasha/cross-venture-isolated-module-audit.mdの
+    # oshien-pashaと同型の配線漏れ)。絵文字混入という、スキーマ上は合法だが
+    # run_all_checks側でしか検出できない違反を仕込み、配線後に正しく検出されることを
+    # 確認する(配線前は常にerrors == []だった)。
+    instance = copy.deepcopy(TEST_CASES["G1_new_basic"])
+    instance["order_summary"]["body"] += "✨"
+    errors = validate_llm_output(instance)
+    check("絵文字混入がrun_all_checks経由で検出される", any("絵文字" in e for e in errors))
+
+
 if __name__ == "__main__":
     test_verify_line_signature_accepts_correct_signature()
     test_verify_line_signature_rejects_wrong_signature()
@@ -4214,6 +4233,8 @@ if __name__ == "__main__":
     test_receive_webhook_dispatches_postback_event_on_success()
     test_receive_webhook_forwards_invite_store_to_dispatch()
     test_receive_webhook_with_all_dependencies_none_does_not_raise()
+    test_validate_llm_output_accepts_clean_generated_instance()
+    test_validate_llm_output_now_runs_post_generation_checks()
     print(f"PASS={PASS} FAIL={FAIL}")
     if FAIL:
         raise SystemExit(1)

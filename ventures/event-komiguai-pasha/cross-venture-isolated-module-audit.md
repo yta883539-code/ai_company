@@ -60,20 +60,41 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
   oshien-pashaのみが`run_all_checks()`の配線漏れを起こしており、他venture(少なくとも
   aircon-pasha)では正しく配線済みであるという当初の推測が裏付けられた。
 
+### kura-pasha(調査済み、フェーズ続き382。本venture自身の選定フェーズで実施)
+
+- aircon-pasha調査時と同じ手法(prototype/配下30ファイルのtest_*.py以外のトップレベル
+  関数定義のうち、同一ファイル内を含む本体コード側のどこからも呼び出されていないものを
+  機械抽出)で4件を検出。`deliver_enqueued_kura_message_task`・`receive_stripe_webhook`は
+  Cloud Functions/Cloud Tasksのエントリポイント(GCPランタイムから外部的に呼び出される
+  設計)であり配線漏れではない。`render_unreachable_deletion_candidates_report`は
+  deletion-candidate-final-confirmation-design.md 7節に「実際の削除実行バッチ自体は
+  本設計のスコープ外(オーナーが対話セッションで個別に判断する運用)」と明記されており、
+  aircon-pashaの同種関数と同型の意図的な未配線(修正不要)。
+- `post_generation_checks.run_all_checks()`は本体コードのどこからも呼ばれていない正真の
+  配線漏れだった(oshien-pashaの`run_all_checks()`と同型のバグ)。原因は
+  `cloud_function_webhook.validate_llm_output()`のdocstringに「後処理ヒューリスティック
+  〈post_generation_checks相当〉は本ventureに存在しないため対象外」という誤った記載が
+  残っていたこと(post_generation_checks.py自体は本venture作成当初から存在)。kura-pasha
+  自身が選定されたフェーズでの発見だったため、他venture発見分(oshien-pashaの2件)とは
+  異なり本フェーズで直接是正した(`validate_llm_output()`に
+  `errors += run_all_checks(instance)`を追加、docstring是正、新規テスト2件追加、
+  既存テスト379件+新規2件=381件・schema検証32件いずれもパス・回帰なし。詳細は
+  kura-pasha/README.mdフェーズ続き382参照)。
+
 ### 未調査(次回以降)
 
-- course-set-pasha / forklift-pasha / kura-pasha / line-reservation-ai の4ventureは
-  本フェーズでは未着手。次回以降のフェーズで1〜2venture/回のペースで継続する。
+- course-set-pasha / forklift-pasha / line-reservation-ai の3ventureは本フェーズでは
+  未着手。次回以降のフェーズで1〜2venture/回のペースで継続する。
 
 ## 次回フェーズへの引き継ぎ
 
-- 本監査の継続(残り4venture: course-set-pasha・forklift-pasha・kura-pasha・
-  line-reservation-ai)。
+- 本監査の継続(残り3venture: course-set-pasha・forklift-pasha・line-reservation-ai)。
 - oshien-pashaが次に選定されたフェーズで、上記2件(`apply_venue_match_postprocessing`・
   `run_all_checks`)の配線修正(または意図的に配線しない設計判断であればその理由の明記)を
   検討する。
 - aircon-pashaで発見した`render_unreachable_deletion_candidates_report()`は意図的な
-  未配線(設計通り)のため、aircon-pasha側での追加対応は不要。ただしcourse-set-pasha・
-  kura-pashaの同種レポート関数(deletion-candidate-unreachable-owner-review-design.md
-  フェーズ311の次回候補(2)参照)も同じ「対話セッション内で手動参照する設計」であるかを、
-  残り4venture監査の際にあわせて確認する。
+  未配線(設計通り)のため、aircon-pasha側での追加対応は不要。kura-pashaの同種関数も
+  deletion-candidate-final-confirmation-design.md 7節で同じ「対話セッション内で手動参照
+  する設計」であることを確認済み(上記kura-pasha調査結果参照)。残るcourse-set-pasha・
+  forklift-pasha・line-reservation-aiの同種レポート関数(存在する場合)についても、
+  残り3venture監査の際にあわせて確認する。

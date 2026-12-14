@@ -54,6 +54,7 @@ from chatbot_intent_router import (  # noqa: E402
     route_chatbot_intent,
 )
 from payment_failure_notification import PAYMENT_SUSPENDED_NOTICE
+from post_generation_checks import run_all_checks
 from usage_counter_workshop import (
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_EXPIRED_NOTICE,
@@ -735,16 +736,24 @@ def format_reply_text(
 
 
 def validate_llm_output(instance: dict) -> List[str]:
-    """スキーマ適合性・クロスフィールドルールをまとめて検証し、エラーメッセージの
-    リストを返す(空リスト=検証OK)。schema/validate_test_cases.pyのvalidate_against_schema()・
-    validate_cross_field_rules()をそのまま再利用する(他venture同様、後処理ヒューリスティック
-    〈post_generation_checks相当〉は本ventureに存在しないため対象外)。"""
+    """3段階の検証をまとめて行い、エラーメッセージのリストを返す(空リスト=検証OK)。
+    schema/validate_test_cases.pyのvalidate_against_schema()・validate_cross_field_rules()に
+    加え、post_generation_checks.run_all_checks()(本文テキストの内容自体のヒューリスティック
+    検証、厳守事項6/7a/7b/7c/8/9・tone-and-manner-guideline.md方針2対応)も実行する。
+    (フェーズ続き382で発見・是正: post_generation_checks.pyは本venture作成時から存在していたが
+    ここに配線されておらず、docstringも「本ventureに存在しないため対象外」という誤った記載の
+    まま取り残されていた〈event-komiguai-pasha/cross-venture-isolated-module-audit.mdの
+    oshien-pasha調査と同型の配線漏れ〉。run_all_checks内の各チェックはいずれも対象セクションが
+    Noneのときは安全にスキップする設計のため、aircon-pashaと同じく無条件呼び出しにしても
+    非対象statusで不正な例外は発生しない。)"""
     errors = validate_against_schema(instance, SCHEMA)
     if errors:
-        # スキーマ自体に適合しない場合、cross-fieldチェックはstatus等の前提が崩れているため
-        # 実行しない(aircon-pasha/course-set-pashaと同じ考え方)。
+        # スキーマ自体に適合しない場合、cross-field・後処理チェックはstatus等の前提が崩れて
+        # いるため実行しない(aircon-pasha/course-set-pashaと同じ考え方)。
         return errors
-    return errors + validate_cross_field_rules(instance)
+    errors += validate_cross_field_rules(instance)
+    errors += run_all_checks(instance)
+    return errors
 
 
 # trial-end-condition-design.md(フェーズ52)・payment-failure-dunning-design.md
