@@ -3774,6 +3774,22 @@
   README.md分割手順の横展開(各venture側のローテーション時に判断、継続)、(3)今回の文例
   イメージを踏まえ、実LLM接続後の検証タスクリスト(llm-quality-verification-plan.md)に
   mentions_photo分岐の遵守確認項目を追加する案、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-13 23:57 UTC(フェーズ453: output-samples-validation.mdにmentions_photo
-  (厳守事項3)の生成例イメージ(true/false 2パターン)を追記。文書のみ、テスト953件・
+- フェーズ454(2026-12-14 06:57 UTC定例更新): 7venture中最も更新が止まっていたため本フェーズで
+  選定。フェーズ453次回候補(3)のとおり、llm-quality-verification-plan.mdの検証観点表
+  (厳守事項4行)を確認したところ、フェーズ451(鮮度訴求の一言を厳守事項4に追加)・
+  フェーズ452(output-samples-validation.mdに3分岐の文例イメージ追加)の内容が未反映の
+  まま残っていたため、厳守事項4行に鮮度訴求の一言の3分岐(適用あり/改訂日不明により
+  適用除外/撤去・休止専用告知により適用除外)の排他性確認を検証観点として追記し、
+  「残る未確定事項」にも訂正記録を追加した。機械チェック・schema側の実装に変更はなく、
+  ドキュメントのみの訂正でコード変更なし。`python3 -m unittest discover -s prototype -p
+  "test_*.py"`(953件)・`python3 schema/validate_test_cases.py`(22件)を再実行し
+  いずれもパス(回帰なし)。承認が必要なアクション(支払い・アカウント作成・外部公開・
+  送信等)は本フェーズでは発生していないためpending-approval.mdへの追記なし。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)他venture(aircon-pasha・kura-pasha・forklift-pasha等)への
+  README.md分割手順の横展開(各venture側のローテーション時に判断、継続)、(3)llm-quality-
+  verification-results-template.mdの記録表に鮮度訴求3分岐の記録欄が存在するか未確認のため
+  次回確認、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-14 06:57 UTC(フェーズ454: llm-quality-verification-plan.mdの厳守事項4行に
+  フェーズ451・452で追加された鮮度訴求の一言3分岐の検証観点を反映。文書のみ、テスト953件・
   schema検証22件は回帰なし)
