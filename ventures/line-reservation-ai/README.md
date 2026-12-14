@@ -9961,3 +9961,34 @@ adapter-design.md`3節コード例の実コード化(`firestore_store_subscripti
   `plan_name`が既存`plan`フィールドを再利用できる点、`last_subscription_event_time`が
   未解決ギャップである点を新たに発見。ドキュメントのみ、既存テスト1142件・schema検証28件は
   本フェーズ実行対象外)
+
+## フェーズ続き461(2026-12-14 13:57 UTC)
+
+kura-pashaフェーズ380(2026-12-14 07:57 UTC)の次回候補(2)「course-set-pasha・
+aircon-pasha・line-reservation-aiの各venture自身の次回選定フェーズでllm-api-cost-
+estimate.mdをHaiku 5.5/Sonnet 5.5/Opus 5.5へ是正する」を確認した。course-set-pasha
+(2026-10-16追記)・aircon-pasha(2026-12-11 フェーズ454)は既に是正済みだったが、本venture
+の`llm-api-cost-estimate.md`のみ旧世代(Haiku 4.5/Sonnet 5/Opus 5、2026-09-11時点)の
+料金表のまま残っていたため、本フェーズで是正した。
+
+`llm-api-cost-estimate.md`に「追記(2026-12-14): Claude 5.5世代モデルへの移行検討」を
+追加し、(1)更新後のモデル別料金表(Haiku 5.5 $0.10/$0.50・Sonnet 5.5 $2.00/$10.00・
+Opus 5.5 $4.00/$20.00)、(2)1予約(3ターン)あたりのコスト試算をSonnet 5.5で再計算
+(キャッシュなし: シナリオA約2.30円・シナリオB約11.97円、旧世代比約33%減)、(3)
+prompt-caching-design.mdの設計はそのまま有効な前提でキャッシュ適用時の試算を更新
+(約1.28円/予約、旧世代比約54%減)、(4)pricing-plan.mdの実質単価に対する比率を更新
+(キャッシュなしで最大約36.6%、キャッシュ適用時は約4%以下)した。モデル選定自体
+(Sonnet 5.5を本採用候補とする結論)は変更していない。ドキュメントのみの更新で
+コード変更を伴わないため、既存テスト1142件・schema検証28件は本フェーズ実行対象外。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。承認が必要な新規アクションなし。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`cancellation_store`の
+Firestoreアダプタ設計(design 3.3節の残り1ストア)、(3)`subscription-store-firestore-
+adapter-design.md`3節コード例の実コード化(`firestore_store_subscription_state_adapter.py`
+新規作成・テスト追加)、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-14 13:57 UTC(フェーズ続き461: 詳細は上記。`llm-api-cost-estimate.md`
+  にClaude 5.5世代〈Haiku 5.5/Sonnet 5.5/Opus 5.5〉への移行検討を追記し、kura-pasha
+  フェーズ380の横展開候補のうち本ventureが唯一残っていた是正対象だったものを解消。
+  ドキュメントのみ、既存テスト1142件・schema検証28件は本フェーズ実行対象外)
