@@ -9921,3 +9921,43 @@ Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成�
   `FirestoreStoreDunningStateStore`へ結線し、`get_stripe_webhook_runtime_dependencies()`の
   Firestore切り替え対象を3ストアに拡大。既存テスト2件を更新、既存1142件+schema検証28件
   いずれもパス、回帰なし。forklift-pashaのREADME記載漏れ〈フェーズ312〉を発見)
+
+## フェーズ続き460(2026-12-14 08:57 UTC)
+
+7venture中、git log基準で最終更新が最も古かったline-reservation-ai(前回フェーズ続き459・
+2026-12-14 01:57 UTC)を今回も選定した(他6ventureの最終更新はいずれもそれより新しい、
+`git log -1 -- ventures/<venture>`で確認済み)。フェーズ459次回候補(2)
+「`subscription_store`・`cancellation_store`のFirestoreアダプタ設計」のうち
+`subscription_store`側に着手した。
+
+`subscription-store-firestore-adapter-design.md`を新規作成し、
+`StoreSubscriptionStateStoreProtocol`(`prototype/stripe_webhook_entry_point.py`
+140-143行目)・`StoreSubscriptionState`(`cloud_function_subscription_activated_webhook.py`
+72-91行目、7フィールド)のFirestoreアダプタを設計した。設計過程で2点を新たに発見した。
+(1)`plan_name`は専用フィールドを持つ必要がなく、`subscription_plan_sync.py`の
+`LOOKUP_KEY_TO_PLAN`が最初からプラン表示名そのものを`stores/{storeId}.plan`へ書き込んで
+いるため、既存の`plan`フィールドをそのまま再利用できる(dunning_storeの`config`のような
+変換関数は不要)。(2)`last_subscription_event_time`(subscription-event-order-guard-
+design.md)はdunning側の`last_payment_event_time`(本日01:57 UTC時点でフェーズ続き458
+により解消済み)と全く同型の未解決ギャップであり、本設計で`lastSubscriptionEventTime`
+として併せて定義した。本フェーズは設計のみでコード変更を伴わないため、既存テスト1142件・
+schema検証28件は本フェーズの実行対象外(次回候補2.の実コード化時に再実行)。
+`dunning-store-firestore-adapter-design.md`5節2.・`INDEX.md`Firestoreセクションを
+本ドキュメントへのリンク追記で更新した。ideas.mdに新規アイデア1件(デジタル庁運用
+「ガバメントソリューションサービス(GSS)」不正アクセス〈2026年9月11日公表、職員等の個人
+情報最大約24.6万件が対象、VPN脆弱性を突かれたもの〉対応一次診断、小規模・自動起業可能、
+ideas.md内「ガバメントソリューション」検索で重複なし初出確認済み)を追加した。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ
+追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`cancellation_store`の
+Firestoreアダプタ設計(design 3.3節の残り1ストア)、(3)`subscription-store-firestore-
+adapter-design.md`3節コード例の実コード化(`firestore_store_subscription_state_adapter.py`
+新規作成・テスト追加)、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-14 08:57 UTC(フェーズ続き460: 詳細は上記。`subscription-store-
+  firestore-adapter-design.md`を新規作成し`subscription_store`のFirestoreアダプタを設計。
+  `plan_name`が既存`plan`フィールドを再利用できる点、`last_subscription_event_time`が
+  未解決ギャップである点を新たに発見。ドキュメントのみ、既存テスト1142件・schema検証28件は
+  本フェーズ実行対象外)

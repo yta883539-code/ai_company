@@ -133,7 +133,8 @@ class FirestoreStoreDunningStateStore:
 1. ~~本ドキュメント3節のコード例(`FirestoreStoreDunningStateStore`)自体の実コード化
    (`prototype/firestore_store_dunning_state_adapter.py`新規作成)・テスト追加。~~
    **完了**(フェーズ続き457、6節)。
-2. `subscription_store`(`StoreSubscriptionStateStoreProtocol`)のFirestoreアダプタ設計。
+2. ~~`subscription_store`(`StoreSubscriptionStateStoreProtocol`)のFirestoreアダプタ設計。~~
+   **完了**(subscription-store-firestore-adapter-design.md、2026-12-14 08:57 UTC)。
 3. `cancellation_store`(`StoreCancellationStateStoreProtocol`)のFirestoreアダプタ設計
    (`subscription_store`とはフィールド構成が異なる別クラスである点に注意、
    subscription-deleted-event-routing-design.md 3節)。

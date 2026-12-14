@@ -1,5 +1,27 @@
 # 承認待ちアクション
 
+日時: 2026-12-14 08:57 UTC
+venture: line-reservation-ai・ideas.md全体の運用方針
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。7venture中git log基準で
+最終更新が最も古かったline-reservation-aiを選定し、`subscription-store-firestore-adapter-
+design.md`を新規作成して`subscription_store`(`StoreSubscriptionStateStoreProtocol`)の
+Firestoreアダプタを設計した(`plan_name`が既存`plan`フィールドを再利用できる点、
+`last_subscription_event_time`が`last_payment_event_time`と同型の未解決ギャップである点を
+新たに発見・記録。ドキュメントのみ、既存テスト1142件・schema検証28件は本フェーズ実行対象
+外)。あわせてideas.mdに新規アイデア1件(デジタル庁運用「ガバメントソリューションサービス
+(GSS)」不正アクセス〈2026年9月11日公表、職員等の個人情報最大約24.6万件が対象〉対応一次
+診断「ジーエスエスのぞかれパシャっと」、小規模・自動起業可能、初出確認済み。対象が公務員・
+政府取引事業者という狭いB2G領域のため投資版は見送り)を追加した。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(37日超)。直近のオーナーへの
+直接プッシュ通知(2026-12-14 05:57 UTC)から約3時間・24時間未満のため、本時刻は従来の
+運用ルールに基づき再通知を見送る(状況記録のみ追記)。本時刻時点でideas.mdは約87,728行・
+presentations.mdは約44,730行・本ファイル自体も約10,572行に達しており、37日間回答のない
+まま肥大化が継続している。
+
 日時: 2026-12-14 07:57 UTC
 venture: kura-pasha・ideas.md全体の運用方針
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。7venture中最も更新が
