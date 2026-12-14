@@ -1,5 +1,10 @@
 # 承認待ちアクション
 
+日時: 2026-12-14 18:57 UTC
+venture: event-komiguai-pasha・aircon-pasha(調査対象)・ideas.md/presentations.md全体の運用方針
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。7venture中最も更新が止まっていたevent-komiguai-pashaを選定し、フェーズ193次回候補(1)の他venture横断「孤立モジュール」監査をaircon-pashaを対象に継続した。`render_unreachable_deletion_candidates_report()`が本体コードから未配線である点を発見したが、design文書で「オーナーが対話セッション内で手動参照する設計」と明記されており意図的な未配線(バグではない)と判定し、aircon-pasha側のコード変更は行わなかった。あわせて`run_all_checks()`がaircon-pashaでは配線済みであることを確認し、oshien-pashaのみの配線漏れであるという推測を裏付けた(詳細はevent-komiguai-pasha/cross-venture-isolated-module-audit.md参照)。本venture自身・aircon-pasha双方のコード変更はなく、既存テスト245件・schema検証22件いずれもパス(回帰なし)。あわせてideas.mdに新規アイデア2件(積雪地域の屋根雪下ろし専門業者向け安全点検・家族向け報告自動生成「やねゆきおろしパシャっと」〈小規模・自動起業可能〉・その投資版〈自治体・事業者間人員融通プラットフォーム、投資・大規模、presentations.mdにも簡易プレゼン追記〉)を追加した。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)について、依然いずれの回答も確認できていない(継続37日超)。直近のオーナーへの直接プッシュ通知(2026-12-14 16:57 UTC、運営方針確認とリポジトリ肥大化についての臨時通知)から約2時間・24時間未満のため、本時刻は再通知を見送り、状況記録のみ追記する。
+
 日時: 2026-12-14 17:57 UTC
 venture: kura-pasha・7venture共通の運営方針
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。kura-pashaフェーズ続き381として、course-set-pasha・aircon-pasha・line-reservation-aiのunit-economics-estimate.md/llm-api-cost-estimate.mdを横断確認し、kura-pashaフェーズ続き380で発見した「前提節のみ更新され数表が取り残される」記載漏れパターンが他ventureには生じていないことを確認した(いずれも是正済み)。ideas.mdに新規アイデア2件(おせち予約受付・リマインド下書き自動化「おせちよやくパシャっと」〈小規模・自動起業可能〉・その投資版〈季節商材予約・入金・リマインド統合管理プラットフォーム、presentations.mdにも追記〉)を追加した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。

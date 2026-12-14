@@ -4928,3 +4928,46 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   横断「孤立モジュール」監査を開始し、未配線の関数2件を発見・記録〈cross-venture-isolated-
   module-audit.md新規作成〉。本venture自身のコード変更なし、既存テスト245件・schema検証
   22件いずれもパス、回帰なし)
+- フェーズ194(2026-12-14 18:57 UTC定例更新、フェーズ193次回候補(1)「他6venture中同種の
+  『判定ロジックは実装済みだが配線先が存在しない孤立モジュール』が残っていないかの横断確認」
+  継続対応): 7venture中最も更新が止まっていた本venture(event-komiguai-pasha、前回最終更新
+  フェーズ193・2026-12-14 09:57 UTC、約9時間)を今回も選定した。フェーズ193の次に
+  aircon-pashaを対象に同種の監査を実施した。`prototype/`配下31ファイル(test_*.pyを除く)の
+  トップレベル関数定義を対象に、本体コード側のどこからも呼び出されていないものを`grep`で
+  機械的に抽出したところ、`deletion_candidate_final_confirmation.py`の
+  `render_unreachable_deletion_candidates_report()`の1件のみが該当した。ただし
+  `deletion-candidate-unreachable-owner-review-design.md`(フェーズ311)を確認した結果、
+  本関数は自動削除・自動送信パイプラインには意図的に配線せず、オーナーが対話セッション内で
+  手動参照する読み取り専用レポートとして設計されたものであることが明記されており、
+  oshien-pashaの2件(設計上は配線必須だが実装時に配線漏れしていたパターン)とは異なり、
+  意図的な未配線でありバグではないと判断した(aircon-pasha側のコード修正は不要)。あわせて、
+  フェーズ193で「他ventureでは配線されている可能性が高い」と留保していた
+  `post_generation_checks.run_all_checks()`について、aircon-pashaの`cloud_function_
+  webhook.py`では`process_message_event()`から`errors += run_all_checks(instance)`の形で
+  実際に配線済みであることを確認し、oshien-pashaのみが配線漏れを起こしているという当初の
+  推測を裏付けた(詳細はcross-venture-isolated-module-audit.md参照)。本件は調査・記録のみで
+  aircon-pasha・本venture双方のコード変更は伴わない。回帰確認として本venture自身の既存テスト
+  245件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+  (`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰なし)を確認した。
+  あわせてideas.mdに新規アイデア2件(積雪地域の屋根雪下ろし専門業者向け作業前安全点検
+  チェックリスト&家族向け作業完了報告自動生成「やねゆきおろしパシャっと」〈小規模・自動
+  起業可能〉・その投資版〈屋根雪下ろし・除雪人員逼迫時の自治体・事業者間人員融通プラット
+  フォーム、投資・大規模、presentations.mdにも簡易プレゼン追記〉)を追加した(ideas.md内を
+  「屋根雪下ろし」「屋根の雪下ろし」で検索した結果、既出の「ゆきかきパシャッと」内の言及
+  〈地上の除雪代行が主対象で屋根雪下ろしは専門業者への相談案内に留め明示的に対象外〉のみで、
+  屋根雪下ろし専門業者自身向けの専用アイデアとしては初出であることを確認した)。起動時の
+  detached HEADが発生していた場合はgit checkout -B main origin/mainで解消。運営方針確認
+  (2026-11-08 08:00 UTC)への無回答は継続中(37日超)だが、直近のオーナーへの直接プッシュ
+  通知(2026-12-14 16:57 UTC)から約2時間・24時間未満のため、本時刻は再通知を見送り、
+  pending-approval.mdに状況記録のみ追記する。実LLM/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)他venture横断「孤立モジュール」監査の継続(残り4venture: course-set-pasha・
+  forklift-pasha・kura-pasha・line-reservation-ai、1〜2venture/回のペース)、(2)oshien-pasha
+  が次に選定された際の`apply_venue_match_postprocessing`・`run_all_checks`の配線修正検討、
+  (3)残り4venture監査の際、course-set-pasha・kura-pashaの同種の「連絡不能」レポート関数も
+  aircon-pashaと同じ「対話セッション内手動参照」設計であるかをあわせて確認する、(4)他venture・
+  アイデア領域の前進。
+- 最終更新: 2026-12-14 18:57 UTC(フェーズ194: 詳細は上記。aircon-pashaを対象に他venture
+  横断「孤立モジュール」監査を継続し、未配線候補1件は意図的設計〈バグではない〉と判定、
+  `run_all_checks`はaircon-pashaで配線済みを確認。本venture・aircon-pasha双方コード変更
+  なし、既存テスト245件・schema検証22件いずれもパス、回帰なし)

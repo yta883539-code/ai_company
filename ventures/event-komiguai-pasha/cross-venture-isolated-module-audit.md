@@ -37,14 +37,43 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
   〈event-komiguai-pasha〉の選定フェーズでは他ventureのコードを変更しない方針のため)。
   実際の配線修正はoshien-pashaが次に選定されたフェーズで対応する前提とする。
 
+### aircon-pasha(調査済み、フェーズ194)
+
+- `prototype/`配下31ファイル(test_*.pyを除く)の全`def`定義(トップレベル関数)を対象に、
+  「同一ファイル内も含め、本体コード側のどこからも呼び出されていない(=テストファイル
+  からのみ呼び出されている)」ものを`grep`で機械的に抽出した(oshien-pasha調査時より精度を
+  上げ、定義ファイル自身を比較対象から除外しない方式に修正。単純な「定義ファイル以外からの
+  呼び出し件数」で判定すると、同一ファイル内の別関数〈エントリポイント等〉から呼ばれている
+  正当なケースまで大量に誤検出することが判明したため)。
+- 結果、本体コード側から一切呼ばれていないのは`deletion_candidate_final_confirmation.py`の
+  `render_unreachable_deletion_candidates_report()`の1件のみだった。ただし
+  `deletion-candidate-unreachable-owner-review-design.md`(フェーズ311)を確認した結果、
+  本関数は自動削除・自動送信のパイプラインには意図的に配線せず、オーナーが対話セッション内で
+  手動参照する読み取り専用レポートとして設計されたものであることが明記されており、
+  oshien-pashaの2件(`apply_venue_match_postprocessing`・`run_all_checks`、設計上は配線
+  必須だが実装時に配線漏れしていたパターン)とは異なり、「意図的に自動パイプラインへ配線
+  しない設計」であって配線漏れのバグではないと判断した(修正不要)。
+- あわせて、oshien-pashaフェーズ193で「他ventureでは配線されている可能性が高い」と留保して
+  いた`post_generation_checks.run_all_checks()`について、aircon-pashaでは
+  `cloud_function_webhook.py`の`process_message_event()`等から`errors += run_all_checks(
+  instance)`の形で実際に配線されていることを確認した(`grep`で該当行を確認済み)。これにより、
+  oshien-pashaのみが`run_all_checks()`の配線漏れを起こしており、他venture(少なくとも
+  aircon-pasha)では正しく配線済みであるという当初の推測が裏付けられた。
+
 ### 未調査(次回以降)
 
-- aircon-pasha / course-set-pasha / forklift-pasha / kura-pasha / line-reservation-ai の
-  5ventureは本フェーズでは未着手。次回以降のフェーズで1〜2venture/回のペースで継続する。
+- course-set-pasha / forklift-pasha / kura-pasha / line-reservation-ai の4ventureは
+  本フェーズでは未着手。次回以降のフェーズで1〜2venture/回のペースで継続する。
 
 ## 次回フェーズへの引き継ぎ
 
-- 本監査の継続(残り5venture)。
+- 本監査の継続(残り4venture: course-set-pasha・forklift-pasha・kura-pasha・
+  line-reservation-ai)。
 - oshien-pashaが次に選定されたフェーズで、上記2件(`apply_venue_match_postprocessing`・
   `run_all_checks`)の配線修正(または意図的に配線しない設計判断であればその理由の明記)を
   検討する。
+- aircon-pashaで発見した`render_unreachable_deletion_candidates_report()`は意図的な
+  未配線(設計通り)のため、aircon-pasha側での追加対応は不要。ただしcourse-set-pasha・
+  kura-pashaの同種レポート関数(deletion-candidate-unreachable-owner-review-design.md
+  フェーズ311の次回候補(2)参照)も同じ「対話セッション内で手動参照する設計」であるかを、
+  残り4venture監査の際にあわせて確認する。
