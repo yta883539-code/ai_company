@@ -296,6 +296,62 @@ class HandleInquiryFormSubmissionDraftStoreWiringTest(unittest.TestCase):
         )
         self.assertIsNone(second["document"])
 
+    def test_type3_quality_refund_owner_summary_includes_generated_output_summary(self):
+        # フェーズ192: generated_outputがあればsummarize_generated_output経由で
+        # owner_summaryに要約が埋め込まれる(design 7節)。
+        draft_store = InMemoryOneTimeDraftStore()
+        draft_store.create_draft("draft-5", event_memo={"capacity": "200人"})
+        draft_store.mark_generation_result(
+            "draft-5",
+            status="generated",
+            output={
+                "status": "generated",
+                "checklist": [{"item": "入口確認", "highlighted": False}],
+                "staffing_plan": {
+                    "focus": "both",
+                    "body": "入退場双方に配置する。",
+                    "announcement_text": "分散入場にご協力ください。",
+                },
+                "notice_board_text": {
+                    "body": "案内文案。",
+                    "includes_road_use_permit_note": False,
+                },
+                "near_miss_record_template": {"fields": []},
+                "fee_inquiry_note": None,
+            },
+        )
+        result = handle_inquiry_form_submission(
+            {
+                "draft_id": "draft-5",
+                "customer_email": "a@example.com",
+                "category": "返金希望",
+                "detail": "出力内容が期待と違いました",
+            },
+            created_at="2026-12-13T07:00:00Z",
+            draft_store=draft_store,
+            base_url=self.BASE_URL,
+        )
+        owner_summary = result["document"]["owner_summary"]
+        self.assertIn("チェックリスト1件", owner_summary)
+        self.assertIn("focus)=both", owner_summary)
+
+    def test_type3_quality_refund_owner_summary_falls_back_when_draft_not_found(self):
+        # draft_exists=Falseのときはsummarize_generated_output(None)によりNoneが渡され、
+        # 既存の「未取得」フォールバック文言が使われる(後方互換、7節の留意点どおり)。
+        draft_store = InMemoryOneTimeDraftStore()
+        result = handle_inquiry_form_submission(
+            {
+                "draft_id": "draft-missing",
+                "customer_email": "a@example.com",
+                "category": "返金希望",
+                "detail": "出力内容が期待と違いました",
+            },
+            created_at="2026-12-13T07:00:00Z",
+            draft_store=draft_store,
+            base_url=self.BASE_URL,
+        )
+        self.assertIn("未取得", result["document"]["owner_summary"])
+
 
 class HandleInquiryFormSubmissionIdempotencyTest(unittest.TestCase):
     """フェーズ107(checkout_session_creation)と同型の衝突検知をinquiry側に結線したことの確認。"""

@@ -141,3 +141,39 @@ def _build_owner_summary(inquiry: InquiryRecord, generation_result_text: Optiona
         summary += "\n当該draft_idの生成結果は未取得のため、オーナーが別途確認してください。"
     summary += "\n対応方針(返金可否・個別返信の有無等)はオーナーが個別に判断してください。"
     return summary
+
+
+def summarize_generated_output(generated_output: Optional[dict]) -> Optional[str]:
+    """`OneTimeDraft.generated_output`(dict、schema/output.schema.json準拠のLLM構造化
+    出力、get-result-page-http-entry-point-design.mdフェーズ112で追加)を、本モジュールの
+    `build_inquiry_response()`が受け取る`generation_result_text`(str)へ要約整形する
+    (inquiry-response-drafting-wiring-design.md 7節で発見されたdict→str型不一致への対応)。
+
+    7節の設計方針どおり、詳細本文は結果ページURL(2.2節)からオーナー自身が確認する前提とし、
+    ここでは類型3(品質不満返金)のオーナー判断の一次手がかりとなる程度の短い要約
+    (チェックリスト件数・警備員重点配置案のfocus・来場者向け掲示文案の有無)に留める。
+    `fee_inquiry_note`は厳守事項7(料金プラン言及不可)の確認用フィールドでオーナー向け要約
+    には不要と判断し含めない(7節)。
+
+    `generated_output`がNone(TTL失効・生成失敗等でstatus != "generated"の場合、または
+    類型3の問い合わせ時点でまだ生成結果が無い場合)はNoneを返し、呼び出し側
+    (`_build_owner_summary`)の既存フォールバック文言(「オーナーが別途確認してください」)が
+    そのまま機能するようにする(7節の留意点)。欠けているキーがあっても例外にせず、
+    判定できない旨を示す既定値で埋めて要約を組み立てる(dict自体の形は実LLM出力検証前の
+    机上設計段階のため、想定外の形でも要約生成自体は落とさない設計とする)。
+    """
+
+    if generated_output is None:
+        return None
+
+    checklist = generated_output.get("checklist") or []
+    staffing_plan = generated_output.get("staffing_plan") or {}
+    focus = staffing_plan.get("focus") or "不明"
+    notice_presence = "あり" if generated_output.get("notice_board_text") else "なし"
+
+    return (
+        f"チェックリスト{len(checklist)}件、"
+        f"警備員重点配置案の重点(focus)={focus}、"
+        f"来場者向け掲示文案{notice_presence}"
+        "(詳細は結果ページURLからオーナー自身が確認してください)"
+    )

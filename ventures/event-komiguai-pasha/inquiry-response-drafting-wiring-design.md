@@ -180,3 +180,45 @@ result_page_url = f"{RESULT_PAGE_BASE_URL}/result/{draft_id}" if draft_exists el
 フィールドの型〈dict〉を確認し、2.3節が前提としていた「文字列をそのまま読み出す」設計との
 型不一致を発見・記録した。設計調査のみ、コード変更なし。既存テスト240件・schema検証22件を
 再実行し、回帰なしを確認した)。
+
+## 8. フェーズ192: 要約整形関数の実コード化(7節次回候補(1))
+
+7節が「次回以降に持ち越す」としていた`generated_output`(dict)→`generation_result_text`
+(str)の要約整形関数を実装した。
+
+- `inquiry_intake.summarize_generated_output(generated_output: Optional[dict]) ->
+  Optional[str]`を新設した。`None`入力(TTL失効・生成失敗等でstatus != "generated"の
+  場合、または類型3の問い合わせ時点でまだ生成結果が無い場合)は`None`を返し、
+  `_build_owner_summary`の既存フォールバック文言(「オーナーが別途確認してください」)が
+  そのまま機能する(7節の留意点どおり)。
+- 要約内容は7節の候補どおり、`checklist`の件数・`staffing_plan.focus`・
+  `notice_board_text`の有無の3点に限定した。`fee_inquiry_note`(厳守事項7確認用)は
+  オーナー向け要約に不要と判断し含めていない(7節)。`near_miss_record_template`は
+  status=generated時は常に固定5項目が入るため要約の情報量に乏しく、今回は含めなかった
+  (必要になれば次回以降に追加可能)。
+- 欠けているキーがあっても`KeyError`等を送出せず、`checklist`は0件・`focus`は「不明」
+  として扱う既定値で埋める設計とした(実LLM出力の安定性は未検証の机上設計段階のため、
+  要約生成自体がオーナー向け通知のボトルネックにならないようにする意図)。
+- `inquiry_form_intake.handle_inquiry_form_submission()`を、`draft_store.get()`で得た
+  `draft.generated_output`を`summarize_generated_output()`に通してから
+  `build_inquiry_response()`へ渡すように変更した(3節の想定どおり、2.3節が残していた
+  `generation_result_text=None`固定を解消)。`draft_exists=False`のときは
+  `summarize_generated_output(None)`により従来どおり`None`が渡る。
+
+新規テスト5件(`summarize_generated_output`単体3件、`handle_inquiry_form_submission`
+経由の配線確認2件、うち1件は既存の「未取得」フォールバックが維持されることの確認)を追加し、
+既存240件+新規5件=245件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証22件(`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)を
+確認した。他6venture(aircon-pasha/course-set-pasha/forklift-pasha/kura-pasha/
+line-reservation-ai/oshien-pasha)の既存テストスイートも実行し、いずれも回帰なしを確認した。
+実`google-cloud-firestore`ライブラリの実接続・実GCPプロジェクト作成はオーナー承認待ちのため
+行っていない。
+
+次回候補: (1)他6venture中同種の「判定ロジックは実装済みだが配線先が存在しない」孤立
+モジュールが残っていないかの横断確認(フェーズ189次回候補(2)から持ち越し)、(2)実LLM API
+接続時に`summarize_generated_output`が実際のLLM出力(机上設計のスキーマどおりとは限らない
+可能性がある)に対しても例外を出さないかの検証、(3)他venture・アイデア領域の前進。
+
+最終更新: 2026-12-14 02:57 UTC(フェーズ192: 8節を新規追加。`summarize_generated_output`を
+実装し`handle_inquiry_form_submission`に配線。新規テスト7件、既存245件・schema検証22件
+いずれもパス、他6venture回帰なし)。

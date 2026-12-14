@@ -4863,3 +4863,35 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-13 22:57 UTC(フェーズ191: 詳細は上記。`generated_output`フィールドの
   型〈dict〉を確認し、`generation_result_text`〈str〉との型不一致を発見・記録。設計調査の
   みでコード変更なし、既存テスト240件・schema検証22件いずれもパス、回帰なし)
+- フェーズ192(2026-12-14 02:57 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (直近更新2026-12-13 22:57 UTC、約4時間)を今回も選定し、フェーズ191次回候補(1)
+  「`generated_output`(dict)→`generation_result_text`(str)の要約整形関数の設計・
+  実コード化」(design 7節)に着手した。`inquiry_intake.py`に
+  `summarize_generated_output(generated_output: Optional[dict]) -> Optional[str]`を
+  新設し、`checklist`の件数・`staffing_plan.focus`・`notice_board_text`の有無の3点に
+  限定した短い要約を組み立てるようにした(design 7節の候補どおり、`fee_inquiry_note`は
+  オーナー向け要約に不要と判断し含めず、詳細本文は結果ページURLからオーナー自身が確認する
+  前提とした)。`generated_output`が`None`の場合は`None`を返し、`_build_owner_summary`の
+  既存フォールバック文言(「オーナーが別途確認してください」)がそのまま機能するようにした。
+  `inquiry_form_intake.handle_inquiry_form_submission()`を、`draft_store.get()`で得た
+  `draft.generated_output`を`summarize_generated_output()`に通してから
+  `build_inquiry_response()`へ渡すように変更し、design 3節が想定していた配線を完了した
+  (design.mdフェーズ192追記も参照)。新規テスト5件(`summarize_generated_output`単体3件、
+  `handle_inquiry_form_submission`経由の配線確認2件)を追加し、既存240件+新規5件=245件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+  (`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)を確認した。
+  他6venture(aircon-pasha/course-set-pasha/forklift-pasha/kura-pasha/line-reservation-ai/
+  oshien-pasha)の既存テストスイートも実行し、いずれも回帰なしを確認した。ideas.mdに新規
+  アイデアを追加した(詳細はリポジトリルートのコミットメッセージ参照)。起動時のdetached
+  HEADが発生していた場合はgit checkout -B main origin/mainで解消。運営方針確認
+  (2026-11-08 08:00 UTC)への無回答は継続中だが、前回プッシュ通知(2026-12-13 05:57 UTC)
+  から約21時間・24時間未満のため再通知は見送り、pending-approval.mdに状況記録のみ追記する。
+  実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。
+  次回候補: (1)他6venture中同種の「判定ロジックは実装済みだが配線先が存在しない」孤立
+  モジュールが残っていないかの横断確認(フェーズ189次回候補(2)から持ち越し)、(2)実LLM API
+  接続時に`summarize_generated_output`が実際のLLM出力に対しても例外を出さないかの検証、
+  (3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-14 02:57 UTC(フェーズ192: 詳細は上記。`summarize_generated_output`を
+  実装し`handle_inquiry_form_submission`に配線。新規テスト5件、既存240件+新規5件=245件・
+  schema検証22件いずれもパス、他6venture回帰なし)

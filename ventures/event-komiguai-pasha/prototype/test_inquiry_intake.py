@@ -6,7 +6,7 @@ python3 -m unittest discover -s ventures/event-komiguai-pasha/prototype -p "test
 
 import unittest
 
-from inquiry_intake import InquiryRecord, build_inquiry_response
+from inquiry_intake import InquiryRecord, build_inquiry_response, summarize_generated_output
 from operational_message_templates import TEMPLATES
 
 
@@ -79,6 +79,47 @@ class BuildInquiryResponseUncategorizedTest(unittest.TestCase):
         inquiry = InquiryRecord(draft_id="d8", category="不明区分")
         with self.assertRaises(ValueError):
             build_inquiry_response(inquiry, draft_exists=True)
+
+
+class SummarizeGeneratedOutputTest(unittest.TestCase):
+    # フェーズ192: inquiry-response-drafting-wiring-design.md 7節で発見された
+    # generated_output(dict)→generation_result_text(str)の要約整形関数。
+
+    def test_none_input_returns_none(self):
+        self.assertIsNone(summarize_generated_output(None))
+
+    def test_generated_output_is_summarized_with_checklist_count_and_focus(self):
+        generated_output = {
+            "status": "generated",
+            "checklist": [
+                {"item": "入口の列が滞留していないか", "highlighted": True},
+                {"item": "出口の誘導員が配置されているか", "highlighted": False},
+            ],
+            "staffing_plan": {
+                "focus": "exit",
+                "body": "退場口に重点配置する。",
+                "announcement_text": "分散退場にご協力ください。",
+            },
+            "notice_board_text": {
+                "body": "列は公道に及ぶ場合があります。",
+                "includes_road_use_permit_note": True,
+            },
+            "near_miss_record_template": {"fields": []},
+            "fee_inquiry_note": "料金プランについては回答できません。",
+        }
+        summary = summarize_generated_output(generated_output)
+        self.assertIn("チェックリスト2件", summary)
+        self.assertIn("focus)=exit", summary)
+        self.assertIn("掲示文案あり", summary)
+        # 厳守事項7確認用フィールドはオーナー向け要約に含めない(7節)。
+        self.assertNotIn("料金プラン", summary)
+
+    def test_missing_fields_fall_back_to_safe_defaults(self):
+        # 机上設計段階のため、想定外に欠けたキーがあっても例外にせず既定値で埋める。
+        summary = summarize_generated_output({"status": "generated"})
+        self.assertIn("チェックリスト0件", summary)
+        self.assertIn("focus)=不明", summary)
+        self.assertIn("掲示文案なし", summary)
 
 
 if __name__ == "__main__":

@@ -40,6 +40,14 @@ inquiry-response-drafting-wiring-design.md(フェーズ189・2節・3節、フ�
 - `draft_store`を渡したが重複検知(同一`idempotency_key`での再送)により`document`が
   `None`になる場合は、`draft_store.get()`自体を呼ばない(2.4節の既存方針どおり、
   重複時は下書き生成も実行しない)。
+
+フェーズ192追記:
+- フェーズ191で発見された型不一致(inquiry-response-drafting-wiring-design.md 7節)に
+  対応するため、`inquiry_intake.summarize_generated_output()`(フェーズ192新規追加)を
+  使って`draft.generated_output`(dict)を`generation_result_text`(str)へ変換してから
+  `build_inquiry_response()`へ渡すようにした。`draft_exists`が`False`(下書き未発見・TTL
+  失効後等)の場合は`summarize_generated_output(None)`が呼ばれ`None`を返すため、従来どおり
+  `build_inquiry_response`側の「未取得」フォールバック文言が使われる。
 """
 
 from __future__ import annotations
@@ -49,7 +57,12 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
-from inquiry_intake import INQUIRY_CATEGORIES, InquiryRecord, build_inquiry_response
+from inquiry_intake import (
+    INQUIRY_CATEGORIES,
+    InquiryRecord,
+    build_inquiry_response,
+    summarize_generated_output,
+)
 
 # inquiry-handling-design.md 2節: draft_id・customer_email・categoryの3項目は必須
 # (detailは自由記述のため未入力を許容する)。
@@ -181,7 +194,9 @@ def handle_inquiry_form_submission(
     `owner_summary`・`requires_owner_action`)を組み立て、`document`へ埋め込む。
     `draft_exists`は`draft_store.get(form.draft_id)`がNoneでないかで判定し、Noneでない
     場合のみ`result_page_url`(`{base_url}/result/{form.draft_id}`)を渡す(design 2.2節)。
-    `generation_result_text`は本フェーズの対象外のため常にNoneのまま渡す(design 2.3節)。
+    `generation_result_text`は`inquiry_intake.summarize_generated_output(draft.
+    generated_output)`で組み立てる(フェーズ192、design 7節)。`draft_exists`が`False`の
+    場合はNoneを渡す(summarize_generated_output(None)がNoneを返すため)。
     `draft_store`省略時(既定)はドキュメントに下書き関連フィールドを含めない(後方互換)。
 
     `idempotency_store`(idempotency_key_index_store.IdempotencyKeyIndexStoreProtocol相当、
@@ -234,10 +249,14 @@ def handle_inquiry_form_submission(
         draft = draft_store.get(form.draft_id)
         draft_exists = draft is not None
         result_page_url = f"{base_url}/result/{form.draft_id}" if draft_exists else None
+        generation_result_text = summarize_generated_output(
+            draft.generated_output if draft_exists else None
+        )
         response = build_inquiry_response(
             InquiryRecord(draft_id=form.draft_id, category=form.category, detail=form.detail),
             draft_exists,
             result_page_url,
+            generation_result_text,
         )
 
     document = build_inquiry_document(form, created_at, response=response)

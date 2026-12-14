@@ -1,5 +1,35 @@
 # 承認待ちアクション
 
+日時: 2026-12-14 02:57 UTC
+venture: event-komiguai-pasha・ideas.md/presentations.md全体の運用方針
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。7venture中最も更新が
+止まっていたevent-komiguai-pasha(前回最終更新フェーズ191・2026-12-13 22:57 UTC、約4時間)を
+フェーズ192として前進させ、フェーズ191次回候補(1)「`generated_output`(dict)→
+`generation_result_text`(str)の要約整形関数の設計・実コード化」(inquiry-response-
+drafting-wiring-design.md 7節)に対応した。`inquiry_intake.summarize_generated_output()`を
+新設し(チェックリスト件数・staffing_plan.focus・notice_board_textの有無に限定した要約、
+fee_inquiry_noteは厳守事項7対応のため含めず)、`inquiry_form_intake.
+handle_inquiry_form_submission()`から`draft.generated_output`を通すよう配線した。新規テスト
+5件を追加し、既存240件+新規5件=245件・schema検証22件いずれもパス、他6venture
+(aircon-pasha 890件・course-set-pasha 953件・forklift-pasha 148件・kura-pasha 379件・
+line-reservation-ai 1142件・oshien-pasha 66件)の既存テストスイートも実行しいずれも回帰なし
+を確認した。あわせてideas.mdに新規アイデア2件(JERA〈国内最大手の発電事業者〉本体システム
+不正アクセス〈2026年11月28日検知・29日/30日公表、メールアドレス・取引先情報等最大約428件、
+BleepingComputer等複数の海外セキュリティメディアで報道。既出の「JERAサンデイ」映画割引
+サービス事案とは別事案であることを確認済み〉対応取引先向け一次診断「じぇーらとりひきさき
+パシャっと」〈小規模・自動起業可能〉・その投資版〈重要インフラ事業者サプライチェーン向け
+不正アクセス公表監視・影響評価プラットフォーム、投資・大規模〉)を追加し、presentations.md
+にも投資版の簡易プレゼンを追記した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(オーナーへの依頼から37日超が
+経過)。直近のオーナーへの直接プッシュ通知(2026-12-13 05:57 UTC、運営方針確認の定例分)から
+約21時間・24時間未満のため、本時刻は定例分の再通知を見送り、状況記録のみ追記する。本時刻
+時点でideas.mdは新規2件追加・presentations.mdも新規1件追加しており、肥大化傾向(ideas.md
+約15.4MB超・pending-approval.md自体も約1.2MB超)に変化はない。
+
 日時: 2026-12-14 01:57 UTC
 venture: line-reservation-ai・forklift-pasha・ideas.md/presentations.md全体の運用方針
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。venture選定の際、各
