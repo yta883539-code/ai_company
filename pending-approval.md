@@ -1,5 +1,37 @@
 # 承認待ちアクション
 
+日時: 2026-12-14 01:57 UTC
+venture: line-reservation-ai・forklift-pasha・ideas.md/presentations.md全体の運用方針
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。venture選定の際、各
+venture README.mdの「最終更新」自己申告時刻を比較した結果forklift-pasha(フェーズ311・
+12:57 UTC)が最も古く見えたが、git log確認の結果forklift-pasha/kenkakyo-proposal-draft.mdは
+実際には19:57 UTCのフェーズ312まで進んでおり、README.md側の「最終更新」欄の更新漏れ(バグ)
+であったことを発見した。これを是正した上で、実際の最終更新時刻で比較すると
+line-reservation-ai(フェーズ続き458・17:57 UTC)が真に最も更新が止まっていたventureだった
+ため、line-reservation-aiをフェーズ続き459として前進させた。フェーズ458次回候補(3)
+「FirestoreStoreDunningStateStoreのget_stripe_webhook_runtime_dependencies()への結線」に
+対応し、dunning_storeをstore_profile_store・event_id_storeと同じ環境変数で
+FirestoreStoreDunningStateStoreに切り替えるよう実装、既存テスト2件を更新(Firestore切り替え
+後の前提に合わせる)。forklift-pasha側はkenkakyo-proposal-draft.mdの「想定送付先」節に
+事後追記していた愛媛・高知・佐賀3県分の内容をREADME.mdのフェーズ312エントリとして追記し
+記載漏れを是正した。既存テスト(line-reservation-ai 1142件・schema検証28件、forklift-pasha
+148件・schema検証11件)いずれもパス、回帰なし。あわせてideas.mdに新規アイデア2件(外食
+チェーン「安楽亭」不正アクセス〈2026年12月2日公表、約56万件〉対応一次診断「あんらくてい
+のぞかれパシャっと」〈小規模・自動起業可能〉・その投資版〈外食チェーン横断の顧客データ
+漏えい早期検知・対応支援プラットフォーム、投資・大規模〉)を追加し、presentations.mdにも
+投資版の簡易プレゼンを追記した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(オーナーへの依頼から36日超が
+経過)。直近のオーナーへの直接プッシュ通知(2026-12-13 05:57 UTC、運営方針確認の定例分)から
+約20時間・24時間未満のため、本時刻は定例分の再通知を見送り、状況記録のみ追記する。あわせて、
+venture選定ロジックが各venture README.mdの自己申告「最終更新」時刻にのみ依存しており、
+今回のような記載漏れが発生すると選定を誤る恐れがあることを新たに確認した。本時刻時点で
+ideas.mdは新規2件追加・presentations.mdも新規1件追加しており、肥大化傾向(ideas.md約15.4MB
+超・pending-approval.md自体も約1.2MB超)に変化はない。
+
 日時: 2026-12-14 00:57 UTC
 venture: kura-pasha・ideas.md/presentations.md全体の運用方針
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。7venture中最も更新が

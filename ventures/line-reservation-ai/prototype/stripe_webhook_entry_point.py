@@ -460,13 +460,19 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
       正常な再送処理をブロックしないための安全側判断)のため、Firestoreクライアント構築
       自体の失敗は`store_profile_store`と同様に再raiseする一方、構築後の読み取りエラーは
       アダプタ内部で吸収される(両者で failure mode が異なる点に注意)。
-    - `dunning_store`/`subscription_store`/`cancellation_store`は本フェーズでは対象外で、
-      引き続き本プロセス内で1つずつ生成する`InMemory*`実装のまま(design 3.3節の残り3ストアは
-      次回以降の継続対象)。実運用ではLINE側Cloud Function
-      (cloud_function_process_event.py・cloud_function_webhook.py)と同一Firestoreの各
-      コレクションを共有する想定だが、InMemory実装のままの場合は別プロセス・別インスタンス
-      として初期化されるため、呼び出しをまたいで状態が保持されない(course-set-pasha/
-      aircon-pashaの同名ファクトリと同じ既知の限界)。
+    - `dunning_store`(`StoreDunningStateStoreProtocol`、フェーズ続き458で`FirestoreStoreDunning
+      StateStore`を実コード化済み):`store_profile_store`・`event_id_store`と同じ
+      `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数で差し替える(本フェーズで結線)。
+      このアダプタは読み取り・書き込み失敗時に常に例外を再raiseする設計(dunning-store-
+      firestore-adapter-design.md 3節)のため、Firestoreクライアント構築自体の失敗と
+      合わせて`store_profile_store`と同じtry/except配下でまとめて再raiseされる。
+    - `subscription_store`/`cancellation_store`は本フェーズでは対象外で、引き続き本プロセス
+      内で1つずつ生成する`InMemory*`実装のまま(design 3.3節の残り2ストアは次回以降の継続
+      対象)。実運用ではLINE側Cloud Function(cloud_function_process_event.py・
+      cloud_function_webhook.py)と同一Firestoreの各コレクションを共有する想定だが、
+      InMemory実装のままの場合は別プロセス・別インスタンスとして初期化されるため、呼び出しを
+      またいで状態が保持されない(course-set-pasha/aircon-pashaの同名ファクトリと同じ既知の
+      限界)。
 
     `push_client`・`portal_link_provider`は意図的に返り値へ含めない。実LINE Messaging
     API接続(Channel Access Token取得)・実Stripe Billing Portalセッション作成API接続は
@@ -480,15 +486,18 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
     if not _firestore_enabled():
         store = InMemoryStoreProfileStore()
         event_id_store: StripeEventIdStoreProtocol = InMemoryStripeEventIdStore()
+        dunning_store = InMemoryStoreDunningStateStore()
     else:
         try:
             from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
             from firestore_store_profile_store import FirestoreStoreProfileStore
             from firestore_stripe_event_id_adapter import FirestoreStripeEventIdStore
+            from firestore_store_dunning_state_adapter import FirestoreStoreDunningStateStore
 
             firestore_client = firestore_sdk.Client()
             store = FirestoreStoreProfileStore(firestore_client)
             event_id_store = FirestoreStripeEventIdStore(firestore_client)
+            dunning_store = FirestoreStoreDunningStateStore(firestore_client)
         except Exception:
             _logger.exception(
                 "%s=1 but Firestore client construction failed; re-raising "
@@ -499,7 +508,7 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
             raise
     return {
         "resolve_store_id_by_customer": make_resolve_store_id_by_customer(store),
-        "dunning_store": InMemoryStoreDunningStateStore(),
+        "dunning_store": dunning_store,
         "subscription_store": InMemoryStoreSubscriptionStateStore(),
         "cancellation_store": InMemoryStoreCancellationStateStore(),
         "store_profile_store": store,

@@ -9879,3 +9879,45 @@ design.md 7節に判断根拠を追記)。
 - 最終更新: 2026-12-13 17:57 UTC(フェーズ続き458: 詳細は上記。`lastPaymentEventTime`の
   Firestore永続化を実装、既存1141件+新規1件=1142件全件パス、schema検証28件パス、
   回帰なし)
+
+## フェーズ続き459(2026-12-14 01:57 UTC)
+
+7venture中、line-reservation-ai(前回最終更新フェーズ続き458・2026-12-13 17:57 UTC)が
+実際には最も更新が止まっていたため、今回本ventureを選定した(forklift-pashaのREADME.mdの
+「最終更新」欄がフェーズ311〈12:57 UTC〉のまま更新されておらず一見最古に見えたが、git log
+確認の結果forklift-pasha/kenkakyo-proposal-draft.mdは19:57 UTCのフェーズ312まで既に進んで
+おり、README.md側の記載漏れ〈バグ〉であることを本フェーズで発見・是正した。詳細は
+forklift-pasha/README.md該当フェーズ参照)。フェーズ458次回候補(3)
+「`FirestoreStoreDunningStateStore`の`get_stripe_webhook_runtime_dependencies()`への結線」
+に対応した。
+
+`get_stripe_webhook_runtime_dependencies()`内の`dunning_store`を、`store_profile_store`・
+`event_id_store`と同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数で`FirestoreStoreDunning
+StateStore`に切り替えるよう結線した(`prototype/stripe_webhook_entry_point.py`)。
+`FirestoreStoreDunningStateStore`は読み取り・書き込み失敗時に常に例外を再raiseする設計
+(dunning-store-firestore-adapter-design.md 3節)のため、Firestoreクライアント構築自体の
+失敗と合わせて`store_profile_store`と同じtry/except配下でまとめて再raiseされるよう実装した
+(新規の例外吸収ロジックは追加していない)。
+
+既存テスト`test_returns_firestore_store_when_flag_enabled`が`dunning_store`は従来通り
+InMemoryのままである前提のアサーションを含んでいたため、Firestoreアダプタへの切り替えを
+検証するよう更新し(同一Firestoreクライアントインスタンスを共有することを`_stores`属性経由
+で確認)、`test_falls_back_to_in_memory_when_flag_unset`にも`dunning_store`がInMemoryのままで
+あることの確認を追加した。既存1142件(更新2件含む)+新規0件、schema検証28件いずれもパス、
+回帰なし。実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、実Firestore環境での
+動作確認は引き続き未着手。ideas.mdに新規アイデア2件(外食チェーン「安楽亭」不正アクセス
+〈2026年12月2日公表、約56万件〉対応一次診断「あんらくていのぞかれパシャっと」〈小規模・
+自動起業可能〉・その投資版〈外食チェーン横断・会員/予約/決済システム横断の顧客データ漏えい
+早期検知・対応支援プラットフォーム、投資・大規模、presentations.mdにも簡易プレゼン追記〉)を
+追加した(いずれもideas.md内「安楽亭」「アークミール」検索で重複なし初出確認済み)。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`subscription_store`・
+`cancellation_store`のFirestoreアダプタ設計(design 3.3節の残り2ストア)、(3)他venture・
+アイデア領域の前進。
+- 最終更新: 2026-12-14 01:57 UTC(フェーズ続き459: 詳細は上記。`dunning_store`を
+  `FirestoreStoreDunningStateStore`へ結線し、`get_stripe_webhook_runtime_dependencies()`の
+  Firestore切り替え対象を3ストアに拡大。既存テスト2件を更新、既存1142件+schema検証28件
+  いずれもパス、回帰なし。forklift-pashaのREADME記載漏れ〈フェーズ312〉を発見)

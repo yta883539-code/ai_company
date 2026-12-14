@@ -1391,6 +1391,7 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
         deps = get_stripe_webhook_runtime_dependencies()
         self.assertIsInstance(deps["store_profile_store"], InMemoryStoreProfileStore)
+        self.assertIsInstance(deps["dunning_store"], InMemoryStoreDunningStateStore)
         self.assertIs(
             deps["resolve_store_id_by_customer"].__self__, deps["store_profile_store"]
         )
@@ -1398,6 +1399,7 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
     def test_returns_firestore_store_when_flag_enabled(self):
         from firestore_store_profile_store import FirestoreStoreProfileStore
         from firestore_stripe_event_id_adapter import FirestoreStripeEventIdStore
+        from firestore_store_dunning_state_adapter import FirestoreStoreDunningStateStore
 
         fake_client = mock.Mock()
         fake_client_factory = mock.Mock(return_value=fake_client)
@@ -1415,11 +1417,13 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
         self.assertIs(
             deps["resolve_store_id_by_customer"].__self__, deps["store_profile_store"]
         )
-        self.assertIsInstance(deps["dunning_store"], InMemoryStoreDunningStateStore)
-        # event_id_storeもstore_profile_storeと同じ環境変数で切り替わり、同一の
-        # Firestoreクライアントインスタンスを共有する(本フェーズで結線)。
+        # event_id_store・dunning_storeもstore_profile_storeと同じ環境変数で切り替わり、
+        # 同一のFirestoreクライアントインスタンスを共有する(dunning_storeは本フェーズで結線)。
         self.assertIsInstance(deps["event_id_store"], FirestoreStripeEventIdStore)
+        self.assertIsInstance(deps["dunning_store"], FirestoreStoreDunningStateStore)
+        self.assertIs(deps["dunning_store"]._stores, fake_client.collection.return_value)
         fake_client.collection.assert_any_call("processed_stripe_events")
+        fake_client.collection.assert_any_call("stores")
         fake_client_factory.assert_called_once()
 
     def test_reraises_without_in_memory_fallback_when_client_construction_fails(self):
