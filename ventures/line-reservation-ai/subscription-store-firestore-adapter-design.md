@@ -132,10 +132,12 @@ class FirestoreStoreSubscriptionStateStore:
 1. `cancellation_store`(`StoreCancellationStateStoreProtocol`)のFirestoreアダプタ設計
    (`subscription_store`とはフィールド構成が異なる別クラスである点に注意、
    subscription-deleted-event-routing-design.md 3節)。
-2. 本ドキュメント3節のコード例(`FirestoreStoreSubscriptionStateStore`)自体の実コード化
-   (`prototype/firestore_store_subscription_state_adapter.py`新規作成)・テスト追加。
+2. ~~本ドキュメント3節のコード例(`FirestoreStoreSubscriptionStateStore`)自体の実コード化
+   (`prototype/firestore_store_subscription_state_adapter.py`新規作成)・テスト追加。~~
+   → フェーズ続き462で実施済み(下記フェーズログ参照)。
 3. 2.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線
-   (`subscription_store`引数)。
+   (`subscription_store`引数)。まだ未着手(本クラスは現時点でどこからも呼び出されない、
+   孤立モジュール)。
 4. 1.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線
    (`cancellation_store`引数)。
 5. 全箇所の実コード化・結線完了後、dunning_store・subscription_store・cancellation_store
@@ -147,12 +149,31 @@ class FirestoreStoreSubscriptionStateStore:
    `subscription_plan_sync.sync_plan_on_subscription_event()`の`set_plan()`書き込みが
    同一フィールドに対して異なる呼び出し経路から行われる点の整合性確認(両者が同時に
    結線された場合に後勝ちで不整合が生じないか)。
+7. (フェーズ続き462で新たに判明)firestore-data-model.mdの`stores/{storeId}`スキーマ
+   一覧には、本設計が参照する`ownerUserId`・`plan`・`nextBillingDate`・
+   `lastSubscriptionEventTime`を含む複数フィールド(dunning_store側の`plan`・
+   `lastPaymentEventTime`・`sentEventKeys`等も含む)が未記載で、同ドキュメントが
+   実際のFirestoreスキーマより古い状態のまま更新されていないことを確認した。
+   個別アダプタ設計ドキュメント群(本ドキュメント・dunning-store-firestore-adapter-
+   design.md等)は正として機能しているが、firestore-data-model.mdの一括更新は
+   スコープが大きいため別フェーズの次回候補とする。
 
-実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、本設計も他アダプタ同様、
-机上設計の段階に留まる。
+実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、本設計の実コード化
+(3節)はテスト用フェイクFirestoreクライアントでの検証に留まり、机上設計の段階を
+出ていない。
 
 最終更新: 2026-12-14 08:57 UTC(新規作成。dunning-store-firestore-adapter-design.md
 5節2.の次回候補に対応。`plan_name`が既存の`plan`フィールドをそのまま再利用できるという
 設計上の単純化〈2.1節〉、および`last_subscription_event_time`が`last_payment_event_time`
 と同型の未解決ギャップであること〈2.3節〉を新たに発見・記録した。コード変更は伴わないため
 既存テスト1142件・schema検証28件は本フェーズ実行対象外〈次回候補2.の実コード化時に再実行〉)。
+最終更新: 2026-12-14 21:57 UTC(フェーズ続き462: 次回候補2.を実施し、3節のコード例を
+そのまま`prototype/firestore_store_subscription_state_adapter.py`として実コード化、
+`test_firestore_store_subscription_state_adapter.py`に6テスト追加〈dunning_store側の
+テストと同じ軽量フェイクFirestoreクライアントを使用〉。既存テスト1142件+新規6件=1148件
+全てパス、回帰なし〈schema検証28件は本クラスが参照しないため対象外〉。実Firestore接続・
+`get_stripe_webhook_runtime_dependencies()`への結線は行っていない〈次回候補3.として
+継続、結線まではこのクラスは孤立モジュールのまま〉。firestore-data-model.mdの記載が
+実スキーマと乖離している点を新たに発見し次回候補7.として記録した。実LLM/Stripe/GCP/
+Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
+必要な新規アクションなし)。

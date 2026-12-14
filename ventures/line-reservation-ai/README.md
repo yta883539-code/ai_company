@@ -9992,3 +9992,40 @@ adapter-design.md`3節コード例の実コード化(`firestore_store_subscripti
   にClaude 5.5世代〈Haiku 5.5/Sonnet 5.5/Opus 5.5〉への移行検討を追記し、kura-pasha
   フェーズ380の横展開候補のうち本ventureが唯一残っていた是正対象だったものを解消。
   ドキュメントのみ、既存テスト1142件・schema検証28件は本フェーズ実行対象外)
+
+## フェーズ続き462(2026-12-14 21:57 UTC)
+
+7venture中、本ventureが前回最終更新(フェーズ461・2026-12-14 13:57 UTC)から約8時間と
+最も更新が止まっていたため今回も選定した(aircon-pasha 20:57・kura-pasha 19:57・
+event-komiguai-pasha 18:57・forklift-pasha 16:57・oshien-pasha 15:57・course-set-pasha
+14:57はいずれもより新しい)。フェーズ461の次回候補(3)
+「`subscription-store-firestore-adapter-design.md`3節コード例の実コード化」に対応した。
+
+同設計ドキュメント3節のコード例をそのまま`prototype/firestore_store_subscription_state_
+adapter.py`として新規作成し(`FirestoreStoreSubscriptionStateStore`、
+`firestore_store_dunning_state_adapter.py`と同型の、google-cloud-firestore SDKを
+直接importしない構成)、`test_firestore_store_subscription_state_adapter.py`に
+`test_firestore_store_dunning_state_adapter.py`と同じ軽量フェイクFirestoreクライアントを
+使ったテスト6件(未契約店舗はNone・フィールド復元・デフォルト値・merge書き込み・
+round-trip)を追加した。既存テスト1142件+新規6件=1148件全てパス、回帰なし
+(schema検証28件は本クラスが参照しないため対象外)。
+
+`get_stripe_webhook_runtime_dependencies()`への`subscription_store`引数としての結線は
+本フェーズでは行っていない(design.md次回候補3として継続、結線までは本クラスは
+event-komiguai-pashaが監査中の「孤立モジュール」と同種の未配線状態のまま)。あわせて
+firestore-data-model.mdの`stores/{storeId}`スキーマ一覧が、本設計・dunning-store-
+firestore-adapter-design.md等が参照する`ownerUserId`・`plan`・`nextBillingDate`・
+`lastSubscriptionEventTime`・`lastPaymentEventTime`・`sentEventKeys`等の複数フィールドを
+反映しておらず実スキーマより古いまま放置されていることを新たに発見し、design.md
+次回候補7.として記録した(一括更新はスコープが大きいため本フェーズでは着手せず)。
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。承認が必要な新規アクションなし(pending-approval.mdに状況記録のみ追記)。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`get_stripe_webhook_runtime_
+dependencies()`への`subscription_store`引数結線、(3)`cancellation_store`のFirestore
+アダプタ設計(design 3.3節の残り1ストア)、(4)firestore-data-model.mdの`stores/{storeId}`
+スキーマ一覧の是正(本フェーズで発見、次回候補7.参照)、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-14 21:57 UTC(フェーズ続き462: 詳細は上記。`firestore_store_
+  subscription_state_adapter.py`を新規作成しテスト6件追加、既存1142件+新規6件=1148件
+  全てパス。結線は次回候補、firestore-data-model.mdの記載乖離を新たに発見)
