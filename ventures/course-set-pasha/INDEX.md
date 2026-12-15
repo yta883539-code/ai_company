@@ -36,6 +36,8 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 - trial-order-and-recording-responsibility-design.md(実LLM接続後、3回ずつ生成する際の
   試行順序・記録担当〈機械チェックは本エージェント、人手項目は一次判定→不合格/要確認分のみ
   オーナー最終判定〉を具体化。フェーズ457)
+- owner-review-queue.md(オーナー確認待ち生成文リストの保管場所。pending-approval.mdとは
+  性質が異なるため専用ファイルとして新設、フォーマットのみ確定し実施開始までは空。フェーズ458)
 
 ## 課金・Stripe・サブスク状態管理
 - checkout-initiation-flow-design.md / checkout-session-cloud-function-entry-point-design.md

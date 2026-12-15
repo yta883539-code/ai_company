@@ -3854,3 +3854,23 @@
 - 最終更新: 2026-12-15 06:57 UTC(フェーズ457: trial-order-and-recording-responsibility-
   design.mdを新規作成。実LLM接続後の試行順序・記録担当を具体化。文書のみ、テスト953件・
   schema検証22件は回帰なし)
+- フェーズ458(2026-12-15 13:57 UTC定例更新): フェーズ457次回候補(2)に対応し、
+  「オーナー確認待ち生成文リスト」の保管場所をowner-review-queue.mdとして新規作成した。
+  pending-approval.mdは「許可が必要なアクション」専用のキューであり、生成済みLLM出力の
+  内容レビュー依頼とは性質が異なるため統合せず本venture配下に専用ファイルを設ける結論とし、
+  記録フォーマット(ケースID・入力メモ要約・生成文抜粋・一次判定・判定理由・オーナー最終
+  判定の列)を確定した。実LLM接続・実際の記入はこれまで通りオーナー承認待ちのまま未実施
+  (本ファイルは空のテーブルのまま)。trial-order-and-recording-responsibility-design.md
+  「残る未確定事項」・INDEX.md「LLM・チャットボット・生成品質」節にも反映した。ドキュメント
+  のみの新設でコード変更なし、`python3 -m unittest discover -s prototype -p "test_*.py"`
+  (953件)・`python3 schema/validate_test_cases.py`(22件)を再実行しいずれもパス(回帰なし)。
+  承認が必要なアクション(支払い・アカウント作成・外部公開・送信等)は本フェーズでは発生して
+  いないためpending-approval.mdへの追記なし。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)owner-review-queue.mdの「残る未確定事項」(長大化時の整理方法・
+  個人情報マスキングの要否)は実施開始後に判断、(3)他venture(aircon-pasha・kura-pasha・
+  forklift-pasha等)へのREADME.md分割手順の横展開(各venture側のローテーション時に判断、
+  継続)、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-15 13:57 UTC(フェーズ458: owner-review-queue.mdを新規作成し、
+  オーナー確認待ち生成文リストの保管場所・記録フォーマットを確定。文書のみ、テスト953件・
+  schema検証22件は回帰なし)
