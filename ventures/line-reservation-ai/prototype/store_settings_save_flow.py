@@ -322,8 +322,33 @@ def normalize_store_faq_info(payload: dict) -> dict:
     未入力の項目はキー自体を省略する(cloud_function_process_event.pyの
     `_store_faq_info = store_faq_info or {}`・`_render_faq_segment()`が「キー不在 ==
     未登録」として安全側フォールバックする既存の契約に合わせるため)。
+
+    hours-other-faq-topic-resolution.md「次回候補(1)」対応(フェーズ続き466)として、
+    `business_hours_raw`/`closed_weekdays`/`weekday_business_hours_raw`から
+    `"hours"`キーも組み立てる(business_hours_assembly.build_store_faq_hours()に委譲、
+    AvailabilitySearcher組み立て〈business_hours_assembly.
+    build_availability_searcher_for_store()〉と同じraw値を別形式へ変換するのみで、
+    実Firestore/GCP接続は不要)。business_hours_rawが未設定・書式不正な場合は
+    `"hours"`キー自体を省略し、他項目と同じ安全側フォールバックに委ねる。
     """
+    # モジュールトップレベルでのimportはbusiness_hours_assembly.py側の
+    # `from store_settings_save_flow import StoreSettingsStoreProtocol`と循環importに
+    # なるため、関数内遅延importとする(business_hours_assembly.py側はTYPE_CHECKING配下の
+    # 型注釈専用importに変更済みだが、将来の再発防止のため本体はあえて遅延importのままにする)。
+    from business_hours_assembly import build_store_faq_hours
+
     result: dict = {}
+
+    raw_closed_weekdays = payload.get("closed_weekdays", [])
+    if not isinstance(raw_closed_weekdays, list):
+        raw_closed_weekdays = []
+    hours = build_store_faq_hours(
+        payload.get("business_hours_raw", ""),
+        raw_closed_weekdays,
+        normalize_weekday_business_hours_raw(payload),
+    )
+    if hours is not None:
+        result["hours"] = hours
 
     address = payload.get("faq_address", "")
     if isinstance(address, str) and address.strip():

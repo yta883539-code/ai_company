@@ -78,8 +78,17 @@ json-schema-multi-intent-extension.md時点でも未確定だった。
   process_event 1件の新規テストに加え、上記呼び分けの既存テストは無変更で通過)、
   全168件パス、schema検証25件も全件パス。これにより「複雑な店舗は自動回答の対象外」という
   制約はエンジン側では解消された)
-- Cloud Function B呼び出し側で店舗設定(Firestore)から`store_faq_info["hours"]`に
-  `default_ranges`/`weekday_ranges`形式を実際に組み立てて渡す配線は、GCPプロジェクト作成
-  (オーナー承認待ち、pending-approval.md参照)後の着手となる。上記の通りengine側の関数と
-  呼び分けロジックは実装済みのため、配線自体は「渡す値を組み立てる」だけで完了する状態にある。
+- (解消済み 2026-12-15 19:57 UTC、フェーズ続き466: `store_faq_info["hours"]`の組み立て自体は
+  店舗設定フォームのraw値(`business_hours_raw`/`closed_weekdays`/`weekday_business_hours_raw`)
+  のみから計算できるため、実Firestore/GCPプロジェクト作成を待たずに着手できることが判明した。
+  `business_hours_assembly.build_store_faq_hours()`を新設し、既存の
+  `parse_business_hours_segments()`/`parse_weekday_business_hours_raw()`(searcher組み立てと
+  共通)を再利用して、曜日別上書き無し・単一区間の「シンプルな店舗」はopen_minutes/
+  close_minutes形、それ以外はdefault_ranges/weekday_ranges形を返すよう実装した。
+  `store_settings_save_flow.normalize_store_faq_info()`から呼び出し、店舗設定送信のたびに
+  `store_faq_info["hours"]`が自動で組み立てられるよう配線した(business_hours_assembly.py→
+  store_settings_save_flow.pyの逆方向参照になるため、前者のStoreSettingsStoreProtocol importを
+  TYPE_CHECKING配下に変更して循環importを回避)。テスト9件追加、全1164件パス・schema検証28件も
+  回帰なし。これにより残っていたのは実Cloud Function B・実Firestoreへのデプロイ自体のみとなり、
+  それは引き続きGCPプロジェクト作成〈オーナー承認待ち〉後の課題として残る)
 - `other`向け入力欄の要否は、実顧客ヒアリング後に再検討する。

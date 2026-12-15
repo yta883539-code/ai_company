@@ -13,11 +13,19 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+from typing import TYPE_CHECKING, Optional
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 from engine import AvailabilitySearcher  # noqa: E402
-from store_settings_save_flow import StoreSettingsStoreProtocol  # noqa: E402
+
+# store_settings_save_flow.py側がhours-other-faq-topic-resolution.md「次回候補(1)」対応で
+# 本モジュールのbuild_store_faq_hours()を参照する(store_settings_save_flow→本モジュール)
+# ようになったため、本モジュールからの逆方向の実行時importは循環importを起こす。
+# StoreSettingsStoreProtocolは型注釈にのみ使う(`from __future__ import annotations`により
+# 注釈自体は実行時評価されない)ため、TYPE_CHECKING配下に限定して循環を避ける。
+if TYPE_CHECKING:
+    from store_settings_save_flow import StoreSettingsStoreProtocol
 
 _CLOSED_SENTINEL = "定休日"
 _SEGMENT_PATTERN = re.compile(r"^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$")
@@ -111,3 +119,49 @@ def build_availability_searcher_for_store(
         weekday_business_hours=weekday_overrides,
         closed_dates=closed_dates,
     )
+
+
+def build_store_faq_hours(
+    business_hours_raw: str,
+    closed_weekdays: list,
+    weekday_business_hours_raw: dict,
+) -> Optional[dict]:
+    """hours-other-faq-topic-resolution.md「次回候補(1)」対応。
+    店舗設定raw値一式から、`cloud_function_process_event._render_faq_segment()`が直接
+    参照する`store_faq_info["hours"]`の値を組み立てる。
+
+    `_render_faq_segment()`は`"default_ranges"`/`"weekday_ranges"`キーの有無で
+    `format_faq_hours_message_weekly()`(複数区間・曜日別対応)と
+    `format_faq_hours_message()`(単一区間)を呼び分ける(engine.py参照)。曜日別上書きが
+    無く、かつ区間が単一の「シンプルな店舗」はdecision 1(hours-other-faq-topic-
+    resolution.md)通り後者の形(open_minutes/close_minutes)で返し、それ以外(曜日別上書き
+    あり、または休憩時間等で区間が複数)は前者の形(default_ranges/weekday_ranges)で返す。
+
+    business_hours_rawが未設定、または書式が不正(オンボーディング未完了の店舗・
+    business_hours_assembly側の検証より前の生入力)の場合はNoneを返す。呼び出し側
+    (normalize_store_faq_info)はNoneの場合`"hours"`キー自体を省略し、
+    `_render_faq_segment()`の既存の安全側フォールバック(厳守事項6のエスカレーション)に
+    委ねる(書式不正を理由に店舗設定の保存自体を失敗させない、store_settings_save_flow.pyの
+    既存方針を踏襲)。
+    """
+    if not isinstance(business_hours_raw, str) or not business_hours_raw.strip():
+        return None
+    try:
+        segments = parse_business_hours_segments(business_hours_raw)
+        weekday_overrides, extra_closed_weekdays = parse_weekday_business_hours_raw(
+            weekday_business_hours_raw
+        )
+    except BusinessHoursRawFormatError:
+        return None
+
+    closed = frozenset(closed_weekdays) | extra_closed_weekdays
+
+    if not weekday_overrides and len(segments) == 1:
+        start, end = segments[0]
+        return {"open_minutes": start, "close_minutes": end, "closed_weekdays": closed}
+
+    return {
+        "default_ranges": segments,
+        "weekday_ranges": weekday_overrides,
+        "closed_weekdays": closed,
+    }

@@ -10145,3 +10145,46 @@ dependencies()`への`subscription_store`引数結線、(4)`cancellation_store`�
 次回候補: (1)`store_faq_info`の`hours`/`menu`キー(Cloud Function B呼び出し側で店舗設定
 から組み立てて渡す配線、hours-other-faq-topic-resolution.md「残課題」参照)は今回の修正
 範囲外のまま残っている、(2)承認待ち事項1〜4、(3)他venture・アイデア領域の前進。
+
+## 2026-12-15 19:57 UTC追記(フェーズ続き466: `store_faq_info["hours"]`組み立ての実装)
+
+フェーズ続き465の次回候補(1)として残っていた`store_faq_info["hours"]`キーの組み立てに
+着手した。hours-other-faq-topic-resolution.mdの残課題節は「Cloud Function B呼び出し側で
+実Firestoreから読み出して組み立てる配線は、GCPプロジェクト作成(オーナー承認待ち)後」と
+記載していたが、実際には組み立てに必要な入力(`business_hours_raw`・`closed_weekdays`・
+`weekday_business_hours_raw`)はいずれも店舗設定フォーム送信時点のraw値そのものであり、
+実Firestore接続を待たずに`store_settings_save_flow.normalize_store_faq_info()`の中で
+組み立てられることに気づいた。
+
+- `business_hours_assembly.py`に`build_store_faq_hours(business_hours_raw, closed_weekdays,
+  weekday_business_hours_raw)`を新設した。既存の`parse_business_hours_segments()`/
+  `parse_weekday_business_hours_raw()`(`build_availability_searcher_for_store()`と共通)を
+  再利用し、曜日別上書きが無くかつ区間が単一の「シンプルな店舗」は
+  `{"open_minutes", "close_minutes", "closed_weekdays"}`形(`format_faq_hours_message()`向け)、
+  それ以外(曜日別上書きあり、または休憩時間等で区間が複数)は`{"default_ranges",
+  "weekday_ranges", "closed_weekdays"}`形(`format_faq_hours_message_weekly()`向け)を返す
+  (hours-other-faq-topic-resolution.md「決定1」のシンプル/複雑の切り分けをそのまま踏襲)。
+  `business_hours_raw`が未設定・書式不正な場合は`None`を返し、呼び出し側が`"hours"`キー
+  自体を省略して既存の安全側フォールバック(厳守事項6のエスカレーション)に委ねられるようにした。
+- `store_settings_save_flow.normalize_store_faq_info()`から`build_store_faq_hours()`を
+  呼び出すよう配線した。`business_hours_assembly.py`はもともと
+  `from store_settings_save_flow import StoreSettingsStoreProtocol`を実行時importしていたため、
+  逆方向(`store_settings_save_flow.py`→`business_hours_assembly.py`)のimportを追加すると
+  循環importになる。`StoreSettingsStoreProtocol`は型注釈にのみ使われており
+  (`business_hours_assembly.py`は`from __future__ import annotations`を使用)、実行時には
+  不要なため、importを`TYPE_CHECKING`配下に変更して循環を解消した。
+- テスト9件追加(`business_hours_assembly.build_store_faq_hours()`の単体テスト5件、
+  `normalize_store_faq_info()`からの配線を確認する結合テスト4件)。既存の
+  `test_writes_message_tone_repeat_threshold_and_faq_info_to_store`も、`_complete_payload()`
+  既定の営業時間設定から`"hours"`キーが組み立てられるようになったため期待値を更新した。
+  全1164件パス(フェーズ続き465時点の1155件+9件)、schema検証28件も回帰なし。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションなし。
+
+次回候補: (1)Cloud Function B・実Firestoreへのデプロイ自体(GCPプロジェクト作成、オーナー
+承認待ち)、(2)`store_faq_info`の`menu`キー(Cloud Function B呼び出し側での組み立て、今回の
+`hours`と同様raw値から組み立て可能かの検討余地あり)、(3)承認待ち事項1〜4、(4)他venture・
+アイデア領域の前進。
+- 最終更新: 2026-12-15 19:57 UTC(フェーズ続き466: 詳細は上記。`store_faq_info["hours"]`の
+  組み立てロジックを実装し、店舗設定送信フローに配線した。テスト9件追加、全1164件パス)

@@ -151,6 +151,41 @@ class NormalizeStoreFaqInfoTest(unittest.TestCase):
     def test_empty_payload_omits_unset_keys(self):
         self.assertEqual(normalize_store_faq_info({}), {})
 
+    def test_business_hours_raw_present_adds_hours_key_in_simple_form(self):
+        # フェーズ続き466: hours-other-faq-topic-resolution.md「次回候補(1)」対応。
+        store_faq_info = normalize_store_faq_info(
+            {"business_hours_raw": "10:00-19:00", "closed_weekdays": [6]}
+        )
+        self.assertEqual(
+            store_faq_info["hours"],
+            {"open_minutes": 600, "close_minutes": 1140, "closed_weekdays": frozenset({6})},
+        )
+
+    def test_weekday_override_adds_hours_key_in_weekly_form(self):
+        store_faq_info = normalize_store_faq_info(
+            {
+                "business_hours_raw": "10:00-19:00",
+                "closed_weekdays": [],
+                "weekday_business_hours_raw": {5: "10:00-15:00", 6: "定休日"},
+            }
+        )
+        self.assertEqual(
+            store_faq_info["hours"],
+            {
+                "default_ranges": [(600, 1140)],
+                "weekday_ranges": {5: [(600, 900)]},
+                "closed_weekdays": frozenset({6}),
+            },
+        )
+
+    def test_business_hours_raw_unset_omits_hours_key(self):
+        store_faq_info = normalize_store_faq_info({"faq_address": "住所のみ"})
+        self.assertNotIn("hours", store_faq_info)
+
+    def test_business_hours_raw_malformed_omits_hours_key(self):
+        store_faq_info = normalize_store_faq_info({"business_hours_raw": "10時-19時"})
+        self.assertNotIn("hours", store_faq_info)
+
 
 class NormalizeWeekdayBusinessHoursRawTest(unittest.TestCase):
     def test_string_and_int_weekday_keys_are_both_accepted(self):
@@ -329,12 +364,20 @@ class HandleStoreSettingsSubmissionTest(unittest.TestCase):
         # ConversationEventProcessor)が実際に読むget_store_faq_info()側にも同じ内容が
         # 配線されていることを確認する(従来set_faq_info()のみ呼ばれ、ここが常に空dictの
         # ままだったバグの再発防止)。
+        # フェーズ続き466: _complete_payload()既定のbusiness_hours_raw="10:00-19:00"・
+        # closed_weekdays=[6](曜日別上書きなし・単一区間)から、"hours"キーも
+        # open_minutes/close_minutes形で組み立てられることを確認する。
         self.assertEqual(
             self.store.get_store_faq_info("Uowner123"),
             {
                 "address": "○○駅から徒歩5分",
                 "parking": {"available": True, "capacity": "3"},
                 "payment_methods": ["現金"],
+                "hours": {
+                    "open_minutes": 600,
+                    "close_minutes": 1140,
+                    "closed_weekdays": frozenset({6}),
+                },
             },
         )
 
