@@ -99,6 +99,7 @@ line-reservation-aiと同様にテーマ別の索引を作成した。新しい�
 - stale-next-candidate-cross-venture-survey.md
 - requester-own-personal-info-management-company-disclosure-review.md
 - billing-budget-review-step-rollout-status.md
+- nozokareta-year-label-audit.md(ideas.md全体の「のぞかれパシャっと」系アイデア年表記再検証ログ。他venture共通参照用)
 
 ## 実装・テスト
 - prototype/ / schema/
