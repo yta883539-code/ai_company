@@ -11,27 +11,32 @@
   "venues": [
     {
       "canonical_name": "東京ドーム",
-      "aliases": [],
+      "aliases": [
+        "ビッグエッグ",
+        "BIG EGG"
+      ],
       "region": "東京圏",
       "nearest_station": "JR/地下鉄 水道橋駅、後楽園駅",
       "walk_minutes_note": "徒歩5分前後",
       "naming_rights": false,
       "last_verified_date": "2026-10-28",
       "naming_rights_review_due": null,
-      "verification_note": null,
+      "verification_note": "フェーズ222(2026-12-15 15:57 UTC)でエイリアス辞書の会場別裏取りとしてWebSearchを実施した結果、東京ドーム公式サイト(2025年2月25日付ニュースで開場当初の愛称「BIG EGG」の復刻を告知)と観光ガイド(ビッグエッグの愛称で親しまれていると紹介)の複数出典で「ビッグエッグ」「BIG EGG」が確認できたため、他venueと同じ採用基準(複数出典での裏取り)に合わせてaliasesに追加した。",
       "operational_status": "active",
       "prefecture": "東京都"
     },
     {
       "canonical_name": "日本武道館",
-      "aliases": [],
+      "aliases": [
+        "武道館"
+      ],
       "region": "東京圏",
       "nearest_station": "地下鉄 九段下駅",
       "walk_minutes_note": "徒歩5分前後",
       "naming_rights": false,
-      "last_verified_date": "2026-10-30",
+      "last_verified_date": "2026-12-15",
       "naming_rights_review_due": null,
-      "verification_note": "フェーズ23(2026-10-30 16:00 UTC)でWebSearchにより老朽化・建て替え計画の有無を再確認したが、東京・九段下の日本武道館自体に関する老朽化・建て替え・休館の情報は見つからず(検索結果は浜松市武道館・徳島県・兵庫県立武道館等、別の地方自治体施設の武道館に関するものだった)、operational_statusはactiveを維持した。",
+      "verification_note": "フェーズ23(2026-10-30 16:00 UTC)でWebSearchにより老朽化・建て替え計画の有無を再確認したが、東京・九段下の日本武道館自体に関する老朽化・建て替え・休館の情報は見つからず(検索結果は浜松市武道館・徳島県・兵庫県立武道館等、別の地方自治体施設の武道館に関するものだった)、operational_statusはactiveを維持した。 フェーズ222(2026-12-15 15:57 UTC)でエイリアス辞書の会場別裏取りとしてWebSearchを実施した結果、「武道館」という略称が複数出典で確認できたためaliasesに追加した。あわせて、足立区綾瀬に所在する別施設「東京武道館」(1990年開館、都立唯一の大規模武道場)も日常的に「武道館」と呼ばれており、雑誌記事(moneypost.jp)に中学生が大会会場を日本武道館と東京武道館で取り違えた実例が紹介されていることを確認した。本件は他の混同注意リスト項目(多くは名称類似のみに基づく保守的な追加)と異なり、実際の取り違え事例が報道で確認できた点が特徴的であるため、ambiguity-watchlist.jsonへの新規追加候補として申し送る(venue-master.jsonへの東京武道館の新規登録はregistered_in_venue_master=falseの扱いとし、本フェーズでは追加しない)。",
       "operational_status": "active",
       "prefecture": "東京都"
     },
