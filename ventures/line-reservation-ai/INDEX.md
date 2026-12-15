@@ -128,11 +128,15 @@
   止まっており(pending-approval.md 2026-08-xx以降の記録、2026-11-08 08:00 UTCの
   運営方針確認依頼を参照)、設計・InMemoryスタブ実装の蓄積が実サービス稼働に直結していない
   状態が続いている。
-- オーナー設定フォームから入力したFAQ情報(住所・駐輪場有無・支払い方法)が、customer向け
-  FAQ応答ロジックが実際に参照する保存先に配線されていない(フェーズ続き464の他venture横断
-  監査〈event-komiguai-pasha/cross-venture-isolated-module-audit.md〉で発見)。
-  `store_settings_save_flow.py`の`set_faq_info()`(設定フォーム書き込み側)と
-  `store_profile_store.py`の`set_store_faq_info()`/`get_store_faq_info()`(FAQ応答が読む側)
-  が別々の保存先として独立実装されており、`set_store_faq_info()`は本体コードから一度も
-  呼び出されていない。実LLM/Firestore接続のオーナー承認とは無関係に(InMemoryスタブ段階で)
-  対応可能なため、line-reservation-aiが次に選定されたフェーズでの最優先候補とする。
+- (是正済み 2026-12-15 12:57 UTC、フェーズ続き465): オーナー設定フォームから入力したFAQ情報
+  (住所・駐車場有無・支払い方法)が、customer向けFAQ応答ロジックが実際に参照する保存先に
+  配線されていなかった問題(フェーズ続き464の他venture横断監査
+  〈event-komiguai-pasha/cross-venture-isolated-module-audit.md〉で発見)を是正した。
+  `store_settings_save_flow.py`に、オーナー向け確認表示用の`set_faq_info()`呼び出しとは別に、
+  customer向けFAQ応答ロジックが読む形(`parking`はavailable/capacityのdict、`payment_methods`
+  はスネークケース)へ変換する`normalize_store_faq_info()`を新設し、送信ハンドラから
+  `store.set_store_faq_info()`を呼び出すよう配線した。あわせて、変換先の形
+  (`{"available": True/False, "capacity": ...}`)に合わせて`_render_faq_segment()`
+  (cloud_function_process_event.py)が駐車場「なし」の明示登録を見落として常に未登録扱いの
+  保留文言に倒していた副次バグも発見・是正し(`format_faq_parking_unavailable_message()`を
+  engine.pyに新設)、テスト11件追加・全1155件パス(schema検証28件も回帰なし)。

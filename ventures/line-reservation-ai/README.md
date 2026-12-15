@@ -10110,3 +10110,38 @@ dependencies()`への`subscription_store`引数結線、(4)`cancellation_store`�
 - 最終更新: 2026-12-15 11:57 UTC(フェーズ続き464: 詳細は上記。他venture横断孤立モジュール
   監査を完了〈6/6venture〉し、customer向けFAQ応答が設定フォーム入力のFAQ情報を一切参照
   しない配線バグを新規発見。コード変更なし、発見・記録のみ)
+
+## 2026-12-15 12:57 UTC追記(フェーズ続き465: FAQ情報配線バグの是正)
+
+フェーズ続き464で発見した「オーナー設定フォーム入力のFAQ情報がcustomer向けFAQ応答に
+一切反映されない」配線バグ(INDEX.md「既知の運営課題」記載、次回最優先候補)を是正した。
+
+- `store_settings_save_flow.py`に`normalize_store_faq_info(payload)`を新設した。既存の
+  `normalize_faq_info()`(オーナー向け確認表示用、parkingを「あり(3台)」のような文字列で
+  返す)とは別に、customer向けFAQ応答ロジック(`cloud_function_process_event.
+  ConversationEventProcessor._render_faq_segment()`)が直接参照する形
+  (`address`はそのまま、`parking`は`{"available": bool, "capacity": str}`のdict、
+  `payment_methods`はスネークケースのリスト、未入力項目はキー省略)へ変換する。
+- `handle_store_settings_submission()`から、既存の`store.set_faq_info(user_id, faq_info)`
+  呼び出しに加えて`store.set_store_faq_info(user_id, normalize_store_faq_info(payload))`を
+  呼ぶよう配線した。`StoreSettingsStoreProtocol`は元々`StoreProfileStoreProtocol`を継承して
+  おり(`set_store_faq_info`は既に型として宣言済み)、`InMemoryStoreSettingsStore`も
+  `InMemoryStoreProfileStore`のメソッドをそのまま継承しているため、呼び出しを足すだけで
+  配線が完成した。
+- 変換先の形を`{"available": True/False, "capacity": ...}`で揃えたことで、副次的に、
+  `_render_faq_segment()`が駐車場「なし」の明示登録(`available: False`)を見落として常に
+  「未登録」扱いの保留文言に倒していたバグも発覚した(`format_faq_parking_message()`しか
+  存在せず、faq-response-templates.md「駐車場」節[なしの場合]のテンプレートが未実装
+  だった)。`engine.py`に`format_faq_parking_unavailable_message()`を新設し、
+  `_render_faq_segment()`の`parking`分岐を`available`フラグで分岐するよう修正した。
+- テスト11件追加(`normalize_store_faq_info()`の単体テスト4件、送信ハンドラからの配線を
+  確認する統合テスト1件、`format_faq_parking_unavailable_message()`の単体テスト2件、
+  駐車場「なし」時のFAQ応答を確認する結合テスト1件、既存の固定語彙トーン網羅テーブル・
+  トーン差分テストの更新3件)。全1155件パス、schema検証28件も回帰なし。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションなし。
+
+次回候補: (1)`store_faq_info`の`hours`/`menu`キー(Cloud Function B呼び出し側で店舗設定
+から組み立てて渡す配線、hours-other-faq-topic-resolution.md「残課題」参照)は今回の修正
+範囲外のまま残っている、(2)承認待ち事項1〜4、(3)他venture・アイデア領域の前進。

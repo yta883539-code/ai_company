@@ -1098,6 +1098,26 @@ class FaqSegmentReplyTests(unittest.TestCase):
         self.assertEqual(logs.unique_unresolved_topic_count(), 1)
         self.assertEqual(logs.consultation_count, 0)
 
+    def test_parking_topic_uses_unavailable_template_when_available_is_false(self):
+        # フェーズ続き465是正: store_faq_info["parking"]["available"]がFalseの登録
+        # (owner-settings-wireframe.mdで「駐車場なし」を選んだ店舗)でも、未登録時の保留文言
+        # ではなく「駐車場はご用意しておりません」の明示的な定型文を返す。
+        info = dict(STORE_FAQ_INFO)
+        info["parking"] = {"available": False, "capacity": ""}
+        processor, flow, push, logs = _new_processor(store_faq_info=info)
+
+        def llm_call():
+            return {
+                "intent": "faq", "name": None, "menu": None, "datetime_candidate": None,
+                "confirmed": False, "needs_owner_check": False,
+                "faq_segments": [{"topic": "parking", "resolved": True}],
+            }
+
+        processor.process(_event("U1", "駐車場ある?"), llm_call, NOW)
+        self.assertEqual(
+            push.sent[0][1], "当店: 申し訳ございません、当店に駐車場はご用意しておりません。"
+        )
+
     def test_access_topic_uses_registered_address(self):
         processor, flow, push, logs = _new_processor()
 

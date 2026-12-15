@@ -136,6 +136,7 @@ from engine import (  # noqa: E402
     format_faq_hours_message_weekly,
     format_faq_menu_message,
     format_faq_parking_message,
+    format_faq_parking_unavailable_message,
     format_faq_payment_message,
     format_faq_unregistered_message,
     format_first_booking_self_check_message,
@@ -1303,7 +1304,10 @@ class ConversationEventProcessor:
         if not resolved:
             return format_faq_unregistered_message(tone)
         if topic == "parking" and self._store_faq_info.get("parking"):
-            return format_faq_parking_message(self._store_faq_info["parking"].get("capacity", ""), tone)
+            parking = self._store_faq_info["parking"]
+            if parking.get("available"):
+                return format_faq_parking_message(parking.get("capacity", ""), tone)
+            return format_faq_parking_unavailable_message(tone)
         if topic == "access" and self._store_faq_info.get("address"):
             return format_faq_address_message(self._store_faq_info["address"], tone)
         if topic == "payment" and self._store_faq_info.get("payment_methods"):

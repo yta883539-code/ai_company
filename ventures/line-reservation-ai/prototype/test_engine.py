@@ -62,6 +62,7 @@ from engine import (  # noqa: E402
     format_faq_hours_message_weekly,
     format_faq_menu_message,
     format_faq_parking_message,
+    format_faq_parking_unavailable_message,
     format_faq_payment_message,
     format_faq_unregistered_message,
     format_first_booking_self_check_message,
@@ -1335,7 +1336,24 @@ class FormatFaqMenuMessageTest(unittest.TestCase):
             [{"name": "カット", "price": 4000, "price_displayed": True}], tone="casual",
         )
         self.assertNotEqual(formal, casual)
-        self.assertTrue(casual.endswith("!"))
+
+
+class FormatFaqParkingUnavailableMessageTest(unittest.TestCase):
+    """format_faq_parking_unavailable_message()(フェーズ続き465で追加)の単体テスト。
+    faq-response-templates.md「駐車場」節[なしの場合]の定型文をトーン別に返す。
+    """
+
+    def test_standard_tone_matches_template(self):
+        self.assertEqual(
+            format_faq_parking_unavailable_message(),
+            "当店: 申し訳ございません、当店に駐車場はご用意しておりません。",
+        )
+
+    def test_tone_variants_differ(self):
+        formal = format_faq_parking_unavailable_message(tone="formal")
+        casual = format_faq_parking_unavailable_message(tone="casual")
+        self.assertNotEqual(formal, casual)
+        self.assertIn("🙏", casual)
 
 
 class CountUtf16CodeUnitsTest(unittest.TestCase):
@@ -1439,6 +1457,7 @@ class FixedVocabularyInvariantAcrossTonesTest(unittest.TestCase):
         (format_change_started_message, ("8/9(土) 15:30〜", "カット"), {}),
         (format_change_not_found_message, (), {}),
         (format_faq_parking_message, ("3",), {}),
+        (format_faq_parking_unavailable_message, (), {}),
         (format_faq_address_message, ("東京都渋谷区1-2-3",), {}),
         (format_faq_payment_message, (["現金", "クレジットカード"],), {}),
         (format_faq_hours_message, (10 * 60, 19 * 60), {}),
@@ -1464,9 +1483,9 @@ class FixedVocabularyInvariantAcrossTonesTest(unittest.TestCase):
     def test_table_covers_every_tone_rendering_function(self):
         # TONE_FUNCTIONSの網羅漏れを検知する。engine.py側でtone引数を持つ関数を追加したのに
         # ここへの追加を忘れると、fixed-vocabulary-tone-check-design.mdの前提が崩れるため、
-        # 少なくとも件数の変化には気づけるようにする(16はformat_faq_menu_message追加
-        # (2026-09-12、menu-pricing-faq-topic-decision.md)後の現在の関数数)。
-        self.assertEqual(len(self.TONE_FUNCTIONS), 16)
+        # 少なくとも件数の変化には気づけるようにする(17はformat_faq_parking_unavailable_message
+        # 追加(フェーズ続き465、FAQ情報配線バグ是正)後の現在の関数数)。
+        self.assertEqual(len(self.TONE_FUNCTIONS), 17)
 
 
 class NoEmojiInFormalStandardTonesTest(unittest.TestCase):

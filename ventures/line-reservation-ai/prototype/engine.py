@@ -2069,6 +2069,20 @@ def format_faq_parking_message(capacity: str, tone: str = "standard") -> str:
     return _render_by_tone(tone, variants)
 
 
+def format_faq_parking_unavailable_message(tone: str = "standard") -> str:
+    """FAQ回答テンプレート・駐車場なしのトーン別文例(faq-response-templates.md「駐車場」節
+    [なしの場合]参照)。store_faq_info["parking"]["available"]がFalseの場合に使う
+    (フェーズ続き465: owner-faq-routing-design.mdで配線した店舗FAQ情報のうち、駐車場「なし」の
+    明示登録に対応するテンプレートがformat_faq_parking_message()しか無く未実装だったため追加)。
+    """
+    variants = {
+        "formal": "当店: 申し訳ございません、当店に駐車場はご用意しておりません。",
+        "standard": "当店: 申し訳ございません、当店に駐車場はご用意しておりません。",
+        "casual": "当店: ごめんなさい、駐車場はないんです🙏",
+    }
+    return _render_by_tone(tone, variants)
+
+
 def format_faq_address_message(address_text: str, tone: str = "standard") -> str:
     """FAQ回答テンプレート・住所/アクセスのトーン別文例(faq-response-templates.md準拠)。
     登録された住所・アクセス文言をそのまま挿入するのみで、AI側での言い換えは行わない。

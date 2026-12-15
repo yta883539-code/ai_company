@@ -20,6 +20,7 @@ from store_settings_save_flow import (  # noqa: E402
     normalize_message_tone,
     normalize_region_name,
     normalize_repeat_customer_visit_threshold,
+    normalize_store_faq_info,
     normalize_weekday_business_hours_raw,
 )
 
@@ -107,6 +108,48 @@ class NormalizeFaqInfoTest(unittest.TestCase):
         self.assertEqual(
             faq_info, {"address": "", "parking": "", "paymentMethods": []}
         )
+
+
+class NormalizeStoreFaqInfoTest(unittest.TestCase):
+    """normalize_store_faq_info()は、normalize_faq_info()(オーナー向け確認表示用の文字列表現)
+    とは別に、cloud_function_process_event.ConversationEventProcessorが直接参照する
+    store_faq_info形(parkingはavailable/capacityのdict、payment_methodsはスネークケース)を
+    返す(フェーズ続き465のFAQ情報配線バグ是正)。"""
+
+    def test_full_payload_is_normalized_to_customer_facing_shape(self):
+        store_faq_info = normalize_store_faq_info(
+            {
+                "faq_address": "  ○○駅から徒歩5分  ",
+                "faq_parking_available": "あり",
+                "faq_parking_capacity_raw": "3台",
+                "faq_payment_methods": ["現金", "クレジット", "仮想通貨"],
+            }
+        )
+        self.assertEqual(
+            store_faq_info,
+            {
+                "address": "○○駅から徒歩5分",
+                "parking": {"available": True, "capacity": "3"},
+                "payment_methods": ["現金", "クレジット"],
+            },
+        )
+
+    def test_parking_available_without_capacity_omits_capacity_digits(self):
+        store_faq_info = normalize_store_faq_info(
+            {"faq_parking_available": "あり", "faq_parking_capacity_raw": "未定"}
+        )
+        self.assertEqual(
+            store_faq_info["parking"], {"available": True, "capacity": ""}
+        )
+
+    def test_parking_unavailable_is_recorded_as_available_false(self):
+        store_faq_info = normalize_store_faq_info({"faq_parking_available": "なし"})
+        self.assertEqual(
+            store_faq_info["parking"], {"available": False, "capacity": ""}
+        )
+
+    def test_empty_payload_omits_unset_keys(self):
+        self.assertEqual(normalize_store_faq_info({}), {})
 
 
 class NormalizeWeekdayBusinessHoursRawTest(unittest.TestCase):
@@ -280,6 +323,18 @@ class HandleStoreSettingsSubmissionTest(unittest.TestCase):
                 "address": "○○駅から徒歩5分",
                 "parking": "あり(3台)",
                 "paymentMethods": ["現金"],
+            },
+        )
+        # フェーズ続き465是正: 顧客向けFAQ応答ロジック(cloud_function_process_event.
+        # ConversationEventProcessor)が実際に読むget_store_faq_info()側にも同じ内容が
+        # 配線されていることを確認する(従来set_faq_info()のみ呼ばれ、ここが常に空dictの
+        # ままだったバグの再発防止)。
+        self.assertEqual(
+            self.store.get_store_faq_info("Uowner123"),
+            {
+                "address": "○○駅から徒歩5分",
+                "parking": {"available": True, "capacity": "3"},
+                "payment_methods": ["現金"],
             },
         )
 

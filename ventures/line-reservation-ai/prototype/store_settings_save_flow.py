@@ -307,6 +307,52 @@ def normalize_faq_info(payload: dict) -> dict:
     }
 
 
+def normalize_store_faq_info(payload: dict) -> dict:
+    """design 7.1節のFAQ入力欄を、`normalize_faq_info()`とは別に
+    `cloud_function_process_event.ConversationEventProcessor`(顧客向けFAQ応答ロジック)が
+    直接参照する`store_faq_info`の形(cloud_function_process_event.py
+    ConversationEventProcessor.__init__のdocstring参照)へ正規化する。
+
+    `normalize_faq_info()`はオーナー向け確認表示用の文字列表現(例:「あり(3台)」)を返すのに
+    対し、本関数はaddress/parking(available/capacityのdict)/payment_methods(スネークケース)
+    という顧客向けロジックが読む辞書表現を返す。両者は入力は同じpayloadだが出力形が異なるため、
+    別関数として保持する(line-reservation-ai/INDEX.md「既知の運営課題」記載のFAQ情報配線バグ
+    是正、フェーズ続き465)。
+
+    未入力の項目はキー自体を省略する(cloud_function_process_event.pyの
+    `_store_faq_info = store_faq_info or {}`・`_render_faq_segment()`が「キー不在 ==
+    未登録」として安全側フォールバックする既存の契約に合わせるため)。
+    """
+    result: dict = {}
+
+    address = payload.get("faq_address", "")
+    if isinstance(address, str) and address.strip():
+        result["address"] = address.strip()
+
+    parking_available = payload.get("faq_parking_available")
+    if parking_available == "あり":
+        capacity = _extract_positive_int(payload.get("faq_parking_capacity_raw"))
+        result["parking"] = {
+            "available": True,
+            "capacity": str(capacity) if capacity is not None else "",
+        }
+    elif parking_available == "なし":
+        result["parking"] = {"available": False, "capacity": ""}
+
+    raw_payment_methods = payload.get("faq_payment_methods", [])
+    if not isinstance(raw_payment_methods, list):
+        raw_payment_methods = []
+    payment_methods = [
+        method
+        for method in raw_payment_methods
+        if isinstance(method, str) and method in _VALID_FAQ_PAYMENT_METHODS
+    ]
+    if payment_methods:
+        result["payment_methods"] = payment_methods
+
+    return result
+
+
 def normalize_weekday_business_hours_raw(payload: dict) -> dict[int, str]:
     """design 8節: 「曜日ごとに営業時間を変える」トグルON時に届く
     `weekday_business_hours_raw`(キー: `date.weekday()`準拠0〜6、値: `business_hours_raw`と
@@ -462,6 +508,12 @@ def handle_store_settings_submission(
         user_id, repeat_customer_visit_threshold
     )
     store.set_faq_info(user_id, faq_info)
+    # フェーズ続き465是正: 上記set_faq_info()はオーナー向け確認表示用の保存先
+    # (store_settings_save_flow内の_faq_info)にのみ書き込み、customer向けFAQ応答ロジックが
+    # 実際に読むstore_profile_store.set_store_faq_info()/get_store_faq_info()には
+    # 一度も配線されていなかった(INDEX.md「既知の運営課題」参照)。顧客向け形への変換は
+    # normalize_store_faq_info()が担う。
+    store.set_store_faq_info(user_id, normalize_store_faq_info(payload))
     store.set_weekday_business_hours_raw(user_id, weekday_business_hours_raw)
     store.set_closed_dates(user_id, closed_dates)
     store.set_business_name(user_id, business_name)
