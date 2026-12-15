@@ -7661,3 +7661,22 @@ pending-approval.mdへの追記はない。あわせてideas.mdに新規アイ�
   module-audit.mdが発見した構造的ギャップ〈issue_initial_access_token()の呼び出し入口が
   本venture内に存在しなかった〉を解消。テスト29ファイル(新規1ファイル追加)・schema検証
   11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
+- フェーズ319(2026-12-15 22:57 UTC): cross-venture-isolated-module-audit.mdがforklift-
+  pasha分の次回候補として残していた残り2件のうち、(1)`render_deletion_candidate_final_
+  confirmation_message()`の用途確認を実施した。調査の結果、`EmailSenderProtocol.send()`が
+  `internal_id`・`email`のみを受け取り、文面を渡す引数自体が存在しないため本関数が一度も
+  実送信経路から呼ばれていないという本物の配線漏れと判明した(aircon-pashaのLINE push経路
+  `build_deletion_candidate_final_confirmation_flex_message()`が`render_*_message()`を
+  Flexメッセージの`text`に設定している構成と非対称だった)。`send(internal_id, email,
+  message)`へシグネチャを変更し、`send_deletion_candidate_final_confirmations()`が
+  `render_deletion_candidate_final_confirmation_message()`を呼んで`message`を渡すよう
+  修正した(`_UnconfiguredEmailSender`・テスト用`_StaticEmailSender`2箇所のシグネチャも
+  追従、後者2件には文面が空でないことを検証するassertを追加)。もう1件(2)
+  `apply_current_plan_highlight()`の配線判断は、`plan_selection_highlight.py`の
+  モジュールdocstring自体に「Webフォームバックエンドのルーティング未確定のため本venture
+  未実装」と既に明示されていることを確認し、意図的な先送りとして追加対応不要とクローズした。
+  詳細はdeletion-candidate-design.md「8. 文面が実送信経路に渡っていなかった配線漏れの修正」・
+  cross-venture-isolated-module-audit.md該当箇所参照。既存テスト29ファイル(変更なし)・
+  schema検証11件(変更なし)を再実行しいずれもパス、回帰なしを確認。コード変更は上記
+  配線修正のみで新規テスト追加はなし(既存テストの範囲でカバー済みのため)。実メール送信
+  サービス接続・実デプロイ・実アカウント作成・支払い・送信は一切行っていない。

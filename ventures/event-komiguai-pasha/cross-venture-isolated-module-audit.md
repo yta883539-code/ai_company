@@ -238,11 +238,22 @@ ventures/line-reservation-ai/README.md「2026-12-15 12:57 UTC追記(フェーズ
   いずれもパス、回帰なし。詳細はventures/forklift-pasha/README.md「2026-12-15 17:57 UTC
   追記(フェーズ318)」参照)。本件は本監査が発見した「オンボーディングの入口そのものが
   未実装」という構造的ギャップの初検出・初対応事例であり、対応も完了したため本venture分
-  としてはクローズ扱いとする。残る(2)`render_deletion_candidate_final_confirmation_
-  message()`の用途確認、(3)`apply_current_plan_highlight()`をプラン選択画面HTML生成
-  経路に配線するか設計文書で明示的に先送りとするかの判断、は未対応のまま残る。
+  としてはクローズ扱いとする。
   `should_remind()`・`compute_next_due_date()`は実LLM接続(オーナー承認待ち)に連動する
-  未着手のため優先度は上記2件より低い。
+  未着手のため、残る優先度は引き続き低いまま残る。
+- [対応済み・2026-12-15 22:57 UTC、forklift-pashaフェーズ319] 残っていた(2)
+  `render_deletion_candidate_final_confirmation_message()`の用途確認、(3)
+  `apply_current_plan_highlight()`の配線判断、いずれもforklift-pasha自身が次に選定された
+  フェーズで対応済み。(2)は実際に本物の配線漏れ(`EmailSenderProtocol.send()`が文面を
+  受け取る引数自体を持たず、aircon-pashaのLINE push経路と非対称だった)と判明したため
+  `send(internal_id, email, message)`へシグネチャ変更し`send_deletion_candidate_final_
+  confirmations()`から文面を渡すよう修正した。(3)は`plan_selection_highlight.py`の
+  モジュールdocstring自体に「Webフォームバックエンドのルーティング未確定のため未実装」と
+  既に明示されていることを確認し、意図的な先送りとして追加対応不要と判断した。既存テスト
+  29ファイル・schema検証11件いずれもパス、回帰なし(詳細はventures/forklift-pasha/
+  deletion-candidate-design.md「8. 文面が実送信経路に渡っていなかった配線漏れの修正
+  (フェーズ319)」参照)。これにより本監査が残していたforklift-pasha分の未対応事項は
+  全てクローズした。
 - [対応済み・フェーズ456] course-set-pashaが次に選定されたフェーズで、LIFF用HTTP
   エントリポイントが未設計である旨の記録をINDEX.mdの「既知の運営課題」に追記するか検討する
   (上記course-set-pasha調査結果参照)→ course-set-pasha/INDEX.mdの「既知の運営課題」に

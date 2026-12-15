@@ -52,7 +52,7 @@ class _UnconfiguredEmailSender(EmailSenderProtocol):
     `list_unreachable_deletion_candidates()`のオーナー向けレポートに現れる(オーナーが
     実メール送信接続後に再送対象として扱えるようにする)。"""
 
-    def send(self, internal_id: str, email: "str | None") -> bool:
+    def send(self, internal_id: str, email: "str | None", message: str) -> bool:
         return False
 
 

@@ -63,9 +63,17 @@ def render_deletion_candidate_final_confirmation_message() -> str:
 
 
 class EmailSenderProtocol(Protocol):
-    """実メール送信サービス接続前の検証用インターフェース(design 4節)。"""
+    """実メール送信サービス接続前の検証用インターフェース(design 4節)。
 
-    def send(self, internal_id: str, email: "str | None") -> bool:
+    `message`は`render_deletion_candidate_final_confirmation_message()`の戻り値を
+    呼び出し元(`send_deletion_candidate_final_confirmations()`)が渡す(フェーズ318
+    次回候補(2)で発見: 本関数は従来`internal_id`・`email`のみを受け取り、文面が
+    一度も実送信経路に渡っていなかった。aircon-pasha等のLINE push経路(`build_
+    deletion_candidate_final_confirmation_flex_message()`が`render_*_message()`を
+    呼び出しFlexメッセージの`text`に設定)と対称になるよう、メール経路でも本関数の
+    引数として文面を渡す形に揃えた)。"""
+
+    def send(self, internal_id: str, email: "str | None", message: str) -> bool:
         """送信に成功したら`True`、失敗(email未設定含む)なら`False`を返す。"""
         ...
 
@@ -100,11 +108,15 @@ def send_deletion_candidate_final_confirmations(
     """design 4節: `candidates`(通常は`select_due_deletion_candidate_final_
     confirmations()`で絞り込んだ一覧)それぞれについて`email_sender.send()`を呼び、
     成功なら`sent_at`、失敗(email未設定含む)なら`unreachable_at`を設定する。
+
+    送信する文面は`render_deletion_candidate_final_confirmation_message()`固定
+    (候補ごとに差し込む変数がないため、ループの外で一度だけ生成する)。
     """
+    message = render_deletion_candidate_final_confirmation_message()
     result = SendDeletionCandidateFinalConfirmationsResult()
     for internal_id in candidates:
         email = store.get_email(internal_id)
-        if email_sender.send(internal_id, email):
+        if email_sender.send(internal_id, email, message):
             store.set_deletion_confirmation_sent_at(internal_id, now)
             result.sent.append(internal_id)
         else:

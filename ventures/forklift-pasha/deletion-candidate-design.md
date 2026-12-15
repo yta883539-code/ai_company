@@ -81,3 +81,34 @@ HTTPトリガーから起動する想定とする。実メール送信手段が�
 届いていないという状態を避ける安全側のフォールバックとした。テスト7件追加
 (`test_cloud_function_send_deletion_confirmations.py`)、`run_all_tests.py`で全18ファイル
 パスを確認。実デプロイ・実メール送信サービス接続は引き続き5節記載のとおり承認待ちの範囲。
+
+## 8. 文面が実送信経路に渡っていなかった配線漏れの修正(フェーズ319)
+
+cross-venture-isolated-module-audit.mdがforklift-pasha分の次回候補として残していた2件の
+うち1件を調査した。`render_deletion_candidate_final_confirmation_message()`は
+`test_deletion_candidate.py`以外から一度も呼ばれておらず、`EmailSenderProtocol.send()`は
+`internal_id`・`email`のみを受け取り文面を受け取る引数自体が存在しなかった(文面を
+生成する関数と実際に送る関数が完全に分離していた)。aircon-pashaのLINE push経路
+(`build_deletion_candidate_final_confirmation_flex_message()`が`render_*_message()`を
+呼び出しFlexメッセージの`text`に設定)と対称になっていないことを確認し、本venture
+(メール経路)でも揃える方針とした。
+
+修正内容: `EmailSenderProtocol.send(internal_id, email)`を`send(internal_id, email,
+message)`に変更し、`send_deletion_candidate_final_confirmations()`がループの外で一度
+`render_deletion_candidate_final_confirmation_message()`を呼んで`message`を生成し、
+`email_sender.send()`へ渡すようにした(`prototype/deletion_candidate.py`)。
+`_UnconfiguredEmailSender`(`cloud_function_send_deletion_confirmations.py`)および
+テスト用`_StaticEmailSender`(`test_deletion_candidate.py`・
+`test_cloud_function_send_deletion_confirmations.py`)のシグネチャも追従させ、後者2件には
+`message`が空でないことを検証するassertを追加した。`run_all_tests.py`(29ファイル、
+変更なし)・`schema/validate_test_cases.py`(11件、変更なし)を再実行しいずれもパス、
+回帰なしを確認済み。実メール送信サービス接続自体は引き続き5節記載のとおり承認待ちの範囲
+(接続後、`_UnconfiguredEmailSender`を実クライアントに差し替えるだけで`message`は
+そのまま使える)。
+
+次回候補(残り1件): cross-venture-isolated-module-audit.mdが残したforklift-pasha分の
+もう1件(`apply_current_plan_highlight()`のプラン選択画面HTML生成経路への配線)は、
+`plan_selection_highlight.py`のモジュールdocstring自体に「Webフォームバックエンドの
+ルーティング未確定のため本venture未実装、ルーティング確定後に適用する想定」と既に
+明示されていることを確認した。これは未着手の放置ではなく意図的な先送りとして文書化
+済みのため、追加の設計判断は不要とクローズする。

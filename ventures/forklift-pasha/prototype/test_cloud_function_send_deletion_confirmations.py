@@ -30,9 +30,10 @@ class _StaticEmailSender:
     def __init__(self, succeed_for):
         self._succeed_for = set(succeed_for)
 
-    def send(self, internal_id, email):
+    def send(self, internal_id, email, message):
         if email is None:
             return False
+        assert message, "message must be non-empty"
         return internal_id in self._succeed_for
 
 
