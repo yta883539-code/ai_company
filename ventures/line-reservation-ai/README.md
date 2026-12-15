@@ -10029,3 +10029,37 @@ dependencies()`への`subscription_store`引数結線、(3)`cancellation_store`�
 - 最終更新: 2026-12-14 21:57 UTC(フェーズ続き462: 詳細は上記。`firestore_store_
   subscription_state_adapter.py`を新規作成しテスト6件追加、既存1142件+新規6件=1148件
   全てパス。結線は次回候補、firestore-data-model.mdの記載乖離を新たに発見)
+
+## フェーズ続き463(2026-12-15 05:57 UTC)
+
+7venture中、本ventureが前回最終更新(フェーズ462・2026-12-14 21:57 UTC)から約8時間と
+最も更新が止まっていたため今回も選定した(event-komiguai-pasha 04:57・aircon-pasha
+04:02・kura-pasha 03:08・forklift-pasha 02:04・oshien-pasha 01:03・course-set-pasha
+00:04はいずれもより新しい)。フェーズ462の次回候補(4)
+「firestore-data-model.mdの`stores/{storeId}`スキーマ一覧の是正」に対応した。
+
+subscription-store-firestore-adapter-design.md 2節・dunning-store-firestore-adapter-
+design.md 2節・7節・store-profile-store-firestore-adapter-design.md 19節を突き合わせ、
+実コード化済み(`prototype/firestore_store_subscription_state_adapter.py`・
+`firestore_store_dunning_state_adapter.py`・`store_profile_store_firestore_adapter`の
+`get_owner_user_id()`等)であるにもかかわらずfirestore-data-model.mdの`stores/{storeId}`
+スキーマ一覧(1節)に未反映だった6フィールドを追記した:`ownerUserId`(文字列、LINEの
+userId)・`plan`(文字列、Stripe price.lookup_keyから解決したプラン表示名)・
+`nextBillingDate`(文字列、パース不要でそのまま書き込み)・`lastSubscriptionEventTime`
+(Timestamp、順序ガード用)・`lastPaymentEventTime`(Timestamp、同種の順序ガード用)・
+`sentEventKeys`(string配列、送信済みStripeイベントキー)。いずれも各アダプタ設計ドキュメント
+側では既に定義・実装済みのフィールドで、本フェーズはfirestore-data-model.md側の記載漏れを
+解消するドキュメント整合性修正のみであり、新規フィールド追加・コード変更は行っていない。
+
+修正後、既存テスト1148件を再実行し全件パス(回帰なし。ドキュメントのみの変更のためコード側の
+挙動は変化しない)。実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。承認が必要な新規アクションなし。
+
+次回候補: (1)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の方針が
+オーナーから承認・回答された場合はその着手を最優先、(2)`get_stripe_webhook_runtime_
+dependencies()`への`subscription_store`引数結線、(3)`cancellation_store`のFirestore
+アダプタ設計(design 3.3節の残り1ストア)、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-15 05:57 UTC(フェーズ続き463: 詳細は上記。firestore-data-model.mdの
+  `stores/{storeId}`スキーマ一覧に未反映だった6フィールド〈ownerUserId・plan・
+  nextBillingDate・lastSubscriptionEventTime・lastPaymentEventTime・sentEventKeys〉を
+  追記。ドキュメントのみ、既存テスト1148件全件パス・回帰なし)

@@ -145,7 +145,7 @@ Firestoreのコレクション/ドキュメントとしてどう分割するか�
                                      // が`false→true`/`true→false`)で、Webhookが同値をそのまま
                                      // 書き込む(真偽値)。suspensionReasonとは独立したフラグで、
                                      // trueの間もsuspensionReasonはnullのまま変更しない(3節方針)。
-  currentPeriodEnd: null             // 同上。cancelAtPeriodEndがtrueの間、ステータス表示の
+  currentPeriodEnd: null,            // 同上。cancelAtPeriodEndがtrueの間、ステータス表示の
                                      // 「利用終了日: {日付}」算出に使う請求期間終了日時
                                      // (Timestamp | null)。Stripe Webhookペイロードの
                                      // `current_period_end`をそのまま書き込む想定
@@ -155,6 +155,33 @@ Firestoreのコレクション/ドキュメントとしてどう分割するか�
                                      // `customer.subscription.deleted`(契約実終了)のいずれでも
                                      // nullへ戻す(以後は`suspensionReason == "cancelled"`側の
                                      // 表示に切り替わるため不要になる)。
+  ownerUserId: null,                 // store-profile-store-firestore-adapter-design.md 19節で
+                                     // get_owner_user_id()/set_owner_user_id()として実コード化
+                                     // 済みだったが、本スキーマ一覧への反映が漏れていた欠落を
+                                     // フェーズ続き463で解消(文字列 | null、LINEのuserId)。
+  plan: null,                        // subscription_plan_sync.pyのLOOKUP_KEY_TO_PLANが
+                                     // Stripeのprice.lookup_keyから解決した表示名
+                                     // (「スタータープラン」等)をそのまま書き込む(文字列 | null)。
+                                     // 同上の欠落をフェーズ続き463で解消。
+  nextBillingDate: null,             // subscription-store-firestore-adapter-design.md 2.2節。
+                                     // StoreSubscriptionState.next_billing_dateの型どおり
+                                     // Firestoreのstring型(ISO 8601等)で、Stripe Webhookが
+                                     // 返す請求期間終端の文字列をパースせずそのまま書き込む
+                                     // (文字列 | null)。フェーズ続き463でスキーマ一覧へ反映。
+  lastSubscriptionEventTime: null,   // subscription-store-firestore-adapter-design.md 2.3節。
+                                     // subscription-event-order-guard-design.mdの重複/古い
+                                     // イベント判定に使う順序ガード用タイムスタンプ
+                                     // (Timestamp | 未設定)。lastPaymentEventTimeと同型。
+                                     // フェーズ続き463でスキーマ一覧へ反映。
+  lastPaymentEventTime: null,        // dunning-store-firestore-adapter-design.md 7節(フェーズ
+                                     // 続き458)で実装済みだったが、本スキーマ一覧への反映が
+                                     // 漏れていた欠落をフェーズ続き463で解消(Timestamp |
+                                     // 未設定、Stripeイベントのcreated時刻をそのまま書き込む)。
+  sentEventKeys: []                  // dunning-store-firestore-adapter-design.md 2節・3節。
+                                     // 送信済みStripeイベントキーのstring配列(Firestoreの
+                                     // array型、初期値は空配列)。書き込み時はsorted()してから
+                                     // 保存する(dunning-store-firestore-adapter-design.md 3節)。
+                                     // 同上の欠落をフェーズ続き463で解消。
 }
 ```
 書き込み頻度は低く(オーナーが設定画面を更新した時、またはWebhookで決済状態が変化した時のみ)、
