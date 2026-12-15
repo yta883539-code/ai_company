@@ -18,7 +18,8 @@
 ## LLM・チャットボット
 - llm-system-prompt-draft.md / llm-api-cost-estimate.md / prompt-caching-design.md
 - cross-venture-llm-cost-estimate-staleness-survey.md(他6venture側llm-api-cost-
-  estimate.mdのモデル世代陳腐化棚卸し。フェーズ続き369)
+  estimate.mdのモデル世代陳腐化棚卸し。フェーズ続き369で発見、フェーズ続き384で
+  全6venture是正完了・サーベイ自体の記載更新も含め完全クローズ)
 - llm-quality-verification-plan.md / llm-quality-verification-results-template.md
 - output-samples-validation.md / content-generation-time-estimate.md
 - chatbot-first-response-feasibility.md / chatbot-intent-classification-design.md
