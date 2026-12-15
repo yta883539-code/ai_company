@@ -3813,3 +3813,24 @@
 - 最終更新: 2026-12-14 14:57 UTC(フェーズ455: llm-quality-verification-results-template.mdの
   「記入方法」に鮮度訴求3分岐の排他性確認事項を追記。文書のみ、テスト953件・schema検証22件は
   回帰なし)
+- フェーズ456(2026-12-14 23:57 UTC定例更新): 7venture中最も更新が止まっていたため本フェーズで
+  選定。event-komiguai-pasha経由の横断監査cross-venture-isolated-module-audit.mdの
+  course-set-pasha調査結果(「次回course-set-pashaが選定されたフェーズで、LIFF用HTTP
+  エントリポイントが未設計である旨をINDEX.mdの『既知の運営課題』に追記するかどうかを
+  検討する」)を受け、INDEX.mdの「既知の運営課題」に当該項目を追記した。`liff_usage_status.py`・
+  `liff_plan_card_action.py`はLIFF画面表示ロジックを実LIFF SDK接続なしで検証可能にした実装
+  済みモジュールだが、呼び出し元のCloud Functions側HTTPエントリポイントへの配線は実LIFF
+  SDK接続自体が運営方針判断待ちで未着手のため存在しない(oshien-pashaの配線漏れバグとは
+  異なる構造的な未配線である旨を明記)。ドキュメントのみの追記でコード変更なし、
+  `python3 -m unittest discover -s prototype -p "test_*.py"`(953件)・`python3
+  schema/validate_test_cases.py`(22件)を再実行しいずれもパス(回帰なし)。承認が必要な
+  アクション(支払い・アカウント作成・外部公開・送信等)は本フェーズでは発生していないため
+  pending-approval.mdへの追記なし。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)他venture(aircon-pasha・kura-pasha・forklift-pasha等)への
+  README.md分割手順の横展開(各venture側のローテーション時に判断、継続)、(3)実LLM接続後の
+  検証着手時に備え、記録表の空欄埋め運用そのもの(3回ずつ生成する際の試行順序・記録担当)を
+  具体化する案、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-14 23:57 UTC(フェーズ456: cross-venture-isolated-module-audit.mdの
+  引き継ぎ事項を受け、INDEX.mdの「既知の運営課題」にLIFF用HTTPエントリポイント未設計の旨を
+  追記。文書のみ、テスト953件・schema検証22件は回帰なし)

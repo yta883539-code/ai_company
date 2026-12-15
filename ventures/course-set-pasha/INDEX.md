@@ -99,3 +99,13 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
   2026-09-28 20:00 UTC・2026-10-24 09:00 UTC記載、2026-11-08 08:00 UTCの運営方針確認
   依頼を参照)、設計・InMemoryスタブ実装の蓄積が実サービス稼働に直結していない状態が
   続いている。
+- LIFF(LINE Front-end Framework)用のHTTPエントリポイント設計が未着手(フェーズ456、
+  event-komiguai-pasha経由の横断監査cross-venture-isolated-module-audit.mdで判明)。
+  `liff_usage_status.py`(`get_current_usage_status()`・`format_usage_status_line()`)・
+  `liff_plan_card_action.py`(`resolve_plan_card_action()`)は、liff-plan-selection-ui-
+  wireframe.mdが参照するLIFF画面表示ロジックを実LIFF SDK接続なしで検証できるよう実装済み
+  だが、呼び出し元となるCloud Functions側のHTTPエントリポイント(`cloud_function_webhook.py`
+  等への配線)自体がまだ存在しない。これは配線漏れのバグではなく、実LIFF SDK接続自体が
+  上記の運営方針判断待ちで未着手であることによる構造的な未配線である。運営方針判断が
+  得られ実LIFF接続に着手する段階になった際は、`liff-status-http-entry-point-design.md`
+  相当の設計文書を新規に起こす必要がある。

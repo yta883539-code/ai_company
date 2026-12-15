@@ -114,8 +114,10 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
 ## 次回フェーズへの引き継ぎ
 
 - 本監査の継続(残り2venture: forklift-pasha・line-reservation-ai)。
-- course-set-pashaが次に選定されたフェーズで、LIFF用HTTPエントリポイントが未設計である旨の
-  記録をINDEX.mdの「既知の運営課題」に追記するか検討する(上記course-set-pasha調査結果参照)。
+- [対応済み・フェーズ456] course-set-pashaが次に選定されたフェーズで、LIFF用HTTP
+  エントリポイントが未設計である旨の記録をINDEX.mdの「既知の運営課題」に追記するか検討する
+  (上記course-set-pasha調査結果参照)→ course-set-pasha/INDEX.mdの「既知の運営課題」に
+  追記済み(course-set-pasha/README.mdフェーズ456参照)。
 - oshien-pashaが次に選定されたフェーズで、上記2件(`apply_venue_match_postprocessing`・
   `run_all_checks`)の配線修正(または意図的に配線しない設計判断であればその理由の明記)を
   検討する。
