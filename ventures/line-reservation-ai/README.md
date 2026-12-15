@@ -10063,3 +10063,50 @@ dependencies()`への`subscription_store`引数結線、(3)`cancellation_store`�
   `stores/{storeId}`スキーマ一覧に未反映だった6フィールド〈ownerUserId・plan・
   nextBillingDate・lastSubscriptionEventTime・lastPaymentEventTime・sentEventKeys〉を
   追記。ドキュメントのみ、既存テスト1148件全件パス・回帰なし)
+
+## フェーズ続き464(2026-12-15 11:57 UTC)
+
+今回時点で最も更新が止まっていたのはaircon-pasha・event-komiguai-pasha(いずれも最終更新
+2026-12-15 04:57 UTC)だったが、event-komiguai-pashaのcross-venture-isolated-module-
+audit.md(他6venture横断「孤立モジュール」監査)が「残り1venture: line-reservation-ai」を
+次回フェーズへの引き継ぎ事項として明示していたため、今回はローテーションの原則より
+この監査の完了を優先し、本ventureを選定した。
+
+`prototype/`配下39ファイルのトップレベル関数・メソッド定義のうち、本体コード側のどこからも
+呼び出されていないものを他venture調査時と同じ手法で機械抽出し、個別確認した。
+
+- `store_deletion_execution.py`の`render_deletion_execution_review_report()`・
+  `is_fully_deleted`、`store_deletion_candidate.py`の`render_unreachable_store_
+  deletion_candidates_report()`は、store-deletion-execution-design.mdに「削除実行は
+  本リポジトリとの対話セッションでオーナーが直接関数を呼ぶ想定」と明記された意図的未配線
+  であり、aircon-pasha・kura-pashaで既に確認済みの同型パターンと判断した(修正不要)。
+  これにより監査側の引き継ぎ事項(同種レポート関数の確認)のうち本venture分を解消した。
+- `store_profile_store.py`の`set_store_faq_info()`/`get_store_faq_info()`(customer向け
+  FAQ応答ロジックが実際に参照する保存先、Firestoreアダプタ実装済み)が、本体コードの
+  どこからも一度も呼び出されていないことを発見した。一方、store-settings-save-flow-
+  design.md 7節のオーナー設定フォーム(店舗FAQ情報入力)は、これとは別の
+  `store_settings_save_flow.py`内`_faq_info`辞書への書き込み(`set_faq_info()`)として
+  独立に実装されている。つまり、オーナーが設定フォームで入力したFAQ情報(住所・駐輪場
+  有無・支払い方法)は、customer向けFAQ応答には一切反映されない。他venture調査で見てきた
+  「design docに明記済みの意図的な先送り」とは異なり、2つの機能が互いの保存先を知らずに
+  独立に実装された結果と考えられる正真の配線バグであり、データ形状(キー名の
+  camelCase/snake_case不一致、`parking`の文字列/dict不一致)も揃っていない。本フェーズでは
+  正しい統合方針(どちらの保存先・形状を正とするか)を決めずに見切り発車で直すことによる
+  二次的なズレを避けるため、発見・記録のみに留めた(event-komiguai-pasha/cross-venture-
+  isolated-module-audit.mdに詳細記録、本venture自身のINDEX.md「既知の運営課題」にも追記)。
+  次回line-reservation-aiが選定されたフェーズでの最優先候補とする。
+
+コード変更は行っていない(発見・記録のみ)ため、既存テスト1148件への影響はない(未実行・
+ドキュメントのみの変更のため挙動は変化しない)。実LLM/Stripe/GCP/Firestore API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし。
+
+次回候補: (1)上記FAQ情報の配線バグ修正(設計統合方針の決定→`handle_store_settings_
+submission()`の`set_store_faq_info()`への結線→`hours`/`menu`トピックの扱い明確化→
+設定送信からFAQ応答までの結合テスト追加、いずれもオーナー承認不要でInMemoryスタブ段階まで
+前進可能)を最優先、(2)承認待ち事項1〜4、および2026-12-11 09:00 UTC記載のREADME履歴分離の
+方針がオーナーから承認・回答された場合はその着手、(3)`get_stripe_webhook_runtime_
+dependencies()`への`subscription_store`引数結線、(4)`cancellation_store`のFirestore
+アダプタ設計(design 3.3節の残り1ストア)、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-15 11:57 UTC(フェーズ続き464: 詳細は上記。他venture横断孤立モジュール
+  監査を完了〈6/6venture〉し、customer向けFAQ応答が設定フォーム入力のFAQ情報を一切参照
+  しない配線バグを新規発見。コード変更なし、発見・記録のみ)

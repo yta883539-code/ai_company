@@ -122,3 +122,17 @@
 - prototype/ (prototype-engine-design.md / automated-test-suite.md)
 - schema/ (schema-validation-report.md)
 - emulator-test/
+
+## 既知の運営課題
+- 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で
+  止まっており(pending-approval.md 2026-08-xx以降の記録、2026-11-08 08:00 UTCの
+  運営方針確認依頼を参照)、設計・InMemoryスタブ実装の蓄積が実サービス稼働に直結していない
+  状態が続いている。
+- オーナー設定フォームから入力したFAQ情報(住所・駐輪場有無・支払い方法)が、customer向け
+  FAQ応答ロジックが実際に参照する保存先に配線されていない(フェーズ続き464の他venture横断
+  監査〈event-komiguai-pasha/cross-venture-isolated-module-audit.md〉で発見)。
+  `store_settings_save_flow.py`の`set_faq_info()`(設定フォーム書き込み側)と
+  `store_profile_store.py`の`set_store_faq_info()`/`get_store_faq_info()`(FAQ応答が読む側)
+  が別々の保存先として独立実装されており、`set_store_faq_info()`は本体コードから一度も
+  呼び出されていない。実LLM/Firestore接続のオーナー承認とは無関係に(InMemoryスタブ段階で)
+  対応可能なため、line-reservation-aiが次に選定されたフェーズでの最優先候補とする。

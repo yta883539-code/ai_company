@@ -16,7 +16,7 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
 明記済みの既知ギャップは対象外とし、設計上は配線済みの前提であるにもかかわらず実際には
 呼ばれていないものを優先して記録する。
 
-## フェーズ193時点の調査範囲・結果(1/6venture完了)
+## フェーズ続き464時点の調査範囲・結果(6/6venture完了)
 
 ### oshien-pasha(調査済み)
 
@@ -161,13 +161,73 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
   自体はオーナー承認を要しない設計作業であり、他venture同様の「InMemoryスタブ先行実装」の
   方針に沿って本来先行着手できたはずの作業が漏れていたと考えられる。
 
-### 未調査(次回以降)
+### line-reservation-ai(調査済み、フェーズ続き464。本ファイルの属するevent-komiguai-pasha
+ではなくline-reservation-ai自身が選定されたフェーズで実施)
 
-- line-reservation-aiの1ventureが本フェーズでは未着手。次回以降のフェーズで継続する。
+- 他6venture調査時と同じ手法(`prototype/`配下、`test_*.py`を除く本体コード39ファイルの
+  トップレベル関数・メソッド定義のうち、同一ファイル内を含む本体コード側のどこからも
+  呼び出されていないものを機械抽出)を行った。抽出結果には多数のgetter/setter(各種
+  Firestoreアダプタ・Protocol実装)が含まれたが、大半はコンストラクタ注入された別の
+  インスタンス経由(`self.xxx_store.get_plan(...)`等)で正しく呼ばれており、本手法では
+  呼び出し元のインスタンス変数名に関わらず関数名の一致のみで判定しているため、以下の
+  2系統に絞って個別確認した。
+- `store_deletion_execution.py`の`render_deletion_execution_review_report()`・
+  `is_fully_deleted`(プロパティ)、`store_deletion_candidate.py`の
+  `render_unreachable_store_deletion_candidates_report()`:
+  store-deletion-execution-design.md冒頭のモジュールdocstringに「本モジュールはいかなる
+  スケジューラ・Cloud Functionsからも呼び出されない(そのための`main(request)`配線を
+  意図的に用意しない)。削除実行は本リポジトリとの対話セッションでオーナーが`store_id`を
+  指定して直接関数を呼ぶ想定」と明記されており、aircon-pasha・kura-pashaで既に確認済みの
+  「対話セッション内で手動参照する設計」と同型の意図的未配線であることを確認した(修正
+  不要)。これにより、フェーズ193引き継ぎ事項「残るcourse-set-pasha・forklift-pasha・
+  line-reservation-aiの同種レポート関数についても確認する」のうちline-reservation-ai分を
+  解消した(course-set-pasha・forklift-pashaの同種関数は本フェーズでは未確認のまま残る)。
+- `store_profile_store.py`の`set_store_faq_info()`/`get_store_faq_info()`と
+  `store_settings_save_flow.py`の`set_faq_info()`/`get_faq_info()`(**新しいパターン、
+  他venture未発見の実バグ**):
+  `conversation-event-processor-assembly-design.md`どおり、customer向けFAQ応答ロジック
+  (`cloud_function_process_event.py`のFAQ応答処理)は`conversation_event_processor_
+  assembly.py`経由で`store.get_store_faq_info(store_id)`を読み取る設計であり、Firestore
+  アダプタ側の`set_store_faq_info()`も実装済みである。一方、store-settings-save-flow-
+  design.md 7節(オーナー設定フォームからの店舗FAQ情報入力)は、これとは別の
+  `store_settings_save_flow.py`内`_faq_info`辞書への書き込み(`set_faq_info()`)として
+  独立に実装されており、`handle_store_settings_submission()`が呼ぶのはこちらのみ。
+  `grep`で確認した結果、本体コードのどこからも`set_store_faq_info()`は一切呼び出されて
+  いない(Protocol宣言・InMemory実装・Firestoreアダプタ実装の3箇所の定義のみで、呼び出し
+  箇所が0件)。すなわち、オーナーが設定フォームでFAQ情報(住所・駐輪場有無・支払い方法)を
+  入力しても`_faq_info`側にのみ保存され、customer向けFAQ応答が実際に参照する
+  `_store_faq_info`側には一切反映されない。これは他venture・他フェーズで確認してきた
+  「意図的な未配線(design docに明記された先送り)」とは性質が異なり、設計書(7.2節)は
+  「`stores/{storeId}`ドキュメントの...`faqInfo`へ書き込む」としている一方、実際にFAQ応答
+  ロジックが読むのは別名の`storeFaqInfo`フィールドであるという、2つの機能が互いを知らずに
+  独立進化した結果と考えられる「本物の配線バグ」である。さらに、両者のデータ形状も
+  一致していない(設定フォーム側は`{"address": str, "parking": str, "paymentMethods":
+  list}`、FAQ応答側は`parking`がdict〈`capacity`キー保持〉を期待し、キーも`payment_
+  methods`とsnake_caseであるなど)。加えて、FAQ応答側は`hours`・`menu`トピックも
+  参照するが設定フォーム側はこの2項目を収集する入力欄自体を持たない(engine.py 2104行目
+  コメントに「store_faq_infoに'hours'キーを設定しない設計」と記載があるのみで、設定
+  フォーム側との関係は未整理)。本フェーズではコード変更・設計変更は行わず、発見・記録に
+  留めた(本venture自身の選定フェーズではあるが、正しい統合後の形状設計〈どちらのdesign
+  docを正とするか、キー名・parking構造の統一〉を決めずに見切り発車で直すと再度ズレを
+  生みかねないため)。line-reservation-aiが次に選定されたフェーズでの最優先候補とする。
 
 ## 次回フェーズへの引き継ぎ
 
-- 本監査の継続(残り1venture: line-reservation-ai)。
+- 本監査は6venture全てで最低1巡完了した(本ファイル自体の対象であるevent-komiguai-pasha
+  自身は、フェーズ189時点の発見元であるため対象外のまま)。以後は各venture個別のREADME/
+  INDEXで継続管理し、本ファイルへの追記は新しいパターンの孤立モジュールを発見した場合のみ
+  とする。
+- [最優先] line-reservation-aiが次に選定されたフェーズで、上記の`store_faq_info`系
+  配線バグに対応する。対応手順の目安: (1) `conversation-event-processor-assembly-design.md`
+  とstore-settings-save-flow-design.md 7節のどちらを正とするか(本監査ではFAQ応答ロジック
+  側に実装・テストが厚いため`store_faq_info`/`storeFaqInfo`側への統合を推奨)を決定、
+  (2) `handle_store_settings_submission()`が`set_store_faq_info()`を正しい形状
+  (`address`・`parking`〈`capacity`等を保持するdict〉・`payment_methods`のsnake_case)で
+  呼び出すよう配線し直す、(3) `hours`・`menu`トピックを設定フォーム側でも収集するか、
+  収集しない設計のまま据え置くかを明示する、(4) 設定フォーム送信からFAQ応答生成までを
+  通しで検証する結合テストを新規追加する(現状これが存在しないために本バグが見過ごされて
+  いたため)。実LLM/Firestore接続自体はオーナー承認待ちのままで良く、InMemoryスタブ段階
+  までは承認不要で前進できる。
 - forklift-pashaが次に選定されたフェーズで、(1)`issue_initial_access_token()`を配線する
   「初回登録(メールアドレス入力)」用HTTPエントリポイント設計文書・InMemoryスタブ実装・
   テストの新規作成(オーナー承認不要な設計・スタブ段階まで前進可能)、(2)
@@ -184,8 +244,8 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
   `run_all_checks`)の配線修正(または意図的に配線しない設計判断であればその理由の明記)を
   検討する。
 - aircon-pashaで発見した`render_unreachable_deletion_candidates_report()`は意図的な
-  未配線(設計通り)のため、aircon-pasha側での追加対応は不要。kura-pashaの同種関数も
-  deletion-candidate-final-confirmation-design.md 7節で同じ「対話セッション内で手動参照
-  する設計」であることを確認済み(上記kura-pasha調査結果参照)。残るcourse-set-pasha・
-  forklift-pasha・line-reservation-aiの同種レポート関数(存在する場合)についても、
-  残り3venture監査の際にあわせて確認する。
+  未配線(設計通り)のため、aircon-pasha側での追加対応は不要。kura-pasha・
+  line-reservation-aiの同種関数も同じ「対話セッション内で手動参照する設計」であることを
+  確認済み(上記kura-pasha・line-reservation-ai調査結果参照)。残るcourse-set-pasha・
+  forklift-pashaの同種レポート関数(存在する場合)についても、それぞれの次回選定フェーズで
+  あわせて確認する。
