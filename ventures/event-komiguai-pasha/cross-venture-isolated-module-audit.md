@@ -211,23 +211,24 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
   docを正とするか、キー名・parking構造の統一〉を決めずに見切り発車で直すと再度ズレを
   生みかねないため)。line-reservation-aiが次に選定されたフェーズでの最優先候補とする。
 
+**[対応済み・2026-12-15 12:57 UTC、line-reservation-aiフェーズ続き465]** 上記の
+`store_faq_info`系配線バグはline-reservation-ai自身が次に選定されたフェーズで対応済み。
+`normalize_store_faq_info()`を新設して`handle_store_settings_submission()`→
+`set_store_faq_info()`の配線を是正し、あわせて駐車場「なし」登録時に未登録扱いの保留文言に
+倒れていた副次バグも`format_faq_parking_unavailable_message()`新設により是正した(新規テスト
+11件追加、既存1144件+新規11件=1155件・schema検証28件いずれもパス、回帰なし。詳細は
+ventures/line-reservation-ai/README.md「2026-12-15 12:57 UTC追記(フェーズ続き465)」参照)。
+本件は本監査が発見した「意図的な未配線とは性質が異なる本物の配線バグ」の初検出事例であり、
+対応も完了したため本venture分としてはクローズ扱いとする。
+
 ## 次回フェーズへの引き継ぎ
 
 - 本監査は6venture全てで最低1巡完了した(本ファイル自体の対象であるevent-komiguai-pasha
   自身は、フェーズ189時点の発見元であるため対象外のまま)。以後は各venture個別のREADME/
   INDEXで継続管理し、本ファイルへの追記は新しいパターンの孤立モジュールを発見した場合のみ
   とする。
-- [最優先] line-reservation-aiが次に選定されたフェーズで、上記の`store_faq_info`系
-  配線バグに対応する。対応手順の目安: (1) `conversation-event-processor-assembly-design.md`
-  とstore-settings-save-flow-design.md 7節のどちらを正とするか(本監査ではFAQ応答ロジック
-  側に実装・テストが厚いため`store_faq_info`/`storeFaqInfo`側への統合を推奨)を決定、
-  (2) `handle_store_settings_submission()`が`set_store_faq_info()`を正しい形状
-  (`address`・`parking`〈`capacity`等を保持するdict〉・`payment_methods`のsnake_case)で
-  呼び出すよう配線し直す、(3) `hours`・`menu`トピックを設定フォーム側でも収集するか、
-  収集しない設計のまま据え置くかを明示する、(4) 設定フォーム送信からFAQ応答生成までを
-  通しで検証する結合テストを新規追加する(現状これが存在しないために本バグが見過ごされて
-  いたため)。実LLM/Firestore接続自体はオーナー承認待ちのままで良く、InMemoryスタブ段階
-  までは承認不要で前進できる。
+- [対応済み・2026-12-15 12:57 UTC] line-reservation-aiの`store_faq_info`系配線バグは
+  同venture自身のフェーズ続き465で対応済み(詳細は上記「[対応済み]」注記参照)。
 - forklift-pashaが次に選定されたフェーズで、(1)`issue_initial_access_token()`を配線する
   「初回登録(メールアドレス入力)」用HTTPエントリポイント設計文書・InMemoryスタブ実装・
   テストの新規作成(オーナー承認不要な設計・スタブ段階まで前進可能)、(2)

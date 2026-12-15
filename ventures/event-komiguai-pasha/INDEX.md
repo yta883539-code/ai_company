@@ -56,9 +56,11 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - inquiry-response-drafting-wiring-design.md(フェーズ189〜192。問い合わせ返信下書き
   生成フローの配線設計・実コード化・`generation_result_text`用フィールド確認・
   `summarize_generated_output()`要約整形関数の実コード化)
-- cross-venture-isolated-module-audit.md(フェーズ193〜。他6venture横断の「判定ロジックは
-  実装済みだが配線先が存在しない孤立モジュール」監査の進捗記録。oshien-pasha・aircon-pasha・
-  kura-pasha・course-set-pasha・forklift-pashaまで調査済み、残りline-reservation-ai。
+- cross-venture-isolated-module-audit.md(フェーズ193〜196。他6venture横断の「判定ロジックは
+  実装済みだが配線先が存在しない孤立モジュール」監査の進捗記録。6venture全てで最低1巡完了
+  (oshien-pasha・aircon-pasha・kura-pasha・course-set-pasha・forklift-pasha・
+  line-reservation-ai)。line-reservation-aiで発見された`store_faq_info`系配線バグは
+  同venture自身のフェーズ続き465で対応済み(フェーズ196で本ファイルに追記)。
   forklift-pashaでは`issue_initial_access_token()`が唯一の導入起点〈初回登録〉用HTTP
   エントリポイント自体の未実装により孤立しているという、他ventureより上位の構造的ギャップを
   新たに発見〈フェーズ195〉)

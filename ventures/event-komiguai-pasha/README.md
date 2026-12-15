@@ -5001,3 +5001,39 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   横断「孤立モジュール」監査を継続し、5件検出・うち1件〈初回登録用HTTPエントリポイント
   未実装〉を新パターンとして記録。forklift-pasha・本venture双方コード変更なし、既存
   テスト245件パス、回帰なし)
+- フェーズ196(2026-12-15 16:57 UTC定例更新、フェーズ195次回候補(1)「他venture横断
+  『孤立モジュール』監査の継続(残り1venture: line-reservation-ai)」の棚卸し):
+  7venture中最も更新が止まっていた本venture(前回最終更新フェーズ195・2026-12-15
+  04:57 UTC、約12時間)を今回も選定した。次回候補(1)に着手しようとしたところ、
+  line-reservation-ai自身が選定されたフェーズ続き464(2026-12-15 12:57 UTC付近)で
+  既に当該監査(`store_faq_info`系配線バグの発見)が実施済みであり、さらに続くフェーズ
+  続き465で`normalize_store_faq_info()`新設・`format_faq_parking_unavailable_message()`
+  新設による是正(新規テスト11件追加、既存1144件+新規11件=1155件・schema検証28件パス)
+  まで完了していたことを確認した。これにより
+  cross-venture-isolated-module-audit.mdの該当節および「次回フェーズへの引き継ぎ」の
+  line-reservation-ai項が、実際には解消済みの事項を未対応のまま記載し続ける陳腐化記載に
+  なっていたため、両箇所に「[対応済み・2026-12-15 12:57 UTC]」の注記を追記して是正した
+  (本venture・line-reservation-aiいずれもコード変更は伴わない、記録の是正のみ)。これで
+  本監査は6venture全て(oshien-pasha・aircon-pasha・kura-pasha・course-set-pasha・
+  forklift-pasha・line-reservation-ai)で最低1巡が完了し、新たに発見された本物の配線バグ
+  (line-reservation-ai分)も対応済みとなったため、本venture側の横断監査タスクとしては
+  実質的にクローズした。あわせてINDEX.mdのcross-venture-isolated-module-audit.md説明も
+  同内容に更新した。回帰確認として本venture自身の既存テスト245件(`python3 -I -m
+  unittest discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I
+  schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰なし)を確認した。
+  ideas.mdに新規アイデアを追加した(詳細はリポジトリルートのコミットメッセージ参照)。
+  起動時のdetached HEADが発生していた場合はgit checkout -B main origin/mainで解消。
+  運営方針確認(2026-11-08 08:00 UTC)への無回答は継続中(38日目)で、直近のオーナーへの
+  直接プッシュ通知(2026-12-14 16:57 UTC)からちょうど24時間が経過したため、本フェーズで
+  pending-approval.mdへの記録に加えてオーナーへ直接の通知(プッシュ通知)を送付した
+  (リポジトリの肥大化〈ideas.md約15MB・pending-approval.md約1.3MB・presentations.md約
+  6.4MB〉が継続している旨もあわせて伝えた)。実LLM/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)forklift-pashaが次に選定された際の`issue_initial_access_token()`用HTTP
+  エントリポイント設計・スタブ実装、(2)他venture・アイデア領域の前進、(3)運営方針確認への
+  オーナー回答があった場合の対応方針の実行。
+- 最終更新: 2026-12-15 16:57 UTC(フェーズ196: 詳細は上記。line-reservation-ai分の
+  `store_faq_info`配線バグが既に対応済みであることを確認し、cross-venture-isolated-
+  module-audit.md・INDEX.mdの陳腐化記載を是正。本venture横断監査タスクを実質クローズ。
+  コード変更なし、既存テスト245件・schema検証22件いずれもパス、回帰なし。運営方針確認が
+  38日間無回答のためオーナーへ直接プッシュ通知を送付)
