@@ -7613,3 +7613,51 @@ pending-approval.mdには状況記録のみ追記する。あわせてideas.md�
   佐賀の項目に、佐賀労働局公式部署一覧を独立した2系統目の一次情報源として追記し、フェーズ312
   からの「1系統のみ」の留保を解消。文書のみ、コード変更なし、既存テスト148件・schema検証
   11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
+
+## フェーズ318(2026-12-15 17:57 UTC定例更新): 「初回登録」用HTTPエントリポイントの新設(構造的ギャップの解消)
+
+event-komiguai-pasha/cross-venture-isolated-module-audit.md(フェーズ195)が発見した、
+本venture唯一の新規事業者獲得経路であるオンボーディング手順1「初回登録(メールアドレス
+入力)」について、`access_token_store.issue_initial_access_token()`は実装済みにも
+かかわらず、これを呼び出すHTTPエントリポイントが本venture内に一つも存在しないという
+構造的ギャップ(再発行用・決済用・Webhook用にはいずれも対応するHTTPエントリポイント
+設計文書が存在するのに、入口そのものだけが未着手)に対応した(同監査の「forklift-pashaが
+次に選定されたフェーズで検討する(1)」)。
+
+- **initial-registration-http-entry-point-design.md(新規)**: 処理順序(メールアドレス
+  検証→`internal_id`発行→`fleet_operator`新規作成→アクセストークン発行→トライアル開始
+  →表示用アクセスURL取得)・レスポンス本文の扱い(成功時も`access_url`等をレスポンスに
+  含めない、既存の「アクセスURLはメールでのみ伝える」方針を踏襲)を設計した。
+- **prototype/initial_registration_handler.py(新規)**: `generate_internal_id()`
+  (`vehicle_registry.py`の`vehicle_id`発行と同じ`secrets.token_hex(12)`方式)・
+  `receive_initial_registration_request()`・`render_initial_registration_email_body()`・
+  Cloud Functions用`main(request)`を実装した。`access_url_reissue_handler.py`の
+  `_is_plausible_email()`をそのまま再利用し、ロジックの二重実装を避けた。
+- **prototype/test_initial_registration_handler.py(新規)**: 正常系(メール保存・
+  トークン発行・トライアル開始日時の一致・複数回登録でそれぞれ異なる`internal_id`が
+  発行されること含む)・メールアドレス欠落(None/空白のみ)・不正な形式・`main()`の
+  デフォルト依存動作、の21件を新規追加した。
+
+実際のLPフォームのルーティング実装・実メール送信・実Firestore接続自体は、本venture全体の
+稼働に必須の前提である実GCPプロジェクト・実ドメイン確定と同じ、既存のオーナー承認待ち
+事項(pending-approval.md)の範囲内のため未着手のまま残した(新たな承認待ち事項の追加は
+ない)。回帰確認として`python3 prototype/run_all_tests.py`(29ファイル、新規1ファイル追加、
+全パス)・`python3 schema/validate_test_cases.py`(11件、変更なし、全パス)を実行し、
+既存機能への回帰がないことを確認した。承認が必要なアクション(団体・行政機関への問い合わせ
+連絡・外部サービスへの公開・アカウント作成・支払い・送信等)は今回発生していないため
+pending-approval.mdへの追記はない。あわせてideas.mdに新規アイデア2件(いずれもCISA KEVが
+2026年12月9日に追加したCVE2件を題材とする小規模・自動起業可能案件、詳細はideas.md参照)を
+追加した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成)がオーナーから承認された
+場合はその着手を最優先、(2)cross-venture-isolated-module-audit.mdが残した本venture分の
+他2件(`render_deletion_candidate_final_confirmation_message()`の用途確認、
+`apply_current_plan_highlight()`をプラン選択画面HTML生成経路に配線するか設計文書で明示的に
+先送りとするかの判断)への対応、(3)提案パスA・B・Cのうちどのルートから着手するかの優先
+順位付け・実送信文面の最終レビュー(ただし実送信自体はオーナー承認後)、(4)他venture・
+アイデア領域の前進。
+- 最終更新: 2026-12-15 17:57 UTC(フェーズ318: 詳細は上記。「初回登録」用HTTPエントリ
+  ポイント〈設計文書・prototype実装・テスト21件〉を新規作成し、cross-venture-isolated-
+  module-audit.mdが発見した構造的ギャップ〈issue_initial_access_token()の呼び出し入口が
+  本venture内に存在しなかった〉を解消。テスト29ファイル(新規1ファイル追加)・schema検証
+  11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)

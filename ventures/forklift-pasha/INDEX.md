@@ -45,6 +45,9 @@ course-set-pasha/INDEX.md・line-reservation-ai/INDEX.mdと同型)。新しい�
 ## アクセス・車両・削除まわり
 - access-token-reissue-design.md / access-token-store-firestore-adapter-design.md
 - access-url-reissue-http-entry-point-design.md
+- initial-registration-http-entry-point-design.md(フェーズ318。本venture唯一の新規
+  事業者獲得経路「初回登録」用HTTPエントリポイント。issue_initial_access_token()の
+  呼び出し入口が存在しなかった構造的ギャップの解消)
 - deletion-candidate-design.md / deletion-candidate-query-consolidation-decision.md
 - deletion-candidate-unreachable-reason-design.md
 - deletion-confirmation-sent-unreachable-firestore-adapter-design.md

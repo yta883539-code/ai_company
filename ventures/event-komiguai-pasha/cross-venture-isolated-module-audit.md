@@ -229,14 +229,20 @@ ventures/line-reservation-ai/README.md「2026-12-15 12:57 UTC追記(フェーズ
   とする。
 - [対応済み・2026-12-15 12:57 UTC] line-reservation-aiの`store_faq_info`系配線バグは
   同venture自身のフェーズ続き465で対応済み(詳細は上記「[対応済み]」注記参照)。
-- forklift-pashaが次に選定されたフェーズで、(1)`issue_initial_access_token()`を配線する
-  「初回登録(メールアドレス入力)」用HTTPエントリポイント設計文書・InMemoryスタブ実装・
-  テストの新規作成(オーナー承認不要な設計・スタブ段階まで前進可能)、(2)
-  `render_deletion_candidate_final_confirmation_message()`の用途確認、(3)
-  `apply_current_plan_highlight()`をプラン選択画面HTML生成経路に配線するか設計文書で
-  明示的に先送りとするかの判断、を検討する(上記forklift-pasha調査結果参照)。
+- [対応済み・2026-12-15 17:57 UTC、forklift-pashaフェーズ318] 上記(1)`issue_initial_
+  access_token()`を配線する「初回登録(メールアドレス入力)」用HTTPエントリポイントは
+  forklift-pasha自身が次に選定されたフェーズで対応済み。initial-registration-http-
+  entry-point-design.md・prototype/initial_registration_handler.py・test_initial_
+  registration_handler.py(新規テスト21件)を新設し、本venture唯一の新規事業者獲得経路に
+  入口が存在しなかった構造的ギャップを解消した(既存テスト29ファイル・schema検証11件
+  いずれもパス、回帰なし。詳細はventures/forklift-pasha/README.md「2026-12-15 17:57 UTC
+  追記(フェーズ318)」参照)。本件は本監査が発見した「オンボーディングの入口そのものが
+  未実装」という構造的ギャップの初検出・初対応事例であり、対応も完了したため本venture分
+  としてはクローズ扱いとする。残る(2)`render_deletion_candidate_final_confirmation_
+  message()`の用途確認、(3)`apply_current_plan_highlight()`をプラン選択画面HTML生成
+  経路に配線するか設計文書で明示的に先送りとするかの判断、は未対応のまま残る。
   `should_remind()`・`compute_next_due_date()`は実LLM接続(オーナー承認待ち)に連動する
-  未着手のため優先度は上記3件より低い。
+  未着手のため優先度は上記2件より低い。
 - [対応済み・フェーズ456] course-set-pashaが次に選定されたフェーズで、LIFF用HTTP
   エントリポイントが未設計である旨の記録をINDEX.mdの「既知の運営課題」に追記するか検討する
   (上記course-set-pasha調査結果参照)→ course-set-pasha/INDEX.mdの「既知の運営課題」に
