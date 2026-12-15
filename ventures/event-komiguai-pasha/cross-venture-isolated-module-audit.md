@@ -106,14 +106,76 @@ course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・oshien-pa
   design.md`相当)が未着手である旨をINDEX.mdの「既知の運営課題」に追記するかどうかを
   検討する(いずれにせよ実LIFF SDK接続自体はオーナー承認待ちのため、設計の追記のみ)。
 
+### forklift-pasha(調査済み、フェーズ195)
+
+- oshien-pasha・aircon-pasha・kura-pasha・course-set-pasha調査時と同じ手法
+  (`prototype/`配下、`run_all_tests.py`を除く本体コード25ファイルのトップレベル関数定義
+  115個のうち、同一ファイル内を含む本体コード側のどこからも呼び出されていないものを機械
+  抽出)で5件を検出した。
+- `deletion_candidate.py`の`render_unreachable_deletion_candidates_report()`・
+  `render_deletion_candidate_final_confirmation_message()`:
+  前者はaircon-pasha・kura-pasha・course-set-pashaで既に確認済みの同型パターン
+  (`deletion-candidate-query-consolidation-decision.md`で「実際の削除実行バッチ自体は
+  オーナーが対話セッションで個別判断する運用」と明記された意図的未配線)。後者は
+  `send_deletion_candidate_final_confirmations()`が送信文面を別途その場で構築しており
+  本関数自体を呼び出していないことを確認したが、deletion-candidate-design.mdに本関数の
+  用途についての明記はなく、他venture調査時には見られなかった新しいパターン(用途不明の
+  未配線関数)のため「修正不要」と断定せず、forklift-pashaが次に選定されたフェーズでの
+  要確認事項として残す。
+- `due_date_logic.py`の`should_remind()`(・`compute_next_due_date()`):
+  `payment_failure_reminder_scheduler.py`の`is_payment_failure_reminder_due()`は別venture
+  概念(支払い失敗リマインド)であり無関係。`should_remind()`自体は`test_due_date_logic.py`・
+  `test_due_date_integration.py`・`test_should_remind_integration.py`という3本のテスト
+  ファイルから手厚く検証されているが本体コードからは一切呼ばれていない。
+  `form_submission_flow.py`はLLM生成結果の`record.get("reminder_notice")`を読み取って
+  応答に連結するのみで、`reminder_notice`を`should_remind()`・`compute_next_due_date()`から
+  動的に算出する配線は存在しない。`due_date_logic.py`自身の冒頭docstring(フェーズ26)に
+  「本モジュールはLLM生成後の機械的な期限算出・検証に使う想定(実LLM接続はAPIキー取得が
+  オーナー承認待ちという位置づけ)」と明記されており、実LLM接続自体がオーナー承認待ちで
+  未着手のため、それに連動する`reminder_notice`算出配線も未着手のまま残置されている
+  (バグというより承認待ちに付随する未着手)と考えられる。
+- `plan_selection_highlight.py`の`apply_current_plan_highlight()`:
+  plan-selection-current-plan-highlight-design.mdを確認した結果、プラン選択画面
+  (`web-form-mockup/plan-selection.html`相当)で現在契約中のプランを視覚的にハイライト
+  表示するための関数だが、HTML生成経路(`form_submission_flow.py`の
+  `render_monthly_or_annual_form_for_get()`等)側にこの関数を呼び出す設計が一切存在しない
+  ことを確認した。設計文書自体はhtml文字列を受け取り加工する関数として独立実装する方針を
+  明記しているのみで、呼び出し元の配線は未記載(course-set-pashaのLIFF関連3件と同種の
+  「配線先となるフロントエンド生成経路側の実装自体が本フェーズ以降の課題」というパターン)。
+- `access_token_store.py`の`issue_initial_access_token()`(**新しいパターン、重要**):
+  onboarding-guide.md(フェーズ225)を確認した結果、本venture唯一の導入起点である
+  「1. 初回登録(メールアドレス入力)」ステップは「サーバー側で`fleet_operator/{internal_id}`
+  を新規作成し、推測不能なランダム文字列を`accessToken`として発行する」と明記されており、
+  これはまさに`issue_initial_access_token()`が担う処理そのものである。しかし本venture内に
+  `access-url-reissue-http-entry-point-design.md`(再発行用)・
+  `checkout-session-cloud-function-entry-point-design.md`(決済用)・
+  `stripe-webhook-entry-point-design.md`(Webhook用)に相当する「初回登録用」のHTTP
+  エントリポイント設計文書・実装ファイルが存在しない。つまり、本venture唯一の新規事業者
+  獲得経路(オンボーディング手順1)自体にHTTPエントリポイントが未実装であり、
+  `issue_initial_access_token()`は実装済みだが呼び出される入口が本venture全体に存在しない
+  状態になっている。これは、course-set-pashaのLIFF3件・本venture自身の
+  `apply_current_plan_highlight()`(フロントエンド側が未着手)とも、oshien-pashaの2件
+  (バックエンド内配線漏れ)とも異なる、「オンボーディングの入口そのものが未実装」という
+  より上位の構造的ギャップである。実際のメール送信・Firestore接続自体はオーナー承認待ちの
+  実運用課題だが、HTTPエントリポイント設計文書の作成・InMemoryスタブでの実装・テスト追加
+  自体はオーナー承認を要しない設計作業であり、他venture同様の「InMemoryスタブ先行実装」の
+  方針に沿って本来先行着手できたはずの作業が漏れていたと考えられる。
+
 ### 未調査(次回以降)
 
-- forklift-pasha / line-reservation-ai の2ventureは本フェーズでは未着手。次回以降の
-  フェーズで1〜2venture/回のペースで継続する。
+- line-reservation-aiの1ventureが本フェーズでは未着手。次回以降のフェーズで継続する。
 
 ## 次回フェーズへの引き継ぎ
 
-- 本監査の継続(残り2venture: forklift-pasha・line-reservation-ai)。
+- 本監査の継続(残り1venture: line-reservation-ai)。
+- forklift-pashaが次に選定されたフェーズで、(1)`issue_initial_access_token()`を配線する
+  「初回登録(メールアドレス入力)」用HTTPエントリポイント設計文書・InMemoryスタブ実装・
+  テストの新規作成(オーナー承認不要な設計・スタブ段階まで前進可能)、(2)
+  `render_deletion_candidate_final_confirmation_message()`の用途確認、(3)
+  `apply_current_plan_highlight()`をプラン選択画面HTML生成経路に配線するか設計文書で
+  明示的に先送りとするかの判断、を検討する(上記forklift-pasha調査結果参照)。
+  `should_remind()`・`compute_next_due_date()`は実LLM接続(オーナー承認待ち)に連動する
+  未着手のため優先度は上記3件より低い。
 - [対応済み・フェーズ456] course-set-pashaが次に選定されたフェーズで、LIFF用HTTP
   エントリポイントが未設計である旨の記録をINDEX.mdの「既知の運営課題」に追記するか検討する
   (上記course-set-pasha調査結果参照)→ course-set-pasha/INDEX.mdの「既知の運営課題」に

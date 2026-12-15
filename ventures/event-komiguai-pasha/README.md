@@ -4967,7 +4967,37 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   (3)残り4venture監査の際、course-set-pasha・kura-pashaの同種の「連絡不能」レポート関数も
   aircon-pashaと同じ「対話セッション内手動参照」設計であるかをあわせて確認する、(4)他venture・
   アイデア領域の前進。
-- 最終更新: 2026-12-14 18:57 UTC(フェーズ194: 詳細は上記。aircon-pashaを対象に他venture
-  横断「孤立モジュール」監査を継続し、未配線候補1件は意図的設計〈バグではない〉と判定、
-  `run_all_checks`はaircon-pashaで配線済みを確認。本venture・aircon-pasha双方コード変更
-  なし、既存テスト245件・schema検証22件いずれもパス、回帰なし)
+- フェーズ195(2026-12-15 04:57 UTC定例更新): 他venture横断「孤立モジュール」監査を継続し、
+  forklift-pashaを対象に`prototype/`配下25ファイル・トップレベル関数115個を調査、5件の
+  未配線候補を検出した(詳細はcross-venture-isolated-module-audit.md参照)。うち
+  `render_unreachable_deletion_candidates_report()`はaircon-pasha・kura-pasha・
+  course-set-pashaと同型の意図的未配線(deletion-candidate-query-consolidation-decision.md
+  に明記、バグではない)、`should_remind()`・`compute_next_due_date()`は実LLM接続
+  (オーナー承認待ち)に連動する未着手(due_date_logic.py冒頭docstring参照)と判断した。
+  一方、`issue_initial_access_token()`は、onboarding-guide.mdが明記する本venture唯一の
+  導入起点「初回登録(メールアドレス入力)」用のHTTPエントリポイント設計文書・実装自体が
+  forklift-pasha内に存在しないために孤立しているという、他venture調査では見られなかった
+  より上位の構造的ギャップであることを新たに発見した(HTTPエントリポイント設計・
+  InMemoryスタブ実装自体はオーナー承認を要しない作業であり、forklift-pashaが次に選定
+  された際に優先着手すべき事項として引き継ぐ)。`render_deletion_candidate_final_
+  confirmation_message()`は用途を示す設計記述が見当たらず「要確認」のまま残した。
+  本フェーズは調査・記録のみでforklift-pasha・本venture双方のコード変更は伴わない。
+  回帰確認として本venture自身の既存テスト245件(`python3 -I -m unittest discover -s
+  prototype -p "test_*.py"`)を再実行し、パス(回帰なし)を確認した。あわせてideas.mdに
+  新規アイデア1件(2026年12月10〜11日のFRB利上げを受けた急速な円安進行〈1ドル=161円台
+  後半、約4か月半ぶり〉を踏まえた、輸入原材料・輸入商品を直接仕入れる個人経営飲食店・
+  雑貨店向け為替影響一次診断&価格改定判断支援・値上げ告知文下書き自動生成「えんやす
+  ねあげパシャっと」〈小規模・自動起業可能〉)を追加した(ideas.md内を「円安」で検索した
+  結果0件で初出を確認。既出の「ねあがりパシャっと」系は国内メーカーの個別値上げ発表への
+  対応が主題であり、為替変動を起点に直接輸入する事業者の原価試算を主題とする本アイデアとは
+  対象の構造が異なり重複しないことを確認した)。運営方針確認(2026-11-08 08:00 UTC)への
+  無回答は継続中だが、直近のオーナーへの直接プッシュ通知(2026-12-14 16:57 UTC)から
+  24時間未満のため、本時刻は再通知を見送る。実LLM/Stripe/GCP/Firestore/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)他venture横断「孤立モジュール」監査の継続(残り1venture:
+  line-reservation-ai)、(2)forklift-pashaが次に選定された際の`issue_initial_access_
+  token()`用HTTPエントリポイント設計・スタブ実装、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-15 04:57 UTC(フェーズ195: 詳細は上記。forklift-pashaを対象に他venture
+  横断「孤立モジュール」監査を継続し、5件検出・うち1件〈初回登録用HTTPエントリポイント
+  未実装〉を新パターンとして記録。forklift-pasha・本venture双方コード変更なし、既存
+  テスト245件パス、回帰なし)

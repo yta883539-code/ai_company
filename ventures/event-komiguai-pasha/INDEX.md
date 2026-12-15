@@ -58,7 +58,10 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
   `summarize_generated_output()`要約整形関数の実コード化)
 - cross-venture-isolated-module-audit.md(フェーズ193〜。他6venture横断の「判定ロジックは
   実装済みだが配線先が存在しない孤立モジュール」監査の進捗記録。oshien-pasha・aircon-pasha・
-  kura-pasha・course-set-pashaまで調査済み、残りforklift-pasha・line-reservation-ai)
+  kura-pasha・course-set-pasha・forklift-pashaまで調査済み、残りline-reservation-ai。
+  forklift-pashaでは`issue_initial_access_token()`が唯一の導入起点〈初回登録〉用HTTP
+  エントリポイント自体の未実装により孤立しているという、他ventureより上位の構造的ギャップを
+  新たに発見〈フェーズ195〉)
 
 ## インフラ・運用
 - tech-stack.md / firebase.json / firestore.rules
