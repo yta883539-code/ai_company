@@ -143,6 +143,14 @@ workshop内の既存メンバーと突き合わせ、契約者からの再確認
   横展開し、owner-faq-routing-design.md・`prototype/owner_faq_router.py`として実装・
   テストまで完了した(`process_message_event()`の契約者判定に配線)。残るcourse-set-pasha
   ・aircon-pashaへの横展開の要否は次回以降の候補とする。
+  【解消済み・2026-12-15 18:57 UTC追記(本venture選定フェーズ続き385)】course-set-pasha・
+  aircon-pashaとも、各venture自身のowner-faq-routing-design.md・`owner_faq_router.py`が
+  既に実装・テスト済みであることを確認した(course-set-pasha・aircon-pashaの両ファイル
+  末尾を参照)。さらに両venture・本venture・line-reservation-aiの4venture全てで、全角
+  入力(「ＦＡＱ」「Ｑ１」等)対応のNFKC正規化(`_normalize_command_text()`)まで横展開
+  完了済みであることも確認した。したがって本行の「要否は次回以降の候補とする」は陳腐化
+  した記載であり、下記(次行)の「4venture全てで完了した」との記述が現状を正しく反映して
+  いる。本件は記載の整合のみでコード変更は伴わない。
 - これでcourse-set-pasha・aircon-pasha・kura-pasha・line-reservation-aiの4venture
   全てで契約者向けセルフサービスFAQの初回整理が完了した。今後は実運用データが取得
   でき次第、実際の問い合わせ内容とFAQ項目の一致率を4venture横断で検証する
