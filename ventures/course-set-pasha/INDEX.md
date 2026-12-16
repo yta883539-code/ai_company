@@ -76,6 +76,9 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 - process-memo-event-async-split-design.md
 - enqueue-failure-partial-processing-safety-design.md
 - enqueue-fallback-owner-notification-design.md
+- liff-status-http-entry-point-design.md(LIFFプラン選択画面向け「現在のご利用状況」・
+  プランカード遷移先アクションをまとめて返すHTTPエントリポイント設計。`liff_usage_status.py`・
+  `liff_plan_card_action.py`の呼び出し元配線を新設。フェーズ459)
 
 ## インフラ・運用
 - tech-stack.md / firebase.json / firestore.rules / firestore.indexes.json
@@ -104,13 +107,13 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
   2026-09-28 20:00 UTC・2026-10-24 09:00 UTC記載、2026-11-08 08:00 UTCの運営方針確認
   依頼を参照)、設計・InMemoryスタブ実装の蓄積が実サービス稼働に直結していない状態が
   続いている。
-- LIFF(LINE Front-end Framework)用のHTTPエントリポイント設計が未着手(フェーズ456、
-  event-komiguai-pasha経由の横断監査cross-venture-isolated-module-audit.mdで判明)。
-  `liff_usage_status.py`(`get_current_usage_status()`・`format_usage_status_line()`)・
-  `liff_plan_card_action.py`(`resolve_plan_card_action()`)は、liff-plan-selection-ui-
-  wireframe.mdが参照するLIFF画面表示ロジックを実LIFF SDK接続なしで検証できるよう実装済み
-  だが、呼び出し元となるCloud Functions側のHTTPエントリポイント(`cloud_function_webhook.py`
-  等への配線)自体がまだ存在しない。これは配線漏れのバグではなく、実LIFF SDK接続自体が
-  上記の運営方針判断待ちで未着手であることによる構造的な未配線である。運営方針判断が
-  得られ実LIFF接続に着手する段階になった際は、`liff-status-http-entry-point-design.md`
-  相当の設計文書を新規に起こす必要がある。
+- [対応済み・フェーズ459] LIFF(LINE Front-end Framework)用のHTTPエントリポイント設計が
+  未着手だった件(フェーズ456、event-komiguai-pasha経由の横断監査cross-venture-isolated-
+  module-audit.mdで判明)。`liff_usage_status.py`・`liff_plan_card_action.py`は実LIFF SDK
+  接続なしで検証できるよう実装済みだったが、呼び出し元となるCloud Functions側のHTTP
+  エントリポイントが本venture全体に存在しなかった。forklift-pashaの
+  `issue_initial_access_token()`事例に倣い、オーナー承認を要しない範囲(設計文書作成・
+  InMemoryスタブ実装・テスト追加)でliff-status-http-entry-point-design.md・
+  `prototype/liff_status_endpoint.py`を新規作成し解消した(テスト10件追加、全963件パス)。
+  実LIFF SDK接続・実Firestore接続・フロントエンド(HTML/JS)実装自体は引き続き運営方針判断
+  待ちで未着手のまま残る。

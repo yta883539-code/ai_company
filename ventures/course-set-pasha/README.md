@@ -3874,3 +3874,23 @@
 - 最終更新: 2026-12-15 13:57 UTC(フェーズ458: owner-review-queue.mdを新規作成し、
   オーナー確認待ち生成文リストの保管場所・記録フォーマットを確定。文書のみ、テスト953件・
   schema検証22件は回帰なし)
+- フェーズ459(2026-12-16 01:00 UTC定例更新): INDEX.md「既知の運営課題」・
+  event-komiguai-pasha経由cross-venture-isolated-module-audit.mdが指摘していた
+  「`liff_usage_status.py`・`liff_plan_card_action.py`は実装済みだが呼び出し元のCloud
+  Functions側HTTPエントリポイントが本venture全体に存在しない」という構造的未配線
+  (フェーズ456で発見・記録のみ)に対応した。forklift-pashaの`issue_initial_access_token()`
+  事例の結論(「HTTPエントリポイント設計文書の作成・InMemoryスタブでの実装・テスト追加
+  自体はオーナー承認を要しない設計作業」)に倣い、liff-status-http-entry-point-design.mdを
+  新規作成し、checkout_session.pyと対称の構成で`prototype/liff_status_endpoint.py`
+  (`get_liff_status()`・`get_liff_status_runtime_dependencies()`・`main(request)`)を実装。
+  `verify_id_token`は`checkout_session._verify_id_token_not_implemented`をそのまま再利用し
+  重複定義を避けた。画面ロード時に「現在のご利用状況」文言と3プランカード分の遷移先
+  アクション(`start_checkout`/`open_portal`/`current_plan`)を1回のGETでまとめて返す設計と
+  した。テスト10件新規追加、既存テスト953件・schema検証22件とあわせ全963件・22件いずれも
+  パス(回帰なし)。INDEX.md「既知の運営課題」の該当記載を解消済みに更新した。実LIFF SDK
+  接続・実Firestore接続・フロントエンド側(HTML/JS)実装はいずれも引き続きオーナー承認待ちの
+  まま未着手。支払い・アカウント作成・公開・送信は一切行っていない。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)owner-review-queue.mdの「残る未確定事項」は実施開始後に判断、
+  (3)forklift-pashaの`issue_initial_access_token()`(初回登録入口)同種のギャップが
+  本venture側にも残っていないかの横断確認、(4)他venture・アイデア領域の前進。
