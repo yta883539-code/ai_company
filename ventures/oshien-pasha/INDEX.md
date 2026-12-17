@@ -36,6 +36,7 @@ line-reservation-ai・aircon-pashaと同様にテーマ別の索引を作成し�
 - venue-alias-input-text-logging-design.md / venue-alias-verification-and-naming-rights-risk.md
 - multi-venue-hashigo-schema-design.md / goods-line-participation-input-field-design.md
 - naming-rights-review-due-reconfirmation-rule.md(再確認の優先順位・手順の明文化)
+- last-verified-date-update-criteria-design.md(`last_verified_date`はoperational_status再確認専用、エイリアス裏取り日は新設`alias_verified_date`で別管理する運用統一方針)
 - access-mode-alternative-to-walk-minutes-note-design.md(徒歩圏外会場向け`access_mode`/`access_note`設計)
 - venue-matcher-prefecture-mismatch-detection.md(地名表現と実開催都道府県の不一致検知、`prefecture`フィールド・`prefecture-aliases.json`を含む)
 

@@ -205,6 +205,9 @@ closed_permanent(愛知県体育館型)とclosed_temporary(本件)とで後半�
   までは確認できず、推測日付を記入しない既存ルールによりnaming_rights_review_dueは
   nullのまま据え置いた)。いずれもlast_verified_dateはフェーズ222の方針(エイリアス裏取り
   のみでは更新しない)を踏襲し据え置いている。残り34会場は次回以降に継続する。
+  → この不統一の運用統一方針はフェーズ224で確定した
+  (last-verified-date-update-criteria-design.md参照。`last_verified_date`はoperational_status
+  再確認日専用とし、エイリアス裏取り日は新設`alias_verified_date`フィールドで別管理する)。
 - 会場マスタの対象範囲拡大(地方のライブハウス・ホールまで含めるか)に伴うエイリアス辞書の
   メンテナンス方法(件数が増えた場合、Markdown管理では限界が来る可能性)。
 - 部分一致(フォールバック)時の案内文の具体的な文例 → フェーズ122で文例確定、フェーズ123で
