@@ -267,3 +267,16 @@ ventures/line-reservation-ai/README.md「2026-12-15 12:57 UTC追記(フェーズ
   確認済み(上記kura-pasha・line-reservation-ai調査結果参照)。残るcourse-set-pasha・
   forklift-pashaの同種レポート関数(存在する場合)についても、それぞれの次回選定フェーズで
   あわせて確認する。
+- [対応済み・フェーズ198] event-komiguai-pasha自身のprototype/配下には本監査を一度も
+  適用していなかったため、本venture自身が次に選定されたフェーズ198で初適用した。
+  `customer_email_matching.py`(customer-email-normalization-design.md、フェーズ56)が
+  実装以来どの書き込み/読み出し経路からも呼ばれていない孤立モジュールと判明。原因は
+  admin-search-ui-necessity-design.md(フェーズ57、同モジュール実装の直後)がオーナー側の
+  二段階照合をGCPコンソールの生の等価フィルタによる手動操作に確定したため、フェーズ56の
+  正規化ロジックを適用する呼び出し元が存在しなくなっていたこと。他venture監査で見つかった
+  配線バグ(line-reservation-aiの`store_faq_info`等)と同種の「判定ロジックは実装済みだが
+  配線先がない」ギャップのため、Firestore書き込み経路2箇所(`stripe_webhook.handle_
+  checkout_session_completed()`・`inquiry_form_intake.build_inquiry_document()`)に
+  正規化を配線して是正した(詳細はevent-komiguai-pasha/README.mdフェーズ198参照)。本監査
+  手法(自モジュールのgrep横断チェック)を残る未適用venture(次回候補参照)にも展開できないか
+  検討する。

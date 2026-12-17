@@ -143,6 +143,26 @@ class HandleCheckoutSessionCompletedTest(unittest.TestCase):
         self.assertEqual(stored.customer_email, "organizer@example.com")
         self.assertEqual(stored.payment_intent_id, "pi_abc")
 
+    def test_customer_email_is_normalized_before_storage(self):
+        """フェーズ198: customer-email-normalization-design.md(フェーズ56)の正規化を
+        書き込み前に適用したことで、Stripe Checkoutの`customer_details.email`に大文字・
+        前後空白・全角文字が混在していても、Firestoreへは正規化後の値のみが保存され、
+        draft-id-last4-collision-design.md 4節のオーナー手動照合(GCPコンソールの生の
+        等価フィルタ)が機能することを確認する。"""
+        self.store.seed(
+            OneTimeDraft(
+                draft_id="draft_abc",
+                status="awaiting_payment",
+                expires_at=self.now + timedelta(hours=12),
+            )
+        )
+        event = _checkout_event(email="  Organizer@Example.com　")
+        result = handle_checkout_session_completed(event, self.store, now=self.now)
+        self.assertEqual(result.customer_email, "organizer@example.com")
+        self.assertEqual(
+            self.store.get("draft_abc").customer_email, "organizer@example.com"
+        )
+
     def test_missing_payment_intent_is_stored_as_none(self):
         """design上はmode="payment"のCheckout Session完了イベントには常にpayment_intent
         が含まれる想定だが、欠落時にKeyError等で落ちず安全にNoneへフォールバックすることを

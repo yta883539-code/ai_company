@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import List, Optional
 
+from customer_email_matching import normalize_customer_email
 from generation_retry_and_refund import (
     EmailSenderProtocol,
     GenerationFn,
@@ -342,9 +343,22 @@ def handle_checkout_session_completed(
     resolved_checkout_session_id = (
         checkout_session_id if isinstance(checkout_session_id, str) else None
     )
-    resolved_customer_email = (
-        customer_email if isinstance(customer_email, str) else None
+    # customer-email-normalization-design.md(フェーズ56)で確定した正規化を、
+    # Firestoreへ書き込む前のこの時点で適用する(フェーズ198で発見・是正)。
+    # draft-id-last4-collision-design.md 4節の二段階照合はオーナーがGCPコンソールの
+    # Firestoreデータビューアで行う手動の等価フィルタであり、正規化を介さない生文字列の
+    # 完全一致でしか絞り込めない。customer_email_matching.pyの正規化関数はフェーズ56で
+    # 実装されたまま、この書き込み経路に一度も配線されておらず(cross-venture-isolated-
+    # module-audit.md参照の監査手法で本フェーズに発見)、決済経路(本関数)と問い合わせ経路
+    # (inquiry_form_intake.build_inquiry_document)の入力に大文字小文字・前後空白・全角/半角
+    # の揺れがあった場合、オーナーの手動照合がすり抜けてしまう余地が残っていた。書き込み時点
+    # で正規化しておけば、GCPコンソールの生の等価フィルタのみで二段階照合が成立する。
+    normalized_customer_email = (
+        normalize_customer_email(customer_email)
+        if isinstance(customer_email, str)
+        else None
     )
+    resolved_customer_email = normalized_customer_email or None
     resolved_payment_intent_id = payment_intent if isinstance(payment_intent, str) else None
 
     store.mark_payment_confirmed(

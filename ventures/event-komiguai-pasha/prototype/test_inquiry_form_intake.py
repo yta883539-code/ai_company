@@ -86,6 +86,20 @@ class BuildInquiryDocumentTest(unittest.TestCase):
             },
         )
 
+    def test_customer_email_is_normalized_before_storage(self):
+        """フェーズ198: customer-email-normalization-design.md(フェーズ56)の正規化を
+        書き込み前に適用したことで、問い合わせフォームの`customer_email`に大文字・前後
+        空白・全角文字が混在していても、Firestoreへは正規化後の値のみが保存され、
+        stripe_webhook.handle_checkout_session_completed側の正規化と対称になり、
+        draft-id-last4-collision-design.md 4節のオーナー手動照合が機能することを確認する。"""
+        form = InquiryFormInput(
+            draft_id="abc123",
+            customer_email="  Organizer@Example.com　",
+            category="その他",
+        )
+        document = build_inquiry_document(form, created_at="2026-11-02T20:00:00Z")
+        self.assertEqual(document["customer_email"], "organizer@example.com")
+
     def test_detail_may_be_none(self):
         form = InquiryFormInput(
             draft_id="abc123", customer_email="a@example.com", category="その他"

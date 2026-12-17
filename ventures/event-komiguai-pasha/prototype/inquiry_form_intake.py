@@ -57,6 +57,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
+from customer_email_matching import normalize_customer_email
 from inquiry_intake import (
     INQUIRY_CATEGORIES,
     InquiryRecord,
@@ -150,9 +151,16 @@ def build_inquiry_document(
     if form.category not in INQUIRY_CATEGORIES:
         raise ValueError(f"unknown inquiry category: {form.category}")
 
+    # stripe_webhook.handle_checkout_session_completed(フェーズ198)と対称に、
+    # customer-email-normalization-design.md(フェーズ56)の正規化をこの書き込み時点で
+    # 適用する(両経路とも書き込み前に正規化しておくことで、draft-id-last4-collision-
+    # design.md 4節のオーナー手動照合〈GCPコンソールの生の等価フィルタ〉がそのまま
+    # 成立するようにする)。find_missing_required_fieldsで必須項目チェック済みのため
+    # form.customer_emailはこの時点でNoneではない。
+    normalized_customer_email = normalize_customer_email(form.customer_email)
     document = {
         "draft_id": form.draft_id,
-        "customer_email": form.customer_email,
+        "customer_email": normalized_customer_email or form.customer_email,
         "category": form.category,
         "detail": form.detail,
         "status": "received",

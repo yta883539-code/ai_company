@@ -5080,3 +5080,44 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   (livefans.jp)を確認したが公式サイト自体での確証は引き続き未達。コード変更なし、既存
   テスト245件・schema検証22件いずれもパス、回帰なし。運営方針確認は38日間無回答継続中だが
   直近のプッシュ通知〈16:57 UTC〉から5時間のため本フェーズでの再通知は見送り)
+- フェーズ198(2026-12-17 19:57 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ197・2026-12-15 21:57 UTC)を前進させた。cross-venture-isolated-
+  module-audit.mdと同じ監査手法(各.pyモジュールが自身のテスト以外からimport/参照されて
+  いるかをgrepで機械的に確認)を本venture自身のprototype/配下に初めて適用し、
+  `customer_email_matching.py`(正規化後の`customer_email`完全一致判定、フェーズ56)が
+  実装以来一度もどの書き込み/読み出し経路からも呼ばれていない孤立モジュールであることを
+  発見した。原因を遡ると、admin-search-ui-necessity-design.md(フェーズ57、`customer_
+  email_matching.py`実装の直後のフェーズ)で「オーナー向け検索UIは新設せず、GCPコンソールの
+  Firestoreデータビューアの生の等価フィルタ(`draft_id_last4`→`customer_email`)で足りる」
+  と確定したため、draft-id-last4-collision-design.md 4節の二段階照合が実質的に人間による
+  手動の生文字列比較へ置き換わり、フェーズ56で設計した正規化ロジック(NFKC・前後空白除去・
+  小文字化)を適用する主体が存在しなくなっていたためと判明した。これは「決済経路(Stripe
+  Checkout入力)と問い合わせ経路(Webフォーム手入力)の間で`customer_email`の大文字小文字・
+  前後空白・全角/半角の表記揺れを吸収する」というフェーズ56自身の設計目的そのものを、GCP
+  コンソールの生の等価フィルタでは実現できないという整合性の欠落であり、他venture監査で
+  見つかった配線バグ(line-reservation-aiの`store_faq_info`等)と同種の「判定ロジックは
+  実装済みだが配線先がない」ギャップと判断した。対応として、二段階照合の入力元となる
+  Firestore書き込み経路2箇所(`stripe_webhook.handle_checkout_session_completed()`が
+  `one_time_draft.customerEmail`へ書き込む直前、`inquiry_form_intake.build_inquiry_
+  document()`が`inquiry.customer_email`へ書き込む直前)の両方に`customer_email_matching.
+  normalize_customer_email()`を配線し、書き込み時点で正規化しておくことで、GCPコンソールの
+  生の等価フィルタのみで二段階照合の本来の目的(表記揺れの吸収)が成立するようにした(読み出し
+  側の設計〈手動のGCPコンソール操作〉自体は変更していない)。既存テストへの影響確認として
+  テスト2件(`test_customer_email_is_normalized_before_storage`、stripe_webhook側・
+  inquiry_form_intake側に1件ずつ)を追加し、既存245件+新規2件=計247件・schema検証22件の
+  いずれもパス(回帰なし)を確認した。ideas.mdに新規アイデア1件(Acronis Backup Plugin for
+  cPanel&WHM/Plesk 情報漏えい脆弱性CVE-2026-87887〈CISA KEV登録・是正期限2026年12月17日
+  〈本日〉〉対応「バックアッププラグインパシャっと」、小規模・自動起業可能)を追加した。
+  運営方針確認への無回答は本時刻時点で継続中だが、直近のオーナーへの直接プッシュ通知
+  (2026-12-17 18:57 UTC)から1時間しか経過しておらず、established済みの24時間以上
+  無回答継続時の再通知基準に達していないため、本フェーズでの再通知は見送り、状況が
+  変わっていない旨のみpending-approval.mdへ記録する。実LLM/Stripe/GCP/Firestore/Billing
+  API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)他venture・アイデア領域の前進、(2)フェーズ197から持ち越しの奈良NEVER LAND
+  公式サイト到達確認(承認待ち事項1・2の進展があるまで深追いは保留)、(3)本フェーズと同じ
+  監査手法(自モジュールのgrep横断チェック)を他venture未適用分にも展開できないかの検討、
+  (4)運営方針確認へのオーナー回答があった場合の対応方針の実行。
+- 最終更新: 2026-12-17 19:57 UTC(フェーズ198: 詳細は上記。本venture自身のprototype/に
+  isolated-module監査を初適用し、`customer_email_matching.py`正規化ロジックの未配線を
+  発見・是正。Firestore書き込み2箇所に正規化を配線し、テスト2件追加・計247件+schema22件
+  パス、回帰なし)
