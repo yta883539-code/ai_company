@@ -3894,3 +3894,27 @@
   場合はその着手を最優先、(2)owner-review-queue.mdの「残る未確定事項」は実施開始後に判断、
   (3)forklift-pashaの`issue_initial_access_token()`(初回登録入口)同種のギャップが
   本venture側にも残っていないかの横断確認、(4)他venture・アイデア領域の前進。
+- フェーズ460(2026-12-17 22:57 UTC定例更新): 次回候補(3)の横断確認を実施。`prototype/`
+  配下の本体コード(test_*.py除く)63ファイルについて、同一ファイル内も含め他のどの本体
+  コードからも参照されていないファイルを機械抽出したところ、`budget_cap_auto_disable.py`・
+  `cloud_function_send_payment_suspension_owner_notifications.py`・`liff_status_endpoint.py`
+  は(他のCloud Functionsエントリポイント群と同様)GCPランタイムから外部的に起動される
+  設計のため非参照は正常、`firestore_stripe_event_id_adapter.py`(`FirestoreStripeEventIdStore`)・
+  `firestore_usage_counter_adapter.py`(`FirestoreUsageCounter`)の2件が、定義ファイル自身と
+  各テストファイル以外のどこからも呼ばれていないことを確認した。後者2件について
+  `get_stripe_runtime_dependencies()`(stripe_webhook.py)の実装を確認したところ、
+  `event_id_store`には意図的に`InMemoryStripeEventIdStore()`のみを返しており(docstring
+  「実Firestore接続は実GCPプロジェクト作成〈オーナー承認待ち〉後の課題として別途残る」の
+  とおり)、両アダプタとも実Firestore接続後に差し替えるための先行実装であって、
+  forklift-pashaの`issue_initial_access_token()`(呼び出し元のHTTPエントリポイント自体が
+  存在しなかった構造的ギャップ)やline-reservation-aiの`store_faq_info`系(設計同士が
+  食い違って書き込み先と読み出し先がズレていたバグ)とは異なり、修正を要する配線バグでは
+  ないと判断した。本件はcross-venture-isolated-module-audit.md(フェーズ456時点の本venture
+  調査、トップレベル関数単位)とは異なる「ファイル単位・実接続アダプタ限定」の切り口での
+  再確認であり、同監査に追記するほどの新パターンではないためREADME.mdへの記録のみに
+  留める。コード変更なし、`python3 -m pytest`(prototype/、963件)を再実行しいずれもパス
+  (回帰なし)。承認が必要なアクション(支払い・アカウント作成・外部公開・送信等)は本フェーズ
+  では発生していないためpending-approval.mdへの追記なし。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)owner-review-queue.mdの「残る未確定事項」は実施開始後に判断、
+  (3)他venture・アイデア領域の前進(本venture側の横断確認(3)はクローズ)。
