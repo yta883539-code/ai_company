@@ -17,6 +17,8 @@ course-set-pasha/INDEX.md・line-reservation-ai/INDEX.mdと同型)。新しい�
 - rehearsal-timing-desk-estimate.md / candidate-longlist-draft.md
 - channel-partner-exploration.md / kenkakyo-proposal-draft.md
 - branch-outreach-individual-drafts.md / branch-outreach-priority-ranking.md
+- proposal-path-priority-ranking.md(フェーズ320。提案パスA・B・Cの横断優先順位付け
+  〈パスA→パスB→パスCの順〉・実送信文面の最終レビュー)
 - campaign-window-approval-contingency.md
 
 ## LLM・出力品質
