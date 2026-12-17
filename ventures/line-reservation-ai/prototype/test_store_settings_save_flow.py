@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from cloud_function_process_event import InMemoryLinePushClient  # noqa: E402
 from store_settings_save_flow import (  # noqa: E402
     InMemoryStoreSettingsStore,
+    build_store_faq_menu,
     handle_store_settings_submission,
     normalize_business_name,
     normalize_closed_dates,
@@ -53,6 +54,52 @@ class NormalizeMenusTest(unittest.TestCase):
     def test_non_list_input_returns_empty_list(self):
         self.assertEqual(normalize_menus(None), [])
         self.assertEqual(normalize_menus("カット"), [])
+
+
+class BuildStoreFaqMenuTest(unittest.TestCase):
+    """menu-pricing-faq-topic-decision.md対応(フェーズ続き467)。"""
+
+    def test_price_displayed_items_include_numeric_price(self):
+        # _extract_positive_int()は既存の呼び出し箇所(faq_parking_capacity_raw等)と同じく
+        # 最初に出現する数字の並びのみを抽出するため、桁区切りカンマを含む表記("4,000円")は
+        # 想定外入力として扱う(ここでは他箇所と揃えカンマ無しの素の数字文字列を想定する)。
+        menu = build_store_faq_menu(
+            [{"name": "カット", "duration_minutes": 60, "price_displayed": True, "price_raw": "4000円"}]
+        )
+        self.assertEqual(
+            menu, [{"name": "カット", "price_displayed": True, "price": 4000}]
+        )
+
+    def test_price_not_displayed_item_omits_price(self):
+        menu = build_store_faq_menu(
+            [{"name": "カラー", "duration_minutes": 120, "price_displayed": False, "price_raw": "8000"}]
+        )
+        self.assertEqual(
+            menu, [{"name": "カラー", "price_displayed": False, "price": None}]
+        )
+
+    def test_price_displayed_but_unextractable_falls_back_to_price_none(self):
+        menu = build_store_faq_menu(
+            [{"name": "トリートメント", "price_displayed": True, "price_raw": "要相談"}]
+        )
+        self.assertEqual(
+            menu, [{"name": "トリートメント", "price_displayed": False, "price": None}]
+        )
+
+    def test_drops_items_with_empty_or_missing_name(self):
+        menu = build_store_faq_menu(
+            [
+                {"name": "カット", "price_displayed": True, "price_raw": "4000"},
+                {"name": "  ", "price_displayed": True, "price_raw": "1000"},
+                {"price_displayed": True, "price_raw": "1000"},
+            ]
+        )
+        self.assertEqual(menu, [{"name": "カット", "price_displayed": True, "price": 4000}])
+
+    def test_no_valid_items_returns_none(self):
+        self.assertIsNone(build_store_faq_menu([]))
+        self.assertIsNone(build_store_faq_menu(None))
+        self.assertIsNone(build_store_faq_menu([{"name": "  "}]))
 
 
 class NormalizeMessageToneTest(unittest.TestCase):
@@ -185,6 +232,38 @@ class NormalizeStoreFaqInfoTest(unittest.TestCase):
     def test_business_hours_raw_malformed_omits_hours_key(self):
         store_faq_info = normalize_store_faq_info({"business_hours_raw": "10時-19時"})
         self.assertNotIn("hours", store_faq_info)
+
+    def test_menus_present_adds_menu_key(self):
+        # フェーズ続き467: menu-pricing-faq-topic-decision.md対応、README「次回候補(2)」。
+        store_faq_info = normalize_store_faq_info(
+            {
+                "menus": [
+                    {
+                        "name": "カット",
+                        "duration_minutes": 60,
+                        "price_displayed": True,
+                        "price_raw": "4000",
+                    },
+                    {
+                        "name": "カラー",
+                        "duration_minutes": 120,
+                        "price_displayed": False,
+                        "price_raw": "8000",
+                    },
+                ]
+            }
+        )
+        self.assertEqual(
+            store_faq_info["menu"],
+            [
+                {"name": "カット", "price_displayed": True, "price": 4000},
+                {"name": "カラー", "price_displayed": False, "price": None},
+            ],
+        )
+
+    def test_menus_empty_omits_menu_key(self):
+        store_faq_info = normalize_store_faq_info({"faq_address": "住所のみ"})
+        self.assertNotIn("menu", store_faq_info)
 
 
 class NormalizeWeekdayBusinessHoursRawTest(unittest.TestCase):
@@ -367,6 +446,9 @@ class HandleStoreSettingsSubmissionTest(unittest.TestCase):
         # フェーズ続き466: _complete_payload()既定のbusiness_hours_raw="10:00-19:00"・
         # closed_weekdays=[6](曜日別上書きなし・単一区間)から、"hours"キーも
         # open_minutes/close_minutes形で組み立てられることを確認する。
+        # フェーズ続き467: _complete_payload()既定のmenus=[{"name": "カット", ...}]
+        # (price_displayed未指定)から、"menu"キーも名称のみ(price_displayed: False)の
+        # 形で組み立てられることを確認する。
         self.assertEqual(
             self.store.get_store_faq_info("Uowner123"),
             {
@@ -378,6 +460,7 @@ class HandleStoreSettingsSubmissionTest(unittest.TestCase):
                     "close_minutes": 1140,
                     "closed_weekdays": frozenset({6}),
                 },
+                "menu": [{"name": "カット", "price_displayed": False, "price": None}],
             },
         )
 

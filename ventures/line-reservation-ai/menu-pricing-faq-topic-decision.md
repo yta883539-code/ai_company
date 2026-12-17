@@ -74,3 +74,14 @@ E19「補足」が懸念していた「FAQ情報欄を別途更新する運用�
   フォールバックする方針とした。具体的な閾値の妥当性(実運用上もっと手前で気づかせるべきか)は
   実店舗のメニュー件数の実態が見えてから再検討する未解決課題として character-limit-
   fallback-design.md「残る課題」に引き継いだ)
+- (解消済み 2026-12-17追記、フェーズ続き467: `store_faq_info["menu"]`自体の組み立ては
+  hours-other-faq-topic-resolution.md「次回候補(1)」で`"hours"`キーに対して行ったのと同じ
+  考え方で、店舗設定フォームの`menus`生ペイロード〈各要素に料金欄
+  `price_raw`/表示トグル`price_displayed`を追加〉のみから計算できることが判明した。
+  `store_settings_save_flow.build_store_faq_menu()`を新設し、`normalize_store_faq_info()`
+  から呼び出して配線した。所要時間は本決定どおりFAQ回答に含めない。残る既知の限界として、
+  `price_raw`の数値抽出は既存の`_extract_positive_int()`(最初の数字の並びのみを抽出)を
+  再利用しているため、桁区切りカンマ入り表記(例:「4,000円」)は先頭の「4」のみが
+  抽出されて誤った金額になる。他の金額系raw値〈`faq_parking_capacity_raw`等〉と同じ
+  既存の制約であり、本フェーズでは据え置くが、実店舗でカンマ区切り入力が多い場合は
+  `_extract_positive_int()`自体の桁区切り対応を今後の課題とする)

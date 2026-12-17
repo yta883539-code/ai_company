@@ -92,6 +92,23 @@ application-form-submission-flow-design.md 3節と同じ「スプレッドシー
 再入力」前提)。書き込み後、正規化済みの値で
 `cloud_function_send_onboarding_completion_message.handle_onboarding_completion_
 message_dispatch()`を呼び出す(判定→整形→送信までは実装済み、フェーズ続き157)。
+
+## 6. 2026-12-17追記(フェーズ続き467): メニュー項目への料金欄追加
+
+menu-pricing-faq-topic-decision.md対応で`store_faq_info["menu"]`の自動組み立てに着手した際、
+3節のペイロード例`menus: [{"name": "カット", "duration_minutes": 60}]`には
+owner-settings-wireframe.md 2節に明記されている「料金(任意表示)」入力欄が反映されていな
+かったことが判明した。`menus`各要素に以下の2項目を追加する:
+
+- `price_raw`: 料金入力欄の生文字列(例: `"4000"`)。`slot_interval_minutes_raw`等と同じく
+  表示文字列から数字部分を抽出する(`_extract_positive_int()`を再利用)。
+- `price_displayed`: 「任意表示」トグルの真偽値。トグルOFF時は`price_raw`が入力済みでも
+  FAQ回答(`store_settings_save_flow.build_store_faq_menu()`)では金額を出力しない
+  (menu-pricing-faq-topic-decision.md「決定」の「表示オフの項目は名称のみ」方針)。
+
+既存の`normalize_menus()`(予約枠の所要時間計算・オンボーディング完了判定の必須項目カウント用)
+は、この2項目を追加しても出力に含めない(所要時間・件数判定という既存の用途に料金は無関係の
+ため)。料金欄の解釈は`build_store_faq_menu()`側のみが担う。
 `payment_page_url`・`push_client`は本モジュールの呼び出し元(Cloud Function本体)が
 注入する想定。
 

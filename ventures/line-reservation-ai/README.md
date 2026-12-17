@@ -10188,3 +10188,45 @@ dependencies()`への`subscription_store`引数結線、(4)`cancellation_store`�
 アイデア領域の前進。
 - 最終更新: 2026-12-15 19:57 UTC(フェーズ続き466: 詳細は上記。`store_faq_info["hours"]`の
   組み立てロジックを実装し、店舗設定送信フローに配線した。テスト9件追加、全1164件パス)
+
+## 2026-12-17 17:57 UTC追記(フェーズ続き467: `store_faq_info["menu"]`組み立ての実装)
+
+フェーズ続き466の次回候補(2)として残っていた`store_faq_info`の`menu`キーの組み立てに
+着手した。menu-pricing-faq-topic-decision.mdで既に`topic: "menu"`自体は`format_faq_menu_
+message()`・`_render_faq_segment()`のmenu分岐まで実装済みだったが、`store_faq_info["menu"]`
+を店舗設定の`menus`生ペイロードから自動組み立てする経路が無く、常にキー不在(厳守事項6の
+エスカレーション)に落ちていたことを確認した。
+
+- 調査の過程で、store-settings-save-flow-design.md 3節のペイロード例`menus: [{"name": "カット",
+  "duration_minutes": 60}]`にowner-settings-wireframe.md 2節の「料金(任意表示)」入力欄が
+  反映されていないことに気づいた。`menus`各要素に`price_raw`(料金の生文字列)・
+  `price_displayed`(表示トグルの真偽値)の2項目を追加する設計を同ドキュメント6節に追記した。
+- `store_settings_save_flow.py`に`build_store_faq_menu(raw_menus)`を新設した。既存の
+  `normalize_menus()`(予約枠の所要時間計算・オンボーディング完了判定の必須項目カウント用、
+  料金欄は不要)とは別に、同じ`menus`生リストから`{"name", "price_displayed", "price"}`の
+  リストを組み立てる。`price_displayed`トグルがOFF、または`price_raw`から数字を抽出できない
+  場合は`price`をNone・`price_displayed`をFalseとし(金額を推測で補わない既存方針)、有効な
+  メニューが1件も無い場合はNoneを返して呼び出し側が`"menu"`キー自体を省略できるようにした
+  (`build_store_faq_hours()`と同じ契約)。
+- `normalize_store_faq_info()`から`build_store_faq_menu(payload.get("menus", []))`を呼び出す
+  よう配線した。
+- テスト7件追加(`build_store_faq_menu()`の単体テスト5件、`normalize_store_faq_info()`への
+  配線を確認する統合テスト2件)。既存の`test_full_payload_is_normalized_to_customer_facing_
+  shape`(`handle_store_settings_submission`経由の結合テスト)も、`_complete_payload()`既定の
+  メニュー1件(料金欄未指定)から`"menu"`キーが名称のみの形で組み立てられるようになったため
+  期待値を更新した。全1171件パス(フェーズ続き466時点の1164件+7件)、schema検証28件も回帰なし。
+
+既知の限界として、`price_raw`の数値抽出は既存の`_extract_positive_int()`(最初の数字の並びのみ
+抽出)を再利用しているため、桁区切りカンマ入り表記(例:「4,000円」)は先頭の「4」のみが
+抽出される(他の金額・個数系raw値と同じ既存の制約、menu-pricing-faq-topic-decision.md「未解決
+のまま残す課題」に記録)。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションなし。
+
+次回候補: (1)`_extract_positive_int()`の桁区切りカンマ対応(本フェーズで発見した既知の限界、
+対応は他の呼び出し箇所〈`faq_parking_capacity_raw`等〉への影響も含め要検討)、(2)Cloud
+Function B・実Firestoreへのデプロイ自体(GCPプロジェクト作成、オーナー承認待ち)、(3)承認待ち
+事項1〜4、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-17 17:57 UTC(フェーズ続き467: 詳細は上記。`store_faq_info["menu"]`の
+  組み立てロジックを実装し、店舗設定送信フローに配線した。テスト7件追加、全1171件パス)

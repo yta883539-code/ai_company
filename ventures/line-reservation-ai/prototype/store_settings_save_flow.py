@@ -257,6 +257,44 @@ def normalize_menus(raw_menus: object) -> list[dict]:
     return normalized
 
 
+def build_store_faq_menu(raw_menus: object) -> Optional[list[dict]]:
+    """menu-pricing-faq-topic-decision.md対応(フェーズ続き467、README「次回候補(2)」)。
+    `normalize_menus()`と同じ`menus`生ペイロードから、`store_faq_info["menu"]`
+    (cloud_function_process_event.ConversationEventProcessor._render_faq_segment()が
+    `format_faq_menu_message()`へそのまま渡す形、`{"name", "price_displayed", "price"}`の
+    リスト)を組み立てる。
+
+    予約枠計算専用の`duration_minutes`はFAQ回答に含めない設計決定(同ドキュメント「決定」の
+    「所要時間はFAQ回答には含めない」)のため引き継がない。料金欄はowner-settings-wireframe.md
+    2節の「料金(任意表示)」のうち表示設定がオンの項目のみ`price`を数値化して含め、オフ・
+    未入力の項目は名称のみ(`price`はNone)とする(金額を推測で補わない既存方針、
+    build_store_faq_hours()と同様raw値のみから機械的に組み立てる)。
+
+    有効なメニューが1件も無い場合はNoneを返し、呼び出し側(`normalize_store_faq_info()`)が
+    `"menu"`キー自体を省略して安全側フォールバック(厳守事項6のエスカレーション)に委ねられる
+    ようにする(他のassembly系関数〈build_store_faq_hours()〉と同じ契約)。
+    """
+    if not isinstance(raw_menus, list):
+        return None
+    items: list[dict] = []
+    for item in raw_menus:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name")
+        if not isinstance(name, str) or not name.strip():
+            continue
+        price_displayed = bool(item.get("price_displayed"))
+        price = _extract_positive_int(item.get("price_raw")) if price_displayed else None
+        items.append(
+            {
+                "name": name.strip(),
+                "price_displayed": price_displayed and price is not None,
+                "price": price,
+            }
+        )
+    return items or None
+
+
 def normalize_message_tone(raw_value: object) -> str:
     """design 7.1節: 想定外の値は既定値`standard`にフォールバックする
     (誤ったトーンで送信するより既定の安全な文体を優先する)。"""
@@ -330,6 +368,12 @@ def normalize_store_faq_info(payload: dict) -> dict:
     build_availability_searcher_for_store()〉と同じraw値を別形式へ変換するのみで、
     実Firestore/GCP接続は不要)。business_hours_rawが未設定・書式不正な場合は
     `"hours"`キー自体を省略し、他項目と同じ安全側フォールバックに委ねる。
+
+    menu-pricing-faq-topic-decision.md対応(フェーズ続き467、README「次回候補(2)」)として、
+    `menus`生ペイロードから`"menu"`キーも組み立てる(build_store_faq_menu()に委譲、
+    `set_menus()`が使う`normalize_menus()`とは別経路で同じ生リストを読み、料金欄
+    〈price_raw/price_displayed〉のみ追加で解釈する)。有効なメニューが1件も無い場合は
+    他項目と同じく`"menu"`キー自体を省略する。
     """
     # モジュールトップレベルでのimportはbusiness_hours_assembly.py側の
     # `from store_settings_save_flow import StoreSettingsStoreProtocol`と循環importに
@@ -374,6 +418,10 @@ def normalize_store_faq_info(payload: dict) -> dict:
     ]
     if payment_methods:
         result["payment_methods"] = payment_methods
+
+    menu = build_store_faq_menu(payload.get("menus", []))
+    if menu is not None:
+        result["menu"] = menu
 
     return result
 
