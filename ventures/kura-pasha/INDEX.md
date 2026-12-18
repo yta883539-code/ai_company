@@ -16,6 +16,10 @@
 - interview-candidate-selection-criteria.md / interview-rehearsal-script.md / customer-interview-design.md
 
 ## LLM・チャットボット
+- cross-venture-third-party-leak-check-survey.md(フェーズ続き389。
+  post_generation_checksによる第三者名漏れチェックの横展開要否をventure横断で確認。
+  line-reservation-aiのみ未保有だが構造化JSON出力方式でリスク自体が存在しないことを
+  確認しクローズ)
 - llm-system-prompt-draft.md / llm-api-cost-estimate.md / prompt-caching-design.md
 - cross-venture-llm-cost-estimate-staleness-survey.md(他6venture側llm-api-cost-
   estimate.mdのモデル世代陳腐化棚卸し。フェーズ続き369で発見、フェーズ続き384で
