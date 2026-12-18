@@ -49,6 +49,11 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - operational-message-templates-draft.md / result-page-display-copy-draft.md
 - initial-contact-message-draft.md
 
+## 他venture配下の横断ドキュメントで本ventureに言及しているもの
+- ventures/kura-pasha/stripe-webhook-tolerance-seconds-cross-venture-survey.md
+  (フェーズ201で本venture・oshien-pashaの実装状況の陳腐化記載を発見・是正。実体は
+  kura-pasha配下に置かれたまま)
+
 ## 顧客対応・文面・法務・横断レビュー
 - customer-email-normalization-design.md / legal-notices-draft.md
 - tone-and-manner-guideline.md

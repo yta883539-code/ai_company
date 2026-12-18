@@ -5184,3 +5184,42 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
 - 最終更新: 2026-12-18 12:57 UTC(フェーズ200: 詳細は上記。prototype/全体への孤立モジュール
   監査の再適用で回帰なしを確認、`customer_emails_match()`の未配線は意図的設計〈フェーズ57〉
   と再確認。コード変更なし、既存テスト247件・schema検証22件いずれもパス、回帰なし)
+- フェーズ201(2026-12-18 19:57 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回最終更新フェーズ200・2026-12-18 12:57 UTC)を今回も選定した。フェーズ200次回候補の
+  (2)(3)はいずれも引き続きオーナー承認・回答待ちで着手不能であり、候補(1)「他venture・
+  アイデア領域の前進」に従い、本venture自身の実装状態を起点とした横断確認を行った。
+  kura-pashaのstripe-webhook-tolerance-seconds-cross-venture-survey.md(kura-pashaフェーズ285・
+  2026-11-06付)が、本ventureの`prototype/stripe_webhook.py`について「`handle_stripe_webhook`
+  自体が結合実装待ち、webhook関連ファイルなし」と記載していたが、実際には本venture配下に
+  `prototype/stripe_webhook.py`・`cloud_function_handle_stripe_webhook.py`が既に実装済み
+  (`tolerance_seconds`デフォルト300秒)であることを確認し、同survey記載が約1ヶ月半前の
+  時点のまま陳腐化していたことを発見した。あわせてoshien-pashaの`prototype/stripe_webhook.py`
+  も同様に実装済み・300秒であることを確認した。kura-pasha側のsurveyファイルを是正し
+  (該当2行を「未実装・対象外」から「実装済み・300秒」に更新、結論を「全5venture一致」から
+  「全7venture一致」に修正、追記節を新設)、本venture側のINDEX.mdにも参照を追記した。
+  本venture自身のコード変更は伴わない(他venture配下ファイルの記載修正が中心)。回帰確認
+  として本venture側の既存テスト247件(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+  いずれもパス(回帰なし)を確認した。奈良NEVER LAND公式サイト到達確認は、承認待ち事項1・2の
+  進展がないため本フェーズでも深追いを見送った。運営方針確認(2026-11-08 08:00 UTC)への
+  無回答は継続中(41日目)だが、直近のオーナーへの直接プッシュ通知は本時刻の1時間前
+  (2026-12-18 18:57 UTC、line-reservation-aiフェーズ続き471時点で実施済み)であり、
+  24時間の再通知間隔に遠く達していないため本フェーズでは再通知を見送った。あわせて
+  ideas.mdに新規アイデア1件(コナミグループ2社〈コナミスタイル・コナミスポーツ旧通販〉の
+  2026年12月16日発生・同17日/18日公表の同時不正アクセス対応、利用経験者向け一次診断
+  「コナミのぞかれパシャっと」〈小規模・自動起業可能〉)を追加した(ideas.md内「コナミ」
+  「コナミスタイル」「コナミスポーツ」検索でいずれも0件、初出確認済み。既出の
+  「のぞかれパシャっと」系venture群とは対象事業者が異なり重複しないが、同シリーズ横断の
+  投資版「まとめてのぞかれウォッチ」〈1217行目付近〉が既存のため本件個別の投資版・
+  presentations.md追記は見送った)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していないためpending-approval.mdへの新規追記なし(状況記録のみ追記)。
+  次回候補: (1)他venture・アイデア領域の前進、(2)奈良NEVER LAND公式サイト到達確認は
+  承認待ち事項1・2の進展があるまで深追いを保留し、状況に変化が生じた場合のみ再試行する、
+  (3)運営方針確認へのオーナー回答があった場合の対応方針の実行、(4)kura-pashaのsurvey是正で
+  見つかった「結合実装が進むとventure横断の棚卸し文書が陳腐化する」パターンが他の横断棚卸し
+  文書(cross-venture-isolated-module-audit.md等)にも及んでいないかの確認。
+- 最終更新: 2026-12-18 19:57 UTC(フェーズ201: 詳細は上記。kura-pashaのstripe-webhook-
+  tolerance-seconds-cross-venture-survey.mdの陳腐化〈本venture・oshien-pashaの実装状況が
+  約1ヶ月半前のまま〉を発見・是正。本venture側はコード変更なし、既存テスト247件・
+  schema検証22件いずれもパス、回帰なし)
