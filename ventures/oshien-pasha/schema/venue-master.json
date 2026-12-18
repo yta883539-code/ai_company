@@ -94,9 +94,10 @@
       "naming_rights": false,
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
-      "verification_note": "フェーズ15で裏取り。『K』はケン・コーポレーションによるKアリーナプロジェクトの開発名称であり、企業の命名権(ネーミングライツ)契約ではないことをWebSearchで確認した(命名権スポンサーは存在しない)。別施設の横浜アリーナ(新横浜)と混同しやすいため、venue-name-normalization-design.mdの『別施設との混同』パターンの対象として要注意。 フェーズ25: 老朽化・建て替え・休館の有無をWebSearchで再確認した(2023年7月31日竣工・9月29日開業のため施設自体は新しく、2026年時点では老朽化を理由とした建て替え・休館の話題は見つからなかった)。2026年6月22日発表の英音楽業界誌『IQ Magazine』Arena Stars 2026選出、2026年上半期Pollstarアリーナランキング(集計期間2025年11月13日〜2026年5月13日)観客動員数世界1位等、好調な運営状況を示す報道のみを確認し、operational_statusはactiveを維持した。",
+      "verification_note": "フェーズ15で裏取り。『K』はケン・コーポレーションによるKアリーナプロジェクトの開発名称であり、企業の命名権(ネーミングライツ)契約ではないことをWebSearchで確認した(命名権スポンサーは存在しない)。別施設の横浜アリーナ(新横浜)と混同しやすいため、venue-name-normalization-design.mdの『別施設との混同』パターンの対象として要注意。 フェーズ25: 老朽化・建て替え・休館の有無をWebSearchで再確認した(2023年7月31日竣工・9月29日開業のため施設自体は新しく、2026年時点では老朽化を理由とした建て替え・休館の話題は見つからなかった)。2026年6月22日発表の英音楽業界誌『IQ Magazine』Arena Stars 2026選出、2026年上半期Pollstarアリーナランキング(集計期間2025年11月13日〜2026年5月13日)観客動員数世界1位等、好調な運営状況を示す報道のみを確認し、operational_statusはactiveを維持した。 フェーズ226(2026-12-18 06:57 UTC)でエイリアス辞書の会場別裏取りとしてWebSearchを実施したが、『Kアリーナ横浜』の愛称・略称・通称を明記した情報源は確認できず(いずれの記事も正式名称で統一して記載)、既存方針(複数出典での裏取りができた場合のみaliasesに追加)に従いaliases追加は見送った。alias_verified_dateに2026-12-18を付与した。",
       "operational_status": "active",
-      "prefecture": "神奈川県"
+      "prefecture": "神奈川県",
+      "alias_verified_date": "2026-12-18"
     },
     {
       "canonical_name": "幕張メッセ",
@@ -120,9 +121,10 @@
       "naming_rights": false,
       "last_verified_date": "2026-10-30",
       "naming_rights_review_due": null,
-      "verification_note": "フェーズ25: 休館・改修予定の有無をWebSearchで確認した。イープラス掲載の2026年12月1日開催分の公演受付情報から通常営業が確認でき、2026年の休館・改修情報は見つからなかった。operational_statusはactiveを維持した。",
+      "verification_note": "フェーズ25: 休館・改修予定の有無をWebSearchで確認した。イープラス掲載の2026年12月1日開催分の公演受付情報から通常営業が確認でき、2026年の休館・改修情報は見つからなかった。operational_statusはactiveを維持した。 フェーズ226(2026-12-18 06:57 UTC)でエイリアス辞書の会場別裏取りとしてWebSearchを実施した結果、チケット情報サイト(ticketjam.jp等)でページ表記として『ガーデンシアター』という略記が使われていることを確認したが、運営元(住友不動産グループ)やベルサール公式による公式な愛称・略称としての言及は確認できなかったため、既存方針(複数の独立した一次情報源での裏取りが必要)に従いaliases追加は見送った。alias_verified_dateに2026-12-18を付与した。",
       "operational_status": "active",
-      "prefecture": "東京都"
+      "prefecture": "東京都",
+      "alias_verified_date": "2026-12-18"
     },
     {
       "canonical_name": "ヤマダグリーンドーム前橋",
