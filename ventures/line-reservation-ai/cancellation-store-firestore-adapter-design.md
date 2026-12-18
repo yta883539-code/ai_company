@@ -1,0 +1,206 @@
+# cancellation_store(StoreCancellationStateStoreProtocol)の実Firestore接続アダプタ設計
+
+## 1. 背景・範囲
+
+subscription-store-firestore-adapter-design.md 4節の次回候補1.「`cancellation_store`
+(`StoreCancellationStateStoreProtocol`)のFirestoreアダプタ設計」、および
+フェーズ続き469(`subscription_store`の孤立モジュール是正)の次回候補(1)を受け、
+本フェーズはこれに対応する。
+
+対象は`StoreCancellationStateStoreProtocol`(`prototype/stripe_webhook_entry_point.py`
+159-162行目)、状態型は`cloud_function_subscription_cancelled_webhook.StoreSubscriptionState`
+(`stripe_webhook_entry_point.py`では`StoreCancellationState`としてimportされる別名、
+同ファイル63-118行目、11フィールド)。subscription-deleted-event-routing-design.md 3節の
+とおり、`subscription_store`の状態型(`cloud_function_subscription_activated_webhook.
+StoreSubscriptionState`、7フィールド)とは同名だが別クラスであり、フィールド構成が異なる。
+
+## 2. 永続化対象フィールドの棚卸し
+
+`firestore-data-model.md`(`stores/{storeId}`)・既存の他アダプタ設計(dunning-store-
+firestore-adapter-design.md・subscription-store-firestore-adapter-design.md)と
+突き合わせると以下の通り分かれる。
+
+| フィールド | 型 | 既存のFirestore定義 | 本フェーズの扱い |
+| --- | --- | --- | --- |
+| `store_id` | str | `stores/{storeId}`のドキュメントID自体 | 既存。新規フィールド不要 |
+| `owner_line_user_id` | str | 定義済み(`ownerUserId`) | 既存フィールドを再利用(subscription_storeと共通) |
+| `plan_name` | str | 定義済み(`plan`) | 既存フィールドを再利用(subscription-store-firestore-adapter-design.md 2.1節と同じ判断) |
+| `message_tone` | str | 定義済み(`messageTone`) | 既存フィールドを再利用 |
+| `suspension_reason` | str \| None | 定義済み(`suspensionReason`) | 既存フィールドを再利用 |
+| `last_subscription_event_time` | datetime \| None | 定義済み(`lastSubscriptionEventTime`、subscription-store-firestore-adapter-design.md 2.3節) | **subscription_storeと同一フィールドを共有**(2.1節参照。両ストアとも`stores/{storeId}`の同一ドキュメントを指すため) |
+| `blocked_but_billing_owner_notified_at` | str \| None | 定義済み(`blockedButBillingOwnerNotifiedAt`、store-profile-store-firestore-adapter-design.md 13節・blocked-but-billing-owner-email-notification-design.md 3節) | **store_profile_storeと同一フィールドを共有**(2.2節参照) |
+| `period_end_date` | str | 未定義 | 新規フィールド`periodEndDate`(string)として定義(2.3節) |
+| `cancel_at_period_end` | bool | 定義済み(`cancelAtPeriodEnd`、firestore-data-model.md) | 既存フィールドを再利用 |
+| `current_period_end` | datetime \| None | 定義済み(`currentPeriodEnd`、firestore-data-model.md) | 既存フィールドを再利用 |
+| `last_subscription_updated_event_time` | datetime \| None | 未定義 | 新規フィールド`lastSubscriptionUpdatedEventTime`として定義(2.4節) |
+
+### 2.1. `last_subscription_event_time`はsubscription_storeと同一フィールドを指す(設計上の確認)
+
+`stripe_webhook_entry_point.py`344-352行目のコメントが既に指摘しているとおり、
+`suspension_reason`・`last_subscription_event_time`は実運用では`subscription_store`・
+`cancellation_store`の双方が同一の`stores/{storeId}`ドキュメントの同一フィールドを
+参照する想定である。`handle_subscription_activated()`(アクティベーション)と
+`handle_subscription_deleted()`/`handle_subscription_updated()`(解約系)はいずれも
+「この店舗のsuspension_reasonを最後に変更したイベント時刻」という同じ意味の値を
+読み書きするため、本アダプタは`lastSubscriptionEventTime`を新設せず、
+`firestore_store_subscription_state_adapter.py`と同じフィールド名を読み書きする。
+2ストアが同一フィールドへ`merge=True`で書き込む構成自体は、dunning_store・
+subscription_storeが既に`suspensionReason`を共有しているのと同型であり、新たな
+整合性リスクを追加するものではない。
+
+### 2.2. `blocked_but_billing_owner_notified_at`はstore_profile_storeと同一フィールドを指す
+
+subscription-deleted-event-routing-design.md 3節の表でも触れられているとおり、
+`handle_subscription_deleted()`はこのフィールドを「ブロック中だが決済は継続中」通知済み
+フラグのクリア(blocked-but-billing-owner-email-notification-design.md 5節)に使う。
+このフラグ自体は`StoreProfileStoreProtocol`側の`get_blocked_but_billing_owner_notified_at`/
+`set_blocked_but_billing_owner_notified_at`(store-profile-store-firestore-adapter-design.md
+13節、実コード化済み・`firestore_store_profile_store.py`172-195行目)が既に
+`blockedButBillingOwnerNotifiedAt`として読み書きしているため、本アダプタも新規フィールドを
+設けず同じ名前を再利用する。`cancellation_store`経由の読み書きは「`StoreCancellationState`
+全体を1回のget/setで出し入れする」粒度である一方、`store_profile_store`側は専用の
+get/setメソッドを持つという経路の違いはあるが、Firestore上の実体は同一フィールドであり、
+どちらの経路で読んでも同じ値が返る(書き込みタイミングが競合しうる点は5節に記載)。
+
+### 2.3. `period_end_date`は新規文字列フィールドとして定義する(`currentPeriodEnd`との違いに注意)
+
+`period_end_date`(str)は`render_cancellation_scheduled_message()`等のメッセージ文面
+(197-299行目)にそのまま埋め込まれる、呼び出し元が整形済みの表示用文字列である。
+一方、既存の`current_period_end`(`currentPeriodEnd`、Timestamp)はStripe Webhook
+ペイロードの`current_period_end`(Unix時刻)をそのまま保持する生の値であり、ステータス
+表示側(owner-settings-wireframe.md)が別途日付フォーマットへ変換する用途である。
+両者は「請求期間終了日」という同じ事実を指しているが、型(string vs Timestamp)・
+書き込み元(呼び出し側で整形済み文字列 vs Webhookペイロードの生値)・用途
+(LINEメッセージ本文への直接埋め込み vs オーナー設定画面のステータス表示)が異なり、
+`next_billing_date`(subscription-store-firestore-adapter-design.md 2.2節)と同じ扱い
+(パース・タイムゾーン変換を行わず文字列のまま読み書き)とする。将来的に一本化できるかは
+本設計のスコープ外とし、5節6.に次回候補として残す(推測で統合すると、どちらの表示経路に
+合わせるべきかの判断や既存呼び出し元・テストへの影響確認が必要になり、本フェーズの
+「個々のストアを忠実にFirestore化する」範囲を超えるため)。
+
+### 2.4. `last_subscription_updated_event_time`は`last_subscription_event_time`と同型の新規フィールド
+
+subscription-updated-event-order-guard-design.md(35-73行目)が導入した
+`last_subscription_updated_event_time`は、`customer.subscription.updated`
+(`cancel_at_period_end`変化)専用の順序ガード用タイムスタンプであり、`.deleted`/
+有効化用の`last_subscription_event_time`とは独立したフィールドである(同design文書が
+明記)。`lastSubscriptionEventTime`(2.1節)と同型の未解決ギャップのため、本フェーズで
+`lastSubscriptionUpdatedEventTime`として新規定義し、本アダプタの読み書き対象に含める。
+
+## 3. 設計方針・コード例
+
+- **コレクション**: `stores/{storeId}`(新規コレクションなし、dunning_store・
+  subscription_storeと同一ドキュメント)。
+- **新規フィールド**: `periodEndDate`(string、2.3節)・`lastSubscriptionUpdatedEventTime`
+  (Firestoreのtimestamp型、未設定時はキー自体が存在しない。2.4節)。
+- **読み取り失敗時フォールバック**: dunning_store・subscription_storeの既存方針
+  (例外を再raise、InMemoryへの自動フォールバック禁止)を踏襲する。
+- **`get_cancellation_state()`の未登録/未契約店舗判定**: `subscription_store`と同じく
+  `plan`が`None`の場合は「一度も契約したことがない店舗」とみなし`None`を返す。
+- **`set_cancellation_state()`**: `merge=True`で書き込む(他アダプタ群と同じ理由)。
+
+```python
+class FirestoreStoreCancellationStateStore:
+    """StoreCancellationStateStoreProtocolのstores/{storeId}向け実Firestore接続実装。
+    plan_name・owner_line_user_id・message_tone・suspension_reason・
+    last_subscription_event_time・blocked_but_billing_owner_notified_at・
+    cancel_at_period_end・current_period_endはsubscription_store/store_profile_storeと
+    同一フィールドを共有する(2.1節・2.2節)。period_end_date・
+    last_subscription_updated_event_timeのみ本アダプタが新規に定義する(2.3節・2.4節)。
+    """
+
+    def __init__(self, firestore_client) -> None:
+        self._stores = firestore_client.collection("stores")
+
+    def get_cancellation_state(self, store_id: str) -> Optional[StoreCancellationState]:
+        snapshot = self._stores.document(store_id).get()
+        if not snapshot.exists:
+            return None
+        data = snapshot.to_dict() or {}
+        plan = data.get("plan")
+        if plan is None:
+            # 一度も契約したことがない店舗(subscription-store-firestore-adapter-design.md 2.1節と同じ判断)。
+            return None
+        return StoreCancellationState(
+            store_id=store_id,
+            owner_line_user_id=data.get("ownerUserId", ""),
+            plan_name=plan,
+            period_end_date=data.get("periodEndDate", ""),
+            message_tone=data.get("messageTone", "standard"),
+            suspension_reason=data.get("suspensionReason"),
+            blocked_but_billing_owner_notified_at=data.get("blockedButBillingOwnerNotifiedAt"),
+            last_subscription_event_time=data.get("lastSubscriptionEventTime"),
+            last_subscription_updated_event_time=data.get("lastSubscriptionUpdatedEventTime"),
+            cancel_at_period_end=data.get("cancelAtPeriodEnd", False),
+            current_period_end=data.get("currentPeriodEnd"),
+        )
+
+    def set_cancellation_state(self, store_id: str, state: StoreCancellationState) -> None:
+        self._stores.document(store_id).set(
+            {
+                "plan": state.plan_name,
+                "ownerUserId": state.owner_line_user_id,
+                "periodEndDate": state.period_end_date,
+                "messageTone": state.message_tone,
+                "suspensionReason": state.suspension_reason,
+                "blockedButBillingOwnerNotifiedAt": state.blocked_but_billing_owner_notified_at,
+                "lastSubscriptionEventTime": state.last_subscription_event_time,
+                "lastSubscriptionUpdatedEventTime": state.last_subscription_updated_event_time,
+                "cancelAtPeriodEnd": state.cancel_at_period_end,
+                "currentPeriodEnd": state.current_period_end,
+            },
+            merge=True,
+        )
+```
+
+`get_cancellation_state()`が`ownerUserId`を返すのに対し、`set_cancellation_state()`も
+`ownerUserId`を書き込む点はsubscription_store側のコード例(読み取りのみ、書き込みは
+行わない)と異なる。これは意図的な差分で、`handle_subscription_deleted()`/
+`handle_subscription_updated()`はアクティベーション後のオーナー変更を扱わないため
+通常は値が変化しないが、`get_cancellation_state()`→(ハンドラ処理)→`set_cancellation_state()`
+という読み取り→書き戻しの往復構成(3節冒頭・stripe_webhook_entry_point.py 362-370行目・
+403-430行目)である以上、読み取った値をそのまま書き戻さないと次回読み取り時に
+空文字列へ後退するリスクがあるため、書き込み対象に含める。
+
+## 4. `get_stripe_webhook_runtime_dependencies()`への結線
+
+`subscription_store`(フェーズ続き469)と同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`
+環境変数・同一Firestoreクライアントで切り替える。読み取り・書き込み失敗時は常に例外を
+再raiseする設計(3節)のため、Firestoreクライアント構築自体の失敗と合わせて
+`store_profile_store`と同じtry/except配下でまとめて再raiseされる。
+
+## 5. 残課題・次回候補
+
+1. 3節のコード例(`FirestoreStoreCancellationStateStore`)の実コード化
+   (`prototype/firestore_store_cancellation_state_adapter.py`新規作成)・テスト追加。
+2. 1.の実コード化後、4節のとおり`get_stripe_webhook_runtime_dependencies()`への結線。
+3. 2.まで完了すると、`dunning_store`・`subscription_store`・`cancellation_store`の
+   3ストアがいずれも同一の`stores/{storeId}`ドキュメントへ書き込むことになるため、
+   subscription-store-firestore-adapter-design.md 4節5.と同じ「複数Stripeイベントが
+   ほぼ同時に届いた場合の書き込み競合」の課題がcancellation_store分も加わる。
+   firestore-transaction-design.mdの既存方針で対応可能か要確認(既存の次回候補と統合)。
+4. 2.2節の`blocked_but_billing_owner_notified_at`共有に伴い、`cancellation_store`経由の
+   `set_cancellation_state()`と`store_profile_store`側の
+   `set_blocked_but_billing_owner_notified_at()`/`clear_blocked_but_billing_owner_notified_at()`
+   が異なる呼び出し経路から同一フィールドへほぼ同時に書き込む可能性がある点の整合性確認
+   (3.の書き込み競合課題と同種、実Firestore接続後にまとめて検証する)。
+5. firestore-data-model.mdの`stores/{storeId}`スキーマ一覧は、subscription-store-
+   firestore-adapter-design.md 4節7.で指摘済みのとおり実スキーマより古いままであり、
+   本設計が新規定義する`periodEndDate`・`lastSubscriptionUpdatedEventTime`も未反映となる。
+   一括更新は別フェーズの次回候補とする(既存の次回候補と統合)。
+6. 2.3節で触れた`periodEndDate`(string)と`currentPeriodEnd`(Timestamp)が同じ
+   「請求期間終了日」を指しながら型・書き込み元が異なる点について、将来的に一本化すべきか
+   どうかの検討(影響範囲が大きいため本フェーズでは判断を保留)。
+
+実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、本設計の実コード化
+(3節)はテスト用フェイクFirestoreクライアントでの検証に留まり、机上設計の段階を
+出ていない。
+
+最終更新: 2026-12-18 11:57 UTC(新規作成。subscription-store-firestore-adapter-design.md
+4節の次回候補1.・フェーズ続き469の次回候補(1)に対応。`last_subscription_event_time`・
+`blocked_but_billing_owner_notified_at`が既存の他ストア用フィールドをそのまま共有できる
+という設計上の単純化〈2.1節・2.2節〉、`period_end_date`と既存`currentPeriodEnd`の違い
+〈2.3節〉、`last_subscription_updated_event_time`が未解決の新規フィールドであること
+〈2.4節〉を発見・記録した。コード変更は伴わないため既存テスト1173件・schema検証28件は
+本フェーズ実行対象外〈次回候補1.の実コード化時に再実行〉。実LLM/Stripe/GCP/Firestore
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない)。

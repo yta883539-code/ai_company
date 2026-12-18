@@ -10326,3 +10326,53 @@ isolated-module-audit.md(他venture横断の「判定ロジックは実装済み
 - 最終更新: 2026-12-18 08:57 UTC(フェーズ続き469: 詳細は上記。本venture自身への孤立モジュール
   監査を初適用し、`subscription_store`のFirestore結線漏れを発見・是正した。既存テスト2件の
   アサーションを拡張、全1173件パス・schema検証28件も回帰なし)
+
+## 2026-12-18 11:57 UTC追記(フェーズ続き470: `cancellation_store`用Firestoreアダプタ設計)
+
+7venture中最も更新が止まっていた本venture(前回最終更新フェーズ続き469・2026-12-18
+08:57 UTC)を今回も選定し、フェーズ続き469次回候補(1)「`cancellation_store`用
+Firestoreアダプタの新規設計・実コード化」に着手した。subscription-store-firestore-
+adapter-design.md(フェーズ続き460)と同じ構成で`cancellation-store-firestore-adapter-
+design.md`を新規作成し、`StoreCancellationState`(`cloud_function_subscription_
+cancelled_webhook.StoreSubscriptionState`、11フィールド)の永続化対象フィールドを
+棚卸しした。
+
+主な発見は2点。(1)`last_subscription_event_time`・`blocked_but_billing_owner_
+notified_at`は、それぞれ`subscription_store`(`lastSubscriptionEventTime`)・
+`store_profile_store`(`blockedButBillingOwnerNotifiedAt`、store-profile-store-
+firestore-adapter-design.md 13節で実コード化済み)が既に定義済みの`stores/{storeId}`
+フィールドと同一の値を指すため、新規フィールドを設けず共有できる(design 2.1節・
+2.2節。`plan_name`が`plan`フィールドを再利用できるという460と同種の単純化)。
+(2)`period_end_date`(呼び出し元が整形済みのメッセージ表示用文字列)は、既存の
+`current_period_end`(`currentPeriodEnd`、Stripe Webhookペイロードの生のTimestamp、
+オーナー設定画面のステータス表示用)と「請求期間終了日」という同じ事実を指しながら
+型・用途が異なる別フィールドであることを確認し、安易な統合は行わず`periodEndDate`
+(string)として新規定義するに留めた(design 2.3節、統合可否は次回候補6.へ保留)。
+もう1つの新規フィールド`last_subscription_updated_event_time`(subscription-updated-
+event-order-guard-design.md)は、`lastSubscriptionUpdatedEventTime`として新規定義した
+(design 2.4節)。
+
+本フェーズは設計文書の新規作成のみで、`prototype/`への実コード化・
+`get_stripe_webhook_runtime_dependencies()`への結線はいずれも次回候補(design 5節1.・
+2.)として持ち越した(1回のフェーズで設計と実コード化の両方まで行わない方針、
+subscription-store-firestore-adapter-design.mdが460〈設計〉→462〈実コード化〉の
+2フェーズに分かれたのと同じ進め方)。INDEX.mdの「課金・Stripe」節に新規ドキュメントを
+追記した。コード変更は伴わないため、回帰確認として既存テスト1173件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)を再実行し、変更なし・
+パス(回帰なし)を確認した(schema検証は本ドキュメントが参照しないため対象外)。
+ideas.mdに新規アイデアを追加した(詳細はリポジトリルートのコミットメッセージ参照)。
+運営方針確認(2026-11-08 08:00 UTC)への無回答は継続中(41日目)だが、直近のオーナーへの
+直接プッシュ通知(2026-12-17 18:57 UTC)から約17時間・24時間未満のため、本フェーズでの
+再通知は見送り、pending-approval.mdへの状況記録のみ行う。実LLM/Stripe/GCP/Firestore
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な
+新規アクションなし。
+
+次回候補: (1)`cancellation-store-firestore-adapter-design.md`3節のコード例の実コード化
+(`prototype/firestore_store_cancellation_state_adapter.py`新規作成・テスト追加)、
+(2)1.完了後の`get_stripe_webhook_runtime_dependencies()`への結線、(3)Cloud Function B・
+実Firestoreへのデプロイ自体(GCPプロジェクト作成、オーナー承認待ち)、(4)他venture・
+アイデア領域の前進。
+- 最終更新: 2026-12-18 11:57 UTC(フェーズ続き470: 詳細は上記。`cancellation-store-
+  firestore-adapter-design.md`を新規作成し、既存フィールドとの共有〈2.1節・2.2節〉・
+  新規フィールド`periodEndDate`/`lastSubscriptionUpdatedEventTime`を設計した。コード
+  変更なし、既存テスト1173件パス、回帰なし)
