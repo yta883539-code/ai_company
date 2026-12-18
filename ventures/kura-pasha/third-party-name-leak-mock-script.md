@@ -63,7 +63,11 @@ requester-personal-info-inclusion-handling-design.md「次の課題」で未着�
   そのまま表示される設計ではない。違反検出後の具体的な再生成・職人への注意喚起フローの
   UI/UX設計自体はrequester-personal-info-inclusion-handling-design.mdの対象外として
   未設計のまま残っており、本ドキュメントも新たに設計するものではない(次回以降の課題
-  として申し送る)。
+  として申し送る)。→ 【フェーズ続き388で解消】third-party-name-leak-violation-
+  handling-audit.md参照。`validate_llm_output()`配下の汎用リトライ+
+  VALIDATION_FAILURE_FALLBACK_MESSAGEフロー(フェーズ続き382で配線済み)が
+  厳守事項9違反時にもそのまま適用されるため、独立したUI/UX設計を要する残課題では
+  なかったことを確認済み。
 - `test_missing_field_is_treated_as_empty`・`test_no_order_summary_is_skipped`は
   third_party_namesが空または未設定の場合に何も検出しない「正常系」の確認であり、
   トーク画面上は「備考欄に第三者名の記載が無い通常のやり取り」と区別がつかないため、

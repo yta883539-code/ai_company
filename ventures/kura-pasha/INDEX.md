@@ -123,6 +123,10 @@
 - third-party-name-leak-mock-script.md(厳守事項9〈第三者個人情報の取り扱い〉の違反
   検出/一般化成功の2ケースを、test_post_generation_checks.pyの既存フィクスチャから
   トーク画面モックスクリプト化。フェーズ続き387)
+- third-party-name-leak-violation-handling-audit.md(third-party-name-leak-mock-
+  script.mdが申し送った「違反検出後の再生成・注意喚起フローのUI/UX設計」は、
+  validate_llm_output()配下の既存汎用リトライ+フォールバックフロー〈フェーズ続き382で
+  配線済み〉で既に実現済みであり独立設計は不要だったと確認。フェーズ続き388)
 - owner-faq-routing-design.md / owner-operation-self-service-faq.md
 - tone-and-manner-guideline.md / legal-notices-draft.md
 
