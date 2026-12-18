@@ -1,5 +1,32 @@
 # 承認待ちアクション
 
+日時: 2026-12-18 13:57 UTC
+venture: oshien-pasha(前進対象)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) oshien-pashaを選定し、フェーズ227の次回候補(2)に従いvenue-master.jsonの
+alias_verified_dateフィールド未付与会場の棚卸しを実施した(フェーズ228)。verification_note
+を検索した結果、過去フェーズで裏取り済みだが同フィールドが未付与の会場が15件判明し、そのうち
+有明アリーナ・幕張メッセの2会場について、既存verification_noteの記載内容のみに基づき
+alias_verified_date(2026-12-18)を遡及付与した(新規WebSearchは実施していない、aliasesへの
+追加もなし)。コード変更は伴わないため既存の`schema/check_venue_master_parity.py`(差分なし)・
+`validate_test_cases.py`(9/9件パス)・prototype配下unittest discover(66件パス)を再実行し
+回帰なしを確認した。
+(2) ideas.mdに新規アイデア1件を追加した。定番ターミナルソフト「Tera Term」本体・同梱プラグイン
+(TTSSH2・TTProxy)の複数脆弱性〈JVN#95360045、2026年12月8日公表、CVE-2026-137692〜
+CVE-2026-137699、対策版5.7.2〉対応一次診断「てらたーむパシャっと」(小規模・自動起業可能)。
+WebSearchでScanNetSecurity記事等により内容を確認し、ideas.md内を「Tera Term」「TTSSH2」
+「JVN#95360045」で検索して0件・初出であることを確認済み。投資・大規模分類のアイデアは
+本フェーズでは追加しなかったため、presentations.mdへの追記はなし。
+(3) 運営方針確認(2026-11-08 08:00 UTC、7venture共通の実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)への無回答は本時刻時点で継続中(41日目)。直近のオーナーへの直接
+プッシュ通知(2026-12-17 18:57 UTC)から約19時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準には本件単体では達していない。本フェーズで
+新たに報告すべき進展(オーナー承認が必要な新規アクションの発生等)もないため、本フェーズ
+では再通知を見送った。
+
+---
+
 日時: 2026-12-18 12:57 UTC
 venture: event-komiguai-pasha(前進対象)・ideas.md新規追加2件・presentations.md新規追加1件・
 全venture共通の運営方針確認
