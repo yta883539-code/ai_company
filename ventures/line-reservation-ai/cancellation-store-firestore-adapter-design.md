@@ -171,9 +171,18 @@ class FirestoreStoreCancellationStateStore:
 
 ## 5. 残課題・次回候補
 
-1. 3節のコード例(`FirestoreStoreCancellationStateStore`)の実コード化
-   (`prototype/firestore_store_cancellation_state_adapter.py`新規作成)・テスト追加。
-2. 1.の実コード化後、4節のとおり`get_stripe_webhook_runtime_dependencies()`への結線。
+1. [2026-12-18 18:57 UTC対応済み] 3節のコード例(`FirestoreStoreCancellationStateStore`)を
+   `prototype/firestore_store_cancellation_state_adapter.py`として実コード化し、
+   `test_firestore_store_cancellation_state_adapter.py`(7件)を新規追加した。3節のコード例
+   どおり、読み取り失敗時のフォールバック禁止・`plan is None`判定・`merge=True`書き込み・
+   `ownerUserId`の読み取り→書き戻しをテストで確認済み(詳細はテストファイル参照)。
+   既存テスト1173件と合わせ、`python3 -I -m unittest discover -s prototype -p "test_*.py"`
+   1180件(新規7件含む)がいずれもパス(回帰なし)。
+2. 1.の実コード化後、4節のとおり`get_stripe_webhook_runtime_dependencies()`への結線
+   (次回候補として持ち越し。`stripe_webhook_entry_point.py`529行目の
+   `InMemoryStoreCancellationStateStore()`を、`subscription_store`と同じ
+   `LINE_RESERVATION_AI_FIRESTORE_ENABLED`分岐で`FirestoreStoreCancellationStateStore`に
+   切り替える配線がまだ残っている)。
 3. 2.まで完了すると、`dunning_store`・`subscription_store`・`cancellation_store`の
    3ストアがいずれも同一の`stores/{storeId}`ドキュメントへ書き込むことになるため、
    subscription-store-firestore-adapter-design.md 4節5.と同じ「複数Stripeイベントが
@@ -195,6 +204,16 @@ class FirestoreStoreCancellationStateStore:
 実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、本設計の実コード化
 (3節)はテスト用フェイクFirestoreクライアントでの検証に留まり、机上設計の段階を
 出ていない。
+
+最終更新: 2026-12-18 18:57 UTC(フェーズ続き471〈詳細はREADME.md参照〉。5節次回候補1.の
+実コード化対応。`prototype/firestore_store_cancellation_state_adapter.py`を新規作成し、
+3節のコード例をそのまま実装した。`test_firestore_store_cancellation_state_adapter.py`
+(7件)を新規追加し、既存テスト1173件と合わせ`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`1180件すべてパス(回帰なし)を確認した。`get_stripe_webhook_runtime_
+dependencies()`への結線(4節)は次回候補として持ち越し。実LLM/Stripe/GCP/Firestore
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない)。
+
+---
 
 最終更新: 2026-12-18 11:57 UTC(新規作成。subscription-store-firestore-adapter-design.md
 4節の次回候補1.・フェーズ続き469の次回候補(1)に対応。`last_subscription_event_time`・

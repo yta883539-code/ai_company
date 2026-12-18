@@ -10376,3 +10376,40 @@ API接続・支払い・アカウント作成・外部公開・送信は一切�
   firestore-adapter-design.md`を新規作成し、既存フィールドとの共有〈2.1節・2.2節〉・
   新規フィールド`periodEndDate`/`lastSubscriptionUpdatedEventTime`を設計した。コード
   変更なし、既存テスト1173件パス、回帰なし)
+
+- フェーズ続き471(2026-12-18 18:57 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回更新2026-12-18 11:57 UTC)を今回も選定した。フェーズ続き470の次回候補(1)に対応し、
+  `cancellation-store-firestore-adapter-design.md` 3節のコード例(`FirestoreStoreCancellation
+  StateStore`)を`prototype/firestore_store_cancellation_state_adapter.py`として実コード化した
+  (`firestore_store_subscription_state_adapter.py`と同型のインターフェース方針を踏襲、
+  google-cloud-firestore SDKを直接importしない)。`test_firestore_store_cancellation_state_
+  adapter.py`を新規作成し、未登録店舗判定・`plan is None`判定・フィールドのデフォルト値・
+  `merge=True`書き込みでの既存フィールド非破壊・新規フィールド2件の往復・design.md 3節末尾で
+  指摘されている`ownerUserId`読み取り→書き戻しの7件のテストケースを追加した。既存テスト
+  1173件と合わせ`python3 -I -m unittest discover -s prototype -p "test_*.py"`1180件(新規7件
+  含む)がいずれもパス(回帰なし)であることを確認した。design.md 4節の
+  `get_stripe_webhook_runtime_dependencies()`への結線(`stripe_webhook_entry_point.py`529行目
+  の`InMemoryStoreCancellationStateStore()`を`LINE_RESERVATION_AI_FIRESTORE_ENABLED`分岐で
+  切り替える配線)は次回候補として持ち越した(1回のフェーズで実コード化と結線の両方まで
+  行わない方針、`subscription_store`が460〈設計〉→462〈実コード化〉→469〈結線〉の複数
+  フェーズに分かれたのと同じ進め方)。INDEX.mdの「課金・Stripe」節に実コード化した旨を追記
+  した。ideas.mdに新規アイデア2件(大阪市・堺市等の地方自治体の「個人情報に係る事務処理
+  誤り」月次一括公表報告書下書き生成「じむミスパシャっと」〈小規模・自動起業可能〉、
+  およびそのスケールアップ版「じむミスウォッチ」〈投資・大規模、presentations.mdにも
+  簡易プレゼン追記〉)を追加した(詳細はideas.md・リポジトリルートのコミットメッセージ
+  参照)。運営方針確認(2026-11-08 08:00 UTC)への無回答は本時刻時点で継続中(41日目)。
+  直近のオーナーへの直接プッシュ通知から24時間が経過したため、established済みの
+  「24時間以上無回答が続く場合に再通知する」運用方針に従い、本フェーズでオーナーへの
+  再通知(プッシュ通知)を実施した。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していない。
+  次回候補: (1)design.md 4節の`get_stripe_webhook_runtime_dependencies()`への結線、
+  (2)結線完了後、design.md 5節3.の複数ストア(dunning_store・subscription_store・
+  cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時に書き込む場合の
+  競合確認、(3)実Firestore/Stripe/GCPプロジェクト自体の作成(オーナー承認待ち)、
+  (4)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+  優先的に選定する運用を継続)。
+- 最終更新: 2026-12-18 18:57 UTC(フェーズ続き471: 詳細は上記。`cancellation-store-
+  firestore-adapter-design.md` 3節のコード例を`prototype/firestore_store_cancellation_
+  state_adapter.py`として実コード化し、テスト7件を新規追加した。既存テスト1173件と
+  合わせ1180件パス、回帰なし)

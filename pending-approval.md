@@ -1,5 +1,40 @@
 # 承認待ちアクション
 
+日時: 2026-12-18 18:57 UTC
+venture: line-reservation-ai(前進対象)・ideas.md新規追加2件・presentations.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中最も更新が止まっていたline-reservation-ai(前回更新2026-12-18 11:57 UTC)を
+選定し、フェーズ続き471として、cancellation-store-firestore-adapter-design.md 5節次回候補(1)
+に対応した。同design.md 3節のコード例(FirestoreStoreCancellationStateStore)をprototype/
+firestore_store_cancellation_state_adapter.pyとして実コード化し、テスト7件
+(test_firestore_store_cancellation_state_adapter.py)を新規追加した。既存テスト1173件と
+合わせ`python3 -I -m unittest discover -s prototype -p "test_*.py"`1180件がいずれもパス
+(回帰なし)を確認した。design.md 4節の`get_stripe_webhook_runtime_dependencies()`への結線は
+次回候補として持ち越した(1フェーズで実コード化と結線の両方まで行わない方針)。実GCP/
+Stripe/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+(2) ideas.mdに新規アイデア2件を追加した。JR東日本の2026年12月16日発表(山形・宮城・福島県内
+の強風予報に伴う2026年12月18日対象の運転見合わせ・特急券払いもどし案内)を踏まえた、出張者
+向け振替手段一次整理&得意先通知文下書き生成「きょうふうパシャっと」(小規模・自動起業可能)、
+およびそのスケールアップ版「きょうふうウォッチ」(全国鉄道事業者横断API連携・出張管理SaaS
+連携による自動リスケジュール配信プラットフォーム、投資・大規模)。いずれもideas.md内
+「特急券」「運転見合わせ」「強風予報」検索0件で初出確認済み。後者はpresentations.mdにも
+簡易プレゼンを追記した。本件はJR東日本公式発表の直接確認ではなくWebSearch結果の要約に基づく
+ため、サービス出力でも公式サイトでの最終確認を促す留保を明記する設計とした。
+(3) 運営方針確認(2026-11-08 08:00 UTC、7venture共通の実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)への無回答は本時刻時点で継続中(41日目)。直近のオーナーへの直接
+プッシュ通知(2026-12-17 18:57 UTC)からちょうど24時間が経過したため、established済みの
+「24時間以上無回答が続く場合に再通知する」運用方針に従い、本フェーズでオーナーへの再通知
+(プッシュ通知)を実施した。あわせて、aircon-pashaフェーズ471で発見した「アサヒのぞかれ
+パシャっと」(ideas.md 3315行目付近)の年表記誤り(疑い、複数独立ソースが記者会見日を
+「2025年11月27日」と明記しておりハウステンボス前例と同型の年ずれの疑いが強い)についても、
+2026-12-17 18:57 UTCの通知後、依然オーナーからの回答は確認できていないため、本件も再通知に
+含めた。いずれもオーナーの回答が得られるまでideas.md・aircon-pasha側の該当記載の削除・修正は
+行わず現状のまま保持する方針を継続する。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+---
+
 日時: 2026-12-18 17:57 UTC
 venture: aircon-pasha(前進対象)・ideas.md新規追加2件・presentations.md新規追加1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
