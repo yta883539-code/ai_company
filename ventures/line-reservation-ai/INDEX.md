@@ -140,3 +140,12 @@
   (cloud_function_process_event.py)が駐車場「なし」の明示登録を見落として常に未登録扱いの
   保留文言に倒していた副次バグも発見・是正し(`format_faq_parking_unavailable_message()`を
   engine.pyに新設)、テスト11件追加・全1155件パス(schema検証28件も回帰なし)。
+- (是正済み 2026-12-18 08:57 UTC、フェーズ続き469): 本venture自身のprototype/に
+  event-komiguai-pasha方式の孤立モジュール監査を初適用し、
+  `firestore_store_subscription_state_adapter.py`(`FirestoreStoreSubscriptionStateStore`)が
+  既に実コード化済みだったにもかかわらず`stripe_webhook_entry_point.get_stripe_webhook_
+  runtime_dependencies()`への結線が抜けていた件を発見・是正した。`subscription_store`を
+  他3ストアと同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数・同一Firestoreクライアント
+  で切り替えるよう配線し、既存2テストのアサーションを拡張(新規テスト関数追加なし)。
+  `cancellation_store`は専用Firestoreアダプタ未設計のため次回以降に持ち越し。全1173件パス
+  (schema検証28件も回帰なし)。

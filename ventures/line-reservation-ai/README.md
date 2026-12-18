@@ -10268,3 +10268,61 @@ Function B・実Firestoreへのデプロイ自体(GCPプロジェクト作成、
 承認待ち)、(2)承認待ち事項1〜4、(3)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-18 00:57 UTC(フェーズ続き468: 詳細は上記。`_extract_positive_int()`の
   桁区切りカンマ対応を実装した。テスト2件追加、全1173件パス)
+
+## 2026-12-18 08:57 UTC追記(フェーズ続き469: `subscription_store`の孤立Firestoreアダプタ配線)
+
+7venture中最も更新が止まっていた本ventureを選定し、event-komiguai-pashaのcross-venture-
+isolated-module-audit.md(他venture横断の「判定ロジックは実装済みだが配線先が存在しない
+孤立モジュール」監査)と同じ手法を本venture自身のprototype/に初めて適用した。
+`grep`で各`.py`ファイルが自分自身・対応するtestファイル以外のどこからも参照されていないか
+機械抽出したところ、4件の候補(`budget_cap_auto_disable.py`・
+`cloud_function_send_trial_end_reports.py`・`firestore_store_subscription_state_adapter.py`・
+`store_deletion_execution.py`)が見つかった。
+
+- `budget_cap_auto_disable.py`・`cloud_function_send_trial_end_reports.py`: いずれも
+  Pub/Sub・Cloud Schedulerから直接起動される`main()`エントリポイント自体であり、他モジュール
+  から`import`される性質のものではないため、孤立モジュールには該当しないと判断した。
+- `store_deletion_execution.py`: ファイル自身のdocstring(store-deletion-execution-design.md
+  2節)に「本モジュールはいかなるスケジューラ・Cloud Functionsからも呼び出されない(削除実行は
+  オーナーが対話セッションで直接関数を呼ぶ想定)」と明記された意図的な設計であることを確認した。
+  該当なし。
+- `firestore_store_subscription_state_adapter.py`(`FirestoreStoreSubscriptionStateStore`):
+  これが唯一の真の孤立モジュールだった。runtime-dependency-switching-design.md(フェーズ続き
+  325)3.3節は`get_stripe_webhook_runtime_dependencies()`の`store_profile_store`・
+  `event_id_store`・`dunning_store`・`subscription_store`・`cancellation_store`の5ストア
+  すべてをFirestore切り替え対象として挙げていたが、実コード化はフェーズ続き347・453・458で
+  `store_profile_store`・`event_id_store`・`dunning_store`の3ストアに留まり、
+  `subscription_store`用の`FirestoreStoreSubscriptionStateStore`自体はsubscription-store-
+  firestore-adapter-design.md 3節の設計どおり既に実コード化されていたにもかかわらず、
+  `get_stripe_webhook_runtime_dependencies()`への結線自体が抜けたまま残っていた
+  (関数のdocstringでは「本フェーズでは対象外」と明記されており、バグではなく記録どおりの
+  未着手状態だったことを確認した上で、本フェーズで対応した)。
+
+- `stripe_webhook_entry_point.get_stripe_webhook_runtime_dependencies()`を変更し、
+  `LINE_RESERVATION_AI_FIRESTORE_ENABLED=1`時に`subscription_store`を
+  `FirestoreStoreSubscriptionStateStore(firestore_client)`へ差し替えるよう結線した
+  (`store_profile_store`・`event_id_store`・`dunning_store`と同一のFirestoreクライアント・
+  同一の`stores`コレクションを共有する)。読み取り・書き込み失敗時は常に例外を再raiseする
+  design方針(subscription-store-firestore-adapter-design.md 3節)のため、Firestoreクライアント
+  構築自体の失敗と合わせて既存の`store_profile_store`用try/exceptへそのまま相乗りする形で
+  再raiseされる(個別のtry/exceptは追加不要)。
+- `cancellation_store`は`StoreCancellationState`が`StoreSubscriptionState`とフィールド構成の
+  異なる別クラスであるため専用Firestoreアダプタの新規設計を要し、本フェーズのスコープ外として
+  `InMemoryStoreCancellationStateStore`のまま次回以降に持ち越した。
+- `GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest`の既存2テスト
+  (`test_falls_back_to_in_memory_when_flag_unset`・`test_returns_firestore_store_when_flag_
+  enabled`)に`subscription_store`・`cancellation_store`の型アサーションを追加し、Firestore
+  有効時は`subscription_store`が`dunning_store`と同じFirestoreクライアントの`stores`
+  コレクションを共有すること、`cancellation_store`は引き続きInMemoryのままであることを
+  確認する検証を追加した。新規テストファイル・新規テスト関数の追加は行わず既存2テストの
+  アサーション拡張に留めたため件数は変わらず、全1173件パス・schema検証28件も回帰なし。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションなし。
+
+次回候補: (1)`cancellation_store`用Firestoreアダプタの新規設計・実コード化(本フェーズで
+スコープ外とした残り1ストア)、(2)Cloud Function B・実Firestoreへのデプロイ自体(GCPプロジェクト
+作成、オーナー承認待ち)、(3)承認待ち事項1〜4、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-18 08:57 UTC(フェーズ続き469: 詳細は上記。本venture自身への孤立モジュール
+  監査を初適用し、`subscription_store`のFirestore結線漏れを発見・是正した。既存テスト2件の
+  アサーションを拡張、全1173件パス・schema検証28件も回帰なし)
