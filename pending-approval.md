@@ -1,5 +1,38 @@
 # 承認待ちアクション
 
+日時: 2026-12-18 20:57 UTC
+venture: oshien-pasha(前進対象)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中最も更新が止まっていたoshien-pasha(前回更新2026-12-18 13:57 UTC)を選定し、
+フェーズ229として、フェーズ228の次回候補(1)に従いalias_verified_dateフィールドの遡及付与を
+継続した。棚卸し済みの残り13会場のうち大阪城ホール(フェーズ126で略称「城ホ」等の単一出典
+確認済み・alias追加見送り済み)・なんばHatch(フェーズ127で名称由来の口コミのみ確認・alias
+追加見送り済み)の2会場を対象に、既存verification_noteの記載内容のみに基づきalias_verified_date
+(2026-12-18)を遡及付与した(新規WebSearchは実施せず)。schema/check_venue_master_parity.py
+(差分なし)・validate_test_cases.py(9/9件パス)・prototype配下のunittest discover(66件
+パス)をいずれも再実行し回帰なしを確認した。残り11会場は次回以降に継続する。実GCP/
+Firestore/Stripe等API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+(2) ideas.mdに新規アイデア1件を追加した。Microsoft Azure API Management「Classic」層の
+認可不備による権限昇格脆弱性(CVE-2026-139934、CVSS 9.8、2026年12月4日CISA KEV登録済み・
+実際に悪用が確認されている)対応のシークレットローテーション一次診断&手順ガイド生成
+「エーピーアイエムぴんちパシャっと」(小規模・自動起業可能)。ideas.md内「CVE-2026-139934」
+「Azure API Management」「APIM」検索0件で初出確認済み。既出の国内JVN公表案件対応venture群
+(Movable Type・Tera Term・Cybozu Remote Service等)とは、海外発・CISA KEV登録のクラウド
+サービス脆弱性で対応内容が「アップデート」ではなく「シークレットローテーション」である点が
+異なり重複しないことを確認した。本件は海外セキュリティ専門メディア複数のWebSearch結果要約
+での確認にとどまり、修正状況に情報源間の食い違いがある旨も含めMicrosoft公式ガイダンスでの
+最終確認を促す留保をサービス出力に明記する設計とした。対象が専門性の高い層でスケールが
+限定的なため投資版・presentations.mdへの追記は見送った。
+(3) 運営方針確認(2026-11-08 08:00 UTC、7venture共通の実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックと
+して残っている件)への無回答は本時刻時点で継続中(41日目)。直近のオーナーへの直接プッシュ
+通知(2026-12-18 18:57 UTC、line-reservation-aiフェーズ続き471時点)から約2時間しか経過して
+おらず、established済みの「24時間以上無回答が続く場合に再通知する」運用方針の基準に遠く
+達していないため、本フェーズでは再通知を見送った。実LLM/Stripe/GCP/Firestore/LINE/Billing
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+---
+
 日時: 2026-12-18 19:57 UTC
 venture: event-komiguai-pasha(前進対象)・ideas.md新規追加1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

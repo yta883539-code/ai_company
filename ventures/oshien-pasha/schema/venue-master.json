@@ -190,7 +190,8 @@
       "naming_rights_review_due": null,
       "verification_note": "フェーズ25: 休館・改修予定の有無をWebSearchで確認した。大阪市の公開資料に稼働率がほぼ限界との記述があるが作成時期が古い可能性があり、2026年の休館・改修予定を示す最新情報は見つからなかった。座席表サイトでは2026年10月3日開催分含め通常の公演予定が複数確認でき、operational_statusはactiveを維持した。 フェーズ126(2026-11-14 23:00 UTC)でエイリアス辞書の会場別裏取りとしてWebSearchで愛称・略称を調査した結果、旅行比較サイト(tour.ne.jp)1件のみが「城ホ」「城ホール」という略称に言及していたが、チケット販売サイト・ファンコミュニティ等からの複数裏取りは取れず単一出典のみであったため、aliasesへの追加は見送り空のまま維持し検証実施済みの旨を記録した。",
       "operational_status": "active",
-      "prefecture": "大阪府"
+      "prefecture": "大阪府",
+      "alias_verified_date": "2026-12-18"
     },
     {
       "canonical_name": "なんばHatch",
@@ -203,7 +204,8 @@
       "naming_rights_review_due": null,
       "verification_note": "フェーズ25: 休館・改修予定の有無をWebSearchで確認した。Songkick掲載の今後のコンサート予定([Alexandros]、Public Image Ltd (PiL)等)から通常営業が確認でき、2026年の休館・改修情報は見つからなかった。operational_statusはactiveを維持した。 フェーズ127(2026-11-15)で略称・愛称の有無をWebSearchで裏取りした。会場名の由来(八角形の外観から「Hatch」と呼ばれるようになった)を記す口コミサイトの記述はあったが、ファン・チケットサイト間で複数出典により確認できる略称(「ハッチ」等)は見つからず、他venueの採用基準(複数出典での裏取り)に合わせてaliasesへの追加は見送り、空のまま維持し検証実施済みの旨を記録した。",
       "operational_status": "active",
-      "prefecture": "大阪府"
+      "prefecture": "大阪府",
+      "alias_verified_date": "2026-12-18"
     },
     {
       "canonical_name": "エディオンアリーナ大阪",
