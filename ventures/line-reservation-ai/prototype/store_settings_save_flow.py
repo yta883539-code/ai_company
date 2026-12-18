@@ -207,7 +207,13 @@ class InMemoryStoreSettingsStore(InMemoryStoreProfileStore):
 
 
 # design 4節: "30分"・"1"のような表示文字列から数字部分を抽出するために使う。
-_DIGITS_PATTERN = re.compile(r"\d+")
+# フェーズ続き468(menu-pricing-faq-topic-decision.md「残る既知の限界」対応): 3桁区切り
+# カンマ表記("4,000円"等)を1つの数値として抽出できるよう、カンマ区切りの選択肢を素の
+# 数字列より先に置く。re.search()は同じ開始位置では先に書かれた選択肢を優先するため、
+# 桁区切りとして成立する(カンマの後が常に3桁)箇所ではカンマ込みで、成立しない
+# ("12,34"等)箇所では従来どおり素の数字列のみがマッチし、先頭から見て最も左の
+# マッチという既存の挙動(無関係な数字が複数ある場合は最初のものを使う)は変えない。
+_DIGITS_PATTERN = re.compile(r"\d{1,3}(?:,\d{3})+|\d+")
 
 _WEEKDAYS_PER_WEEK = 7
 
@@ -230,13 +236,17 @@ _EMPTY_FAQ_INFO = {"address": "", "parking": "", "paymentMethods": []}
 
 def _extract_positive_int(raw_value: object) -> Optional[int]:
     """design 4節の抽出ルール。数字が抽出できない、または0以下の場合はNone
-    (`evaluate_onboarding_completion_message_dispatch()`側で未設定として扱われる)。"""
+    (`evaluate_onboarding_completion_message_dispatch()`側で未設定として扱われる)。
+
+    menu-pricing-faq-topic-decision.md「残る既知の限界」対応(フェーズ続き468、README
+    「次回候補(1)」): `_DIGITS_PATTERN`自体が桁区切りカンマ(例:「4,000円」)を1つの
+    数値として扱うようになったため、ここでは抽出結果からカンマを除去して整数化するのみ。"""
     if not isinstance(raw_value, str):
         return None
     match = _DIGITS_PATTERN.search(raw_value)
     if not match:
         return None
-    value = int(match.group())
+    value = int(match.group().replace(",", ""))
     return value if value > 0 else None
 
 

@@ -85,3 +85,13 @@ E19「補足」が懸念していた「FAQ情報欄を別途更新する運用�
   抽出されて誤った金額になる。他の金額系raw値〈`faq_parking_capacity_raw`等〉と同じ
   既存の制約であり、本フェーズでは据え置くが、実店舗でカンマ区切り入力が多い場合は
   `_extract_positive_int()`自体の桁区切り対応を今後の課題とする)
+- (解消済み 2026-12-18追記、フェーズ続き468: 上記の桁区切りカンマの限界を解消した。
+  `_DIGITS_PATTERN`を`\d{1,3}(?:,\d{3})+|\d+`に変更し、3桁区切りカンマが成立する
+  箇所(例:「4,000円」)ではカンマ込みの数値を、成立しない箇所(例:「12,34」、
+  カンマの後が3桁ちょうどでない)では従来どおり素の数字列のみを抽出するようにした。
+  `_extract_positive_int()`側は抽出結果からカンマを除去して整数化するのみに変更した。
+  `_extract_positive_int()`を再利用する全呼び出し箇所(`build_store_faq_menu()`の
+  `price_raw`、`normalize_faq_info()`/`normalize_store_faq_info()`の
+  `faq_parking_capacity_raw`、`normalize_repeat_customer_visit_threshold()`、
+  `slot_interval_minutes_raw`・`concurrent_capacity_raw`)に同時に適用される
+  共通修正であり、本件固有の対応は不要)

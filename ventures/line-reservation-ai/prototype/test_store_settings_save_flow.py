@@ -60,14 +60,22 @@ class BuildStoreFaqMenuTest(unittest.TestCase):
     """menu-pricing-faq-topic-decision.md対応(フェーズ続き467)。"""
 
     def test_price_displayed_items_include_numeric_price(self):
-        # _extract_positive_int()は既存の呼び出し箇所(faq_parking_capacity_raw等)と同じく
-        # 最初に出現する数字の並びのみを抽出するため、桁区切りカンマを含む表記("4,000円")は
-        # 想定外入力として扱う(ここでは他箇所と揃えカンマ無しの素の数字文字列を想定する)。
         menu = build_store_faq_menu(
             [{"name": "カット", "duration_minutes": 60, "price_displayed": True, "price_raw": "4000円"}]
         )
         self.assertEqual(
             menu, [{"name": "カット", "price_displayed": True, "price": 4000}]
+        )
+
+    def test_price_displayed_item_with_comma_grouped_price_raw(self):
+        # フェーズ続き468(menu-pricing-faq-topic-decision.md「残る既知の限界」対応):
+        # _extract_positive_int()が桁区切りカンマ表記("4,000円")を正しく4000として
+        # 抽出できるようになったことの確認。
+        menu = build_store_faq_menu(
+            [{"name": "トリートメント", "price_displayed": True, "price_raw": "4,000円"}]
+        )
+        self.assertEqual(
+            menu, [{"name": "トリートメント", "price_displayed": True, "price": 4000}]
         )
 
     def test_price_not_displayed_item_omits_price(self):
@@ -139,6 +147,14 @@ class NormalizeFaqInfoTest(unittest.TestCase):
                 "paymentMethods": ["現金", "クレジット"],
             },
         )
+
+    def test_parking_capacity_with_comma_grouped_digits(self):
+        # フェーズ続き468: _extract_positive_int()の桁区切りカンマ対応により、
+        # "1,200台"のような表記でも正しく1200台として抽出できることの確認。
+        faq_info = normalize_faq_info(
+            {"faq_parking_available": "あり", "faq_parking_capacity_raw": "1,200台"}
+        )
+        self.assertEqual(faq_info["parking"], "あり(1200台)")
 
     def test_parking_without_capacity_still_recorded_as_available(self):
         faq_info = normalize_faq_info(
