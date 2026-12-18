@@ -3918,3 +3918,21 @@
   次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
   場合はその着手を最優先、(2)owner-review-queue.mdの「残る未確定事項」は実施開始後に判断、
   (3)他venture・アイデア領域の前進(本venture側の横断確認(3)はクローズ)。
+- フェーズ461(2026-12-18 05:57 UTC定例更新): 7venture中最も更新が止まっていた本venture
+  (前回更新2026-12-17 23:04)を選定し、フェーズ460の次回候補(2)「owner-review-queue.md
+  の残る未確定事項は実施開始後に判断」・候補リスト探索(candidate-longlist-draft.md)は
+  いずれも実LLM接続・オーナー回答待ちで現時点では着手不能と判断し、代わりに
+  owner-review-queue.mdの「ケースID」欄が参照しているoutput-samples-validation.mdの
+  ケースID一覧(G1_basic〜G4_multi_area_single_memo・OOS1_membership_question・
+  II1_no_area_no_count・CI1_cancellation_intent_clear〜CI7_busy_grumble_not_checkout_intent・
+  CO1_checkout_intent〜CO5_chitchat_with_course_content)およびtrial-order-and-recording-
+  responsibility-design.md記載の実行順(G1→G2→G3→G4→OOS1→II1→CI1〜CI7→CO1〜CO5)との
+  整合を確認した(不一致なし、ケースID欄のフォーマット定義はそのまま維持してよいことを
+  確認)。コード変更なし、`python3 -m pytest prototype/`(963件)・
+  `python3 schema/validate_test_cases.py`(22件)いずれもパス(回帰なし)。承認が必要な
+  アクション(支払い・アカウント作成・外部公開・送信等)は本フェーズでは発生していないため
+  pending-approval.mdへの追記なし。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が引き続き未回答のため、得られた
+  場合はその着手を最優先、(2)owner-review-queue.mdの「残る未確定事項」は実施開始後に判断、
+  (3)candidate-longlist-draft.mdの個人経営ボルダリングジムオーナー区分は候補1〜3への
+  連絡可否のオーナー回答待ちのため新規探索は見送り、(4)他venture・アイデア領域の前進。
