@@ -165,3 +165,9 @@
   トランザクション化・(b)部分更新(update)化・(c)直列化キューを比較し、承認不要で着手できる
   (b)を優先候補として記録(実装は次回以降)。prototype/test_concurrent_store_document_
   write_race.pyで現行実装でのlost update発生を再現確認。
+- (是正済み 2026-12-19 04:57 UTC、フェーズ続き474): 上記design.md 4節の対応案(b)を
+  `subscription_store`・`cancellation_store`・`dunning_store`の3アダプタに実装した。各
+  アダプタがstore_id単位で`get()`時点の生データを記録し、`set()`では実際に変化した
+  フィールドのみ`.update()`する方式に変更し、lost updateを解消した(初回書き込みは従来通り
+  `.set(merge=True)`)。test_concurrent_store_document_write_race.pyの再現テストを
+  「lost updateが解消される」内容に書き換えて回帰確認テストとした。

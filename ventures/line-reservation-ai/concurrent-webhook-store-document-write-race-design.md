@@ -90,7 +90,7 @@ regression_on_next_read`が明示する通り、各ストアは「読み取っ�
 `messageTone`の値が`"gentle"`のまま残る(lost updateが解消される)ことを確認する回帰テスト
 として転用する想定。
 
-## 次回候補
+## 次回候補(フェーズ続き473時点)
 
 (1) 対応案(b)の部分更新方式を実際に`subscription_store`・`cancellation_store`・
 `dunning_store`の3アダプタに適用し、本フェーズの再現テストを「lost updateが解消される」
@@ -98,6 +98,42 @@ regression_on_next_read`が明示する通り、各ストアは「読み取っ�
 一覧」をどう機械的に導出するか(現状は全フィールドを持つstateオブジェクトを無条件に返す設計
 のため、変更差分の検出ロジックが別途必要)の設計、(3) 実GCP/Firestoreプロジェクト自体の作成
 (オーナー承認待ち)。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションなし。
+
+## 7. 対応案(b)の実装(フェーズ続き474、2026-12-19 04:57 UTC)
+
+上記次回候補(1)を実施した。`handle_xxx()`側の戻り値形式(次回候補(2))を変更せずに済む
+よう、差分検出はアダプタ内部に閉じて実装した。各アダプタのインスタンスに
+`self._last_read: dict[str, dict]`を持たせ、`get_xxx_state()`が読んだ生データ
+(Firestoreドキュメントの素の`dict`)をstore_id単位で記録しておき、`set_xxx_state()`では
+これから書こうとする新しい値を、記録しておいた読み取り時点の値とフィールドごとに比較し、
+実際に変化したフィールドのみを`.update()`で書き込む(変化したフィールドが無ければ書き込み
+自体を省略)。このインスタンスで一度も`get()`していない(または未契約/対象外だった)
+store_idへの初回書き込みは比較の基準が無いため、従来通り`.set(merge=True)`で全フィールドを
+書き戻すフォールバックを残した(新規契約時の初回書き込み等はこの経路を通る)。
+
+3アダプタ(`firestore_store_subscription_state_adapter.py`・
+`firestore_store_cancellation_state_adapter.py`・`firestore_store_dunning_state_adapter.py`)
+全てに同型の修正を適用した。Protocol(`get_xxx_state`/`set_xxx_state`の2メソッド構成)・
+呼び出し元(`stripe_webhook_entry_point.py`等)は無変更。
+
+再現テスト`test_concurrent_store_document_write_race.py`の
+`test_interleaved_writes_to_shared_fields_lose_the_earlier_update`を
+`test_interleaved_writes_to_shared_fields_no_longer_lose_the_earlier_update`に書き換え、
+同じinterleave手順で今度は`messageTone`が`"gentle"`のまま残る(lost updateが解消される)
+ことを確認する回帰テストとした。もう一方の`test_non_shared_fields_are_not_affected_by_the_race`
+は変更不要で引き続きパスすることを確認した。3アダプタそれぞれの単体テスト
+(`test_firestore_store_subscription_state_adapter.py`等)のフェイクDocumentRefに
+`update()`メソッドを追加(既存の`set(merge=True)`呼び出しテストは無変更で引き続きパス)。
+全テスト実行(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)は1182件全て
+パス、schema検証(`python3 -I schema/validate_test_cases.py`)も28件全てパスを確認した。
+
+本フェーズでは実GCP/Firestoreプロジェクトは未作成(オーナー承認待ち継続中)のため、本番
+Firestore相手の実際の同時書き込み挙動(ネットワーク遅延・リトライ等)はまだ検証できていない。
+上記の次回候補(2)(`handle_xxx()`戻り値からの変更差分の機械的導出)・(3)
+(実GCP/Firestoreプロジェクト作成)は引き続き持ち越し。
 
 実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
 一切行っていない。承認が必要な新規アクションなし。

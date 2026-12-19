@@ -10500,3 +10500,35 @@ cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時�
   自体の作成(オーナー承認待ち)。
 - 最終更新: 2026-12-19 03:57 UTC(フェーズ続き473: 詳細は上記。設計文書1件・再現テスト1件
   新規作成、全1182件パス・schema検証28件も回帰なし)
+- フェーズ続き474(2026-12-19 04:57 UTC定例更新): フェーズ続き473の次回候補(1)「対応案(b)の
+  部分更新方式を実際にsubscription_store・cancellation_store・dunning_storeの3アダプタに
+  適用し、再現テストをlost update解消内容に書き換えて回帰確認する」に対応した。3アダプタ
+  それぞれに`self._last_read`(store_id単位でget()時点の生データを記録)を追加し、
+  `set_xxx_state()`では読み取り時点の値と書き込み時点の値を比較して実際に変化したフィールド
+  のみ`.update()`する方式に変更した(このインスタンスで未get()・未契約だったstore_idへの
+  初回書き込みは比較の基準が無いため従来通り`.set(merge=True)`にフォールバック)。Protocol・
+  呼び出し元(stripe_webhook_entry_point.py等)は無変更。concurrent-webhook-store-document-
+  write-race-design.md 7節に実装内容を追記し、test_concurrent_store_document_write_race.py
+  の再現テストを「lost updateが解消される(messageToneが"gentle"のまま残る)」内容に書き換え
+  (関数名も`_lose_the_earlier_update`→`_no_longer_lose_the_earlier_update`に変更)、3アダプタ
+  それぞれの単体テストのフェイクDocumentRefに`update()`メソッドを追加した(新規テスト関数の
+  追加なし)。全テスト実行(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)は
+  1182件全てパス、schema検証(`python3 -I schema/validate_test_cases.py`)も28件全てパスを
+  確認した。実GCP/Firestoreプロジェクトは未作成のため本番Firestore相手の実際の同時書き込み
+  挙動はまだ検証できておらず、design.md次回候補(2)(`handle_xxx()`戻り値からの変更差分の
+  機械的導出)・(3)(実GCP/Firestoreプロジェクト作成)は引き続き持ち越し。あわせてideas.mdに
+  新規アイデア2件(Lenovo製タブレット等のAndroid Verified Bootテスト用鍵流用問題対応一次
+  診断「ブートかぎパシャっと」〈小規模・自動起業可能〉・そのスケールアップ版「たんまつかぎ
+  ウォッチ」〈投資・大規模、presentations.mdにも簡易プレゼン追記〉)を追加した。実LLM/
+  Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも一切
+  行っていない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中
+  (42日目)だが、直近のオーナーへの直接プッシュ通知(本日2026-12-19 01:57 UTC)から約3時間・
+  24時間未満のため、established済みの運用方針には達しておらず、本フェーズでの再通知は
+  見送る。
+  次回候補: (1)design.md次回候補(2)(`handle_xxx()`各関数の戻り値から「実際に変更した
+  フィールド一覧」をどう機械的に導出するか)の設計、(2)実GCP/Firestoreプロジェクト自体の
+  作成(オーナー承認待ち)、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も
+  古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-19 04:57 UTC(フェーズ続き474: 詳細は上記。3アダプタの書き込み方式を
+  部分更新化、再現テスト1件を回帰確認テストに書き換え、全1182件パス・schema検証28件も
+  回帰なし)

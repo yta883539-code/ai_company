@@ -32,6 +32,11 @@ class _FakeDocumentRef:
         data = self._store.get(self._doc_id)
         return _FakeSnapshot(exists=data is not None, data=dict(data) if data else None)
 
+    def update(self, data: dict) -> None:
+        if self._doc_id not in self._store:
+            raise KeyError(self._doc_id)
+        self._store[self._doc_id].update(data)
+
     def set(self, data: dict, merge: bool = False) -> None:
         if merge and self._doc_id in self._store:
             self._store[self._doc_id].update(data)

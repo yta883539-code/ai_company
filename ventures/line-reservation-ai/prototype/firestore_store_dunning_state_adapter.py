@@ -15,6 +15,12 @@ design.md 3節の方針により、`get_dunning_state()`・`set_dunning_state()`
 `lastPaymentEventTime`として永続化対応した(design.md 5節1.と同じ`stores/{storeId}`
 ドキュメント内、新規コレクションなし)。他の日時フィールド(`paymentFailureDetectedAt`)と
 同じく、未設定時は`None`(Firestore上は未設定キー)として扱う。
+
+concurrent-webhook-store-document-write-race-design.md 4節(b)の部分更新方式を実装した
+(フェーズ続き474)。他2アダプタと同型の方針で、`get_dunning_state()`が読んだ生データを
+store_id単位で`self._last_read`に記録し、`set_dunning_state()`では読み取り時点の値と
+比較して実際に変化したフィールドのみ`update()`する(初回書き込みは比較の基準がないため
+従来通り`set(merge=True)`)。
 """
 
 from __future__ import annotations
@@ -39,16 +45,20 @@ class FirestoreStoreDunningStateStore:
     def __init__(self, firestore_client, *, liff_id: str = DEFAULT_LIFF_ID) -> None:
         self._stores = firestore_client.collection("stores")
         self._liff_id = liff_id
+        self._last_read: dict[str, dict] = {}
 
     def get_dunning_state(self, store_id: str) -> StoreDunningState | None:
         snapshot = self._stores.document(store_id).get()
         if not snapshot.exists:
+            self._last_read.pop(store_id, None)
             return None
         data = snapshot.to_dict() or {}
         if data.get("paymentFailureDetectedAt") is None and data.get("suspensionReason") is None:
             # dunning対象になったことが一度もない店舗。呼び出し元の既存の
             # 「state is None の場合は処理をスキップ」フォールバックに委ねる(design.md 3節)。
+            self._last_read.pop(store_id, None)
             return None
+        self._last_read[store_id] = dict(data)
         return StoreDunningState(
             store_id=store_id,
             owner_line_user_id=data.get("ownerUserId", ""),
@@ -62,13 +72,20 @@ class FirestoreStoreDunningStateStore:
         )
 
     def set_dunning_state(self, store_id: str, state: StoreDunningState) -> None:
-        self._stores.document(store_id).set(
-            {
-                "paymentFailureDetectedAt": state.payment_failure_detected_at,
-                "messageTone": state.message_tone,
-                "suspensionReason": state.suspension_reason,
-                "sentEventKeys": sorted(state.sent_event_keys),
-                "lastPaymentEventTime": state.last_payment_event_time,
-            },
-            merge=True,
-        )
+        new_values = {
+            "paymentFailureDetectedAt": state.payment_failure_detected_at,
+            "messageTone": state.message_tone,
+            "suspensionReason": state.suspension_reason,
+            "sentEventKeys": sorted(state.sent_event_keys),
+            "lastPaymentEventTime": state.last_payment_event_time,
+        }
+        baseline = self._last_read.get(store_id)
+        if baseline is None:
+            # このインスタンスでget()していない(または対象になったことがない)店舗への
+            # 初回書き込み。差分比較の基準がないため、従来通り全フィールドを書き戻す。
+            self._stores.document(store_id).set(new_values, merge=True)
+        else:
+            changed = {k: v for k, v in new_values.items() if baseline.get(k) != v}
+            if changed:
+                self._stores.document(store_id).update(changed)
+        self._last_read[store_id] = {**(baseline or {}), **new_values}

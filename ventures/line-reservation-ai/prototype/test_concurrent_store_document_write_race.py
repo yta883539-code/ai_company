@@ -1,17 +1,22 @@
-"""concurrent-webhook-store-document-write-race-design.md(フェーズ続き473)の再現テスト。
+"""concurrent-webhook-store-document-write-race-design.md(フェーズ続き473・474)の
+再現→回帰確認テスト。
 
 subscription_store(firestore_store_subscription_state_adapter)とcancellation_store
 (firestore_store_cancellation_state_adapter)はいずれも同一stores/{storeId}ドキュメントを
-get()→メモリ上でstate変更→set(merge=True)で全読み取りフィールドを無条件に書き戻す、という
-同型の往復を行う。両者が共有するフィールド(plan・messageTone・suspensionReason・
-lastSubscriptionEventTime)について、2つのWebhookイベント(例: checkout.session.completed→
-subscription_store側、customer.subscription.updated→cancellation_store側)がほぼ同時に
-到着し、片方がget()した後にもう片方がset()を完了してから自分のset()を行うと、後勝ちの
-set()が「自分がget()した時点の古い値」で相手の更新を上書きしてしまう(lost update)。
+get()→メモリ上でstate変更→書き込み、という同型の往復を行う。両者が共有するフィールド
+(plan・messageTone・suspensionReason・lastSubscriptionEventTime)について、2つのWebhook
+イベント(例: checkout.session.completed→subscription_store側、
+customer.subscription.updated→cancellation_store側)がほぼ同時に到着し、片方がget()した後に
+もう片方がset()を完了してから自分の書き込みを行うと、後勝ちの書き込みが「自分がget()した
+時点の古い値」で相手の更新を上書きしてしまう(lost update)おそれがあった。
 
-本テストは、この競合が実際に起こることを現行実装で再現するものであり、修正を検証するもの
-ではない(design.md 4節の対応案(b)採用後は、同じ手順でlost updateが解消されることを
-確認する回帰テストとして転用する想定)。
+design.md 4節の対応案(b)(部分更新化)をフェーズ続き474で3アダプタ
+(subscription_store・cancellation_store・dunning_store)に実装した。各アダプタは
+`get()`した生データをstore_id単位でインスタンス内に記録しておき、書き込み時に実際に
+変化したフィールドのみ`update()`する。本テストは、この修正によりlost updateが解消され
+(Bが読んだ時点で変化していなかったmessageToneはBの書き込み対象に含まれず、Aが書いた
+"gentle"が残る)ことを確認する回帰テストである(フェーズ続き473時点では逆に"standard"に
+巻き戻ることを再現するテストだった)。
 """
 
 import unittest
@@ -43,6 +48,11 @@ class _FakeDocumentRef:
             self._store[self._doc_id].update(data)
         else:
             self._store[self._doc_id] = dict(data)
+
+    def update(self, data: dict) -> None:
+        if self._doc_id not in self._store:
+            raise KeyError(self._doc_id)
+        self._store[self._doc_id].update(data)
 
 
 class _FakeCollection:
@@ -79,7 +89,7 @@ class ConcurrentStoreDocumentWriteRaceTest(unittest.TestCase):
             "lastSubscriptionEventTime": None,
         }
 
-    def test_interleaved_writes_to_shared_fields_lose_the_earlier_update(self):
+    def test_interleaved_writes_to_shared_fields_no_longer_lose_the_earlier_update(self):
         # T0: 2つのハンドラがそれぞれget()し、互いの変更をまだ見ていない状態を再現する。
         state_a = self.subscription_store.get_subscription_state("store-1")
         state_b = self.cancellation_store.get_cancellation_state("store-1")
@@ -97,14 +107,13 @@ class ConcurrentStoreDocumentWriteRaceTest(unittest.TestCase):
         stored = self.client._store["store-1"]
         # 意図した変更(suspensionReason)は正しく反映される。
         self.assertEqual(stored["suspensionReason"], "cancelled")
-        # しかし共有フィールドmessageToneは、Bがget()した時点の古い値"standard"で
-        # 上書きされ、Aが書き込んだ"gentle"が失われる(lost update)。これは現行実装の
-        # バグ的挙動であり、本テストはその再現記録である。
+        # 部分更新化(design.md 4節(b)、フェーズ続き474)により、Bはmessage_toneを
+        # 自分のget()時点の値("standard")から変更していないため書き込み対象に含めず、
+        # Aが書き込んだ"gentle"が失われずに残る(lost updateの解消)。
         self.assertEqual(
             stored["messageTone"],
-            "standard",
-            "既知の競合: Bのget()時点の古い値でAの更新が上書きされ消えることを記録する"
-            "再現テスト(design.md 4節(b)採用後は値が'gentle'のまま残るよう修正する想定)。",
+            "gentle",
+            "部分更新化によりBがmessageToneを書き戻さなくなり、Aの更新が保持されるはず。",
         )
 
     def test_non_shared_fields_are_not_affected_by_the_race(self):

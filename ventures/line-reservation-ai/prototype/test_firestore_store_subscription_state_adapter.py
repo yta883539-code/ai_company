@@ -36,6 +36,11 @@ class _FakeDocumentRef:
         else:
             self._store[self._doc_id] = dict(data)
 
+    def update(self, data: dict) -> None:
+        if self._doc_id not in self._store:
+            raise KeyError(self._doc_id)
+        self._store[self._doc_id].update(data)
+
 
 class _FakeCollection:
     def __init__(self, expected_name: str, name: str, store: dict):
