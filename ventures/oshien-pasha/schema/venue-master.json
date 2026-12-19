@@ -298,7 +298,8 @@
       "naming_rights_review_due": null,
       "verification_note": "フェーズ68: フェーズ67次回候補(2)に対応しWebSearchで最寄り駅を確認した(みなとみらい駅5番出口から徒歩6〜7分、桜木町駅から徒歩8〜9分、横浜駅から徒歩約20分。出典: 横浜市公式welcome.city.yokohama.jpブログ、Yahoo!地図)。命名権契約の有無は「ぴあアリーナMM」の『ぴあ』が運営会社ぴあ株式会社自身の社名であり外部企業への命名権販売ではないと判断しnaming_rights=falseとした(他社命名権契約の確証は未確認のため将来要再確認)。既収録のKアリーナ横浜・横浜アリーナ(いずれもみなとみらい・新高島駅圏に位置)と近接し紛らわしいため、venue-name-normalization-design.mdの混同注意対象として申し送る。 フェーズ124(2026-11-14 18:00 UTC): 次回候補「エイリアス辞書の会場別裏取り」に対応しWebSearchを実施したが、公式名称バリエーション(イベント告知で「横浜・ぴあアリーナMM」のように都市名を付記する例)以外に、ファン・メディアが日常的に使う略称・通称(例: 「ぴあMM」等)を示す出典は見つからず、別名の追加は見送った(aliasesは空のまま維持)。未確認のまま次回以降に持ち越す。",
       "operational_status": "active",
-      "prefecture": "神奈川県"
+      "prefecture": "神奈川県",
+      "alias_verified_date": "2026-12-19"
     },
     {
       "canonical_name": "横浜アリーナ",
@@ -313,7 +314,8 @@
       "naming_rights_review_due": null,
       "verification_note": "フェーズ69: venue-master-draft.md(フェーズ67で追加済み)との同期ギャップを解消するためschema/venue-master.jsonに新規追加した。最寄り駅は新横浜駅(JR横浜線・東海道新幹線、横浜市営地下鉄ブルーライン)。既収録のKアリーナ横浜(新高島駅・みなとみらい駅圏)、およびぴあアリーナMM(みなとみらい駅・桜木町駅圏)とは名称が似ているが立地・最寄り駅が異なる別施設であるため、ambiguity-watchlist.jsonで取り違え注意対象としている。 フェーズ125(2026-11-14 19:00 UTC): 次回候補「エイリアス辞書の会場別裏取り」に対応しWebSearchを実施した結果、会場紹介サイト複数件(l-tike.com・ticket.co.jp)が『横アリ』の略称で親しまれていると案内していることを確認し、aliasesに「横アリ」を追加した。",
       "operational_status": "active",
-      "prefecture": "神奈川県"
+      "prefecture": "神奈川県",
+      "alias_verified_date": "2026-12-19"
     },
     {
       "canonical_name": "石川県立音楽堂",
