@@ -3,7 +3,9 @@
 course-set-pasha/prototype/payment_recovery_notification.pyと同じ「文言定数+
 `render_*()`/`classify_*()`+`handle_*()`実送信配線」の構成を踏襲するが、本ventureは
 (1)契約が`craftsman_workshop/{workshop_id}`単位・支払い名義人は`contractor_user_id`一人に
-限定される構造、(2)PortalLinkProvider相当の抽象化が未実装のためURLを差し込まない、
+限定される構造、(2)PortalLinkProvider相当(`portal_session.StripePortalLinkProvider`、
+フェーズ129)は実装済みだが、`session_creator`(実Stripe Billing Portal API呼び出し)が
+実Stripe接続前のプレースホルダのため、本フェーズ時点ではURLを差し込まない、
 (3)3日前リマインド送信インフラが本フェーズの対象外(design 6節「残課題」)のため
 `payment_failure_reminder_sent_at`相当の状態を持たない、という3点で異なる。(3)の結果、
 `classify_payment_recovery()`は他venture3件の3〜4分岐ではなく2分岐(design 4節)に
@@ -22,9 +24,11 @@ from typing import Optional
 from subscription_cancellation_notification import LinePushClient, LinePushDeliveryError
 from usage_counter_workshop import PAYMENT_FAILURE_GRACE_PERIOD_DAYS, WorkshopStoreProtocol
 
-# design 4節「決済失敗検知時(猶予期間開始)」。PortalLinkProvider相当が未実装のため、
-# 他venture3件と異なりURLは差し込まず「ご利用中の決済手続き時にご案内した画面」という
-# 表現に留める(design 1節)。
+# design 4節「決済失敗検知時(猶予期間開始)」。PortalLinkProvider相当(portal_session.
+# StripePortalLinkProvider、フェーズ129)は実装済みだが、session_creatorが実Stripe接続前の
+# プレースホルダのため、他venture3件と異なり本フェーズ時点ではURLは差し込まず「ご利用中の
+# 決済手続き時にご案内した画面」という表現に留める(design 1節。payment-failure-dunning-
+# design.md 6節末尾の残課題と同一)。
 PAYMENT_FAILURE_DETECTED_MESSAGE = (
     "【鞍パシャッと】お支払いの確認をお願いします\n"
     "\n"
@@ -46,7 +50,8 @@ def render_payment_failure_detected_message() -> str:
 # design 4節「制限モード移行時(段階3)」。プッシュ通知ではなく、猶予期間超過後に届いた
 # 生成リクエストへの応答としてcloud_function_webhook.pyのprocess_memo_event()から
 # 返す想定(design 4節の注記どおり、TRIAL_PERIOD_OVER_NOTICEと同じ「生成リクエストへの
-# 応答」という位置づけ)。PortalLinkProvider相当が未実装のためURLは差し込まない
+# 応答」という位置づけ)。PortalLinkProvider相当は実装済み(フェーズ129)だがsession_creator
+# が実Stripe接続前のプレースホルダのため、本フェーズ時点ではURLは差し込まない
 # (PAYMENT_FAILURE_DETECTED_MESSAGEと同じ方針)。
 PAYMENT_SUSPENDED_NOTICE = (
     "お支払い手続きが確認できないため、受注内容整理メモ・納品案内・お手入れ案内の生成を"

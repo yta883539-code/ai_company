@@ -2233,3 +2233,57 @@
 - フェーズ続き389(2026-12-18 16:57 UTC定例更新): 7venture中最も更新が止まっていた本venture(kura-pasha、前回最終更新フェーズ続き388・2026-12-18 07:57 UTC)を今回も選定した。フェーズ続き388次回候補は(1)実Firestore接続確認・実デプロイ(オーナー承認待ち、未着手)、(2)候補先2件への初回コンタクト(同じくオーナー承認待ち)、(3)他venture・アイデア領域の前進(最終更新が最も古いventureを優先選定する運用の継続)のみで、本venture固有の未着手設計課題は残っていなかった。そこで、フェーズ続き388で確認した「post_generation_checks.run_all_checks()による第三者名漏れチェック」が他の6venture全体でどう扱われているかを横断確認する`cross-venture-third-party-leak-check-survey.md`を新規作成した。確認の結果、自由記述LLM返信方式を採る6venture(aircon-pasha・course-set-pasha・event-komiguai-pasha・forklift-pasha・kura-pasha・oshien-pasha)はいずれも`post_generation_checks`モジュールで第三者名漏れチェックを備えている一方、line-reservation-aiのみこのモジュールを持たないことを確認した。line-reservation-aiのソースコード(`engine.py`)を直接確認したところ、同ventureは構造化JSON出力方式(`validate_against_schema`/`validate_cross_field_rules`によるスキーマ検証)を採っており、顧客向け返信文(`format_confirmation_message()`等)はいずれも呼び出し元が渡した単一の`customer_name`(会話相手自身の氏名)のみを埋め込む設計で、複数顧客のレコードを扱う`customer_records()`・`build_customer_detail_view()`・`format_booking_list_csv()`はオーナー向け顧客管理画面・CSVエクスポート専用の経路としてLLM入出力経路と分離されていることを確認した(`find_upcoming_bookings_for_customer()`も用途は同一顧客自身の既存予約との重複検出に限定)。したがって、line-reservation-aiは「他利用者の個人情報がLLM入出力に混入しない」設計そのものによって同種のリスクが構造的に排除されており、横展開すべき未対応venture自体が存在しないと結論し、サーベイをクローズした。INDEX.mdの「横断レビュー」節にも参照を追記した。コード変更は伴わない(調査・文書新規作成のみ)。回帰確認として`python3 -I prototype/run_all_tests.py`(29ファイル・全パス)・`python3 -I schema/validate_test_cases.py`(32件、変更なし)を実行し、いずれもパス(回帰なし)を確認した。あわせてideas.mdに新規アイデア2件(デジタル庁「マイナアプリ」複数脆弱性〈JVN#19729125、CVE-2026-130398〜130400、2026年11月27日公表〉対応・全従業員向け注意喚起文面下書き生成「マイナアプリちゅういパシャっと」〈小規模・自動起業可能〉・そのスケールアップ版「マイナセキュリティウォッチ」〈政府系ID関連アプリ横断監視&MDM連携教育配信プラットフォーム、投資・大規模、presentations.mdにも簡易プレゼン追記〉)を追加した(ideas.md内「マイナアプリ」「マイナポータルアプリ」「JVN#19729125」検索でいずれも0件、初出確認済み。既出の確定申告・年末調整関連アイデア群〈多数既出〉とは発生契機・対応内容が異なり重複しないことを確認済み)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ追記(2026-11-08 08:00 UTC記載の運営方針確認について、直近の直接プッシュ通知〈2026-12-17 18:57 UTC〉から約22時間・24時間未満のため今回は再通知を見送り)。
   次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、(2)候補1・候補2(ライディングショップ池上・エクウスワールド)への初回コンタクト自体は引き続きオーナー承認待ち、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
 - 最終更新: 2026-12-18 16:57 UTC(フェーズ続き389: 詳細は上記。post_generation_checksによる第三者名漏れチェックの横展開要否をventure横断で確認し、line-reservation-aiは構造上リスクが存在しないことを確認してサーベイをクローズ。文書のみ、コード変更なし、既存テスト29ファイル・schema検証32件いずれもパス、回帰なし)
+
+---
+
+## フェーズ続き390(2026-12-19 13:57 UTC定例更新): PortalLinkProvider実装状況に関する記載陳腐化の是正(payment_failure_notification.py・daily_scheduler.py)
+
+7venture中最も更新が止まっていた本venture(kura-pasha、前回最終更新フェーズ続き389・
+2026-12-18 16:57 UTC)を今回も選定した。フェーズ続き389の次回候補は(1)実Firestore接続
+確認・実デプロイ(オーナー承認待ち、未着手)、(2)候補先2件への初回コンタクト(同じく
+オーナー承認待ち)、(3)他venture・アイデア領域の前進(最終更新が最も古いventureを優先
+選定する運用の継続)のみで、本venture固有の未着手設計課題は残っていなかった。
+
+そこで、INDEX.md「既知の運営課題」節の棚卸しの一環としてprototype配下の`TODO`/
+`未実装`/`未着手`文言を横断grepしたところ、`payment_failure_notification.py`
+(フェーズ56作成)の docstring・コメント2箇所と`daily_scheduler.py`(フェーズ112作成)の
+コメント1箇所に「本venture固有のPortalLinkProvider相当が未実装のため」という記載が
+残っていることを発見した。しかし`portal-session-provider-design.md`・`payment-failure-
+dunning-design.md`6節・`payment-failure-reminder-scheduler-design.md`の記載を確認した
+ところ、PortalLinkProvider相当(`prototype/portal_session.py`の`StripePortalLinkProvider`)
+はフェーズ129(2026-09-18)で既に実装済みであり、未実装のまま残っているのは実Stripe
+Billing Portal API呼び出し本体(`session_creator`、実Stripe接続後に差し替える前提の
+プレースホルダ)のみであることを確認した。すなわち上記3箇所の記載は、フェーズ129以前の
+状態(抽象化自体が存在しない)を指したまま、フェーズ129後も是正されずに残っていた陳腐化
+(stale)であった。
+
+是正として、3箇所のコメント・docstringを「PortalLinkProvider相当は実装済み(フェーズ129)
+だが、session_creatorが実Stripe接続前のプレースホルダのため、本フェーズ時点ではURLを
+差し込まない」という正確な記載に修正した(payment-failure-reminder-scheduler-design.md
+の表に既に記載されている正確な説明と整合させた)。実際の送信文言(`PAYMENT_FAILURE_
+DETECTED_MESSAGE`・`PAYMENT_SUSPENDED_NOTICE`・`PAYMENT_FAILURE_REMINDER_MESSAGE`)に
+URLを差し込む改修自体は、実Stripe接続(オーナー承認待ち)後の課題として引き続き保留する
+ため、コード・テストの振る舞いに変更はない(コメント・docstringのみの修正)。
+
+`python3 -I prototype/run_all_tests.py`(29ファイル全件)・`python3 -I schema/validate_
+test_cases.py`(32件)をいずれも再実行しパス(回帰なし)を確認した。運営方針確認(2026-
+11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(42日目)だが、直近のオーナーへの
+直接プッシュ通知(2026-12-19 01:57 UTC)から約12時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準には本フェーズ単体では達しておらず、
+再通知は見送る。あわせてideas.mdに新規アイデア1件(Zyxel製USG/ZyWALL/USG FLEX/ATP/VPN/
+NSGファイアウォールシリーズの認証不備脆弱性〈CVE-2022-0342、CVSS9.8、2026年12月16日
+CISA KEV追加・実悪用確認済み・連邦機関修復期限は本日〉対応一次診断「ジクセルファイア
+ウォールきんきゅうパシャっと」、小規模・自動起業可能)を追加した(スケールアップ版は
+既出の「ファイアウォールKEVウォッチ」〈Cisco/Fortinet/F5等横断、本日10:57 UTC追加分〉が
+Zyxelを含む形で横展開可能なためpresentations.mdへの重複追記は見送った)。実Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)実Firestore接続確認・実デプロイはオーナー承認待ちの範囲のため未着手、
+(2)候補1・候補2(ライディングショップ池上・エクウスワールド)への初回コンタクト自体は
+引き続きオーナー承認待ち、(3)他venture・アイデア領域の前進(7venture中、最終更新が
+最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-19 13:57 UTC(フェーズ続き390: 詳細は上記。payment_failure_
+  notification.py・daily_scheduler.pyのPortalLinkProvider実装状況に関する記載陳腐化
+  〈フェーズ129以前の記述が残っていた〉を是正。コメント・docstringのみの修正、
+  コード・テストの振る舞い変更なし、既存テスト29ファイル・schema検証32件いずれも
+  パス、回帰なし。ideas.mdに新規アイデア1件追加)

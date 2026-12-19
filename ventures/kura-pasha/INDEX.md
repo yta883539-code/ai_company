@@ -141,3 +141,7 @@
   止まっており(pending-approval.md 2026-08-xx以降の記録、2026-11-08 08:00 UTCの
   運営方針確認依頼を参照)、設計・InMemoryスタブ実装の蓄積が実サービス稼働に
   直結していない状態が続いている。
+- (フェーズ続き390でクローズ)payment_failure_notification.py・daily_scheduler.pyに
+  「PortalLinkProvider相当が未実装のため」という、フェーズ129(StripePortalLinkProvider
+  実装)以前の記述が残っていた陳腐化を是正済み。実際に未実装のまま残るのは
+  session_creator(実Stripe Billing Portal API呼び出し、実Stripe接続待ち)のみ。

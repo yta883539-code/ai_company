@@ -54,8 +54,11 @@ from usage_counter_workshop import PAYMENT_FAILURE_GRACE_PERIOD_DAYS, TRIAL_PERI
 PAYMENT_FAILURE_REMINDER_DAYS_BEFORE_END = 3
 
 # daily-scheduler-design.md 4節: 決済失敗3日前リマインドの文言(プレーンテキスト。
-# 本venture固有のPortalLinkProvider相当が未実装のため、他venture3件のようなFlex Message・
-# ボタンではなく他の通知〈payment-failure-dunning-design.md 4節〉と同じ形式に揃える)。
+# 本venture固有のPortalLinkProvider相当(portal_session.StripePortalLinkProvider、
+# フェーズ129)は実装済みだが、session_creatorが実Stripe接続前のプレースホルダのため、
+# 他venture3件のようなFlex Message・ボタンではなく他の通知〈payment-failure-dunning-
+# design.md 4節〉と同じ形式に揃える。URL差し込み自体は実Stripe接続後の課題として保留中
+# 〈payment-failure-reminder-scheduler-design.md参照〉)。
 PAYMENT_FAILURE_REMINDER_MESSAGE = (
     "【鞍パシャッと】お支払いのご確認まもなく期限です\n"
     "\n"
