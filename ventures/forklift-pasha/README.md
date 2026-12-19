@@ -7789,3 +7789,39 @@ ranking.md98行目の「福岡県支部の所在地未確定」という記載�
 - 最終更新: 2026-12-18 14:57 UTC(フェーズ322: 詳細は上記。文書・コード変更なし、既存
   テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件、
   presentations.mdに1件追加)
+
+## フェーズ323(2026-12-19 16:57 UTC定例更新): 回帰確認のみ、PortalLinkProvider記載の陳腐化有無をkura-pasha類似事例で点検
+
+7venture中、直近git更新が最も古かった本venture(前回最終更新フェーズ322・2026-12-18
+14:57 UTC)を選定した。着手前にフェーズ322の次回候補を確認したところ、(1)は運営方針
+確認(2026-11-08 08:00 UTC)がオーナーから未回答のまま継続中(42日目)で着手不能、(2)は
+本venture固有の新規非承認依存候補がフェーズ321・322時点で実質的に枯渇済みと既に結論
+されている状態であった。
+
+同日の別venture(kura-pasha)で、payment_failure_notification.py・daily_scheduler.pyに
+「PortalLinkProvider相当が未実装」というフェーズ129以前の陳腐化した記載が残っていたのを
+是正する事例があったため、本ventureのpayment-failure-dunning-design.md 34行目の同種の
+記載(「Customer Portal相当のURL発行(PortalLinkProvider)は本venture未実装」)が同様に
+陳腐化していないか点検した。prototype/配下にportal関連モジュール(`*portal*.py`)が
+存在しないこと、design.md自体が「portal-session-provider-design.mdに相当する文書自体が
+存在しない」と明記していることを確認し、本ventureでは同種の実装先行・文書未更新という
+ギャップは発生しておらず、記載は現時点でも正確であることを確認した(是正不要)。
+
+あわせて既存テスト148件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/LINEアカウント作成、建荷協各支部・労働局
+への実際の問い合わせ・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは
+今回発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続
+状況のみ記録する。あわせてideas.mdに新規アイデア1件(Liferay Portal/DXPの複数脆弱性
+〈CVE-2025-4388・CVE-2025-4576・CVE-2024-25608、2026年12月16日CISA KEV追加〉対応一次
+診断「ライフレイいまここパシャっと」、小規模・自動起業可能)を追加した。投資・大規模分類の
+アイデアは本時刻は生成していないため、presentations.mdへの追記は無し。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成、建荷協・労働局への問い合わせ
+連絡)がオーナーから承認された場合は、proposal-path-priority-ranking.mdのランキング
+(パスA→パスB→パスC)に従った着手を最優先とする、(2)本venture固有の新規非承認依存候補は
+引き続き枯渇状態のため、次回以降のローテーションでも他venture・アイデア領域の前進を優先
+する、(3)他venture側で同種の「記述陳腐化」が新たに見つかった場合、本ventureでも横並びで
+点検する運用を継続する。
+- 最終更新: 2026-12-19 16:57 UTC(フェーズ323: 詳細は上記。文書・コード変更なし、既存
+  テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
