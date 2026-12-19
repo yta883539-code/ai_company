@@ -5223,3 +5223,41 @@ Firestore作成、候補1〈奈良NEVER LAND〉への連絡等)がオーナー�
   tolerance-seconds-cross-venture-survey.mdの陳腐化〈本venture・oshien-pashaの実装状況が
   約1ヶ月半前のまま〉を発見・是正。本venture側はコード変更なし、既存テスト247件・
   schema検証22件いずれもパス、回帰なし)
+- フェーズ202(2026-12-19 00:57 UTC定例更新): 7venture中最も更新が止まっていたのは
+  course-set-pasha(2026-12-15 13:57 UTC)・forklift-pasha(2026-12-18 14:57 UTC)だが、
+  両venture共に次回候補がオーナー承認・回答待ちで着手不能、続くkura-pasha(2026-12-18
+  16:57 UTC)も自身固有の次回候補を使い切っている状況のため、フェーズ201次回候補(4)に
+  従い本venture(event-komiguai-pasha)を再度選定し、他の横断棚卸し文書に同型の見落としが
+  ないかを確認した。kura-pashaのsubscription-updated-event-order-guard-cross-venture-
+  survey.md(2026-12-12 22:00 UTC実施)が「aircon-pashaの`subscription_cancellation_
+  notification.py: handle_subscription_cancellation_update()`に`event_time`引数が
+  存在しないため配信順序ガード未導入」と判定していた箇所を検証したところ、aircon-pashaの
+  ガードは当該ハンドラ関数自体ではなく、その呼び出し元である`stripe_dispatch.py`の
+  `_SUBSCRIPTION_UPDATED`分岐(フェーズ286・2026-09-28付、本survey実施より前に完了済み)に
+  `_is_stale_subscription_updated_event()`によるstale判定と、stale時はハンドラを呼び出す
+  前に`return`する実装が既に存在することを`stripe_dispatch.py`の直接確認で突き止めた。
+  course-set-pasha・line-reservation-aiと同等の「丸ごとスキップ」方針が実現済みであり、
+  フェーズ201で発見した「結合実装の後追いによる陳腐化」とは異なる「調査範囲(呼び出し元か
+  ハンドラ関数自体か)の見落としによる誤判定」であった。kura-pasha側のsurveyファイルに
+  追記節を新設して訂正し、同venture側INDEX.mdの該当要約行も訂正した。本venture自身の
+  コード変更は伴わない(他venture配下ファイルの記載修正が中心)。回帰確認として本venture
+  側の既存テスト247件・schema検証22件を再実行し、いずれもパス(回帰なし)を確認した。
+  奈良NEVER LAND公式サイト到達確認は承認待ち事項1・2の進展がないため本フェーズも見送った。
+  運営方針確認(2026-11-08 08:00 UTC)への無回答は継続中(41日目)だが、直近のオーナーへの
+  直接プッシュ通知(2026-12-18 18:57 UTC)から約6時間であり24時間の再通知間隔に達していない
+  ため本フェーズでは再通知を見送った。あわせてideas.mdに新規アイデアを追加した(詳細は
+  ideas.md参照)。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdへの新規追記なし(状況記録のみ追記)。
+  次回候補: (1)他venture・アイデア領域の前進(7venture中最終更新が最も古いventureを
+  優先選定する運用を継続。ただしcourse-set-pasha・forklift-pashaはオーナー承認待ちで
+  着手不能のため、実質的にkura-pasha以降を優先する)、(2)奈良NEVER LAND公式サイト到達
+  確認は承認待ち事項1・2の進展があるまで深追いを保留、(3)運営方針確認へのオーナー回答が
+  あった場合の対応方針の実行、(4)残る横断棚卸し文書(cross-venture-discover-compatibility-
+  review.md・cross-venture-enqueue-fallback-applicability-review.md・cross-venture-
+  inquiry-collection-naming-parity-review.md等)についても同種の調査範囲見落としがないかの
+  確認を継続する。
+- 最終更新: 2026-12-19 00:57 UTC(フェーズ202: 詳細は上記。kura-pashaのsubscription-
+  updated-event-order-guard-cross-venture-survey.mdの誤判定〈aircon-pashaのガードが
+  呼び出し元stripe_dispatch.py側に実装済みだったのを見落とし〉を発見・是正。本venture側は
+  コード変更なし、既存テスト247件・schema検証22件いずれもパス、回帰なし)

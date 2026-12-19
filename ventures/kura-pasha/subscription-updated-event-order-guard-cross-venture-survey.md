@@ -47,3 +47,34 @@
   (既存テスト379件・schema検証32件を再実行し回帰なしを確認済み)。他venture
   (aircon-pasha・course-set-pasha・line-reservation-ai)側のコードも一切変更していない
   (読み取り確認のみ)。
+
+## 追記(event-komiguai-pashaフェーズ202、2026-12-19 00:57 UTC): 上記「結果」節3.の判定誤りを訂正
+
+本サーベイ(2026-12-12 22:00 UTC実施)の「結果」節3.は、aircon-pashaの
+`subscription_cancellation_notification.py`内の`handle_subscription_cancellation_update()`
+自体に`event_time`引数が存在しないことをもって「ガード未導入」と判定していたが、これは
+調査範囲の誤りであることが判明した。
+
+aircon-pashaの配信順序ガードは、本サーベイが調べた関数自体ではなく、その**呼び出し元**
+である`stripe_dispatch.py`の`_SUBSCRIPTION_UPDATED`分岐(フェーズ286、2026-09-28付。
+本サーベイの実施〈2026-12-12〉より前に完了済み)に実装されている。同分岐は
+`_is_stale_subscription_updated_event()`でstale判定を行い、staleと判定した場合は
+`handle_subscription_cancellation_update()`を**呼び出す前に`return`**するため
+(`stripe_dispatch.py:550-552`)、course-set-pasha・line-reservation-aiと同じ「丸ごと
+スキップ」方針を、ハンドラ関数自体ではなく呼び出し元(dispatcher)側で実現している。
+挙動としては対応済みの2venture(course-set-pasha・line-reservation-ai)と同等であり、
+aircon-pashaに実装上のガード欠落は存在しない。
+
+本訂正はaircon-pasha側のコードを一切変更していない(読み取り確認のみ)。3venture
+(course-set-pasha・aircon-pasha・line-reservation-ai)全てが対応済みであるため、
+本サーベイが「結論・次回候補」節に残した「次回aircon-pasha選定時の最優先候補」は
+取り下げる。ventures/kura-pasha/INDEX.mdの該当要約行もあわせて訂正した。
+
+本件は、kura-pashaのstripe-webhook-tolerance-seconds-cross-venture-survey.mdが
+event-komiguai-pashaフェーズ201で発見した「結合実装が進むとventure横断の棚卸し文書が
+陳腐化する」パターンとは異なり、実装の後追いによる陳腐化ではなく、調査時点から一貫して
+存在していた「ガードの実装箇所(呼び出し元か、ハンドラ関数自体か)がventureごとに異なり
+得る」という調査範囲の見落としによる誤判定だった。他の横断棚卸し文書(cross-venture-
+discover-compatibility-review.md・cross-venture-enqueue-fallback-applicability-review.md
+等)についても、同種の「ハンドラ関数自体ではなく呼び出し元で対応している」ケースが
+見落とされていないかは、次回以降の横断確認候補として申し送る。

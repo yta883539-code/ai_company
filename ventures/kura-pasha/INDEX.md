@@ -39,8 +39,10 @@
 - subscription-billing-data-model-design.md / subscription-plan-sync-design.md
 - subscription-status-event-order-guard-design.md / subscription-updated-event-order-guard-design.md
 - subscription-updated-event-order-guard-cross-venture-survey.md(フェーズ続き376。
-  course-set-pasha・line-reservation-aiは既に同種ガード対応済みと確認。aircon-pashaのみ
-  未対応で残っていることを特定し、次回候補として積み残した)
+  course-set-pasha・line-reservation-aiは既に同種ガード対応済みと確認。aircon-pashaは
+  当初調査でガード未導入と誤判定したが、event-komiguai-pashaフェーズ202〈2026-12-19
+  00:57 UTC〉でstripe_dispatch.py側〈呼び出し元、フェーズ286〉に既に実装済みだったことが
+  判明し訂正済み。3venture全て対応済みでクローズ)
 - subscription-canceled-webhook-design.md / subscription-canceled-immediate-block-design.md
 - subscription-cancellation-flow-design.md / subscription-cancellation-notification-design.md
 - subscription-cancellation-scheduled-notification-design.md

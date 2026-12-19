@@ -1,5 +1,39 @@
 # 承認待ちアクション
 
+日時: 2026-12-19 00:57 UTC
+venture: event-komiguai-pasha(前進対象、kura-pasha側ファイル訂正)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、course-set-pasha・forklift-pashaはオーナー承認待ちで着手不能、続くkura-pashaも
+自身固有の次回候補を使い切っていたため、event-komiguai-pashaフェーズ201の次回候補(4)「kura-pasha
+のsurvey是正で見つかったventure横断棚卸し文書の陳腐化パターンが他の文書にも及んでいないかの確認」
+に対応し、同venture(event-komiguai-pasha)をフェーズ202として再選定した。kura-pashaの
+subscription-updated-event-order-guard-cross-venture-survey.md(2026-12-12 22:00 UTC実施)が
+「aircon-pashaに`customer.subscription.updated`の配信順序ガードが未導入」としていた判定を
+検証したところ、aircon-pashaの該当ガードは調査対象のハンドラ関数自体ではなく、その呼び出し元
+`stripe_dispatch.py`の`_SUBSCRIPTION_UPDATED`分岐(フェーズ286・2026-09-28付、survey実施より
+前に完了済み)に実装済みであり、staleイベントはハンドラ呼び出し前にreturnする設計で実質的に
+対応済みであることをコード直接確認で突き止めた。kura-pasha側のsurveyファイル・INDEX.mdの
+該当箇所を訂正した。コード変更は一切行っていない(読み取り確認・文書修正のみ)。回帰確認として
+event-komiguai-pasha側の既存テスト247件・schema検証22件、kura-pasha側の既存テスト379件・
+schema検証32件をいずれも再実行し、パス(回帰なし)を確認した。
+(2) ideas.mdに新規アイデア1件を追加した。ICZ社「抹茶」シリーズ(請求書管理システム「抹茶請求書」
+2.6.6以前・社内SNS「抹茶SNS」1.3.9以前)の複数脆弱性(JVNDB-2026-000052、SQLインジェクション
+CVE-2026-24913〈CVSS v3基本値8.8〉・XSS CVE-2026-27787・ファイルアップロード制限不備
+CVE-2026-33273、2026年4月8日公表)対応バージョン一次診断「まっちゃバージョンパシャっと」
+(小規模・自動起業可能)。ideas.md内「抹茶」「ICZ」「JVNDB-2026-000052」検索いずれも0件で
+初出確認済み。本件は投資版を見送った(対象が特定パッケージ製品に限定されニッチなため)ため
+presentations.mdへの追記はなし。
+(3) 運営方針確認(2026-11-08 08:00 UTC、7venture共通の実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)への無回答は本時刻時点で継続中(41日目)。直近のオーナーへの直接プッシュ通知
+(2026-12-18 18:57 UTC時点)から約6時間しか経過しておらず、established済みの「24時間以上
+無回答が続く場合に再通知する」運用方針の基準に達していないため、本フェーズでは再通知を見送った。
+支払い・アカウント作成・公開・送信などの新規承認が必要なアクションは本フェーズで発生していない。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
+---
+
 日時: 2026-12-18 22:57 UTC
 venture: oshien-pasha(前進対象)・ideas.md新規追加1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
