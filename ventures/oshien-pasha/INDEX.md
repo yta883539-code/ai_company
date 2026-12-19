@@ -63,3 +63,4 @@ line-reservation-ai・aircon-pashaと同様にテーマ別の索引を作成し�
 ## デプロイ・実装・テスト
 - deployment-runbook.md(GCPプロジェクト作成・Stripeアカウント開設の承認後に実施する6ステップのデプロイ手順書)
 - prototype/ (run_all_tests.py / input-form.html / result-display.html含む) / schema/
+- regression-check-run-all-tests-coverage-gap-audit.md(フェーズ224以降、回帰確認が`run_all_tests.py`実行ではなく`unittest discover`〈66件〉のみに置き換わり、test_venue_matcher.py等6ファイルが未検証のまま「回帰なし」と記録され続けていた運用上の退行の監査。フェーズ233)

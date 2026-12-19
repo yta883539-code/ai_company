@@ -56,3 +56,17 @@ discover非互換が未対応のまま回帰確認から5ファイルが漏れ�
 フェーズ103で`run_all_tests.py`を新設し対応した。「discover非互換はkura-pasha固有の問題」
 という上記結論は、本レビュー作成時点に存在した4venture限定の結論であり、venture新設時には
 改めて本チェックを行う必要がある旨をここに記録する。
+
+## 追記2(2026-12-19 07:57 UTC、oshien-pasha側監査による発見)
+
+oshien-pashaフェーズ103で導入された`run_all_tests.py`は上記の通り一度は機能していたが、
+その後のoshien-pasha側フェーズ224以降、回帰確認の記述が実際の`run_all_tests.py`実行
+ではなく「discover(66件)で相当」という誤った言い換えに置き換わり、discoverが収集しない
+6ファイル(test_venue_matcher.py等)が直近数十フェーズにわたり未実行のまま「回帰なし」と
+記録され続けていたことが判明した(詳細は
+ventures/oshien-pasha/regression-check-run-all-tests-coverage-gap-audit.md参照)。
+本フェーズ時点では`run_all_tests.py`を再実行し12ファイル全件パスを確認済みで実害は
+確認されていないが、「discover非互換はrun_all_tests.py新設で解消済み」という本レビューの
+結論はあくまで「スクリプトが存在すること」を保証するのみであり、「各フェーズで実際に
+そのスクリプトが呼ばれ続けているか」は別途運用側で継続的に確認する必要がある旨を
+ここに追記する。

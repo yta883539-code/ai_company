@@ -5928,3 +5928,43 @@ venue-master.jsonに遡及付与した(新規WebSearchなし、alias追加なし
 場合はその着手を最優先、(5)他venture・アイデア領域の前進。
 - 最終更新: 2026-12-19 06:57 UTC(フェーズ232: 詳細は上記。石川県立音楽堂・マリンメッセ
   福岡の2会場にalias_verified_dateを遡及付与。残り5会場は次回以降に継続)
+
+## フェーズ233(2026-12-19 07:57 UTC定例更新): 回帰確認ルーチンのrun_all_tests.py欠落を監査
+
+フェーズ224以降、本README内の回帰確認記述が「`prototype/run_all_tests.py`相当
+(unittest discover、66件)」という表現を経て、フェーズ225以降は単に
+「unittest discover(66件パス)」とだけ記録されるようになっていたことに気づき、
+実際に`python3 -I prototype/run_all_tests.py`を呼び出しているか確認した。
+
+`prototype/test_*.py`全10ファイルの`unittest.TestCase`使用有無を
+`grep -c "unittest.TestCase"`で確認したところ、discoverが収集するのは
+test_access_url_resend_handler.py・test_budget_cap_auto_disable.py・
+test_checkout_result_page_handler.py・test_generation_request_handler.py・
+test_post_generation_checks.pyの5ファイル(計66件)のみで、check()/PASS/FAIL形式の
+test_fan_pass_store.py・test_itinerary_draft_postprocessor.py・test_one_time_pass_store.py・
+test_stripe_webhook.py・test_usage_counter.py・**test_venue_matcher.py**の6ファイルは
+discoverでは一切収集されないことを確認した。実際に`python3 -I prototype/run_all_tests.py`
+を実行すると上記11ファイル+`schema/check_venue_master_parity.py`の計12ファイルが実行され
+現時点ではいずれもパスした(`12 files run, 12 passed, 0 failed`)。
+
+フェーズ225〜232はvenue_matcher関連の会場マスタ更新(alias追加・alias_verified_date
+付与)を継続的に行っていたにもかかわらず、その間test_venue_matcher.py等6ファイルを
+回帰確認で一度も実行していなかった可能性が高い(本フェーズで確認した限り実際の回帰は
+発生していなかったが、「discover(66件)」のみを根拠に「回帰なし」と記録していた点は
+正確性を欠いていた)。詳細をregression-check-run-all-tests-coverage-gap-audit.mdに
+新規作成して記録し、kura-pasha配下のcross-venture-discover-compatibility-review.mdにも
+追記2として参照を追加した。INDEX.mdにも本ファイルの参照を追加した。
+
+本フェーズは監査・ドキュメント作成のみでコード変更は行っていない。今後の定例フェーズでは
+回帰確認時に`python3 -I prototype/run_all_tests.py`を直接呼び出す運用に復帰する。
+コード実装・外部サービス接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションなし(pending-approval.mdへの新規追記なし)。
+
+次回候補: (1)今後の定例フェーズで回帰確認時に`python3 -I prototype/run_all_tests.py`を
+直接呼び出す運用への復帰を徹底する、(2)残り5会場(福岡国際センター・広島グリーンアリーナ・
+沖縄サントリーアリーナ・エコパアリーナ・グランシップ)へのalias_verified_date遡及付与の継続、
+(3)2026-11-08 08:00 UTC記載の運営方針確認が7venture共通の最大のボトルネックとして残っている件、
+オーナーから得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-19 07:57 UTC(フェーズ233: 詳細は上記。回帰確認ルーチンが
+  フェーズ224以降run_all_tests.pyを実行せずdiscover 66件のみに置き換わっていた運用上の
+  退行を発見・監査文書化。コード変更なし、run_all_tests.py再実行し12ファイル全件パス確認)
