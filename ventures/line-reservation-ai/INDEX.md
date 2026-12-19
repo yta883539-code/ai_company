@@ -73,7 +73,8 @@
 - payment-failure-detected-at-event-order-guard-design.md / payment-failure-dunning-design.md
 - dunning-store-firestore-adapter-design.md / subscription-store-firestore-adapter-design.md
 - cancellation-store-firestore-adapter-design.md(実コード化: prototype/
-  firestore_store_cancellation_state_adapter.py)
+  firestore_store_cancellation_state_adapter.py、get_stripe_webhook_runtime_dependencies()
+  への結線まで完了済み〈フェーズ続き472〉)
 - billing-upgrade-flow-design.md
 - blocked-but-billing-detection-design.md / blocked-but-billing-owner-email-notification-design.md
 - trial-end-scheduler-design.md / trial-to-paid-billing-flow-consistency-check.md / trial-start-anchor-decision.md
@@ -151,3 +152,10 @@
   で切り替えるよう配線し、既存2テストのアサーションを拡張(新規テスト関数追加なし)。
   `cancellation_store`は専用Firestoreアダプタ未設計のため次回以降に持ち越し。全1173件パス
   (schema検証28件も回帰なし)。
+- (是正済み 2026-12-18 23:57 UTC、フェーズ続き472): 上記`subscription_store`と同様に、
+  `firestore_store_cancellation_state_adapter.py`(`FirestoreStoreCancellationStateStore`、
+  フェーズ続き471で実コード化済み)の`get_stripe_webhook_runtime_dependencies()`への結線が
+  抜けていた件を発見・是正した。`cancellation_store`を他4ストアと同じ
+  `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数・同一Firestoreクライアントで切り替える
+  よう配線し、既存2テストのアサーションを拡張(新規テスト関数追加なし)。これで本venture側の
+  全5ストアの結線が完了した。全1180件パス(schema検証28件も回帰なし)。

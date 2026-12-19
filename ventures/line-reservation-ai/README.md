@@ -10413,3 +10413,63 @@ API接続・支払い・アカウント作成・外部公開・送信は一切�
   firestore-adapter-design.md` 3節のコード例を`prototype/firestore_store_cancellation_
   state_adapter.py`として実コード化し、テスト7件を新規追加した。既存テスト1173件と
   合わせ1180件パス、回帰なし)
+
+## 2026-12-18 23:57 UTC追記(フェーズ続き472: `cancellation_store`のFirestore結線)
+
+7venture中、course-set-pasha(前回最終更新2026-12-15 13:57 UTC)が最も更新が止まっていたが、
+同ventureのcandidate-longlist-draft.md・owner-review-queue.mdを確認したところ、残る
+次回候補はいずれも(1)運営方針確認(2026-11-08 08:00 UTC)へのオーナー回答待ち、
+(2)実LLM接続後でなければ着手できない机上整理、(3)個人経営ボルダリングジムオーナー区分・
+複合ジムオーナー区分・フリーランスセッター区分いずれも複数回(3〜4回)のWebSearchで
+新規候補0件が続き「費用対効果が低い」と過去フェーズで既に打ち切り済み、のいずれかで
+本フェーズ単体では前進させられる事項がないことを確認した(次回候補(4)「他venture・
+アイデア領域の前進」に従う)。そのため、次に更新が止まっていた本venture(前回最終更新
+フェーズ続き471・2026-12-18 18:57 UTC)を選定し、フェーズ続き471の次回候補(1)
+「`get_stripe_webhook_runtime_dependencies()`への結線」に着手した。
+
+- `stripe_webhook_entry_point.get_stripe_webhook_runtime_dependencies()`を変更し、
+  `LINE_RESERVATION_AI_FIRESTORE_ENABLED=1`時に`cancellation_store`を
+  `FirestoreStoreCancellationStateStore(firestore_client)`へ差し替えるよう結線した
+  (`store_profile_store`・`event_id_store`・`dunning_store`・`subscription_store`と
+  同一のFirestoreクライアント・同一の`stores`コレクションを共有する、フェーズ続き469の
+  `subscription_store`結線と同型)。読み取り・書き込み失敗時は常に例外を再raiseする
+  design方針(cancellation-store-firestore-adapter-design.md 3節)のため、Firestoreクライアント
+  構築自体の失敗と合わせて既存の`store_profile_store`用try/exceptへそのまま相乗りする形で
+  再raiseされる(個別のtry/exceptは追加不要)。関数docstringの該当箇所も「本フェーズでは
+  対象外」から結線済みの記述に更新した。
+- `GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest`の既存2テスト
+  (`test_falls_back_to_in_memory_when_flag_unset`・`test_returns_firestore_store_when_flag_
+  enabled`)に`cancellation_store`の型アサーションを追加し、フラグ未設定時は引き続き
+  `InMemoryStoreCancellationStateStore`のまま、フラグ有効時は`FirestoreStoreCancellation
+  StateStore`へ切り替わり`dunning_store`・`subscription_store`と同じFirestoreクライアントの
+  `stores`コレクションを共有することを確認する検証を追加した。新規テストファイル・新規
+  テスト関数の追加は行わず既存2テストのアサーション拡張に留めたため件数は変わらず、
+  `python3 -I -m unittest discover -s prototype -p "test_*.py"`全1180件パス・
+  `python3 -I schema/validate_test_cases.py`28件も回帰なしを確認した。
+  cancellation-store-firestore-adapter-design.md 5節の残課題リストも結線完了を反映して更新した。
+
+これにより`dunning_store`・`subscription_store`・`cancellation_store`の5ストア(+`store_
+profile_store`・`event_id_store`)すべてが`LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数の
+結線を完了し、本venture側のFirestoreアダプタ孤立モジュールは解消された。design.md 5節3.が
+指摘する「複数ストアが同一`stores/{storeId}`ドキュメントへほぼ同時に書き込む場合の競合確認」
+は未着手のまま次回候補に持ち越す。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションなし。あわせてideas.mdに新規アイデア1件(OpenSSL 2026年12月1日
+セキュリティアドバイザリ〈OpenSSL 4.1.1/4.0.4/3.5.10〉対応、自社製品組み込み事業者向け一次
+診断支援「オープンエスエスエルくみこみパシャっと」、小規模・自動起業可能)を追加した
+(詳細はideas.md・リポジトリルートのコミットメッセージ参照)。運営方針確認(2026-11-08
+08:00 UTC)への無回答は本時刻時点で継続中(41日目)。直近のオーナーへの直接プッシュ通知
+(2026-12-18 18:57 UTC、本venture自身のフェーズ続き471時点で実施済み)から約5時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」運用方針には
+達しておらず、本フェーズでの再通知は見送る。
+
+次回候補: (1)design.md 5節3.の複数ストア(dunning_store・subscription_store・
+cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時に書き込む場合の競合確認、
+(2)実Firestore/Stripe/GCPプロジェクト自体の作成(オーナー承認待ち)、(3)他venture・
+アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する
+運用を継続。ただしcourse-set-pashaのように対象venture自体が前進可能な事項を欠く場合は、
+次に古いventureへ繰り下げる判断を本フェーズで追加した)。
+- 最終更新: 2026-12-18 23:57 UTC(フェーズ続き472: 詳細は上記。`get_stripe_webhook_runtime_
+  dependencies()`に`cancellation_store`のFirestore結線を追加し、本venture側の全5ストアの
+  結線が完了した。既存テスト2件のアサーションを拡張、全1180件パス・schema検証28件も回帰なし)

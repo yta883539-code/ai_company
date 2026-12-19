@@ -1395,6 +1395,9 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
         self.assertIsInstance(
             deps["subscription_store"], InMemoryStoreSubscriptionStateStore
         )
+        self.assertIsInstance(
+            deps["cancellation_store"], InMemoryStoreCancellationStateStore
+        )
         self.assertIs(
             deps["resolve_store_id_by_customer"].__self__, deps["store_profile_store"]
         )
@@ -1405,6 +1408,9 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
         from firestore_store_dunning_state_adapter import FirestoreStoreDunningStateStore
         from firestore_store_subscription_state_adapter import (
             FirestoreStoreSubscriptionStateStore,
+        )
+        from firestore_store_cancellation_state_adapter import (
+            FirestoreStoreCancellationStateStore,
         )
 
         fake_client = mock.Mock()
@@ -1423,20 +1429,23 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
         self.assertIs(
             deps["resolve_store_id_by_customer"].__self__, deps["store_profile_store"]
         )
-        # event_id_store・dunning_store・subscription_storeもstore_profile_storeと同じ
-        # 環境変数で切り替わり、同一のFirestoreクライアントインスタンスを共有する
-        # (subscription_storeは本フェーズで結線)。cancellation_storeは引き続きInMemoryのまま。
+        # event_id_store・dunning_store・subscription_store・cancellation_storeも
+        # store_profile_storeと同じ環境変数で切り替わり、同一のFirestoreクライアント
+        # インスタンスを共有する(cancellation_storeは本フェーズで結線)。
         self.assertIsInstance(deps["event_id_store"], FirestoreStripeEventIdStore)
         self.assertIsInstance(deps["dunning_store"], FirestoreStoreDunningStateStore)
         self.assertIsInstance(
             deps["subscription_store"], FirestoreStoreSubscriptionStateStore
         )
         self.assertIsInstance(
-            deps["cancellation_store"], InMemoryStoreCancellationStateStore
+            deps["cancellation_store"], FirestoreStoreCancellationStateStore
         )
         self.assertIs(deps["dunning_store"]._stores, fake_client.collection.return_value)
         self.assertIs(
             deps["subscription_store"]._stores, fake_client.collection.return_value
+        )
+        self.assertIs(
+            deps["cancellation_store"]._stores, fake_client.collection.return_value
         )
         fake_client.collection.assert_any_call("processed_stripe_events")
         fake_client.collection.assert_any_call("stores")

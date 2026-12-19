@@ -178,15 +178,18 @@ class FirestoreStoreCancellationStateStore:
    `ownerUserId`の読み取り→書き戻しをテストで確認済み(詳細はテストファイル参照)。
    既存テスト1173件と合わせ、`python3 -I -m unittest discover -s prototype -p "test_*.py"`
    1180件(新規7件含む)がいずれもパス(回帰なし)。
-2. 1.の実コード化後、4節のとおり`get_stripe_webhook_runtime_dependencies()`への結線
-   (次回候補として持ち越し。`stripe_webhook_entry_point.py`529行目の
-   `InMemoryStoreCancellationStateStore()`を、`subscription_store`と同じ
-   `LINE_RESERVATION_AI_FIRESTORE_ENABLED`分岐で`FirestoreStoreCancellationStateStore`に
-   切り替える配線がまだ残っている)。
-3. 2.まで完了すると、`dunning_store`・`subscription_store`・`cancellation_store`の
-   3ストアがいずれも同一の`stores/{storeId}`ドキュメントへ書き込むことになるため、
+2. [2026-12-19 00:57 UTC対応済み] 4節のとおり`get_stripe_webhook_runtime_dependencies()`
+   への結線を実施した。`stripe_webhook_entry_point.py`の`InMemoryStoreCancellationStateStore()`
+   直書きを、`subscription_store`と同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`分岐で
+   `FirestoreStoreCancellationStateStore`に切り替える配線を追加し、
+   `test_stripe_webhook_entry_point.py`の`GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest`
+   (フラグ未設定時・設定時それぞれ)を更新した。既存テスト1180件(新規追加なし、既存アサーション
+   の更新のみ)がいずれもパス、`schema/validate_test_cases.py`28件もパス(回帰なし)。
+3. 2.まで完了したため、`dunning_store`・`subscription_store`・`cancellation_store`の
+   3ストアがいずれも同一の`stores/{storeId}`ドキュメントへ書き込む状態になった。
    subscription-store-firestore-adapter-design.md 4節5.と同じ「複数Stripeイベントが
-   ほぼ同時に届いた場合の書き込み競合」の課題がcancellation_store分も加わる。
+   ほぼ同時に届いた場合の書き込み競合」の課題がcancellation_store分も加わる点は、次回以降の
+   確認課題として持ち越す。
    firestore-transaction-design.mdの既存方針で対応可能か要確認(既存の次回候補と統合)。
 4. 2.2節の`blocked_but_billing_owner_notified_at`共有に伴い、`cancellation_store`経由の
    `set_cancellation_state()`と`store_profile_store`側の

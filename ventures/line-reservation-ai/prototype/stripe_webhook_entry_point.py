@@ -474,14 +474,15 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
       (本フェーズで結線)。読み取り・書き込み失敗時は常に例外を再raiseする設計(同design 3節、
       dunning_storeと同じ安全側方針)のため、Firestoreクライアント構築自体の失敗と合わせて
       `store_profile_store`と同じtry/except配下でまとめて再raiseされる。
-    - `cancellation_store`は本フェーズでは対象外で、引き続き`InMemoryStoreCancellationState
-      Store`のまま(design 3.3節の残り1ストアは次回以降の継続対象。`StoreCancellationState`は
-      `StoreSubscriptionState`とフィールド構成が異なる別クラスのため専用Firestoreアダプタの
-      新規設計を要する)。実運用ではLINE側Cloud Function(cloud_function_process_event.py・
-      cloud_function_webhook.py)と同一Firestoreの各コレクションを共有する想定だが、
-      InMemory実装のままの場合は別プロセス・別インスタンスとして初期化されるため、呼び出しを
-      またいで状態が保持されない(course-set-pasha/aircon-pashaの同名ファクトリと同じ既知の
-      限界)。
+    - `cancellation_store`(`StoreCancellationStateStoreProtocol`、cancellation-store-
+      firestore-adapter-design.md 3節の設計を実コード化した`FirestoreStoreCancellationState
+      Store`〈firestore_store_cancellation_state_adapter.py〉は既に存在していたが、本関数
+      への結線自体が本フェーズまで抜けていた〈孤立モジュール〉、`subscription_store`が
+      フェーズ続き469で辿った経路と同型):他4ストアと同じ`LINE_RESERVATION_AI_FIRESTORE_
+      ENABLED`環境変数・同一Firestoreクライアントで切り替える(本フェーズで結線)。読み取り・
+      書き込み失敗時は常に例外を再raiseする設計(同design 3節、dunning_store・
+      subscription_storeと同じ安全側方針)のため、Firestoreクライアント構築自体の失敗と
+      合わせて`store_profile_store`と同じtry/except配下でまとめて再raiseされる。
 
     `push_client`・`portal_link_provider`は意図的に返り値へ含めない。実LINE Messaging
     API接続(Channel Access Token取得)・実Stripe Billing Portalセッション作成API接続は
@@ -499,6 +500,9 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
         subscription_store: StoreSubscriptionStateStoreProtocol = (
             InMemoryStoreSubscriptionStateStore()
         )
+        cancellation_store: StoreCancellationStateStoreProtocol = (
+            InMemoryStoreCancellationStateStore()
+        )
     else:
         try:
             from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
@@ -508,12 +512,16 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
             from firestore_store_subscription_state_adapter import (
                 FirestoreStoreSubscriptionStateStore,
             )
+            from firestore_store_cancellation_state_adapter import (
+                FirestoreStoreCancellationStateStore,
+            )
 
             firestore_client = firestore_sdk.Client()
             store = FirestoreStoreProfileStore(firestore_client)
             event_id_store = FirestoreStripeEventIdStore(firestore_client)
             dunning_store = FirestoreStoreDunningStateStore(firestore_client)
             subscription_store = FirestoreStoreSubscriptionStateStore(firestore_client)
+            cancellation_store = FirestoreStoreCancellationStateStore(firestore_client)
         except Exception:
             _logger.exception(
                 "%s=1 but Firestore client construction failed; re-raising "
@@ -526,7 +534,7 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
         "resolve_store_id_by_customer": make_resolve_store_id_by_customer(store),
         "dunning_store": dunning_store,
         "subscription_store": subscription_store,
-        "cancellation_store": InMemoryStoreCancellationStateStore(),
+        "cancellation_store": cancellation_store,
         "store_profile_store": store,
         "event_id_store": event_id_store,
     }
