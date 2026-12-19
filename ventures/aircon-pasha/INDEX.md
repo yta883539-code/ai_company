@@ -99,7 +99,7 @@ line-reservation-aiと同様にテーマ別の索引を作成した。新しい�
 - stale-next-candidate-cross-venture-survey.md
 - requester-own-personal-info-management-company-disclosure-review.md
 - billing-budget-review-step-rollout-status.md
-- nozokareta-year-label-audit.md(ideas.md全体の「のぞかれパシャっと」系アイデア年表記再検証ログ。他venture共通参照用)
+- nozokareta-year-label-audit.md(ideas.md全体の「のぞかれパシャっと」系アイデア年表記再検証ログ。他venture共通参照用。フェーズ477で「ぎんじ」〈銀時〉の年表記誤り疑いを新規発見、ハウステンボス・アサヒに続く3件目。オーナー未回答の間はideas.md本文・本ログとも削除・修正せず保持)
 - phase84-140-excerpt-duplication-audit.md(README.md冒頭「フェーズ84〜140要約抜粋」とREADME-archive-phase1-300.mdの重複有無調査ログ。フェーズ470)
 
 ## 実装・テスト
