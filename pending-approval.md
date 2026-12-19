@@ -1,5 +1,15 @@
 # 承認待ちアクション
 
+日時: 2026-12-19 09:57 UTC
+venture: line-reservation-ai(前進対象)・ideas.md新規追加2件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア2件(PHP向けデータベース抽象化ライブラリ「ADOdb」のSQLインジェクション脆弱性〈CVE-2025-46337、CVSS基本値10.0、2026年12月16日CISA KEV追加・実悪用確認済み〉対応一次診断「エーディーオーディービーパシャっと」、Fortinet「FortiWeb」管理GUIのパストラバーサル認証バイパス脆弱性〈CVE-2026-142383、FG-IR-26-280・CVSS9.8、実攻撃による不正admin作成報告複数〉対応一次診断「フォーティウェブかんりにせものパシャっと」、いずれも小規模・自動起業可能)を追加した(ideas.md内を「ADOdb」「46337」「FortiWeb」「142383」で検索し0件・初出確認済み)。いずれも投資・大規模分類ではないため、presentations.mdへの追記はなし。
+(2) 7venture中、course-set-pasha・forklift-pashaはオーナー承認待ちで着手不能のため、前回最終更新(line-reservation-aiフェーズ続き474・2026-12-19 04:57 UTC)より新しいaircon-pasha(08:57)・oshien-pasha(06:57)・event-komiguai-pasha(05:57)の3venture対比で本時刻時点で最も更新が止まっていたline-reservation-aiをフェーズ続き475として前進させた。フェーズ続き474で「持ち越し」としていた次回候補(2)(`handle_xxx()`戻り値からの変更差分の機械的導出)について、`stripe_webhook_entry_point.py`の呼び出し箇所と`handle_subscription_activated()`の早期return経路をコード根拠で再確認し、state未変更のoutcome(STALE_EVENT・ALREADY_ACTIVE等)ではフェーズ続き474で実装済みのアダプタ内部diffにより書き込み自体が自動的にスキップされることを確認したため、次回候補(2)は独立課題として不要であり実質クローズ済みと判断した(concurrent-webhook-store-document-write-race-design.md 8節・INDEX.mdに追記)。ドキュメント訂正のみでコード変更は行っていない。`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1182件)・`python3 -I schema/validate_test_cases.py`(28件)をいずれも再実行しパス(回帰なし)。
+(3) 運営方針確認(2026-11-08 08:00 UTC記載、7venture共通の実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)への無回答は本時刻時点で継続中(41日目)。直近のオーナーへの直接プッシュ通知は本日2026-12-19 01:57 UTCに実施済みであり、本時刻までの経過は約8時間のみでestablished済みの「24時間以上無回答が続く場合に再通知する」基準に遠く及ばないため、本時刻は再通知を見送る。本時刻時点でideas.mdは約88,686行(約16MB、本時刻2件追加)、presentations.mdは約44,912行(約6.2MB、本時刻追加なし)、pending-approval.md自体も約11,852行(約1.4MB、本追記含む)に達しており、肥大化傾向に変化はない。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+
+---
+
 日時: 2026-12-19 08:57 UTC
 venture: aircon-pasha(前進対象)・ideas.md新規追加2件(presentations.mdにも1件追記)・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

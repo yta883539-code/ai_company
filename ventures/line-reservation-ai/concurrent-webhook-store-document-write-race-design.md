@@ -137,3 +137,49 @@ Firestore相手の実際の同時書き込み挙動(ネットワーク遅延・�
 
 実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
 一切行っていない。承認が必要な新規アクションなし。
+
+## 8. 次回候補(2)「`handle_xxx()`戻り値からの変更差分の機械的導出」の要否再検証(フェーズ続き475、2026-12-19 09:57 UTC)
+
+フェーズ続き474の次回候補(2)(「`handle_xxx()`各関数の戻り値から『実際に変更したフィールド
+一覧』をどう機械的に導出するか」)が、7節で実装済みの方式(アダプタが`get()`時点の生データを
+`self._last_read`に記録し、`set()`時点の新しい値と逐一比較して差分フィールドのみ`update()`
+する方式)によって既に実質的に解消されているかどうかをコード根拠で再確認した。
+
+`stripe_webhook_entry_point.py` 270〜287行目(`EVENT_CHECKOUT_SESSION_COMPLETED`分岐)を
+確認したところ、`handle_subscription_activated()`の戻り値`outcome`が`SEND_FAILED`の場合
+のみ`set_subscription_state()`自体を呼ばずreturnするが、それ以外の全outcome
+(`STALE_EVENT`・`ALREADY_ACTIVE`・`OUT_OF_SCOPE_PAYMENT_FAILED`・正常系)では、
+`handle_subscription_activated()`が`state`を変更したか否かに関わらず無条件に
+`set_subscription_state(store_id, state)`を呼んでいることを確認した。
+
+`cloud_function_subscription_activated_webhook.py`の`handle_subscription_activated()`
+175〜220行目を確認すると、`STALE_EVENT`(199行目)・`ALREADY_ACTIVE`/
+`OUT_OF_SCOPE_PAYMENT_FAILED`(203〜204行目)のいずれの早期returnでも`state`は一切変更
+されず、呼び出し元から渡された引数のまま(読み取り時点の値のまま)呼び出し元に返る。つまり
+これらのoutcomeでは、呼び出し元が「呼ぶべきかどうか」を判断するまでもなく、
+`set_subscription_state()`に渡される`state`は`get_subscription_state()`が返した値と
+フィールドレベルで完全に一致する。
+
+この場合、7節で実装済みのアダプタ側diff(`baseline.get(k) != v`での比較)は`changed = {}`
+(空集合)となり、`update()`呼び出し自体がスキップされる(`firestore_store_subscription_
+state_adapter.py` `set_subscription_state()`の`if changed:`分岐)。つまり、
+`handle_xxx()`側が明示的に「何も変更していない」という情報をオブジェクトの戻り値や専用の
+フラグとして呼び出し元・アダプタへ伝える設計を別途追加しなくても、アダプタ内部の値レベル差分
+検出だけで同じ効果(不要な書き込みの抑止)が既に得られている。
+
+結論として、次回候補(2)は独立した設計・実装課題としては不要であり、7節の実装時点で
+事実上クローズ済みであったと判断する。INDEX.mdの該当記述(フェーズ続き474時点で「持ち越し」
+としていた記載)を本フェーズの結論に合わせて訂正する。
+
+検証はコード読解のみで、プロダクションコードの変更は行っていない。念のため既存テスト
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1182件)・
+`python3 -I schema/validate_test_cases.py`(28件)を再実行し、いずれもパス(回帰なし)を
+確認した。
+
+## 次回候補(フェーズ続き475時点)
+
+(1) 実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、(2) 他venture・
+アイデア領域の前進。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションなし。

@@ -171,3 +171,13 @@
   フィールドのみ`.update()`する方式に変更し、lost updateを解消した(初回書き込みは従来通り
   `.set(merge=True)`)。test_concurrent_store_document_write_race.pyの再現テストを
   「lost updateが解消される」内容に書き換えて回帰確認テストとした。
+- (再検証・クローズ 2026-12-19 09:57 UTC、フェーズ続き475): フェーズ続き474で「持ち越し」と
+  していた次回候補(2)(`handle_xxx()`戻り値からの変更差分の機械的導出)について、
+  `stripe_webhook_entry_point.py`の呼び出し箇所とhandle_subscription_activated()の
+  早期return経路をコード根拠で再確認した結果、state未変更のoutcome(STALE_EVENT・
+  ALREADY_ACTIVE等)ではset_subscription_state()に渡るstateがget()時点の値と完全一致し、
+  フェーズ続き474で実装済みのアダプタ内部diffにより`changed={}`となって書き込み自体が
+  自動的にスキップされることを確認した。別途`handle_xxx()`側に変更差分を明示させる設計は
+  不要であり、次回候補(2)は実質クローズ済みと判断した(詳細:
+  concurrent-webhook-store-document-write-race-design.md 8節)。ドキュメント訂正のみで
+  コード変更なし。全1182件・schema検証28件いずれもパス(回帰なし)。
