@@ -47,3 +47,30 @@ grep -lE "Cloud Tasks|enqueue" ventures/forklift-pasha/*.md ventures/event-komig
 ```
 
 コード変更・設計変更は発生していない(横展開不要という結論の記録のみ)。
+
+## 追記(2026-12-19 05:57 UTC、event-komiguai-pashaフェーズ203による再検証)
+
+フェーズ202(本日00:57 UTC)で、kura-pasha側の別の横展開survey(subscription-updated-
+event-order-guard-cross-venture-survey.md)が「調査範囲(呼び出し元かハンドラ関数自体か)
+の見落とし」による誤判定を含んでいたことが判明した。本レビューも同種の検証範囲の見落とし
+(具体的には、上記「検証方法」のgrepコマンドが`ventures/<slug>/*.md`という各venture直下の
+Markdownのみを対象とし、サブディレクトリ〈prototype/等〉や実装コード〈*.py〉を対象に
+含んでいなかった点)がないかを再検証した。
+
+```
+grep -rlE "Cloud Tasks|enqueue" ventures/forklift-pasha/ ventures/event-komiguai-pasha/ ventures/oshien-pasha/ --include="*.md"
+grep -rlE "Cloud Tasks|enqueue|cloud_tasks" ventures/forklift-pasha/ ventures/event-komiguai-pasha/ ventures/oshien-pasha/ --include="*.py"
+```
+
+再検証の結果、再帰検索でも新たな該当ファイルは増えなかった(`*.py`は0件、`*.md`で
+ヒットしたforklift-pasha/README.md・event-komiguai-pasha/README.md・
+cross-venture-isolated-module-audit.mdはいずれも本レビュー作成日〈2026-12-15〉より後に
+追記された箇所であり、内容を確認してもいずれも「Cloud Tasks非同期キューを採用していない
+ため対象外」という本レビューの結論をそのまま踏襲する言及か、kura-pasha自身のエントリ
+ポイントに関する言及であって、3venture側に新たなenqueue実装が追加された事実はないことを
+確認した)。したがって、本レビューの「3venture全て該当なし」という結論に検証範囲の見落とし
+は無く、訂正は不要と判断する(フェーズ202の誤判定とは異なり、本件は是正不要でクローズ)。
+
+本venture(event-komiguai-pasha)自身のコード変更は伴わない(他venture配下ファイルの
+確認が中心)。回帰確認として本venture側の既存テスト247件・schema検証22件を再実行し、
+いずれもパス(回帰なし)を確認した。
