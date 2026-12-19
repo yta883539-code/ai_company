@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from cloud_function_process_event import (  # noqa: E402
     ConversationEventProcessor,
     InMemoryLinePushClient,
+    InMemoryRegionNameProvider,
+    InMemoryStoreNameProvider,
     MissingDestinationError,
 )
 from conversation_event_processor_assembly import (  # noqa: E402
@@ -82,6 +84,29 @@ class BuildConversationEventProcessorForPayloadTest(unittest.TestCase):
             build_conversation_event_processor_for_payload(
                 {"events": []}, self.store, self.push_client
             )
+
+    def test_store_name_and_region_name_providers_default_to_none(self):
+        # firestore_store_document_provider.FirestoreStoreDocumentProviderの結線漏れ
+        # (本フェーズで是正)以前の既定動作: 未指定時はNoneのまま(店舗名/地域名なしの
+        # 共通文言フォールバックに委ねる)。
+        processor = build_conversation_event_processor_for_payload(
+            _payload(), self.store, self.push_client
+        )
+        self.assertIsNone(processor._store_name_provider)
+        self.assertIsNone(processor._region_name_provider)
+
+    def test_store_name_and_region_name_providers_are_wired_through(self):
+        store_name_provider = InMemoryStoreNameProvider("テスト店舗")
+        region_name_provider = InMemoryRegionNameProvider("テスト地域")
+        processor = build_conversation_event_processor_for_payload(
+            _payload(),
+            self.store,
+            self.push_client,
+            store_name_provider=store_name_provider,
+            region_name_provider=region_name_provider,
+        )
+        self.assertIs(processor._store_name_provider, store_name_provider)
+        self.assertIs(processor._region_name_provider, region_name_provider)
 
     def test_processor_can_process_a_new_booking_message(self):
         processor = build_conversation_event_processor_for_payload(
@@ -166,9 +191,20 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
     def test_returns_expected_keys(self):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
         deps = get_process_conversation_event_runtime_dependencies()
-        self.assertEqual(set(deps.keys()), {"store", "push_client", "llm_call"})
+        self.assertEqual(
+            set(deps.keys()),
+            {
+                "store",
+                "push_client",
+                "llm_call",
+                "store_name_provider",
+                "region_name_provider",
+            },
+        )
         self.assertIsInstance(deps["store"], InMemoryStoreSettingsStore)
         self.assertIsInstance(deps["push_client"], InMemoryLinePushClient)
+        self.assertIsInstance(deps["store_name_provider"], InMemoryStoreNameProvider)
+        self.assertIsInstance(deps["region_name_provider"], InMemoryRegionNameProvider)
 
     def test_llm_call_placeholder_raises_not_implemented(self):
         deps = get_process_conversation_event_runtime_dependencies()
@@ -184,6 +220,7 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
         # runtime-dependency-switching-design.md 3.2節(本フェーズで実コード化)。
         # checkout_session.GetCheckoutRuntimeDependenciesTestと同じfakeモジュール注入の構成。
         from firestore_store_settings_store import FirestoreStoreSettingsStore
+        from firestore_store_document_provider import FirestoreStoreDocumentProvider
 
         fake_client = mock.Mock()
         fake_firestore_module = types.ModuleType("google.cloud.firestore")
@@ -198,6 +235,12 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
         self.assertIsInstance(deps["store"], FirestoreStoreSettingsStore)
         self.assertIs(deps["store"]._client, fake_client)
         self.assertIsInstance(deps["push_client"], InMemoryLinePushClient)
+        # store_name_provider・region_name_providerはfirestore_store_document_provider.
+        # FirestoreStoreDocumentProviderの結線漏れ(本フェーズで是正)。storeと同一の
+        # Firestoreクライアントを共有し、両プロバイダに同一インスタンスを渡す。
+        self.assertIsInstance(deps["store_name_provider"], FirestoreStoreDocumentProvider)
+        self.assertIs(deps["store_name_provider"], deps["region_name_provider"])
+        self.assertIs(deps["store_name_provider"]._client, fake_client)
 
     def test_reraises_without_in_memory_fallback_when_client_construction_fails(self):
         # design 3.2節: Firestoreクライアント構築失敗時はInMemoryへ自動フォールバックせず

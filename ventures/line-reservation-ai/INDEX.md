@@ -181,3 +181,27 @@
   不要であり、次回候補(2)は実質クローズ済みと判断した(詳細:
   concurrent-webhook-store-document-write-race-design.md 8節)。ドキュメント訂正のみで
   コード変更なし。全1182件・schema検証28件いずれもパス(回帰なし)。
+- (是正済み 2026-12-19 15:57 UTC、フェーズ続き476): 他venture(subscription_store・
+  cancellation_storeの結線漏れ、フェーズ続き469・472)と同種の〈孤立モジュール〉監査を
+  本venture固有のstore_name_provider/region_name_providerに適用し、
+  `firestore_store_document_provider.FirestoreStoreDocumentProvider`
+  (StoreNameProviderProtocol・RegionNameProviderProtocolの両方をstores/{storeId}の
+  1回読みで実装済み)が、`conversation_event_processor_assembly.
+  build_conversation_event_processor_for_payload()`・
+  `get_process_conversation_event_runtime_dependencies()`のいずれにも結線されておらず、
+  ウェルカムメッセージ・SNS告知文への店舗名/地域名差し込みが常に未接続時のフォールバック
+  (空文字列・共通文言)のままになっていたことを発見・是正した。`build_conversation_event_
+  processor_for_payload()`・`process_conversation_event_from_payload()`に
+  `store_name_provider`/`region_name_provider`引数を追加してConversationEventProcessorへ
+  渡すよう配線し、`get_process_conversation_event_runtime_dependencies()`では`store`と
+  同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数・同一Firestoreクライアントで
+  `FirestoreStoreDocumentProvider`(両プロバイダに同一インスタンス)へ切り替えるよう結線した
+  (未設定時は`InMemoryStoreNameProvider()`/`InMemoryRegionNameProvider()`、いずれも既定で
+  空文字列を返しNoneを渡した場合と同じ安全側フォールバックに帰着する)。新規テスト3件
+  (pass-through確認2件・runtime_dependencies戻り値確認1件の拡張)を追加し、全1184件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証28件
+  (`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)を確認した。
+  実GCP/Firestoreプロジェクト自体の作成は引き続きオーナー承認待ちのため、本フェーズでも
+  実Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進。

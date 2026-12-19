@@ -1,5 +1,13 @@
 # 承認待ちアクション
 
+日時: 2026-12-19 15:57 UTC
+venture: line-reservation-ai(前進対象)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア1件(F5 BIG-IP iControl REST認可不備脆弱性〈CVE-2026-41225、2026年5月13日F5公式アドバイザリ公表、2026年12月16日CISA KEVカタログ追加・実悪用確認済み、連邦機関修復期限は本日〉対応一次診断「ビッグアイピーいまここパシャっと」〈小規模・自動起業可能〉)を追加した(ideas.md内「CVE-2026-41225」「iControl REST」で検索し、F5 BIG-IP関連の既出9件とはいずれも対象CVE番号が異なり重複しないことを確認済み)。スケールアップ版はpresentations.md既出の「ADC/VPNゲートウェイ機器ウォッチ」構想に包含されるためpresentations.mdへの追記は見送った。
+(2) 7venture中、forklift-pasha・line-reservation-aiはいずれも自身固有の非承認依存の次回候補をフェーズ322・フェーズ続き475時点で使い切っており(実GCP/Firestore/Stripe/LINEアカウント作成待ちのみが残る状態)、本時刻はline-reservation-aiを選定した。他venture(subscription_store・cancellation_storeの結線漏れ是正、フェーズ続き469・472)と同種の〈孤立モジュール〉監査を本venture固有のstore_name_provider/region_name_providerに適用した結果、`firestore_store_document_provider.FirestoreStoreDocumentProvider`(StoreNameProviderProtocol・RegionNameProviderProtocolを実コード化済み)が`conversation_event_processor_assembly.py`のいずれの組み立て関数にも結線されておらず、ウェルカムメッセージ・SNS告知文への店舗名/地域名差し込みが常にフォールバックのままになっていた〈孤立モジュール〉を発見・是正した(フェーズ続き476)。`build_conversation_event_processor_for_payload()`・`process_conversation_event_from_payload()`に`store_name_provider`/`region_name_provider`引数を追加して配線し、`get_process_conversation_event_runtime_dependencies()`では`store`と同じ環境変数・同一Firestoreクライアントで切り替えるよう結線した。新規テスト3件を追加し、`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1184件)・`python3 -I schema/validate_test_cases.py`(28件)いずれもパス(回帰なし)を確認した。実GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は本時刻でも一切行っていない。
+(3) 運営方針確認(2026-11-08 08:00 UTC記載、7venture共通の実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)への無回答は本時刻時点で継続中(42日目)。直近のオーナーへの直接プッシュ通知は本日2026-12-19 01:57 UTCに実施済みであり、本時刻までの経過は約14時間のみでestablished済みの「24時間以上無回答が続く場合に再通知する」基準に達していないため、本時刻は再通知を見送る。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+
 日時: 2026-12-19 14:57 UTC
 venture: aircon-pasha(前進対象)・ideas.md新規追加1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

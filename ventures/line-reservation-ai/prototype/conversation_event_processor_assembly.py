@@ -59,10 +59,14 @@ from cloud_function_process_event import (  # noqa: E402
     ConversationEventProcessor,
     ConversationStateStoreProtocol,
     InMemoryLinePushClient,
+    InMemoryRegionNameProvider,
+    InMemoryStoreNameProvider,
     LinePushClient,
     MissingDestinationError,
     OwnerFollowStatusStoreProtocol,
     ProcessEventResult,
+    RegionNameProviderProtocol,
+    StoreNameProviderProtocol,
     handle_process_conversation_event,
     resolve_store_id_from_destination,
 )
@@ -82,6 +86,8 @@ def build_conversation_event_processor_for_payload(
     conversation_state_store: Optional[ConversationStateStoreProtocol] = None,
     confirmed_reply_recorder: Optional[ConfirmedReplyRecorder] = None,
     store_profile: Optional[OwnerFollowStatusStoreProtocol] = None,
+    store_name_provider: Optional[StoreNameProviderProtocol] = None,
+    region_name_provider: Optional[RegionNameProviderProtocol] = None,
 ) -> ConversationEventProcessor:
     """Cloud Tasksからデキューされたペイロード1件から、1店舗分の
     ConversationEventProcessorを組み立てる(handle_process_conversation_event()の
@@ -103,11 +109,17 @@ def build_conversation_event_processor_for_payload(
        部分)から読み出す。未設定の店舗はmenu_durations/store_faq_infoが空dict、
        owner_user_idがNoneになる(各getterの既定動作、store_profile_store.py参照)。
 
-    push_client・conversation_state_store・confirmed_reply_recorder・store_profileは
-    実クラウド接続(実LINE Messaging API・実Firestore)に依存するため、呼び出し元が
-    DIで渡す。未指定(None)の引数は、ConversationEventProcessor自身の既存の
-    後方互換動作(それぞれ「hydrate/dehydrateしない」「記録しない」「更新しない」)に
-    委ねる。
+    push_client・conversation_state_store・confirmed_reply_recorder・store_profile・
+    store_name_provider・region_name_providerは実クラウド接続(実LINE Messaging API・
+    実Firestore)に依存するため、呼び出し元がDIで渡す。未指定(None)の引数は、
+    ConversationEventProcessor自身の既存の後方互換動作(それぞれ「hydrate/dehydrateしない」
+    「記録しない」「更新しない」「店舗名/地域名なしの共通文言のまま」)に委ねる。
+
+    store_name_provider・region_name_providerは、firestore_store_document_provider.
+    FirestoreStoreDocumentProviderが本関数実装時点で既に実コード化済みだったにもかかわらず、
+    本関数(および呼び出し元get_process_conversation_event_runtime_dependencies())への
+    結線自体が本フェーズまで抜けていた〈孤立モジュール〉。本フェーズでパラメータを追加し、
+    他の実Firestore依存引数と同じDIパターンで結線した(詳細: INDEX.mdフェーズ続き476)。
     """
     store_id = resolve_store_id_from_destination(payload)
     logs = NotificationLogAggregator()
@@ -125,6 +137,8 @@ def build_conversation_event_processor_for_payload(
         menu_durations=store.get_menu_durations(store_id),
         store_faq_info=store.get_store_faq_info(store_id),
         confirmed_reply_recorder=confirmed_reply_recorder,
+        store_name_provider=store_name_provider,
+        region_name_provider=region_name_provider,
         owner_user_id=store.get_owner_user_id(store_id),
         store_profile=store_profile,
         conversation_state_store=conversation_state_store,
@@ -142,6 +156,8 @@ def process_conversation_event_from_payload(
     conversation_state_store: ConversationStateStoreProtocol | None = None,
     confirmed_reply_recorder: ConfirmedReplyRecorder | None = None,
     store_profile: OwnerFollowStatusStoreProtocol | None = None,
+    store_name_provider: StoreNameProviderProtocol | None = None,
+    region_name_provider: RegionNameProviderProtocol | None = None,
 ) -> ProcessEventResult:
     """Cloud Function B(process_conversation_event)の実エントリポイント本体。
 
@@ -165,8 +181,9 @@ def process_conversation_event_from_payload(
     実際にCloud Functions上のHTTPハンドラ(Cloud Tasksのリクエストボディをパースして
     本関数を呼び出す側)自体は、Cloud Function AのHTTPハンドラ本体(webhook_receiver()の
     呼び出し元)と同様、デプロイ環境確定後の課題として引き続き残る。store・
-    conversation_state_store・confirmed_reply_recorder・store_profileの実Firestore実装
-    への差し替えも、実GCPプロジェクト作成(オーナー承認待ち)後の課題として残る。
+    conversation_state_store・confirmed_reply_recorder・store_profile・
+    store_name_provider・region_name_providerの実Firestore実装への差し替えも、
+    実GCPプロジェクト作成(オーナー承認待ち)後の課題として残る。
     """
     try:
         processor = build_conversation_event_processor_for_payload(
@@ -176,6 +193,8 @@ def process_conversation_event_from_payload(
             conversation_state_store=conversation_state_store,
             confirmed_reply_recorder=confirmed_reply_recorder,
             store_profile=store_profile,
+            store_name_provider=store_name_provider,
+            region_name_provider=region_name_provider,
         )
     except MissingDestinationError as exc:
         return ProcessEventResult(status_code=400, detail=f"missing_destination: {exc}")
@@ -225,18 +244,31 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
     - `conversation_state_store`/`confirmed_reply_recorder`/`store_profile`は未指定(None)の
       まま返す。いずれも省略時の後方互換動作(hydrate/dehydrateしない等)に委ねる、実Firestore
       実装への差し替えを待つ課題として残す。
+    - `store_name_provider`/`region_name_provider`:
+      `firestore_store_document_provider.FirestoreStoreDocumentProvider`
+      (StoreNameProviderProtocol・RegionNameProviderProtocolの両方を1クラスで実装、
+      stores/{storeId}を1回読むだけで両フィールドを返す)は本フェーズまで本関数への結線が
+      抜けていた〈孤立モジュール〉ため、`store`と同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`
+      環境変数・同一Firestoreクライアントで切り替えるよう本フェーズで結線した。未設定時は
+      `InMemoryStoreNameProvider()`/`InMemoryRegionNameProvider()`(いずれも既定で空文字列、
+      Noneを渡した場合と同じ「店舗名/地域名なしの共通文言」フォールバックに帰着する)を返す。
     """
     if not _firestore_enabled():
         return {
             "store": InMemoryStoreSettingsStore(),
             "push_client": InMemoryLinePushClient(),
             "llm_call": _llm_call_not_implemented,
+            "store_name_provider": InMemoryStoreNameProvider(),
+            "region_name_provider": InMemoryRegionNameProvider(),
         }
     try:
         from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
         from firestore_store_settings_store import FirestoreStoreSettingsStore
+        from firestore_store_document_provider import FirestoreStoreDocumentProvider
 
-        store = FirestoreStoreSettingsStore(firestore_sdk.Client())
+        firestore_client = firestore_sdk.Client()
+        store = FirestoreStoreSettingsStore(firestore_client)
+        document_provider = FirestoreStoreDocumentProvider(firestore_client)
     except Exception:
         _logger.exception(
             "%s=1 but Firestore client construction failed; re-raising "
@@ -249,6 +281,8 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
         "store": store,
         "push_client": InMemoryLinePushClient(),
         "llm_call": _llm_call_not_implemented,
+        "store_name_provider": document_provider,
+        "region_name_provider": document_provider,
     }
 
 
