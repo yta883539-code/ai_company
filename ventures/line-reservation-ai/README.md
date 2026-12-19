@@ -10532,3 +10532,97 @@ cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時�
 - 最終更新: 2026-12-19 04:57 UTC(フェーズ続き474: 詳細は上記。3アダプタの書き込み方式を
   部分更新化、再現テスト1件を回帰確認テストに書き換え、全1182件パス・schema検証28件も
   回帰なし)
+- フェーズ続き475(2026-12-19 09:57 UTC定例更新): フェーズ続き474の次回候補(2)
+  (`handle_xxx()`各関数の戻り値から「実際に変更したフィールド一覧」をどう機械的に導出
+  するか)の要否をコード根拠で再検証した。`stripe_webhook_entry_point.py`の呼び出し箇所
+  (`EVENT_CHECKOUT_SESSION_COMPLETED`分岐)と`handle_subscription_activated()`の早期
+  return経路を確認したところ、state未変更のoutcome(`STALE_EVENT`・`ALREADY_ACTIVE`等)
+  では`set_subscription_state()`に渡る`state`が`get_subscription_state()`が返した値と
+  フィールドレベルで完全一致し、フェーズ続き474で実装済みのアダプタ内部diff
+  (`self._last_read`との比較)により`changed = {}`となって`.update()`呼び出し自体が
+  自動的にスキップされることを確認した。つまり`handle_xxx()`側に変更差分を明示させる
+  設計を別途追加しなくても、アダプタ内部の値レベル差分検出だけで次回候補(2)が意図した
+  効果(不要な書き込みの抑止)は既に得られている。次回候補(2)は独立した設計・実装課題
+  としては不要であり、フェーズ続き474時点で事実上クローズ済みであったと判断し、
+  concurrent-webhook-store-document-write-race-design.md 8節として記録した。検証は
+  コード読解のみでプロダクションコードの変更は行っておらず、既存テスト1182件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証28件
+  (`python3 -I schema/validate_test_cases.py`)を再実行していずれもパス(回帰なし)を
+  確認した。あわせてideas.mdに新規アイデア2件(ADOdbのSQLインジェクション脆弱性
+  〈CVE-2025-46337〉対応一次診断「エーディーオーディービーパシャっと」、FortiWeb管理GUI
+  のパストラバーサル認証バイパス脆弱性〈CVE-2026-142383〉対応一次診断「フォーティウェブ
+  かんりにせものパシャっと」、いずれも小規模・自動起業可能)を追加した。実LLM/Stripe/GCP/
+  Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも一切行って
+  いない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中
+  (41日目)だが、直近のオーナーへの直接プッシュ通知(本日2026-12-19 01:57 UTC)から
+  約8時間・24時間未満のため、再通知は見送る。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進。
+  ※本フェーズはINDEX.md・concurrent-webhook-store-document-write-race-design.md 8節
+  のみを更新し、当時README.md本体への追記が抜けていた(フェーズ続き476も同様)。本フェーズ
+  続き477でまとめて是正記録した。
+- 最終更新: 2026-12-19 09:57 UTC(フェーズ続き475: 詳細は上記。ドキュメント訂正のみで
+  コード変更なし、既存テスト1182件・schema検証28件いずれもパス、回帰なし)
+- フェーズ続き476(2026-12-19 15:57 UTC定例更新): 7venture中line-reservation-ai・
+  forklift-pashaがいずれも非承認依存の次回候補を使い切っていた状況で、本ventureを
+  フェーズ続き476として前進させた。他venture(subscription_store・cancellation_store、
+  フェーズ続き469・472)と同種の〈孤立モジュール〉監査を本venture固有の
+  `store_name_provider`/`region_name_provider`に適用し、
+  `firestore_store_document_provider.FirestoreStoreDocumentProvider`
+  (`StoreNameProviderProtocol`・`RegionNameProviderProtocol`の両方をstores/{storeId}の
+  1回読みで実装済み)が、`conversation_event_processor_assembly.
+  build_conversation_event_processor_for_payload()`・
+  `get_process_conversation_event_runtime_dependencies()`のいずれにも結線されておらず、
+  ウェルカムメッセージ・SNS告知文への店舗名/地域名差し込みが常に未接続時のフォールバック
+  (空文字列・共通文言)のままになっていたことを発見・是正した。
+  `build_conversation_event_processor_for_payload()`・
+  `process_conversation_event_from_payload()`に`store_name_provider`/
+  `region_name_provider`引数を追加してConversationEventProcessorへ渡すよう配線し、
+  `get_process_conversation_event_runtime_dependencies()`では`store`と同じ
+  `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数・同一Firestoreクライアントで
+  `FirestoreStoreDocumentProvider`(両プロバイダに同一インスタンス)へ切り替えるよう結線
+  した(未設定時は`InMemoryStoreNameProvider()`/`InMemoryRegionNameProvider()`、いずれも
+  既定で空文字列を返しNoneを渡した場合と同じ安全側フォールバックに帰着する)。新規テスト
+  3件(pass-through確認2件・runtime_dependencies戻り値確認1件の拡張)を追加し、全1184件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証28件
+  (`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)を確認した。
+  実GCP/Firestoreプロジェクト自体の作成は引き続きオーナー承認待ちのため、本フェーズでも
+  実Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。あわせて
+  ideas.mdに新規アイデア1件(F5 BIG-IP iControl REST認可不備脆弱性〈CVE-2026-41225〉
+  対応一次診断「ビッグアイピーいまここパシャっと」、小規模・自動起業可能)を追加した
+  (スケールアップ版は既出「ADC/VPNゲートウェイ機器ウォッチ」に包含されるため
+  presentations.md追記は見送り)。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は
+  本時刻時点で継続中(42日目)だが、直近のオーナーへの直接プッシュ通知(本日2026-12-19
+  01:57 UTC)から約14時間・24時間未満のため、再通知は見送る。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-19 15:57 UTC(フェーズ続き476: 詳細は上記。孤立モジュール監査に基づく
+  store_name_provider/region_name_providerの配線修正、新規テスト3件追加、全1184件・
+  schema検証28件いずれもパス、回帰なし)
+- フェーズ続き477(2026-12-19 22:57 UTC定例更新): 7venture中、git上の最終更新が最も古かった
+  本ventureを今回も選定したが、着手前にフェーズ続き476の次回候補を確認したところ(1)は
+  実GCP/Firestoreプロジェクト作成がオーナー承認待ちで着手不能、(2)は「他venture・アイデア
+  領域の前進」のみで本venture固有の新規非承認依存候補が残っていないことを確認した。あわせて
+  concurrent-webhook-store-document-write-race-design.md 8節(フェーズ続き475)・INDEX.md
+  (フェーズ続き475・476)を確認したところ、いずれも実装・検証内容が記録済みであるにも
+  かかわらず、本README.mdのフェーズログ本体にはフェーズ続き475・476の追記が抜けていた
+  (当該2フェーズのコミットがINDEX.md・design.md・実装ファイルのみを変更し、README.mdの
+  フェーズログへの反映を欠いていたため)という記載の陳腐化を発見した。他venture
+  (kura-pasha・course-set-pasha等)で過去に繰り返し発見されている「実装・INDEX.md更新が
+  README.mdのフェーズログ反映より先行する」という同型のギャップであるため、本フェーズで
+  フェーズ続き475・476の内容をREADME.mdのフェーズログへ遡及的に追記し、2ファイル間の
+  不整合を是正した(ドキュメント追記のみ、コード変更なし)。
+  既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1184件・
+  schema検証(`python3 -I schema/validate_test_cases.py`)28件を再実行しいずれもパス
+  (回帰なし)を確認した。実GCP/Firestoreプロジェクト作成・実Firestore接続・支払い・
+  アカウント作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規
+  アクションは発生していないため、pending-approval.mdには全venture共通の運営方針確認の
+  無回答継続状況のみ記録する。あわせてideas.mdに新規アイデア1件を追加した(詳細はideas.md
+  参照)。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+  優先的に選定する運用を継続)、(3)他venture側で同種の「README.mdフェーズログとINDEX.md
+  の反映タイミングのずれ」が無いか、次に選定する際にあわせて点検する。
+- 最終更新: 2026-12-19 22:57 UTC(フェーズ続き477: 詳細は上記。フェーズ続き475・476の
+  README.mdフェーズログへの遡及的追記のみ、コード変更なし、既存テスト1184件・schema検証
+  28件いずれもパス、回帰なし)
