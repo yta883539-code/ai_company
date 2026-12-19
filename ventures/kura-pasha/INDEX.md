@@ -108,6 +108,10 @@
   いなかったギャップも本フェーズで解消)
 - schema/ (output.schema.json, validate_test_cases.py) / prototype/ (InMemoryスタブ実装・テスト)
 - emulator-test/
+- firestore-adapter-wiring-isolated-module-audit.md(フェーズ続き391。line-reservation-ai・
+  course-set-pasha由来の「孤立モジュール」機械的監査をFirestoreアダプタ7件に適用。
+  いずれも`get_runtime_dependencies()`の単一スイッチ設計上は是正不要と判断、承認後の
+  配線チェックリストを記録)
 
 ## 顧客向け文面・法務
 - landing-page-wireframe.md / landing-page-copy-draft.md / landing-page/
