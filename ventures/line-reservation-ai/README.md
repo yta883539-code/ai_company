@@ -10473,3 +10473,30 @@ cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時�
 - 最終更新: 2026-12-18 23:57 UTC(フェーズ続き472: 詳細は上記。`get_stripe_webhook_runtime_
   dependencies()`に`cancellation_store`のFirestore結線を追加し、本venture側の全5ストアの
   結線が完了した。既存テスト2件のアサーションを拡張、全1180件パス・schema検証28件も回帰なし)
+- フェーズ続き473(2026-12-19 03:57 UTC定例更新): フェーズ続き472の次回候補(1)「複数ストアが
+  同一`stores/{storeId}`ドキュメントへほぼ同時に書き込む場合の競合確認」に対応した。
+  `checkout.session.completed`(`subscription_store`経由)と`customer.subscription.updated`
+  (`cancellation_store`経由)が同一store_idに対しほぼ同時に到着すると、両者が共有する
+  フィールド(`plan`・`messageTone`・`suspensionReason`・`lastSubscriptionEventTime`)について
+  「先に書き込んだ側の更新が、後から書き込む側のget()時点の古い値で上書きされ消える」lost
+  updateが発生しうることをコード調査(stripe_webhook_entry_point.py 258〜288行目・373〜430
+  行目、両adapterのset実装)で特定し、concurrent-webhook-store-document-write-race-design.md
+  として新規作成した。既存のstale-eventガード(event_time比較)はこの種の競合を検知できない
+  ことも確認した。対応案を(a)Firestoreトランザクション化、(b)部分更新(update)化、
+  (c)store_id単位の直列化キュー、の3案で比較し、実Firestore未接続の現段階でも承認不要で着手
+  できる(b)を優先候補として記録(本フェーズでは設計記録のみ、実装は次回以降に持ち越し)。
+  再現性を示すためprototype/test_concurrent_store_document_write_race.pyを新規作成し、
+  フェイククライアントで実際にlost updateが起こることを確認した(現行実装の挙動の記録であり
+  修正の検証ではない)。全テスト実行は1182件(新規2件含む)全てパス、schema検証28件も回帰
+  なしを確認した。実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・
+  送信は本フェーズでも一切行っていない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は
+  本時刻時点で継続中(41日目)だが、直近のオーナーへの直接プッシュ通知(本日2026-12-19
+  01:57 UTC)から約2時間・24時間未満のため、established済みの「24時間以上無回答が続く場合に
+  再通知する」運用方針には達しておらず、本フェーズでの再通知は見送る。
+  次回候補: (1)対応案(b)の部分更新方式を実際にsubscription_store・cancellation_store・
+  dunning_storeの3アダプタに適用し、本フェーズの再現テストを「lost updateが解消される」
+  内容に書き換えて回帰確認する、(2)`handle_xxx()`各関数の戻り値から「実際に変更した
+  フィールド一覧」をどう機械的に導出するかの設計、(3)実Firestore/Stripe/GCPプロジェクト
+  自体の作成(オーナー承認待ち)。
+- 最終更新: 2026-12-19 03:57 UTC(フェーズ続き473: 詳細は上記。設計文書1件・再現テスト1件
+  新規作成、全1182件パス・schema検証28件も回帰なし)

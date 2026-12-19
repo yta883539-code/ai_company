@@ -159,3 +159,9 @@
   `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数・同一Firestoreクライアントで切り替える
   よう配線し、既存2テストのアサーションを拡張(新規テスト関数追加なし)。これで本venture側の
   全5ストアの結線が完了した。全1180件パス(schema検証28件も回帰なし)。
+- concurrent-webhook-store-document-write-race-design.md(フェーズ続き473): subscription_
+  store・cancellation_storeが同一`stores/{storeId}`ドキュメントの共有フィールドへほぼ同時に
+  書き込む場合のlost update(失われる更新)リスクを調査・設計。対応案(a)Firestore
+  トランザクション化・(b)部分更新(update)化・(c)直列化キューを比較し、承認不要で着手できる
+  (b)を優先候補として記録(実装は次回以降)。prototype/test_concurrent_store_document_
+  write_race.pyで現行実装でのlost update発生を再現確認。

@@ -1,0 +1,103 @@
+# 複数Webhookイベント同時処理時のstores/{storeId}ドキュメント競合書き込みリスク設計検討
+
+## 1. 背景・契機
+
+フェーズ続き472(2026-12-18 23:57 UTC)の次回候補(1)「design.md 5節3.が指摘する『複数スト
+アが同一`stores/{storeId}`ドキュメントへほぼ同時に書き込む場合の競合確認』」への対応として
+本フェーズで調査・検証した。
+
+## 2. 具体的な競合シナリオ(コード根拠)
+
+- `prototype/stripe_webhook_entry_point.py` 258〜288行目: `EVENT_CHECKOUT_SESSION_COMPLETED`
+  分岐は`subscription_store.get_subscription_state()` → `handle_subscription_activated()`で
+  メモリ上のstateを変更 → `subscription_store.set_subscription_state()`という
+  get→mutate→set(merge=True)の往復を行い、`plan`・`nextBillingDate`・`messageTone`・
+  `suspensionReason`・`lastSubscriptionEventTime`の5フィールドを無条件に書き戻す
+  (`firestore_store_subscription_state_adapter.py` 54〜61行目)。
+- 同373〜430行目: `EVENT_CUSTOMER_SUBSCRIPTION_UPDATED`分岐は
+  `cancellation_store.get_cancellation_state()` → `handle_subscription_updated()` →
+  `cancellation_store.set_cancellation_state()`という同型の往復を行い、`plan`・
+  `ownerUserId`・`periodEndDate`・`messageTone`・`suspensionReason`等10フィールドを無条件に
+  書き戻す(`firestore_store_cancellation_state_adapter.py` 63〜78行目)。
+- `firestore_store_cancellation_state_adapter.py`のdocstring(11〜16行目)が明記する通り、
+  `plan`・`messageTone`・`suspensionReason`・`lastSubscriptionEventTime`は
+  `subscription_store`・`cancellation_store`の両方が読み書きする共有フィールドである。
+- Stripeは実運用上、決済完了直後に`checkout.session.completed`と
+  `customer.subscription.updated`をほぼ同時(数百ミリ秒差)に配信することが一般的であり、
+  Cloud Functions側も同時実行数>1の設定や再送による重複起動を許す構成では、この2イベントが
+  異なるインスタンスで並行処理されうる。
+
+## 3. 失われる更新(lost update)の発生メカニズム
+
+T0: 両ハンドラがそれぞれ`get()`で同一ドキュメントの現在状態を読む(互いに他方の変更をまだ
+見ていない) → ハンドラA(`checkout.session.completed`)がメモリ上のstateを変更し
+`set(merge=True)`で書き込む → ハンドラB(`customer.subscription.updated`)が(T0時点で読んだ)
+古いstateを基に、Aの変更を含まない値で`messageTone`等の共有フィールドを上書きする。結果、
+Aが書き込んだ値は消え、Bが読んだ時点の古い値に巻き戻る。
+
+これは既存のstale-eventガード(`subscription-event-order-guard-design.md`等、event_timeと
+`last_subscription_event_time`/`last_subscription_updated_event_time`の比較)では検知でき
+ない。ガードは「このイベント自体が過去に処理済みのイベントより古いか」だけを見ており、
+「自分の`get()`と`set()`の間に別ハンドラの書き込みが割り込んだか」は見ていないため。
+
+さらに、既存テスト`test_set_cancellation_state_writes_owner_line_user_id_to_avoid_
+regression_on_next_read`が明示する通り、各ストアは「読み取った値をそのまま書き戻す」設計
+方針を意図的に採用している(無関係フィールドを書き戻さないと次回読み取り時に後退するため)。
+この方針自体はstore単体の後退防止には有効だが、他storeとの共有フィールド競合に対しては
+逆に競合範囲を広げる副作用がある(本来今回のイベントでは変更していないフィールドまで、
+`get()`時点の値で毎回上書きしてしまうため)。
+
+## 4. 対応案の比較
+
+- (a) Firestoreトランザクション化: `run_transaction()`で`get`→`mutate`→`set`を1トランザク
+  ションにまとめ、同時書き込み時はFirestore側が自動リトライする。現状のProtocol(`get_xxx_
+  state`/`set_xxx_state`の2メソッド分離)を崩す必要があり、各adapter・呼び出し元の変更コスト
+  が大きい。また実Firestore接続後でないと本番相当の競合挙動(トランザクション競合時のリトライ
+  動作)を検証できない。
+- (b) 部分更新(update)化: `.set(merge=True)`で全読み取りフィールドを書き戻す現行方式をやめ、
+  各ハンドラが実際に変更したフィールドのみ`.update({変更フィールド: 値})`する。これにより
+  「今回読んだだけで変更していないフィールドを古い値で上書きする」経路自体を無くせるため、
+  本フェーズで再現したlost updateの発生条件そのものを削減できる。Protocol変更は不要
+  (adapter内部の書き込み実装のみ変更)で済み、実Firestore未接続の現段階でも設計・実装・
+  フェイクでの検証を進められる。ただし`handle_xxx()`各関数が「変更したフィールドの一覧」を
+  現状返していない(常に全フィールドを持つstateオブジェクトを返す設計)ため、変更差分をどう
+  機械的に導出するかの設計が別途必要。
+- (c) store_id単位の直列化キュー: Cloud Tasks等で同一store_idのイベントを直列処理に強制する。
+  根本解決だが実GCPサービス(Cloud Tasks)の追加契約・構成が必要で、現状「実GCPプロジェクト
+  未承認」という全venture共通のボトルネック(2026-11-08 08:00 UTC運営方針確認、オーナー無回答
+  継続中)にさらに依存が増えるため、現段階では採用しない。
+
+## 5. 本フェーズの結論
+
+実Firestore接続がオーナー承認待ちで未着手の現段階では(a)(c)は本格検証できないため、承認不要
+な範囲で設計・検証を進められる(b)を優先候補として記録する。本フェーズでは設計の記録と、
+現行実装でlost updateが実際に起こることを示す再現テストの追加に留め、3アダプタの書き込み
+ロジック変更自体は次回以降のフェーズに持ち越す(1フェーズでの変更範囲を抑える既存運用方針に
+合わせる)。
+
+## 6. 再現テスト
+
+`prototype/test_concurrent_store_document_write_race.py`に、2つのハンドラが同一
+`stores/{storeId}`ドキュメントに対し`get`→`mutate`→`set(merge=True)`をinterleaveする
+再現テストを追加し、現行方式ではlost updateが発生すること(
+`test_interleaved_writes_to_shared_fields_lose_the_earlier_update`)、および非共有フィール
+ドはこの競合の影響を受けないこと(`test_non_shared_fields_are_not_affected_by_the_race`)を
+それぞれ確認した。全テスト実行(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)は1182件(新規2件含む)全てパス、schema検証28件も回帰なしを確認した。
+
+このテストは現状の実装の挙動を記録するものであり、修正の正しさを検証するものではない。
+(b)の部分更新方式を実装した後は、同じ手順(interleaveされたget/set呼び出し順)を再実行し、
+`messageTone`の値が`"gentle"`のまま残る(lost updateが解消される)ことを確認する回帰テスト
+として転用する想定。
+
+## 次回候補
+
+(1) 対応案(b)の部分更新方式を実際に`subscription_store`・`cancellation_store`・
+`dunning_store`の3アダプタに適用し、本フェーズの再現テストを「lost updateが解消される」
+内容に書き換えて回帰確認する、(2) `handle_xxx()`各関数の戻り値から「実際に変更したフィールド
+一覧」をどう機械的に導出するか(現状は全フィールドを持つstateオブジェクトを無条件に返す設計
+のため、変更差分の検出ロジックが別途必要)の設計、(3) 実GCP/Firestoreプロジェクト自体の作成
+(オーナー承認待ち)。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションなし。
