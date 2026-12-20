@@ -5494,3 +5494,43 @@ approval.mdへの新規追記は状況記録のみ。あわせてideas.mdに新�
   landing-page/inquiry.htmlの突合点検で未反映のUX仕様3点を発見、うち「厳守事項相当」の
   TTL切れ案内文自動表示〈1点〉を是正。残り2点は次回候補へ。コード変更なし〈静的HTML
   モックアップのみ〉、既存テスト247件・schema検証22件いずれもパス、回帰なし)
+
+## 2026-12-20 17:57 UTC追記(フェーズ210)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+フェーズ209の次回候補(3)「result.htmlについても同種のdoc-vs-implementation突合点検を
+行う(未実施)」に対応した。result-page-display-copy-draft.md(フェーズ113)3節が確定する
+固定文言4件(`generating`・`generation_failed`・`refunded`・`expired_after_payment`)、
+および result-page-ttl-access-design.md(フェーズ14、フェーズ47で文言修正済み)3節(3)が
+定める`ttl_expired_or_invalid`の文言と、landing-page/result.html(フェーズ115新規作成・
+フェーズ116/170追記)に実際に埋め込まれている8状態分の文言とを1文字単位で突合した結果、
+固定文言4件・`ttl_expired_or_invalid`のいずれも両設計文書の文言と完全に一致しており、
+フェーズ209(inquiry.html)で発見したような実装側の反映漏れは見つからなかった。あわせて
+`generated`/`out_of_scope`/`insufficient_input`の3状態についても、result-page-display-
+copy-draft.md 2節が定める表示方針(配列は箇条書き、見出し+本文のブロック構成、エラー表示
+ではなく通常の案内表示として扱う)とresult.htmlの実装(`.output-block`構成・
+`.message-card`構成)が整合していることを確認した。本venture固有のPythonコード
+(prototype/result_page_entry.py等)の変更は伴わない(静的HTMLモックアップとの突合点検の
+み)。回帰確認として既存テスト247件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+いずれもパス(回帰なし)を確認した。奈良NEVER LAND公式サイト到達確認は承認待ち事項1・2の
+進展がないため本フェーズも見送った。実LLM/Stripe/GCP/Firestore接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は
+本時刻時点で継続中(44日目)。直近のオーナーへの直接プッシュ通知は2026-12-20 01:57 UTCに
+実施済みであり、本時刻までの経過は約16時間のみでestablished済みの「24時間以上無回答が
+続く場合に再通知する」基準に達しておらず、かつ本時刻の内容も新規の具体的な誤り発見では
+なく「突合点検の結果、不一致なし」という確認結果にとどまるため、本時刻での再通知は見送る
+(次回判断は次回選定時刻以降、24時間経過時点で改めて行う)。承認が必要な新規アクションは
+今回発生していないためpending-approval.mdへの新規追記は状況記録のみ。あわせてideas.mdに
+新規アイデアを追加した(詳細はideas.md参照)。
+次回候補: (1)inquiry.htmlのcategory選択をevent-form.html同型の4択ボタンに変更する、
+(2)返金希望選択時のdetail欄ラベル切り替え・必須化を実装する、(3)他venture・アイデア領域の
+前進(4venture中最終コミットが最も古いventureを優先選定する運用を継続)、(4)運営方針確認
+へのオーナー回答があった場合の対応方針の実行。
+- 最終更新: 2026-12-20 17:57 UTC(フェーズ210: result-page-display-copy-draft.md・
+  result-page-ttl-access-design.mdとlanding-page/result.htmlのdoc-vs-implementation
+  突合点検を実施、8状態すべての文言・表示方針が一致していることを確認〈是正事項なし〉。
+  コード変更なし〈静的HTMLモックアップとの突合のみ〉、既存テスト247件・schema検証22件
+  いずれもパス、回帰なし)
