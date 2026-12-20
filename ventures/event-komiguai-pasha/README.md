@@ -5534,3 +5534,44 @@ copy-draft.md 2節が定める表示方針(配列は箇条書き、見出し+本
   突合点検を実施、8状態すべての文言・表示方針が一致していることを確認〈是正事項なし〉。
   コード変更なし〈静的HTMLモックアップとの突合のみ〉、既存テスト247件・schema検証22件
   いずれもパス、回帰なし)
+
+## 2026-12-20 21:57 UTC追記(フェーズ211)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+フェーズ210の次回候補(1)「inquiry.htmlのcategory選択をevent-form.html同型の4択ボタンに
+変更する」に対応した。inquiry-form-ui-draft.md(フェーズ52)3節が定める3つの未反映UX仕様
+のうち、フェーズ209で(b)TTL切れ案内文の自動表示のみ対応していた残り2点のうち(a)に着手し、
+landing-page/inquiry.htmlのcategory入力を<select>ドロップダウンからevent-form.html
+(フェーズ129)のadmission_type・outdoor_queueと同型の.choice-group/.choice-btn 4択
+ボタンUIに置き換えた。選択肢の値・表示文言(メール未着・再送希望・返金希望・その他)は
+inquiry-handling-design.md 2節・prototype/inquiry_intake.pyのINQUIRY_CATEGORIESから
+変更していない。<select>と異なりボタン型UIには選択値を保持する要素が無いため、非表示の
+input type="hidden" id="category" name="category"を新設し、ボタンクリック時にその値を
+設定することで、フェーズ169のupdateSubmitState(必須3項目判定)・フェーズ209のresend-note
+自動表示ロジックを変更せずそのまま流用した。Playwright(ヘッドレスChromium)で実際に
+ボタンをクリックし、(1)クリック後にhidden inputへ値が反映される、(2)「返金希望」選択時は
+resend-noteが非表示のまま、(3)「メール未着」選択時はresend-noteが表示される、(4)draft_id・
+customer_email・category(ボタン選択)の3項目が揃うと送信ボタンのdisabledが解除される、
+の4点をいずれも確認した(目視・自動操作による動作確認、実送信・実バックエンド接続は伴わない)。
+(c)「返金希望」選択時のdetail欄ラベル切り替え・必須化は本フェーズでも未着手のため、引き続き
+次回候補とする。既存テスト247件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+いずれもパス(回帰なし、本フェーズの変更はlanding-page/inquiry.htmlの静的HTML/JSのみで
+prototype/配下のPythonコードには影響しないため想定通り)を確認した。実LLM/Stripe/GCP/
+Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。運営方針確認
+(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(44日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-20 01:57 UTCに実施済みであり、本時刻までの経過は約20時間のみで
+established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、かつ本時刻の
+内容も新規の重大な問題発見ではなく既存次回候補への対応(UIコンポーネント置き換え)に
+とどまるため、本時刻での再通知は見送る(次回判断は次回選定時刻以降、24時間経過時点で
+改めて行う)。承認が必要な新規アクションは今回発生していないためpending-approval.mdへの
+新規追記は状況記録のみ。あわせてideas.mdに新規アイデアを追加した(詳細はideas.md参照)。
+次回候補: (1)返金希望選択時のdetail欄ラベル切り替え・必須化を実装する(フェーズ209(c)の
+残課題)、(2)他venture・アイデア領域の前進(4venture中最終コミットが最も古いventureを
+優先選定する運用を継続)、(3)運営方針確認へのオーナー回答があった場合の対応方針の実行。
+- 最終更新: 2026-12-20 21:57 UTC(フェーズ211: inquiry.htmlのcategory選択を<select>から
+  event-form.html同型の.choice-group/.choice-btn 4択ボタンUIに置き換え、隠しinputで
+  既存の必須項目判定・resend-note自動表示ロジックを変更せず流用。Playwrightで動作確認
+  〈4点〉。既存テスト247件・schema検証22件いずれもパス、回帰なし)
