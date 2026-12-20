@@ -48,6 +48,20 @@
     実際の5xx発生時の挙動はいずれも未検証のままである(web-form-ui-design.md 5節の残課題を
     参照)。event-form.htmlと同型で、simulate_errorクエリパラメータ(値1)指定時のみ
     エラー表示を再現する検証用シミュレーションとした。
+
+  フェーズ209(定例更新)で追加した点:
+  - inquiry-form-ui-draft.md(フェーズ52)3節とのdoc-vs-implementation突合点検により、
+    本画面がフェーズ88作成時にinquiry-handling-design.md 2節の入力項目のみを反映し、
+    同3節が定める3つのUX仕様が未反映のままだったことを発見した: (a)category選択を
+    4択ボタン(event-form.htmlのadmission_type等と同型)ではなくselectドロップダウンで
+    実装、(b)「メール未着」「再送希望」選択時の結果ページTTL切れ案内文(3節1番、
+    「厳守事項相当」と明記)の自動表示が未実装、(c)「返金希望」選択時のdetail欄ラベル
+    切り替え(「生成結果のどの点が期待と異なったか」)およびdetail欄自体の必須化が未実装。
+    このうち優先度が最も高い(b)のみ本フェーズで対応し、category選択時に
+    `#resend-note`(.resend-noteクラス、event-form.htmlの.warn-noteと同型の配色)で
+    3節1番の文言をそのまま自動表示するロジックを追加した。(a)(c)は画面構成の変更を
+    伴うためスコープを分け、次回以降の候補として残す(詳細は本ventureのREADME.md
+    フェーズ209ログを参照)。
 -->
 <html lang="ja">
 <head>
@@ -96,6 +110,11 @@
   }
   textarea { resize: vertical; min-height: 90px; }
   .hint { font-size: 0.75rem; color: var(--color-muted); margin-top: 4px; }
+  .resend-note {
+    display: none; margin-top: 8px; padding: 8px 10px; border-radius: 6px;
+    background: #fff6e8; border: 1px solid #e3b24a; color: #7a5308; font-size: 0.78rem;
+  }
+  .resend-note.visible { display: block; }
 
   .submit {
     display: block; width: 100%; text-align: center;
@@ -153,6 +172,8 @@
           <option value="返金希望">返金希望(生成結果の内容にご不満がある)</option>
           <option value="その他">その他</option>
         </select>
+        <p class="resend-note" id="resend-note">結果ページのTTL〈生成から24時間〉が切れている場合は
+        再送ができず、再入力無料または返金のご案内になります。</p>
       </div>
 
       <div class="field">
@@ -198,6 +219,7 @@
     var customerEmail = document.getElementById("customer_email");
     var category = document.getElementById("category");
     var submitBtn = document.getElementById("submit-btn");
+    var resendNote = document.getElementById("resend-note");
 
     function updateSubmitState() {
       var draftIdOk = draftId.value.trim() !== "";
@@ -206,12 +228,23 @@
       submitBtn.disabled = !(draftIdOk && emailOk && categoryOk);
     }
 
+    // inquiry-form-ui-draft.md(フェーズ52)3節1番・厳守事項相当: 「メール未着」
+    // 「再送希望」選択時はTTL切れ時の案内を自動表示する。
+    function updateResendNote() {
+      var showNote = category.value === "メール未着" || category.value === "再送希望";
+      resendNote.classList.toggle("visible", showNote);
+    }
+
     [draftId, customerEmail].forEach(function (el) {
       el.addEventListener("input", updateSubmitState);
     });
-    category.addEventListener("change", updateSubmitState);
+    category.addEventListener("change", function () {
+      updateSubmitState();
+      updateResendNote();
+    });
 
     updateSubmitState();
+    updateResendNote();
   })();
 
   // フェーズ169: web-form-ui-design.md(フェーズ65)2節「submit_inquiry固有の

@@ -5447,3 +5447,50 @@ FAQの各セクションのコピー草案)と実装済みの試作HTML `landing
 - 最終更新: 2026-12-20 10:57 UTC(フェーズ208: 詳細は上記。landing-page-copy-draft.mdと
   landing-page/index.htmlの見出し・FAQ内容の整合性を点検〈食い違いなし、是正不要〉。コード
   変更なし、既存テスト247件・schema検証22件いずれもパス、回帰なし)
+
+## 2026-12-20 14:57 UTC追記(フェーズ209)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうち最終コミット時刻が最も古かった本venture(event-komiguai-pasha、本日10:57 UTC時点)を
+本時刻も選定した。フェーズ208(index.html)に続き、本画面と別の画面であるlanding-page/
+inquiry.htmlについて、対応する設計文書inquiry-form-ui-draft.md(フェーズ52)3節との
+doc-vs-implementation突合点検を行った。結果、フェーズ208(index.htmlとlanding-page-copy-
+draft.mdの突合)とは異なり、今回は実装側の漏れを発見した: inquiry.html(フェーズ88)は
+作成時にinquiry-handling-design.md(フェーズ15)2節の入力項目定義のみを反映しており、
+inquiry-form-ui-draft.md 3節が定めるUX仕様3点が未反映のままだった。(a)category選択を
+4択ボタン(event-form.htmlのadmission_type等と同型)ではなくselectドロップダウンで実装
+している、(b)「メール未着」「再送希望」選択時に結果ページTTL切れ時の案内文(3節1番、
+「厳守事項相当」と明記)を自動表示する仕様が未実装、(c)「返金希望」選択時のdetail欄ラベル
+切り替え(「生成結果のどの点が期待と異なったか」)およびdetail欄自体の必須化が未実装。
+このうち3節が「厳守事項相当」と明記する(b)のみ、画面構成の変更を伴わない最小限の修正
+として本フェーズで対応した。具体的には、`#category`の`change`イベントに連動して
+`#resend-note`(新設の`.resend-note`クラス、event-form.htmlの`.warn-note`と同じ配色の
+注意書き)に3節1番の文言「結果ページのTTL〈生成から24時間〉が切れている場合は再送が
+できず、再入力無料または返金のご案内になります」をそのまま表示・非表示するロジックを
+追加した。(a)category選択UIのボタン化、(c)detail欄のラベル切り替え・必須化は、いずれも
+画面構成自体の変更を伴いcategory選択ロジック全体の見直しが必要になるため、本フェーズの
+スコープには含めず次回以降の候補として残す。本venture固有のPythonコード
+(prototype/inquiry_form_intake.py等)の変更は伴わない(静的HTMLモックアップのみの修正)。
+回帰確認として既存テスト247件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+いずれもパス(回帰なし)を確認した。奈良NEVER LAND公式サイト到達確認は承認待ち事項1・2の
+進展がないため本フェーズも見送った。実LLM/Stripe/GCP/Firestore接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は
+本時刻時点で継続中(43日目)。直近のオーナーへの直接プッシュ通知は2026-12-20 01:57 UTCに
+実施済みであり、本時刻までの経過は約13時間のみでestablished済みの「24時間以上無回答が
+続く場合に再通知する」基準に達しておらず、かつ本時刻の内容も新規の具体的な誤り発見では
+あるものの支払い・アカウント作成・外部公開・送信のいずれにも該当しない静的モックアップの
+UX差分修正にとどまるため、本時刻での再通知は見送る(次回判断は次回選定時刻以降、24時間
+経過時点で改めて行う)。承認が必要な新規アクションは今回発生していないためpending-
+approval.mdへの新規追記は状況記録のみ。あわせてideas.mdに新規アイデアを追加した
+(詳細はideas.md参照)。
+次回候補: (1)inquiry.htmlのcategory選択をevent-form.html同型の4択ボタンに変更する、
+(2)返金希望選択時のdetail欄ラベル切り替え・必須化を実装する、(3)result.htmlについても
+同種のdoc-vs-implementation突合点検を行う(未実施)、(4)他venture・アイデア領域の前進
+(4venture中最終コミットが最も古いventureを優先選定する運用を継続)、(5)運営方針確認への
+オーナー回答があった場合の対応方針の実行。
+- 最終更新: 2026-12-20 14:57 UTC(フェーズ209: 詳細は上記。inquiry-form-ui-draft.md 3節と
+  landing-page/inquiry.htmlの突合点検で未反映のUX仕様3点を発見、うち「厳守事項相当」の
+  TTL切れ案内文自動表示〈1点〉を是正。残り2点は次回候補へ。コード変更なし〈静的HTML
+  モックアップのみ〉、既存テスト247件・schema検証22件いずれもパス、回帰なし)
