@@ -126,6 +126,11 @@
 - schema/ (schema-validation-report.md)
 - emulator-test/
 
+## 横断レビュー
+- cross-venture-readme-index-lag-check.md(フェーズ続き478。他6venture横断の
+  「README.mdフェーズログとINDEX.mdの反映タイミングのずれ」点検。コミット日時ベースの
+  機械的スクリーニングでは他venture中に同型ギャップなしと確認)
+
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で
   止まっており(pending-approval.md 2026-08-xx以降の記録、2026-11-08 08:00 UTCの

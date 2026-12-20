@@ -10626,3 +10626,35 @@ cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時�
 - 最終更新: 2026-12-19 22:57 UTC(フェーズ続き477: 詳細は上記。フェーズ続き475・476の
   README.mdフェーズログへの遡及的追記のみ、コード変更なし、既存テスト1184件・schema検証
   28件いずれもパス、回帰なし)
+- フェーズ続き478(2026-12-20 04:57 UTC定例更新): 7venture中、git上の最終更新が最も
+  古かった本ventureを今回も選定した。着手前にフェーズ続き477の次回候補を確認したところ
+  (1)実GCP/Firestoreプロジェクト作成は引き続きオーナー承認待ちで着手不能、(2)本venture
+  固有の非承認依存コード候補は既に枯渇していることを改めて確認(`TODO`/`未実装`/`未着手`
+  等の文言をprototype/全体でgrepし、`dispatch_process_event()`・
+  `resolve_store_id_from_destination()`等いずれも既に呼び出し元に結線済みで孤立モジュール
+  化していないことを再確認)。そこで(3)「他venture側で同種の『README.mdフェーズログと
+  INDEX.mdの反映タイミングのずれ』が無いか」の点検を実施した
+  (`cross-venture-readme-index-lag-check.md`新規作成)。7venture全てのREADME.md・
+  INDEX.mdについてGit上の最終更新コミット日時を比較した結果、いずれのventureも
+  README.md側の最終更新がINDEX.md側と同日以降であり、本venture自身がフェーズ続き475・
+  476で陥ったような「INDEX.mdだけ先行しREADME.mdフェーズログへの反映が複数フェーズ分
+  抜ける」型のギャップは、コミット日時ベースの機械的スクリーニングでは他6venture中には
+  見つからなかった(詳細・点検方法の限界は`cross-venture-readme-index-lag-check.md`
+  参照)。ドキュメント新規作成のみでコード変更なし。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1184件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)28件を再実行しいずれもパス(回帰なし)を
+  確認した。実GCP/Firestoreプロジェクト作成・実Firestore接続・支払い・アカウント作成・
+  外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+  いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ
+  記録する。あわせてideas.mdに新規アイデア2件を追加した(詳細はideas.md参照、CISA KEV
+  2026年12月16日バッチ由来の未出CVE1件と、CVE・個人情報漏えい報道に依拠しない季節性
+  生活密着型テーマ1件で題材を多様化した)。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+  優先的に選定する運用を継続。oshien-pashaは次回候補枯渇のため当面優先度を下げる)、
+  (3)今回は機械的なコミット日時比較に留まったため、各ventureを実際に選定した回で
+  README.mdフェーズログとINDEX.mdの記載内容そのものの整合性を個別に確認することが
+  望ましい。
+- 最終更新: 2026-12-20 04:57 UTC(フェーズ続き478: 詳細は上記。他venture横断の
+  README.md/INDEX.md反映タイミングのずれ点検、新規ドキュメント1件作成のみ、コード変更
+  なし、既存テスト1184件・schema検証28件いずれもパス、回帰なし)
