@@ -7849,3 +7849,36 @@ schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、�
 - 最終更新: 2026-12-19 23:57 UTC(フェーズ324: 詳細は上記。ドキュメント追記のみ〈
   isolated-module-wiring-audit.md新規作成〉、コード変更なし、既存テスト148件・
   schema検証11件いずれもパス、回帰なし)
+
+### フェーズ325(2026-12-20 05:57 UTC定例更新): README.mdとINDEX.mdの内容整合性点検
+
+line-reservation-aiのフェーズ続き478(2026-12-20 04:57 UTC)で行われた他6venture横断の
+「README.mdフェーズログとINDEX.mdの反映タイミングのずれ」点検(cross-venture-readme-
+index-lag-check.md)の次回候補(3)「各ventureを実際に選定した回で、内容そのものが整合
+しているかを個別に確認する」に対応し、7venture中直近Git更新が最も古かった本venture
+(前回最終更新フェーズ324・2026-12-19 23:57 UTC)で内容レベルの点検を実施した。
+(1)INDEX.md内の全ファイル列挙とventures/forklift-pasha/配下の実ファイル一覧を突き合わせ
+追記漏れがないことを確認、(2)フェーズ324で新規作成したisolated-module-wiring-audit.md
+がINDEX.mdに反映済みであることを確認、(3)README.mdのフェーズ見出し(316〜324)が欠番・
+重複なく連番であることを確認し、いずれも是正不要と判断した(詳細はreadme-index-content-
+consistency-check.md新規作成分を参照)。本venture固有のコード変更は伴わない。
+
+既存テスト148件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/LINEアカウント作成、建荷協各支部・
+労働局への実際の問い合わせ・送信は本フェーズでも一切行っていない。承認が必要な新規
+アクションは発生していない。あわせてideas.mdに新規アイデア1件(Chromiumコンポジット
+コンポーネントの境界外書き込み脆弱性〈CVE-2024-3157、2026年12月16日CISA KEVカタログへ
+22件バッチの一部として新規追加、連邦機関是正期限2026年12月30日〉対応一次診断
+「コンポジットだっしゅつパシャっと」、小規模・自動起業可能)を追加した。投資・大規模
+分類のアイデアは本時刻は生成していないため、presentations.mdへの追記は無し。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成、建荷協・労働局への問い合わせ
+連絡)がオーナーから承認された場合は、proposal-path-priority-ranking.mdのランキング
+(パスA→パスB→パスC)に従った着手を最優先とする、(2)本venture固有の新規非承認依存候補は
+引き続き枯渇状態のため、次回以降のローテーションでも他venture・アイデア領域の前進を優先
+する、(3)他venture側でまだREADME.mdとINDEX.mdの内容整合性点検(本フェーズと同型)が
+行われていない場合、横並びで点検する運用を継続する。
+- 最終更新: 2026-12-20 05:57 UTC(フェーズ325: 詳細は上記。readme-index-content-
+  consistency-check.md新規作成、ギャップなしと確認。コード変更なし、既存テスト148件・
+  schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
