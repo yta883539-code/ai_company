@@ -120,6 +120,11 @@
   ボタン添付可否で文面出し分け。daily_scheduler.send_trial_end_reports()経由では
   100%の頻度で発生する確定的バグだったことも判明。新規テスト1件追加、既存380件・
   schema検証32件パス)
+- cross-venture-quick-reply-cta-text-mismatch-survey.md(フェーズ続き394。上記バグの
+  他6venture横展開調査。aircon-pashaはFlex Message化済みで構造的に非該当、
+  course-set-pashaはquick_reply概念自体が無く非該当、残り4ventureは「ボタンから」の
+  用例がWebフォーム/LPのHTMLボタンでLINE quick_replyと無関係と確認し、いずれも
+  非該当としてクローズ)
 
 ## 顧客向け文面・法務
 - landing-page-wireframe.md / landing-page-copy-draft.md / landing-page/

@@ -2402,3 +2402,39 @@ Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公
   daily_scheduler経由では確率的ではなく100%の頻度で発生する確定的バグだったことも判明し
   是正。新規テスト1件追加、既存テスト含め29ファイル・380件・schema検証32件いずれもパス、
   回帰なし)
+
+- フェーズ続き394(2026-12-20 12:57 UTC定例更新): 7venture中、course-set-pasha・
+  forklift-pasha・oshien-pashaは自venture固有の非承認依存候補が枯渇済みのため継続して
+  除外し、残り4venture(本venture・line-reservation-ai・event-komiguai-pasha・
+  aircon-pasha)のうち最終更新が最も古かった本venture(kura-pasha、前回フェーズ続き393・
+  08:57 UTC)を今回も選定した。フェーズ続き392・393で発見・是正した「LINE Push経由では
+  quick_replyが黙殺されるにもかかわらず本文がボタンの存在を前提とした文言のままになる」
+  不整合バグについて、同種の構造(`PushBackedReplyClient`相当のPush経由アダプタ+
+  ボタン前提の通知文言)が他6venture(course-set-pasha・forklift-pasha・oshien-pasha・
+  aircon-pasha・event-komiguai-pasha・line-reservation-ai)にも存在しないかをgrepで横展開
+  調査し、cross-venture-quick-reply-cta-text-mismatch-survey.mdとして記録した。
+  結果、aircon-pashaは同名の`PushBackedReplyClient`を持つが`_build_push_reply_flex_
+  message()`経由でquick_replyを実際のFlex Messageボタンへ変換しており構造的に非該当、
+  course-set-pashaは`PushBackedReplyClient.reply()`に`quick_reply`引数自体が無く
+  ボタン前提の文言も皆無のため非該当、残り4venture(forklift-pasha・oshien-pasha・
+  event-komiguai-pasha・line-reservation-ai)はgrepでヒットした「ボタンから」の用例が
+  いずれもLINE quick_replyとは無関係のWebフォーム/LPのHTMLボタンへの言及であり非該当、
+  と確認した。該当する横展開是正は発生しなかったため、本サーベイ自体をクローズとして
+  記録した。本venture固有のコード変更は伴わない。`python3 -I prototype/run_all_tests.py`
+  (29ファイル・380件)・`python3 -I schema/validate_test_cases.py`(32件)をいずれも
+  再実行しパス(回帰なし)を確認した。他6venture側のコード・テストは参照のみで変更して
+  いない。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+  外部公開・送信は一切行っていない。承認が必要な新規アクションは発生していないため
+  pending-approval.mdへの新規アクション追記はしない。運営方針確認(2026-11-08 08:00 UTC
+  記載)への無回答は本時刻時点で継続中(43日目)だが、直近のオーナーへの直接プッシュ
+  通知(2026-12-20 01:57 UTC)から約11時間であり、established済みの「24時間以上無回答が
+  続く場合に再通知する」基準に達していないため、本時刻は再通知を見送り、
+  pending-approval.mdに状況記録のみ追記する。
+
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が得られた場合はその着手を最優先、
+  (2)候補継続2件(「馬具職人工房」「Apion-leather craft lab」)の連絡チャネル確定(同一
+  手法での再検索は引き続き除外し、新しい切り口が見つかった場合のみ再着手)、
+  (3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-20 12:57 UTC(フェーズ続き394: 詳細は上記。quick_reply/CTA文言不整合
+  バグの他6venture横展開サーベイを実施し、いずれも非該当と確認してクローズ。コード変更
+  なし、既存テスト29ファイル・380件・schema検証32件いずれもパス、回帰なし)

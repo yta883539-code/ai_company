@@ -1,5 +1,45 @@
 # 承認待ちアクション
 
+日時: 2026-12-20 12:57 UTC
+venture: kura-pasha(前進対象、フェーズ続き394)・ideas.md新規追加2件・
+全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア2件を追加した(いずれも小規模・自動起業可能。ニューバランス
+ジャパン公式オンラインストア、委託先CDP/CXプラットフォーム「KARTE」経由不正アクセス
+〈2026年11月26日公表、会員情報最大約374万件〉対応一次診断「ニューバランスのぞかれ
+パシャっと」。および、ラコステジャパン公式オンラインストア不正アクセス〈2026年12月8日
+検知、過去購入者26,701名分、対象の約99%が2011〜2013年の古い注文〉対応一次診断「ラコステ
+のぞかれパシャっと」。ideas.md内「ニューバランス」「New Balance」「ラコステ」「Lacoste」
+検索いずれも0件で初出確認済み)。投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記は無し(KARTE起点の委託先横断リスク評価SaaS構想は2026-12-12
+18:00 UTC分で既出のため重複生成を避けた)。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは自venture固有の
+非承認依存候補が枯渇済みのため引き続き選定対象から除外し、残り4venture(kura-pasha・
+line-reservation-ai・event-komiguai-pasha・aircon-pasha)のうち前回最終更新が最も古かった
+kura-pasha(前回フェーズ続き393・本日08:57 UTC)を選定した。フェーズ続き392・393で発見・
+是正したLINE Push経由quick_reply黙殺によるCTA文言不整合バグについて、同種の構造が他
+6venture(course-set-pasha・forklift-pasha・oshien-pasha・aircon-pasha・
+event-komiguai-pasha・line-reservation-ai)に存在しないかをgrepで横展開調査し、
+cross-venture-quick-reply-cta-text-mismatch-survey.mdとして記録した。aircon-pashaは
+同名のPushBackedReplyClientを持つがFlex Message化によりquick_replyを実ボタンへ変換して
+おり構造的に非該当、course-set-pashaはquick_reply概念自体が無く非該当、残り4ventureは
+「ボタンから」の用例がLINE quick_replyとは無関係のWebフォーム/LPのHTMLボタンへの言及と
+確認し非該当、と判定した。該当する横展開是正は発生しなかったためサーベイ自体をクローズと
+して記録した。本venture固有のコード変更は伴わない。`python3 -I prototype/run_all_tests.py`
+(29ファイル・380件)・`python3 -I schema/validate_test_cases.py`(32件)をいずれも
+再実行しパス(回帰なし)を確認した。他6venture側のコード・テストは参照のみで変更して
+いない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(43日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-20 01:57 UTC)から約11時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、かつ本時刻の発見内容も
+「既存設計の確認の結果いずれも非該当」という性質上、過去のアサヒ・ハウステンボス・
+ぎんじのような「新規の具体的発見」には該当しないため、本時刻は再通知を見送る。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
 日時: 2026-12-20 11:57 UTC
 venture: aircon-pasha(前進対象、フェーズ480)・ideas.md新規追加1件・
 全venture共通の運営方針確認
