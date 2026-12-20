@@ -1824,6 +1824,13 @@ class PushBackedReplyClient:
     される)。LINE Messaging APIのPush API自体はquick replyオブジェクトをサポートするが、
     `LinePushClient`プロトコルの拡張(他の呼び出し元への影響確認を含む)は本フェーズの
     対応範囲外とし、次回候補として残す。
+
+    フェーズ続き392追記: この読み捨てにより、`format_trial_end_notification_message()`
+    本文中の「下のボタンから有料プランをお選びください」という一文が、本アダプタ経由の
+    配信では実在しないボタンを指す不整合になる実害を確認した
+    (push-delivery-quick-reply-cta-text-mismatch-design.md参照)。自由文での代替導線は
+    本venture側に自由文チェックアウト意図分類が無いため機能せず、安易なテキスト代替案内は
+    追加していない。対応方針は上記設計文書の選択肢整理のみで、実装は未着手。
     """
 
     def __init__(self, push_client: LinePushClient, user_id: str) -> None:
