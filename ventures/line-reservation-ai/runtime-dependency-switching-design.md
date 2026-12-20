@@ -86,11 +86,20 @@ Billing Portal接続の承認を待つ)。
 
 ## 4. 未検証・残課題
 
-- `_firestore_enabled()`・各`get_.*_runtime_dependencies()`の実コード化は、
-  実`google-cloud-firestore`ライブラリの導入・本venture用Firestoreアダプタ
-  設計(kura-pashaのworkshop-store-firestore-adapter-design.mdに相当する
-  文書が本ventureにはまだ無い)とセットで行うのが安全なため、承認後の
-  結合実装フェーズに持ち越す(本フェーズはコード変更を行わない)。
+- (2026-12-20 18:57 UTC追記・フェーズ続き481で是正)上記の「本venture用
+  Firestoreアダプタ設計文書が本ventureにはまだ無い」という前提は陳腐化して
+  いた。実際には5ストア全て(`store_profile_store`・`event_id_store`・
+  `dunning_store`・`subscription_store`・`cancellation_store`)について
+  個別のFirestoreアダプタ設計文書(各`*-firestore-adapter-design.md`)・
+  実装(`prototype/firestore_store_*.py`等)が既に存在し、`get_stripe_webhook_
+  runtime_dependencies()`(`prototype/stripe_webhook_entry_point.py`440行目〜)
+  への結線もフェーズ続き220・453・458・469・472の積み重ねで完了済みである
+  (`LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数で切り替え)。`_firestore_
+  enabled()`自体も実コード化済み。承認後に未着手のまま残るのは、実
+  `google-cloud-firestore`ライブラリ経由で実GCPプロジェクト・実Firestore
+  インスタンスへ接続すること自体(オーナーによる実アカウント作成承認待ち)
+  のみであり、アダプタ側の設計・実装・結線はいずれも先行して完了済みという
+  整理になる。
 - 本フェーズで`<venture-prefix>_FIRESTORE_ENABLED`命名規則の横展開は
   5venture(kura-pasha・aircon-pasha・course-set-pasha・forklift-pasha・
   line-reservation-ai)すべてに完了した。次回候補は、承認後の結合実装

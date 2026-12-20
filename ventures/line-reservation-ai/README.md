@@ -10720,3 +10720,42 @@ cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時�
 - 最終更新: 2026-12-20 13:57 UTC(フェーズ480: 詳細は上記。stripe-event-id-store-
   firestore-adapter-design.mdの陳腐化した次回候補記載を是正、INDEX.md参照も更新、
   コード変更なし、既存テスト1184件・schema検証28件いずれもパス、回帰なし)
+
+## 2026-12-20 18:57 UTC追記(フェーズ481)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(line-reservation-ai)を選定した。
+フェーズ480の次回候補(3)「5ストア全件のFirestoreアダプタ設計・実装・結線が完了した
+ことを踏まえ、runtime-dependency-switching-design.md 3.3節側にも完了状況を反映できない
+か確認する」に対応した。3.3節自体は切り替え方式の設計記述であり陳腐化は無かったが、
+4節(未検証・残課題)の1項目「`_firestore_enabled()`・各`get_.*_runtime_dependencies()`
+の実コード化は…本venture用Firestoreアダプタ設計(…に相当する文書が本ventureにはまだ
+無い)とセットで行うのが安全なため、承認後の結合実装フェーズに持ち越す」という記載が
+陳腐化していることを発見した。実際には`store_profile_store`・`event_id_store`・
+`dunning_store`・`subscription_store`・`cancellation_store`の5ストア全てについて個別の
+Firestoreアダプタ設計文書(`store-profile-store-firestore-adapter-design.md`等)・実装
+(`prototype/firestore_store_*.py`等)が既に存在し、`get_stripe_webhook_runtime_
+dependencies()`(`prototype/stripe_webhook_entry_point.py`440行目〜)への結線もフェーズ
+続き220・453・458・469・472の積み重ねで完了済みであることをコード側で確認した。該当箇所を
+是正し、承認後に未着手のまま残るのは実`google-cloud-firestore`ライブラリ経由の実GCP
+プロジェクト・実Firestoreインスタンスへの接続自体(オーナー承認待ち)のみである旨を明記
+した。ドキュメント修正のみでコード変更は伴わない。既存テスト(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)1184件・schema検証(`python3 -I
+schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を確認した。実
+GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中(44日目)。
+直近のオーナーへの直接プッシュ通知(2026-12-20 01:57 UTC)から18時間経過しておらず、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に達していないため本時刻は
+再通知を見送る。承認が必要な新規アクションは発生していないためpending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみ記録する。あわせてideas.mdに新規アイデア
+2件(うち1件はpresentations.mdにも投資版を追記)を追加した(詳細はideas.md/presentations.md
+参照)。
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+優先的に選定する運用を継続)、(3)他venture(kura-pasha等)側のruntime-dependency-
+switching-design.md 4節にも同種の「アダプタ設計文書が無い」陳腐化記載が残っていないか、
+次にそれらのventureが選定された際に確認する。
+- 最終更新: 2026-12-20 18:57 UTC(フェーズ481: 詳細は上記。runtime-dependency-switching-
+  design.md 4節の陳腐化した「Firestoreアダプタ設計文書が無い」記載を是正、コード変更なし、
+  既存テスト1184件・schema検証28件いずれもパス、回帰なし)
