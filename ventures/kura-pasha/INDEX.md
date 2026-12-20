@@ -112,10 +112,14 @@
   course-set-pasha由来の「孤立モジュール」機械的監査をFirestoreアダプタ7件に適用。
   いずれも`get_runtime_dependencies()`の単一スイッチ設計上は是正不要と判断、承認後の
   配線チェックリストを記録)
-- push-delivery-quick-reply-cta-text-mismatch-design.md(フェーズ続き392。
+- push-delivery-quick-reply-cta-text-mismatch-design.md(フェーズ続き392〜393。
   `PushBackedReplyClient`のquick_reply読み捨てにより、トライアル終了通知本文の
-  「下のボタンから」表記が実在しないボタンを指す不整合になる実害を発見・文書化。
-  自由文代替導線は意図分類未対応のため見送り、対応方針3択を整理し実装は次回候補へ持ち越し)
+  「下のボタンから」表記が実在しないボタンを指す不整合になる実害を発見・文書化〈392〉。
+  フェーズ続き393で是正済み: `ReplyClient.supports_quick_reply`を新設し、
+  `format_trial_end_notification_message()`・`TRIAL_PERIOD_OVER_NOTICE`双方を
+  ボタン添付可否で文面出し分け。daily_scheduler.send_trial_end_reports()経由では
+  100%の頻度で発生する確定的バグだったことも判明。新規テスト1件追加、既存380件・
+  schema検証32件パス)
 
 ## 顧客向け文面・法務
 - landing-page-wireframe.md / landing-page-copy-draft.md / landing-page/

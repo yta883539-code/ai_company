@@ -2358,3 +2358,47 @@ Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公
   ことを発見・文書化。自由文代替導線は意図分類未対応のため見送り。対応方針3択を整理し実装は
   次回以降に持ち越し。コード変更はdocstring追記のみ、既存テスト379件・schema検証32件
   いずれもパス、回帰なし)
+
+- フェーズ続き393(2026-12-20 08:57 UTC定例更新): 7venture中、course-set-pasha・
+  forklift-pasha・oshien-pashaは自venture固有の非承認依存候補が枯渇済みのため選定対象から
+  継続して除外し、本venture(kura-pasha)を選定した。フェーズ続き392が次回候補(1)として
+  残していた「対応方針3択のいずれを採用するか」について、デフォルトの選択肢3(実LINE接続
+  後まで現状維持)を待たず、選択肢1「本文の出し分け」を採用して実装した(承認不要・実LINE
+  接続を要さないコード変更のため着手できると判断)。
+
+  `ReplyClient`プロトコルに`supports_quick_reply: bool = True`を追加し、`InMemoryReplyClient`
+  (Function A)は`True`、`PushBackedReplyClient`(Function B)は`False`を明示した。
+  `format_trial_end_notification_message()`に`can_attach_button`引数を追加し、静的文言
+  `TRIAL_PERIOD_OVER_NOTICE`についても同種のボタン非添付版`TRIAL_PERIOD_OVER_NOTICE_
+  NO_BUTTON`を新設し、`process_memo_event()`側3箇所の呼び出しを`getattr(reply_client,
+  "supports_quick_reply", True)`判定で分岐するよう配線した。調査の過程で、
+  `daily_scheduler.send_trial_end_reports()`(経路(B)、`LinePushClient`を直接使用し
+  quick_replyの概念自体が無い)は、フェーズ続き392が「Function B経由かどうかで確率的に
+  発生する」と整理していた範囲とは別に、**100%の頻度で同じ文言不整合が発生する確定的な
+  バグだった**ことが判明し、これも同じ`can_attach_button=False`で是正した。
+
+  新規テスト1件(`test_process_message_event_async_first_success_trial_end_notice_has_
+  no_button_reference`)を追加し、既存テスト1件(`test_process_message_event_async_drops_
+  quick_reply_without_error`)の期待値を是正後の文言(`TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON`)
+  に更新した。詳細はpush-delivery-quick-reply-cta-text-mismatch-design.md「是正実施」節・
+  INDEX.md参照。
+
+  既存テスト(`python3 -I prototype/run_all_tests.py`)29ファイル・380件(新規1件含む)・
+  schema検証(`python3 -I schema/validate_test_cases.py`)32件をいずれも再実行しパス
+  (回帰なし)を確認した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは発生して
+  いないためpending-approval.mdへの新規追記はしない。運営方針確認(2026-11-08 08:00 UTC
+  記載)への無回答は本時刻時点で継続中(43日目)だが、直近のオーナーへの直接プッシュ通知
+  (2026-12-20 01:57 UTC)から約7時間であり、established済みの「24時間以上無回答が続く
+  場合に再通知する」基準に遠く及ばないため、本時刻は再通知を見送る。
+
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が得られた場合はその着手を最優先、
+  (2)候補継続2件(「馬具職人工房」「Apion-leather craft lab」)の連絡チャネル確定(直近
+  複数回の表記ゆれ変更検索でも特定できず保留継続中、同一手法での再検索は次回候補から
+  除外する方針)、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-20 08:57 UTC(フェーズ続き393: 詳細は上記。push-delivery-quick-reply-
+  cta-text-mismatch-design.mdの対応方針1「本文の出し分け」を実装。`supports_quick_reply`
+  属性新設・`can_attach_button`引数追加・`TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON`新設。
+  daily_scheduler経由では確率的ではなく100%の頻度で発生する確定的バグだったことも判明し
+  是正。新規テスト1件追加、既存テスト含め29ファイル・380件・schema検証32件いずれもパス、
+  回帰なし)

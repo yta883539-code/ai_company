@@ -79,3 +79,42 @@ pending-approval.mdへの新規追記はしない(状況記録のみ、本フェ
 (2026-11-08 08:00 UTC記載)が得られた場合はその着手を最優先、(3)候補継続2件
 (「馬具職人工房」「Apion-leather craft lab」)の連絡チャネル確定、(4)他venture・
 アイデア領域の前進。
+
+## 是正実施(フェーズ続き393、2026-12-20 08:57 UTC)
+
+上記3択のうち選択肢1「本文の出し分け」を採用し実装した(承認不要・実LINE接続を要さない
+コード変更のため、選択肢3のデフォルト〈実LINE接続後まで現状維持〉を待たずに着手できると
+判断)。
+
+- `ReplyClient`プロトコルに`supports_quick_reply: bool = True`を追加。`InMemoryReplyClient`
+  (Function A・同期経路)は`True`、`PushBackedReplyClient`(Function B・非同期経路)は
+  `False`を明示する。
+- `format_trial_end_notification_message()`に`can_attach_button: bool = True`引数を追加し、
+  `False`時は「下のボタンから有料プランをお選びください」の一文を「引き続きご利用いただく
+  場合は、有料プランへのお申し込みが必要です。」に差し替える。
+- 静的文言`TRIAL_PERIOD_OVER_NOTICE`(TrialPeriodOverError発生時、1270行目付近)についても
+  同種の問題があったため、ボタン非添付版`TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON`を新設した。
+- `process_memo_event()`側の3箇所の呼び出し元(TrialPeriodOverError・trial_end_
+  notification_due・attach_limit_notice_cta経由のquick_reply添付可否判定)を
+  `getattr(reply_client, "supports_quick_reply", True)`で判定し分岐するよう配線した。
+  未知の`reply_client`実装(本属性を持たないテスト用スタブ等)はTrue相当(既存動作維持)
+  にフォールバックする。
+- `daily_scheduler.send_trial_end_reports()`(経路(B)、`LinePushClient`を直接使用し
+  quick_replyの概念自体が無い)は常に`can_attach_button=False`を渡すよう修正した。これは
+  本設計文書が当初「`PushBackedReplyClient`経由かどうかで確率的に発生」と整理していた
+  範囲とは別に、**daily_scheduler経由の経路(B)では100%の頻度で同じ文言不整合が
+  発生していた**ことを示す(オーナー承認待ちのため実LINE未接続の段階では未発覚だったが、
+  コードレベルでは確定的なバグだった)。
+- 新規テスト1件(`test_process_message_event_async_first_success_trial_end_notice_has_
+  no_button_reference`)を追加し、既存テスト1件(`test_process_message_event_async_drops_
+  quick_reply_without_error`)の期待値を是正後の文言に更新した。既存テスト380件
+  (新規1件含む)・schema検証32件を再実行しいずれもパス(回帰なし)を確認した。
+
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。承認が必要な新規アクションは発生していないためpending-approval.mdへの
+新規追記はしない。
+
+次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が得られた場合はその着手を最優先、
+(2)候補継続2件(「馬具職人工房」「Apion-leather craft lab」)の連絡チャネル確定(直近複数回の
+表記ゆれ変更検索でも特定できず保留継続中、同一手法での再検索は次回候補から除外する方針)、
+(3)他venture・アイデア領域の前進。

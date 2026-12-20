@@ -132,6 +132,12 @@ class QuickReplyButton:
 
 
 class ReplyClient(Protocol):
+    #  push-delivery-quick-reply-cta-text-mismatch-design.md(フェーズ続き392・393)対応:
+    #  quick_replyを実際に添付できない実装(PushBackedReplyClient)はFalseを上書きする。
+    #  呼び出し側は`getattr(reply_client, "supports_quick_reply", True)`で参照し、
+    #  本属性を持たない他のReplyClient実装(テスト用スタブ等)はTrue相当として扱う。
+    supports_quick_reply: bool = True
+
     def reply(
         self,
         reply_token: str,
@@ -153,6 +159,8 @@ class InMemoryReplyClient:
     `quick_replies_sent`(indexが`sent`と対応)に記録する(aircon-pashaの
     InMemoryReplyClientと同じ方針)。
     """
+
+    supports_quick_reply = True
 
     def __init__(self) -> None:
         self.sent: List[Tuple[str, str]] = []
@@ -181,7 +189,9 @@ TRIAL_END_QUICK_REPLY = QuickReplyButton(
 _MINUTES_PER_GENERATION = 20
 
 
-def format_trial_end_notification_message(generation_count: int) -> str:
+def format_trial_end_notification_message(
+    generation_count: int, *, can_attach_button: bool = True,
+) -> str:
     """trial-end-notification-design.md 3節の通知文言を組み立てる。
 
     generation_count: これまでの生成実績回数。経路(A)(生涯最初の生成完了)では常に1、
@@ -190,6 +200,12 @@ def format_trial_end_notification_message(generation_count: int) -> str:
     なり訴求にならないため省略する分岐)。ボタン本体(TRIAL_END_QUICK_REPLY)はLINEの
     quickReplyとして別途添付する想定のため、本文中には実際のURLやpostbackデータそのものを
     埋め込まない(aircon-pashaと同じ方針)。
+
+    can_attach_button: push-delivery-quick-reply-cta-text-mismatch-design.md
+    (フェーズ続き392・393)対応。呼び出し元がquick_replyを実際に添付できない配信経路
+    (PushBackedReplyClient、`reply_client.supports_quick_reply is False`)経由の場合は
+    Falseを渡す。Falseの場合、本文は「下のボタンから」という実在しないボタンへの言及を
+    含まない代替文言に差し替わる(デザイン文書の対応方針1「本文の出し分け」を採用)。
     """
     if generation_count < 0:
         raise ValueError(f"generation_count must be >= 0: {generation_count!r}")
@@ -206,11 +222,18 @@ def format_trial_end_notification_message(generation_count: int) -> str:
             f"浮いた事務作業時間の目安: 約{minutes}分(1回あたり平均20分と仮定、"
             "content-generation-time-estimate.md参照)",
         ]
-    lines += [
-        "",
-        "引き続きご利用いただく場合は、下のボタンから有料プランをお選びください。",
-        "このまま何もしなければ自動課金は発生せず、生成のみ一時停止となります。",
-    ]
+    if can_attach_button:
+        lines += [
+            "",
+            "引き続きご利用いただく場合は、下のボタンから有料プランをお選びください。",
+            "このまま何もしなければ自動課金は発生せず、生成のみ一時停止となります。",
+        ]
+    else:
+        lines += [
+            "",
+            "引き続きご利用いただく場合は、有料プランへのお申し込みが必要です。",
+            "このまま何もしなければ自動課金は発生せず、生成のみ一時停止となります。",
+        ]
     return "\n".join(lines)
 
 
@@ -770,6 +793,15 @@ TRIAL_PERIOD_OVER_NOTICE = (
     "引き続きご利用いただく場合は、下のボタンから有料プランへお進みください。"
 )
 
+# push-delivery-quick-reply-cta-text-mismatch-design.md(フェーズ続き392・393)対応。
+# TRIAL_END_QUICK_REPLYを添付できない配信経路(PushBackedReplyClient、
+# supports_quick_reply=False)向けの、ボタンへの言及を含まない代替文言。
+TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON = (
+    "無料トライアル期間(初回の生成1回、またはworkshop作成から30日のいずれか早い方)が"
+    "終了したため、受注内容整理メモ・納品案内・お手入れ案内の生成を一時停止しています。\n"
+    "引き続きご利用いただくには有料プランへのお申し込みが必要です。"
+)
+
 
 @dataclass
 class MemoProcessResult:
@@ -1287,12 +1319,20 @@ def process_memo_event(
                 user_id, resolved_now, user_profile_store, workshop_store, usage_counter_store,
             )
         except TrialPeriodOverError:
+            # push-delivery-quick-reply-cta-text-mismatch-design.md対応: quick_replyを
+            # 実際に添付できない配信経路(supports_quick_reply=False)では、ボタンへの
+            # 言及を含まない代替文言・quick_reply=Noneを使う。
+            can_attach_button = getattr(reply_client, "supports_quick_reply", True)
+            trial_over_notice = (
+                TRIAL_PERIOD_OVER_NOTICE if can_attach_button else TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON
+            )
             reply_sent = _reply_with_retry(
-                reply_client, reply_token, TRIAL_PERIOD_OVER_NOTICE, quick_reply=TRIAL_END_QUICK_REPLY,
+                reply_client, reply_token, trial_over_notice,
+                quick_reply=TRIAL_END_QUICK_REPLY if can_attach_button else None,
             )
             return MemoProcessResult(
                 handled=True, reply_sent=reply_sent,
-                reply_text=TRIAL_PERIOD_OVER_NOTICE if reply_sent else None,
+                reply_text=trial_over_notice if reply_sent else None,
                 generation_paused=True,
             )
         except PaymentSuspendedError:
@@ -1466,10 +1506,17 @@ def process_memo_event(
                 },
             )
 
+    # push-delivery-quick-reply-cta-text-mismatch-design.md対応: quick_replyを実際に
+    # 添付できない配信経路(supports_quick_reply=False)かどうかを以降の文面出し分け・
+    # ボタン添付判定の両方で共通して参照する。
+    can_attach_button = getattr(reply_client, "supports_quick_reply", True)
     if limit_notice is not None:
         reply_text = f"{reply_text}\n\n{limit_notice}"
     if trial_end_notification_due:
-        reply_text = f"{reply_text}\n\n{format_trial_end_notification_message(1)}"
+        reply_text = (
+            f"{reply_text}\n\n"
+            f"{format_trial_end_notification_message(1, can_attach_button=can_attach_button)}"
+        )
     # first-generation-self-check-notification-design.md(フェーズ178設計・フェーズ179
     # 実装)3節: そのworkshopにとって最初のstatus="generated"成功時のみ、送信者が
     # 代表者・追加職人のいずれであってもworkshop単位で1回だけ確認案内を付記する。
@@ -1496,7 +1543,11 @@ def process_memo_event(
     attach_limit_notice_cta = limit_notice is not None and limit_notice_is_trial
     reply_sent = _reply_with_retry(
         reply_client, reply_token, reply_text,
-        quick_reply=TRIAL_END_QUICK_REPLY if (trial_end_notification_due or attach_limit_notice_cta) else None,
+        quick_reply=(
+            TRIAL_END_QUICK_REPLY
+            if (can_attach_button and (trial_end_notification_due or attach_limit_notice_cta))
+            else None
+        ),
     )
     if reply_sent and first_generation_notice_due:
         workshop_store.set_first_generation_notice_sent(first_generation_workshop_id)
@@ -1825,13 +1876,24 @@ class PushBackedReplyClient:
     `LinePushClient`プロトコルの拡張(他の呼び出し元への影響確認を含む)は本フェーズの
     対応範囲外とし、次回候補として残す。
 
-    フェーズ続き392追記: この読み捨てにより、`format_trial_end_notification_message()`
-    本文中の「下のボタンから有料プランをお選びください」という一文が、本アダプタ経由の
-    配信では実在しないボタンを指す不整合になる実害を確認した
+    フェーズ続き392追記: この読み捨てにより、`format_trial_end_notification_message()`・
+    `TRIAL_PERIOD_OVER_NOTICE`本文中の「下のボタンから有料プランをお選びください」という
+    一文が、本アダプタ経由の配信では実在しないボタンを指す不整合になる実害を確認した
     (push-delivery-quick-reply-cta-text-mismatch-design.md参照)。自由文での代替導線は
     本venture側に自由文チェックアウト意図分類が無いため機能せず、安易なテキスト代替案内は
-    追加していない。対応方針は上記設計文書の選択肢整理のみで、実装は未着手。
+    追加していない。
+
+    フェーズ続き393で是正済み: クラス属性`supports_quick_reply = False`を公開し、
+    呼び出し元(process_memo_event())が`getattr(reply_client, "supports_quick_reply", True)`
+    でこれを判定して、本アダプタ経由の場合はボタンへの言及を含まない代替文言
+    (`TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON`・`format_trial_end_notification_message
+    (can_attach_button=False)`)とquick_reply=Noneを使うよう分岐するようになった(対応方針
+    「1. 本文の出し分け」を採用)。本クラス自体のquick_reply読み捨て処理自体は変更していない
+    (呼び出し元がcan_attach_button=False時にそもそもquick_replyを渡さなくなったため、
+    読み捨て自体が発生しなくなる想定)。
     """
+
+    supports_quick_reply = False
 
     def __init__(self, push_client: LinePushClient, user_id: str) -> None:
         self._push_client = push_client

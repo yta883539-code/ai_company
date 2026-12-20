@@ -35,6 +35,7 @@ from cloud_function_webhook import (
     TRIAL_END_BUTTON_LABEL,
     TRIAL_END_QUICK_REPLY,
     TRIAL_PERIOD_OVER_NOTICE,
+    TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON,
     VALIDATION_FAILURE_FALLBACK_MESSAGE,
     InMemoryCheckoutSessionClient,
     InMemoryLineWebhookEventIdStore,
@@ -2547,10 +2548,11 @@ def test_process_message_event_async_faq_route_still_handled_via_push():
 
 
 def test_process_message_event_async_drops_quick_reply_without_error():
-    # 既知の制約: LinePushClient.send_message()にはquick_reply相当の引数が無いため、
-    # PushBackedReplyClientはquick_replyを黙って読み捨てる。トライアル終了通知
-    # (TRIAL_END_QUICK_REPLY添付)がFunction B経由でも例外を起こさず本文のみ送信されることを
-    # 確認する。
+    # push-delivery-quick-reply-cta-text-mismatch-design.md是正後(フェーズ続き393):
+    # PushBackedReplyClient(supports_quick_reply=False)経由では、process_memo_event()側が
+    # ボタンへの言及を含まない代替文言(TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON)・quick_reply=None
+    # を使うため、「下のボタンから」という実在しないボタンへの言及自体が発生しなくなった
+    # (是正前は実LINE未接続のためテストは例外が起きないことのみを確認していた)。
     profiles, workshops, counters = _make_stores()
     profiles.link("U_TRIAL_OVER_ASYNC", "W_TRIAL_OVER_ASYNC")
     workshops.set_plan("W_TRIAL_OVER_ASYNC", "standard")
@@ -2569,9 +2571,44 @@ def test_process_message_event_async_drops_quick_reply_without_error():
         linking_store=linking_store,
         now=MAR,
     )
-    check("トライアル終了時はTRIAL_PERIOD_OVER_NOTICEがpushで送信される",
-          push_client.sent == [("U_TRIAL_OVER_ASYNC", TRIAL_PERIOD_OVER_NOTICE)])
-    check("quick_reply読み捨て時もLLMは呼び出さない", llm_call.calls == [])
+    check("トライアル終了時はTRIAL_PERIOD_OVER_NOTICE_NO_BUTTONがpushで送信される"
+          "(ボタン添付不可のため「下のボタンから」への言及を含まない代替文言)",
+          push_client.sent == [("U_TRIAL_OVER_ASYNC", TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON)])
+    check("Function B経由でもLLMは呼び出さない", llm_call.calls == [])
+
+
+def test_process_message_event_async_first_success_trial_end_notice_has_no_button_reference():
+    # push-delivery-quick-reply-cta-text-mismatch-design.md是正後(フェーズ続き393):
+    # 生涯最初の生成成功時に便乗するトライアル終了通知(format_trial_end_notification_
+    # message())も、Function B経由(can_attach_button=False)では「下のボタンから」への
+    # 言及を含まない代替文言になることを確認する(test_process_memo_event_appends_trial_
+    # end_notification_on_first_successの同期版に対応する非同期版)。
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_FIRST_ASYNC", "W_FIRST_ASYNC")
+    workshops.set_plan("W_FIRST_ASYNC", "standard")
+    workshops.set_members("W_FIRST_ASYNC", "U_FIRST_ASYNC", ["U_FIRST_ASYNC"])
+    workshops.set_profile_collection_step("W_FIRST_ASYNC", "completed")
+    linking_store = InMemoryLinkingCodeStore()
+    push_client = InMemoryLinePushClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+
+    result = process_message_event_async(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_FIRST_ASYNC"),
+        llm_call, push_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        linking_store=linking_store,
+        now=FEB,
+    )
+    check("生涯最初の生成成功でtrial_end_notification_sent=True", result.trial_end_notification_sent is True)
+    check(
+        "push本文に『下のボタンから』という実在しないボタンへの言及が含まれない",
+        "下のボタンから" not in (result.reply_text or ""),
+    )
+    check(
+        "push本文にはボタン非添付版の代替文言が便乗する",
+        format_trial_end_notification_message(1, can_attach_button=False) in (result.reply_text or ""),
+    )
+    check("push_client.sentにも同じ本文が記録される", push_client.sent == [("U_FIRST_ASYNC", result.reply_text)])
 
 
 def test_push_backed_reply_client_reply_ignores_quick_reply_argument():
@@ -4156,6 +4193,7 @@ if __name__ == "__main__":
     test_process_message_event_async_push_failure_retries_once_then_gives_up()
     test_process_message_event_async_faq_route_still_handled_via_push()
     test_process_message_event_async_drops_quick_reply_without_error()
+    test_process_message_event_async_first_success_trial_end_notice_has_no_button_reference()
     test_push_backed_reply_client_reply_ignores_quick_reply_argument()
     test_push_backed_reply_client_reply_wraps_push_delivery_error_as_reply_api_error()
     test_process_message_event_creates_workshop_on_valid_linking_code()

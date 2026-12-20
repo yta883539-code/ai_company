@@ -288,12 +288,17 @@ def send_trial_end_reports(
     trial_generation_used=Falseのworkshopのみが対象のため、生成実績は常に0回)。送信成功時
     のみtrial_end_notified_atを書き込み、送信失敗時は書き込まない(次回起動時に自然に
     再試行対象として残る、payment_suspension_owner_notification.pyと同じ方式)。
+
+    push-delivery-quick-reply-cta-text-mismatch-design.md(フェーズ続き392・393)対応:
+    `push_client.send_message()`(LinePushClientプロトコル)にはquick_reply相当の引数が
+    無く、本関数はボタンを一切添付できないため、常に`can_attach_button=False`で
+    文言を組み立てる(「下のボタンから」という実在しないボタンへの言及を含めない)。
     """
 
     result = SendResult()
     states = build_trial_end_states(workshop_store)
     for state in select_due_trial_end_reports(states, now, trial_period_days):
-        text = format_trial_end_notification_message(0)
+        text = format_trial_end_notification_message(0, can_attach_button=False)
         recipient = workshop_store.get_contractor_user_id(state.workshop_id)
         try:
             push_client.send_message(recipient, text)
