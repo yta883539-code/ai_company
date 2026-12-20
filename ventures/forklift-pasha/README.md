@@ -7825,3 +7825,27 @@ schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、�
 点検する運用を継続する。
 - 最終更新: 2026-12-19 16:57 UTC(フェーズ323: 詳細は上記。文書・コード変更なし、既存
   テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
+
+### フェーズ324(2026-12-19 23:57 UTC)
+
+line-reservation-ai(フェーズ続き476)・kura-pasha(フェーズ続き391)・course-set-pasha
+(フェーズ464)で順次実施されている「孤立モジュール」機械的監査(prototype/配下の
+全.pyファイル〈テスト除く〉のモジュール名出現回数カウント)を本ventureにも横並びで
+適用した。27モジュール中5件(budget_cap_auto_disable・cloud_function_send_deletion_
+confirmations・firestore_access_token_store・initial_registration_handler・
+plan_selection_highlight)が他ファイルから一切参照されていない候補として検出されたが、
+いずれも(a)GCP側のPub/Sub・Cloud Schedulerから直接起動されるCloud Function本体である
+か、(b)モジュール自身のdocstring・design文書が「Webフォームのルーティング未確定・実
+GCPプロジェクト未作成という既存の承認待ち事項の解消後に配線する」と明記した意図的な
+保留であるかのいずれかであることを確認し、是正不要と判断した(詳細は
+isolated-module-wiring-audit.md新規作成分を参照)。承認後に必要となる配線作業4件の
+チェックリストも同文書に記録した。本venture固有のコード変更は伴わない。
+
+既存テスト148件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/LINEアカウント作成、建荷協各支部・
+労働局への実際の問い合わせ・送信は本フェーズでも一切行っていない。
+
+- 最終更新: 2026-12-19 23:57 UTC(フェーズ324: 詳細は上記。ドキュメント追記のみ〈
+  isolated-module-wiring-audit.md新規作成〉、コード変更なし、既存テスト148件・
+  schema検証11件いずれもパス、回帰なし)

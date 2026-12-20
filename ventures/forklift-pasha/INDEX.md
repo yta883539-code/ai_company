@@ -66,6 +66,8 @@ course-set-pasha/INDEX.md・line-reservation-ai/INDEX.mdと同型)。新しい�
 - deployment-runbook.md
 - data-retention-policy.md / vendor-breach-key-rotation-runbook.md
 - launch-readiness-checklist.md / ci-setup.md
+- isolated-module-wiring-audit.md(フェーズ324。他venture横並びの孤立モジュール
+  機械的監査。承認後の配線チェックリストを含む)
 - schema/ (output.schema.json・validate_test_cases.py)
 - prototype/ (InMemoryスタブ実装・テスト) / emulator-test/
 
