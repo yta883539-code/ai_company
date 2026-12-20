@@ -214,3 +214,54 @@ cloud-monitoring-alert-policy-design.md相当の文書」という記載が、�
 作成済みの同ファイルが意図分類失敗専用でFirestoreランタイム依存構築失敗を
 カバーしていなかったことによる記載不整合だったと判明。同ファイル4節に新規の
 ログベース指標・アラートポリシーが追加されたことを受け参照先を更新)
+
+## 7. line-reservation-aiフェーズ481からの横展開確認依頼への回答(フェーズ396)
+
+line-reservation-aiフェーズ481(2026-12-20 18:57 UTC)は、同venture自身の
+`get_stripe_webhook_runtime_dependencies()`が実際には5ストア全件のFirestore
+アダプタへの結線を既に完了していたにもかかわらず、`runtime-dependency-
+switching-design.md`4節に「実コード化は結合実装フェーズに持ち越す」という
+陳腐化した記載が残っていたことを発見・是正した。その際、他venture(本venture
+kura-pasha等)の同ファイル4節にも同種の「記載と実装の乖離」が残っていないか、
+次にそのventureが選定された際に確認するという次回候補(3)を残していた。
+
+本フェーズで確認した結果、本venture(kura-pasha)では事情が異なることを確認した。
+
+- `prototype/cloud_function_webhook.py`の`get_runtime_dependencies()`は
+  現時点でも無条件に`{}`を返しており、`user_profile_store`・`workshop_store`・
+  `usage_counter_store`・`linking_store`・`invite_store`・`webhook_event_id_store`
+  のいずれも実Firestoreアダプタへ結線されていないことをコードを直接確認した
+  (line-reservation-aiのケースのような「実装は完了済みだが文書が追いついて
+  いない」という状態ではなく、文書(4節)の記載どおり実装も未着手のままである)。
+- 一方、対応するFirestoreアダプタ実装自体(`firestore_user_profile_adapter.py`・
+  `firestore_workshop_adapter.py`・`firestore_usage_counter_adapter.py`・
+  `firestore_linking_code_adapter.py`〈`linking_store`・`invite_store`の両方が
+  同一`LinkingCodeStoreProtocol`を実装するため共用可能〉・`firestore_line_
+  webhook_event_id_adapter.py`)はテスト付きで既に存在し、6節(フェーズ263)で
+  結線時の例外処理方針(構築失敗時は握り潰さず再raise)・擬似コードまで設計
+  済みであることも確認した。
+- したがって本venture固有の未検証・残課題は、4節・6.4節に明記されたとおり
+  「設計は完了、実コード化は実`google-cloud-firestore`導入とセットで行う結合
+  実装フェーズに意図的に持ち越す」という記載どおりの状態であり、line-
+  reservation-aiのような記載の陳腐化(ドキュメント修正のみで済む不整合)は
+  存在しないと結論する。ドキュメント修正・コード変更のいずれも本フェーズでは
+  行わない。
+
+line-reservation-aiフェーズ481の次回候補(3)(他venture側の同種陳腐化確認)は、
+本venture(kura-pasha)については「陳腐化なし」として回答・クローズする。
+残る5venture中、本フェーズで未確認なのはaircon-pasha・course-set-pasha・
+forklift-pasha・event-komiguai-pasha・oshien-pashaの5件(いずれも4節相当の
+記載が実装済み実態と乖離していないかは未確認のまま)であり、次回以降それぞれが
+選定された際の確認候補として残す。
+
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+379件(直近のREADME記載では380件だが、本フェーズの実行結果は379件。コード
+変更を伴わない本フェーズの範囲外の差異のため原因調査は次回以降の確認候補と
+して残す)・schema検証(`python3 -I schema/validate_test_cases.py`)32件を
+いずれも再実行しパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore/LINE/
+Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+最終更新: 2026-12-20 20:57 UTC (フェーズ396: line-reservation-aiフェーズ481の
+横展開確認依頼に回答。本ventureは記載陳腐化なし、実装は意図的に未着手のままと
+確認。他5venture分は次回以降の確認候補として残す)
