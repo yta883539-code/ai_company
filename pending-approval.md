@@ -1,5 +1,34 @@
 # 承認待ちアクション
 
+日時: 2026-12-20 09:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き479)・ideas.md新規追加1件・
+全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア1件を追加した(小規模・自動起業可能、サイバー安全保障担当相
+〈古川俊治氏〉の2026年12月17日付企業向け年末年始注意喚起対応一次点検チェックリスト下書き
+生成「としまつかこいパシャっと」。ideas.md内「古川俊治」「サイバー安全保障担当相」検索
+いずれも0件で初出確認、既出の「くうはくパシャっと」〈IPA恒例シリーズ対応〉とは発出主体・
+位置づけが異なり重複しないことを確認済み)。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き選定対象から
+除外し、本時刻は7venture中git上の最終更新が最も古かったline-reservation-aiを選定した。
+前回フェーズ続き478の次回候補(3)「各ventureを実際に選定した回でREADME.mdフェーズログと
+INDEX.mdの記載内容そのものの整合性を個別に確認する」を実施し、本venture配下の`*.md`
+ファイル180件(INDEX.md・README.md自身を除く)を機械的に列挙してINDEX.mdと突合した結果、
+`stripe-event-id-store-firestore-adapter-design.md`(2026-12-12作成)がINDEX.mdに未掲載
+であることを発見した。実コード(`prototype/firestore_stripe_event_id_adapter.py`)は
+フェーズ続き453で`get_stripe_webhook_runtime_dependencies()`へ結線済みであることを
+コードで確認したうえでINDEX.mdに追記し是正した。ドキュメント追記のみでコード変更なし。
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1184件・
+schema検証(`python3 -I schema/validate_test_cases.py`)28件をいずれも再実行しパス
+(回帰なし)を確認した。実GCP/Firestoreプロジェクト作成・実Firestore接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(継続43日目)。直近のオーナー
+への直接プッシュ通知(2026-12-20 01:57 UTC)から約8時間・24時間未満のため、本時刻も再通知を
+見送り、状況記録のみ追記する。
+
 日時: 2026-12-20 08:57 UTC
 venture: kura-pasha(前進対象、フェーズ続き393)・ideas.md新規追加2件(小規模1件・投資1件)・
 presentations.md新規追加1件・全venture共通の運営方針確認

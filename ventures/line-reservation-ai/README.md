@@ -10658,3 +10658,36 @@ cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時�
 - 最終更新: 2026-12-20 04:57 UTC(フェーズ続き478: 詳細は上記。他venture横断の
   README.md/INDEX.md反映タイミングのずれ点検、新規ドキュメント1件作成のみ、コード変更
   なし、既存テスト1184件・schema検証28件いずれもパス、回帰なし)
+- フェーズ続き479(2026-12-20 09:57 UTC定例更新): 7venture中、git上の最終更新が最も
+  古かった本ventureを今回も選定した。着手前にフェーズ続き478の次回候補(3)「各ventureを
+  実際に選定した回でREADME.mdフェーズログとINDEX.mdの記載内容そのものの整合性を個別に
+  確認する」を本venture自身に対して実施した。具体的には、本venture配下の`*.md`ファイル
+  (INDEX.md・README.md自身を除く全180件)を機械的に列挙しINDEX.mdの記載と突合した結果、
+  `stripe-event-id-store-firestore-adapter-design.md`(2026-12-12作成、Stripe Webhookの
+  `event.id`べき等性ストアのFirestoreアダプタ設計)がINDEX.mdの「課金・Stripe」節に
+  一件も記載されていない漏れを発見した。実コード(`prototype/
+  firestore_stripe_event_id_adapter.py`)は既にフェーズ続き453で`get_stripe_webhook_
+  runtime_dependencies()`へ結線済みであることをコード側(`stripe_webhook_entry_point.py`
+  498〜539行目)で確認したうえで、INDEX.mdの該当節に同ファイルへの参照と結線済み状況を
+  追記した(cancellation-store-firestore-adapter-design.mdの既存の書式を踏襲)。あわせて、
+  同設計文書自身の末尾「次回候補」が「結線は次フェーズ以降の候補」のまま2026-12-12作成時
+  点から更新されておらず、実際には結線完了済みという記載の陳腐化が残っている点を
+  INDEX.mdの新規追記内に明記した(設計文書本体〈stripe-event-id-store-firestore-adapter-
+  design.md〉自体の本文更新は本フェーズでは未着手、次回候補とする)。それ以外の179件の
+  `*.md`ファイルはいずれもINDEX.md内に記載済みであることを確認した(ギャップはこの1件の
+  みで是正済み)。ドキュメント追記のみでコード変更なし。既存テスト(`python3 -I -m
+  unittest discover -s prototype -p "test_*.py"`)1184件・schema検証(`python3 -I
+  schema/validate_test_cases.py`)28件を再実行しいずれもパス(回帰なし)を確認した。
+  実GCP/Firestoreプロジェクト作成・実Firestore接続・支払い・アカウント作成・外部公開・
+  送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+  pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+  あわせてideas.mdに新規アイデア1件を追加した(詳細はideas.md参照)。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+  優先的に選定する運用を継続)、(3)stripe-event-id-store-firestore-adapter-design.md本文
+  の「次回候補」記載を結線完了済みの実態に合わせて更新する、(4)本フェーズで適用した
+  「配下`*.md`全件とINDEX.mdの突合」点検パターンを、次に他ventureが選定された際にも
+  横展開できないか検討する。
+- 最終更新: 2026-12-20 09:57 UTC(フェーズ続き479: 詳細は上記。INDEX.mdの`*.md`全件
+  突合点検で未掲載1件〈stripe-event-id-store-firestore-adapter-design.md〉を発見・
+  是正、コード変更なし、既存テスト1184件・schema検証28件いずれもパス、回帰なし)

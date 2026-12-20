@@ -75,6 +75,11 @@
 - cancellation-store-firestore-adapter-design.md(実コード化: prototype/
   firestore_store_cancellation_state_adapter.py、get_stripe_webhook_runtime_dependencies()
   への結線まで完了済み〈フェーズ続き472〉)
+- stripe-event-id-store-firestore-adapter-design.md(実コード化: prototype/
+  firestore_stripe_event_id_adapter.py、get_stripe_webhook_runtime_dependencies()への
+  結線まで完了済み〈フェーズ続き453〉。文書自体は2026-12-12作成当初「結線は次フェーズ
+  以降の候補」としていたが、結線は既に完了済みであり本文側の記述更新はフェーズ続き479で
+  未着手〈次回候補〉)
 - billing-upgrade-flow-design.md
 - blocked-but-billing-detection-design.md / blocked-but-billing-owner-email-notification-design.md
 - trial-end-scheduler-design.md / trial-to-paid-billing-flow-consistency-check.md / trial-start-anchor-decision.md
