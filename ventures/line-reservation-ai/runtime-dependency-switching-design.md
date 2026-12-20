@@ -210,3 +210,77 @@ def get_checkout_runtime_dependencies() -> dict:
 本venture固有の3エントリポイント〈checkout_session・conversation_event_processor_
 assembly・stripe_webhook_entry_point〉向けに5節を新規設計。これで5venture全てへの
 横展開が完了。コード変更なし、回帰確認は本venture側README.md参照)
+
+## 6. Firestoreクライアントのプロセス内使い回し(フェーズ続き482、4節の残課題(3)に対応)
+
+4節が残していた「`checkout_session`・`conversation_event_processor_assembly`・
+`stripe_webhook_entry_point`は別プロセス(別Cloud Function)として起動されるため、
+`store_profile_store`等の同一コレクションを指す複数のFirestoreクライアント初期化が
+重複しないか(接続コスト・コネクションプーリングの観点)は実装時の確認事項として残る」
+について、コードを確認した上で設計する。
+
+### 6.1. 現状確認
+
+`get_checkout_runtime_dependencies()`(checkout_session.py 399行目)・
+`get_process_conversation_event_runtime_dependencies()`
+(conversation_event_processor_assembly.py 269行目)・
+`get_stripe_webhook_runtime_dependencies()`(stripe_webhook_entry_point.py 519行目)の
+いずれも、`firestore_sdk.Client()`を関数内のローカル変数として毎回新規に構築しており、
+モジュールスコープでのキャッシュは存在しない。これら3関数はいずれも各HTTPエントリ
+ポイント(`main(request)`)から**リクエストのたびに**呼び出される(checkout_session.py
+436行目等)。
+
+4節で残課題として挙げられていた懸念は「別プロセス間でのクライアント重複」だったが、
+コード確認の結果、別プロセス間(=別Cloud Function)であれば個別にクライアントを持つのは
+本来必要な構成であり問題ではない。実際に未検討だったのはむしろ**同一プロセス内**の
+問題で、Cloud Functionsのウォームスタート(同一コンテナ・同一プロセスが後続リクエストを
+再利用する動作)時にも、`main(request)`が呼ばれるたびに`get_*_runtime_dependencies()`→
+`firestore_sdk.Client()`が毎回再構築される。これはGoogle Cloud公式のCloud Functionsの
+ベストプラクティス(「グローバルスコープで一度だけ初期化し、後続呼び出しで再利用する」、
+特にgRPCベースのFirestoreクライアントは内部に接続・チャネルプールを保持するため使い回しの
+恩恵が大きい)に反しており、実Firestore接続後にウォームスタート時の無駄な接続確立コスト・
+レイテンシ増加を招く設計上のギャップであると確認した。
+
+### 6.2. 対応方針の候補
+
+- (a) 各エントリポイントのモジュールスコープに`_firestore_client`用の遅延初期化キャッシュ
+  (例: `_cached_firestore_client = None`な型のモジュール変数、または`functools.lru_cache`)
+  を導入し、`get_*_runtime_dependencies()`内では既存キャッシュがあればそれを再利用する。
+- (b) 各ストアオブジェクト自体(`FirestoreStoreProfileStore`等)をキャッシュする(クライアント
+  だけでなくアダプタインスタンスごと使い回す)。
+- (c) 何もしない(実装を見送る)。ウォームスタートの再利用率・実際のコスト影響は実
+  Firestore接続後でなければ実測できないため、オーナー承認後の結合実装フェーズまで
+  見送る。
+
+本フェーズは(c)を採用する。理由は、(a)(b)いずれも5.1節で確立した「クライアント構築失敗時は
+InMemoryへ自動フォールバックせず例外を再raiseする」方針とキャッシュの組み合わせ方
+(キャッシュに失敗状態を保持してしまうと次リクエストも無条件に失敗し続ける「ポイズン
+キャッシュ」のリスクがあり、キャッシュ成功時のみ保存する・失敗時は未キャッシュのまま
+再raiseする、という追加設計が必要)、かつテスト側(test_checkout_session.py
+`GetCheckoutRuntimeDependenciesTest`等、`sys.modules`へのfakeモジュール注入で
+`firestore_sdk.Client`を差し替える現行方式)がテストケースをまたいだキャッシュの
+リセット機構を前提としていないため、同一フェーズ内で安全に実装し切るには設計・
+テストの手戻りリスクが相応にある。本venture側にはモジュールスコープの再利用可能
+キャッシュ+テスト用リセットフックという前例が無く(他venture含め確認したが同型の
+前例なし)、新規にパターンを確立する必要がある。したがって本フェーズはコード変更を
+伴わない設計(6.1節の現状確認・6.2節の方針整理)のみにとどめ、実装は次回候補とする。
+
+### 6.3. 次回候補
+
+- (1)(a)案を採用する場合の具体的な擬似コード(モジュール変数+テスト用`_reset_*_cache()`
+  関数の追加、3エントリポイント共通のヘルパー化も検討)を設計し、3エントリポイント+
+  対応する既存テスト(test_checkout_session.py・test_conversation_event_processor_
+  assembly.py・test_stripe_webhook_entry_point.pyの`setUp()`にキャッシュリセットを
+  追加)へ実装する。
+- (2) 実装後、「ポイズンキャッシュ」回避(構築失敗時はキャッシュに保存しない)の
+  回帰テストを追加する。
+- (3) オーナー承認後の結合実装フェーズで、実際のウォームスタート再利用率・接続コスト
+  削減効果を計測し、必要であればCloud Monitoringアラート(cloud-monitoring-alert-
+  policy-design.md、本venture未作成分)への組み込みを検討する。
+
+コード変更なし(設計のみ)。実Firestore接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+最終更新: 2026-12-20 22:57 UTC(フェーズ続き482: 4節残課題(3)「別プロセス間での
+Firestoreクライアント重複」を再検証した結果、実際の未検討論点は同一プロセス内の
+ウォームスタート時の再構築であると判明し、6節を新規設計。実装は次回候補へ持ち越し)

@@ -10759,3 +10759,46 @@ switching-design.md 4節にも同種の「アダプタ設計文書が無い」�
 - 最終更新: 2026-12-20 18:57 UTC(フェーズ481: 詳細は上記。runtime-dependency-switching-
   design.md 4節の陳腐化した「Firestoreアダプタ設計文書が無い」記載を是正、コード変更なし、
   既存テスト1184件・schema検証28件いずれもパス、回帰なし)
+
+## 2026-12-20 22:57 UTC追記(フェーズ482)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(line-reservation-ai)を選定した。
+runtime-dependency-switching-design.md 4節が残していた未検証項目(3)「`checkout_
+session`・`conversation_event_processor_assembly`・`stripe_webhook_entry_point`は
+別プロセスとして起動されるため、Firestoreクライアント初期化が重複しないか(接続コスト・
+コネクションプーリングの観点)は実装時の確認事項として残る」に対応した。実コード
+(checkout_session.py 399行目・conversation_event_processor_assembly.py 269行目・
+stripe_webhook_entry_point.py 519行目)を確認した結果、別プロセス間でのクライアント
+分離自体は問題ではなく、実際に未検討だったのは**同一プロセス内**でのウォームスタート時
+(Cloud Functionsのコンテナ再利用時)にも`main(request)`呼び出しのたびに`get_*_runtime_
+dependencies()`→`firestore_sdk.Client()`が毎回新規構築される設計になっている点だと
+判明した(Google Cloud公式ベストプラクティスの「クライアントはグローバルスコープで
+一度だけ初期化し再利用する」に反する)。対応方針として(a)モジュールスコープでの遅延
+キャッシュ導入、(b)ストアオブジェクト自体のキャッシュ、(c)本フェーズでは実装を見送り
+設計のみにとどめる、の3案を比較し、5.1節の「構築失敗時は例外を再raiseしInMemoryへ
+自動フォールバックしない」方針とキャッシュを安全に組み合わせる設計(ポイズンキャッシュ
+回避)・既存テスト(test_checkout_session.py等の`sys.modules`へのfakeモジュール注入方式)
+がキャッシュリセットを前提としていない点から、本フェーズは(c)を採用しコード変更を
+伴わない設計(runtime-dependency-switching-design.md 6節)にとどめた。既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1184件・schema検証
+(`python3 -I schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を
+確認した。実GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(44日目)。直近のオーナーへの直接プッシュ通知(2026-12-20 01:57 UTC)から約21時間経過して
+おり24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+依然達しておらず、本時刻も新規の重大な問題発見ではなく設計検討(実装見送り)にとどまる
+ため、再通知は見送る(次回判断は24時間経過時点〈2026-12-21 01:57 UTC〉で改めて行う)。
+承認が必要な新規アクションは発生していないためpending-approval.mdには全venture共通の
+運営方針確認の無回答継続状況のみ記録する。あわせてideas.mdに新規アイデア1件を追加した
+(詳細はideas.md参照、投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記は無し)。
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)6.2節(a)案の実装(モジュール変数キャッシュ+テスト用リセットフック、3エントリ
+ポイント共通ヘルパー化も検討)、(3)他venture・アイデア領域の前進(7venture中、最終更新が
+最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-20 22:57 UTC(フェーズ482: 詳細は上記。runtime-dependency-switching-
+  design.md 6節を新規設計〈Firestoreクライアントのプロセス内使い回し、実装は次回候補〉、
+  コード変更なし、既存テスト1184件・schema検証28件いずれもパス、回帰なし)

@@ -1,5 +1,40 @@
 # 承認待ちアクション
 
+日時: 2026-12-20 22:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き482)・ideas.md新規追加1件・
+全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア1件を追加した(小規模・自動起業可能。年末年始に複数の実家・
+親戚宅を回る人向け、訪問先ごとの手土産選び&重複回避サポート「てみやげナビ」。ideas.md内
+「手土産」「ギフト選び」「手土産がかぶる」「実家 手土産」「帰省 挨拶回り」検索いずれも
+0件で初出を確認済み)。投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記は無し。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外し、残り
+4venture中git上の最終更新が最も古かったline-reservation-aiを選定した。
+runtime-dependency-switching-design.md 4節が残していた未検証項目(3)「別プロセス間での
+Firestoreクライアント初期化の重複」を再検証し、実際に未検討だったのは同一プロセス内の
+ウォームスタート時にも`get_*_runtime_dependencies()`経由で`firestore_sdk.Client()`が
+毎回新規構築される設計上のギャップであると判明した(コード根拠: checkout_session.py
+399行目・conversation_event_processor_assembly.py 269行目・stripe_webhook_entry_point.py
+519行目)。対応方針を比較した結果、既存の「構築失敗時は例外を再raiseしInMemoryへ自動
+フォールバックしない」方針とキャッシュの安全な組み合わせ(ポイズンキャッシュ回避)・
+既存テストのリセット機構未整備という理由から、本フェーズは実装を見送り設計
+(runtime-dependency-switching-design.md 6節新設)のみにとどめ、実装は次回候補とした。
+ドキュメント追記のみでコード変更は伴わない。既存テスト(`python3 -I -m unittest discover
+-s prototype -p "test_*.py"`)1184件・schema検証(`python3 -I
+schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(44日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-20 01:57 UTC)から約21時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の重大な問題
+発見ではなく設計検討(実装見送り)にとどまるため、再通知は見送る(次回判断は24時間経過
+時点〈2026-12-21 01:57 UTC〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+---
+
 日時: 2026-12-20 21:57 UTC
 venture: event-komiguai-pasha(前進対象、フェーズ211)・ideas.md新規追加1件・
 全venture共通の運営方針確認
