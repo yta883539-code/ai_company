@@ -10691,3 +10691,32 @@ cancellation_store)が同一`stores/{storeId}`ドキュメントへほぼ同時�
 - 最終更新: 2026-12-20 09:57 UTC(フェーズ続き479: 詳細は上記。INDEX.mdの`*.md`全件
   突合点検で未掲載1件〈stripe-event-id-store-firestore-adapter-design.md〉を発見・
   是正、コード変更なし、既存テスト1184件・schema検証28件いずれもパス、回帰なし)
+- フェーズ480(2026-12-20 13:57 UTC定例更新): 7venture中、git上の最終更新が最も古かった
+  本ventureを今回も選定した。フェーズ続き479の次回候補(3)「stripe-event-id-store-
+  firestore-adapter-design.md本文の『次回候補』記載を結線完了済みの実態に合わせて
+  更新する」に対応した。同文書3節・4節を確認したところ、(1)「結線は次フェーズ以降の
+  候補」という記載は2026-12-12作成時点のままでフェーズ続き453の結線完了が未反映、
+  (2)「`dunning_store`・`subscription_store`・`cancellation_store`の3ストアは対応する
+  Firestoreアダプタ自体が未設計のまま残る」という記載も陳腐化しており、実際には3ストア
+  いずれも対応する設計文書(dunning-store-firestore-adapter-design.md・
+  subscription-store-firestore-adapter-design.md・cancellation-store-firestore-
+  adapter-design.md)・実装(`prototype/firestore_store_dunning_state_adapter.py`等)が
+  既に存在し`get_stripe_webhook_runtime_dependencies()`(`prototype/
+  stripe_webhook_entry_point.py`498〜539行目)へ結線済みであることをコード側で確認した。
+  両記載を是正し、INDEX.mdの該当参照も合わせて更新した。本venture固有のコード変更は
+  伴わない(ドキュメント修正のみ)。
+  既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1184件・
+  schema検証(`python3 -I schema/validate_test_cases.py`)28件を再実行しいずれもパス
+  (回帰なし)を確認した。実GCP/Firestoreプロジェクト作成・実Firestore接続・支払い・
+  アカウント作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規
+  アクションは発生していないため、pending-approval.mdには全venture共通の運営方針確認の
+  無回答継続状況のみ記録する。あわせてideas.mdに新規アイデアを追加した(詳細はideas.md
+  参照)。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+  優先的に選定する運用を継続)、(3)5ストア全件のFirestoreアダプタ設計・実装・結線が
+  完了したことを踏まえ、runtime-dependency-switching-design.md 3.3節側にも完了状況を
+  反映できないか次に選定した際に確認する。
+- 最終更新: 2026-12-20 13:57 UTC(フェーズ480: 詳細は上記。stripe-event-id-store-
+  firestore-adapter-design.mdの陳腐化した次回候補記載を是正、INDEX.md参照も更新、
+  コード変更なし、既存テスト1184件・schema検証28件いずれもパス、回帰なし)
