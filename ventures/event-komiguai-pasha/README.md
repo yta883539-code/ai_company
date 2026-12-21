@@ -5738,3 +5738,49 @@ prototype/inquiry_intake.py・inquiry-handling-design.mdの棚卸しを実施し
   design.mdに残っていた「次回候補」記載2件が実際には反映済みであった陳腐化を是正。
   ドキュメント・コメント修正のみでコード変更なし。既存テスト252件・schema検証22件
   いずれもパス、回帰なし)
+
+## 2026-12-21 17:57 UTC追記(フェーズ216)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+フェーズ215次回候補(3)「他venture側にも同種の記載陳腐化がないか横断棚卸しする」は本venture
+単独での着手が難しい範囲であるため、まず本venture自身に対して、cross-venture-isolated-
+module-audit.mdのフェーズ198・200で実施した「孤立モジュール」監査(prototype/配下の関数定義
+がテストファイル以外のどこからも参照されていないケースのgrep横断チェック)をフェーズ200以降
+の変更(フェーズ215のドキュメント是正を含む)に対して再実行し、回帰がないか再確認した。
+結果は、トップレベル`def`で一切参照されない孤立モジュールは0件(フェーズ198是正以降回帰なし)、
+「テストファイル以外から参照されない」関数19件もフェーズ200時点で確認済みの内訳(意図的な
+未配線である`customer_emails_match()`、クラウド関数エントリポイント自身の同一ファイル内
+デフォルト引数・内部呼び出しである`get_X_runtime_dependencies()`系・`verify_stripe_
+signature()`等)と一致しており、新規の配線漏れは検出されなかった。あわせて、kura-pasha
+フェーズ続き381発の横展開候補(llm-api-cost-estimate.md・unit-economics-estimate.mdの
+モデル名表記をHaiku 5.5/Sonnet 5.5/Opus 5.5へ是正、対象はcourse-set-pasha・aircon-pasha・
+line-reservation-aiの3venture)に本venture(event-komiguai-pasha)が含まれていなかった理由も
+確認し、本venture側は作成時点(フェーズ50)から既にClaude 5.5世代表記で統一済みのため是正
+対象外であったことを実際にファイルを確認して裏付けた(詳細はcross-venture-isolated-module-
+audit.md該当節参照)。いずれも監査・確認のみでコード変更は伴わない。既存テスト252件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰なし)を確認した。
+実LLM/Stripe/GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(45日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-21 01:57 UTCに実施済みであり、本時刻までの経過は
+約16時間のみでestablished済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、
+かつ本時刻の内容も新規の重大な問題発見ではなく定例的な回帰確認にとどまるため、本時刻での
+再通知は見送る(次回判断は24時間経過時点〈2026-12-22 01:57 UTC〉で改めて行う)。承認が必要な
+新規アクションは今回発生していないためpending-approval.mdへの新規追記は状況記録のみ。
+あわせてideas.mdに新規アイデアを2件追加した(冷蔵庫自動製氷機給水ポンプ部品自主回収
+〈2026年12月18日公表、6社合計2,200万台超〉対応一次整理「せいひょうポンプパシャっと」
+〈小規模・自動起業可能〉、およびその発展版〈家電・日用品自主回収横断モニタリング&保有
+製品自動マッチング通知プラットフォーム、投資・大規模、presentations.mdにも簡易プレゼン
+追記〉。いずれもideas.md内「製氷機」「給水ポンプ」「ビスフェノール」検索で初出確認済み)。
+次回候補: (1)他venture・アイデア領域の前進(4venture中最終コミットが最も古いventureを
+優先選定する運用を継続)、(2)運営方針確認へのオーナー回答があった場合の対応方針の実行、
+(3)フェーズ215次回候補(3)「他venture側の同種の記載陳腐化の横断棚卸し」は、各venture自身が
+次回選定されたフェーズで着手することとし、本venture側からの追加着手は見送る(cross-venture-
+isolated-module-audit.mdの運用〈各venture自身が選定フェーズで実施〉に合わせる)。
+- 最終更新: 2026-12-21 17:57 UTC(フェーズ216: cross-venture-isolated-module-audit.mdの
+  「孤立モジュール」監査をフェーズ200以降の変更に対して再実行し回帰なしを確認、あわせて
+  本venture自身がkura-pasha提起のモデル名是正対象に含まれない理由(作成時から5.5世代表記
+  済み)を確認。監査・確認のみでコード変更なし。既存テスト252件・schema検証22件いずれも
+  パス、回帰なし)

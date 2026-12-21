@@ -296,3 +296,21 @@ ventures/line-reservation-ai/README.md「2026-12-15 12:57 UTC追記(フェーズ
   同一ファイル内デフォルト引数・内部呼び出しであり、誤検知(監査スクリプトが同一ファイル内
   参照を除外してしまう仕様上の限界)と判断した。既存テスト247件・schema検証22件を再実行し
   いずれもパス(回帰なし)。コード変更は伴わない。
+- [再確認・フェーズ216] 本venture(event-komiguai-pasha)が7venture中最も更新が止まって
+  いたため再度選定され、フェーズ200以降(フェーズ215のドキュメント陳腐化是正を含む)で
+  新たな孤立モジュールが発生していないか、`prototype/`配下全47ファイル(本体23ファイル・
+  テスト24ファイル)の関数定義に対して同監査(grepによる参照元横断チェック)を再実行した。
+  トップレベルの`def`で「どのファイルからも一切参照されない」ものは今回も0件(フェーズ198
+  是正以降、回帰なし)。「テストファイル自身以外から参照されない」関数として検出された
+  19件も、`customer_emails_match()`(フェーズ200で確認済みの意図的な未配線)・`get_X_
+  runtime_dependencies()`系7件・`verify_stripe_signature()`を含め、フェーズ200時点の
+  内訳(同種19件前後)と性質が一致しており、新規の配線漏れは確認されなかった。あわせて、
+  llm-api-cost-estimate.md・unit-economics-estimate.mdのモデル名表記がkura-pashaフェーズ
+  続き381発の横展開候補(course-set-pasha・aircon-pasha・line-reservation-ai向け、「Haiku
+  5.5/Sonnet 5.5/Opus 5.5への是正」)の対象に本venture(event-komiguai-pasha)が含まれて
+  いなかった理由も確認したところ、本venture側は作成時点(フェーズ50)から既にClaude
+  5.5世代の表記(Haiku 5.5/Sonnet 5.5/Opus 5.5)で統一されており是正対象ではなかったことを
+  確認した(該当ファイルを実際に確認し、旧世代名の残存なしと確認済み)。既存テスト252件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+  (`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰なし)を確認
+  した。コード変更は伴わない。
