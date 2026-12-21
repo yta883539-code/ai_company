@@ -55,6 +55,26 @@ FIRESTORE_ENABLED_ENV_VAR = "LINE_RESERVATION_AI_FIRESTORE_ENABLED"
 def _firestore_enabled() -> bool:
     return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
 
+# runtime-dependency-switching-design.md 6.2節(a)案・フェーズ続き483で実コード化。
+# Cloud Functionsのウォームスタート時に`firestore_sdk.Client()`が毎回再構築されるのを
+# 避けるため、モジュールスコープで構築成功時のみキャッシュする(ポイズンキャッシュ回避:
+# 構築失敗時はキャッシュに保存せず、次回呼び出しで再度構築を試みる)。
+_cached_firestore_client = None
+
+
+def _get_or_build_firestore_client(firestore_sdk):
+    global _cached_firestore_client
+    if _cached_firestore_client is None:
+        _cached_firestore_client = firestore_sdk.Client()
+    return _cached_firestore_client
+
+
+def _reset_firestore_client_cache_for_tests():
+    """テスト専用: モジュールスコープのキャッシュをリセットする
+    (design 6.3節次回候補(1)、test_checkout_session.pyの各テストの`tearDown`から呼ばれる)。"""
+    global _cached_firestore_client
+    _cached_firestore_client = None
+
 # design 3節: 実LPドメイン確定までの仮のプレースホルダ。呼び出し元・テストで上書き可能。
 DEFAULT_SUCCESS_URL = "https://example.com/line-reservation-ai/checkout/success"
 DEFAULT_CANCEL_URL = "https://example.com/line-reservation-ai/checkout/cancel"
@@ -379,7 +399,9 @@ def get_checkout_runtime_dependencies() -> dict:
       保持されない(実Firestore接続後に解消される既知の限界、course-set-pasha側と同種)。
       Firestoreクライアント構築が失敗した場合はInMemoryへ自動フォールバックせず、ログを
       出した上で例外を再raiseする(design 5.1節: 二重予約防止の前提が崩れるリスクを避ける
-      ため、設定・権限上の不具合を握り潰さない方針)。
+      ため、設定・権限上の不具合を握り潰さない方針)。クライアント自体はモジュールスコープで
+      構築成功時のみキャッシュし、ウォームスタート時の再構築コストを避ける(design 6.2節(a)、
+      構築失敗時はキャッシュしないためポイズンキャッシュは生じない)。
     - `verify_id_token`: `_verify_id_token_not_implemented`。LIFFアプリ実登録後に実装本体へ
       差し替える(design 9節「残課題」)。
     - `line_return_link`: `build_line_return_link(DEFAULT_LINE_BASIC_ID)`。LINE公式アカウント
@@ -396,7 +418,7 @@ def get_checkout_runtime_dependencies() -> dict:
         from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
         from firestore_store_profile_store import FirestoreStoreProfileStore
 
-        store = FirestoreStoreProfileStore(firestore_sdk.Client())
+        store = FirestoreStoreProfileStore(_get_or_build_firestore_client(firestore_sdk))
     except Exception:
         _logger.exception(
             "%s=1 but Firestore client construction failed; re-raising "

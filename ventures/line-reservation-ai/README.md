@@ -10802,3 +10802,59 @@ presentations.mdへの追記は無し)。
 - 最終更新: 2026-12-20 22:57 UTC(フェーズ482: 詳細は上記。runtime-dependency-switching-
   design.md 6節を新規設計〈Firestoreクライアントのプロセス内使い回し、実装は次回候補〉、
   コード変更なし、既存テスト1184件・schema検証28件いずれもパス、回帰なし)
+
+## 2026-12-21 02:57 UTC追記(フェーズ続き483)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(line-reservation-ai)を選定した。フェーズ482
+次回候補(2)「6.2節(a)案の実装(モジュール変数キャッシュ+テスト用リセットフック、3エント
+リポイント共通ヘルパー化も検討)」に対応した。3エントリポイント(`checkout_session.py`・
+`conversation_event_processor_assembly.py`・`stripe_webhook_entry_point.py`)へ一括で
+実装すると手戻りリスクが高いと判断し、本フェーズでは最も単純な構成(Firestoreストア1つ
+のみ)である`checkout_session.py`に限定して先に実コード化し、パターンを確立することに
+した(残り2エントリポイント・共通ヘルパー化は次回候補へ持ち越し、詳細はruntime-
+dependency-switching-design.md 6.4節参照)。
+
+実装内容: `checkout_session.py`にモジュールスコープの`_cached_firestore_client`変数と、
+`_get_or_build_firestore_client(firestore_sdk)`(キャッシュがあれば再利用、無ければ
+`firestore_sdk.Client()`で構築してキャッシュ)・`_reset_firestore_client_cache_for_tests()`
+(テスト専用リセットフック)を追加し、`get_checkout_runtime_dependencies()`内の
+`FirestoreStoreProfileStore(firestore_sdk.Client())`を`_get_or_build_firestore_client()`
+経由に差し替えた。5.1節の「構築失敗時は例外を再raiseしInMemoryへ自動フォールバックしない」
+方針との組み合わせは、キャッシュへの代入を構築成功時のみ行う(例外発生時は代入文に到達
+しないため自然にキャッシュへ保存されない)ことでポイズンキャッシュを回避した。
+
+テスト側は`test_checkout_session.py`の`GetCheckoutRuntimeDependenciesTest.tearDown()`に
+`_reset_firestore_client_cache_for_tests()`を追加し、新規に`test_reuses_cached_firestore_
+client_across_calls`(2回連続呼び出しで`firestore_sdk.Client()`が1回しか呼ばれないことを
+確認)・`test_does_not_cache_failed_client_construction`(1回目失敗後、2回目は再度構築を
+試みて成功することを確認、ポイズンキャッシュ回避の回帰テスト)の2件を追加した。実装中、
+後者のテストで`mock.patch.dict(sys.modules, {...})`の`with`ブロックを抜けた後に
+`firestore_store_profile_store`を再importすると別モジュールオブジェクトになり
+`isinstance`が偽になる不具合を発見した(原因: `mock.patch.dict`は`with`ブロックを抜ける際
+`sys.modules`全体を入室前のスナップショットへ復元するため、ブロック内で新規import
+されたモジュールはブロックを抜けた時点でsys.modulesから消える)。既存の`test_returns_
+firestore_store_when_flag_enabled`の慣例(該当importを`with`ブロックに入る前に行う)に
+倣って是正した。
+
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1186件
+(既存1184件+新規2件)・schema検証(`python3 -I schema/validate_test_cases.py`)28件を
+いずれも再実行しパス(回帰なし)を確認した。実GCP/Firestore/LINE/Stripe接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)から1時間しか
+経過しておらず、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+遠く及ばないため、本時刻は再通知を見送る(次回判断は24時間経過時点〈2026-12-22 01:57
+UTC〉で改めて行う)。承認が必要な新規アクションは発生していないためpending-approval.md
+には全venture共通の運営方針確認の無回答継続状況のみ記録する。あわせてideas.mdに
+新規アイデア1件を追加した(詳細はideas.md参照、投資・大規模分類のアイデアは本時刻は
+生成していないためpresentations.mdへの追記は無し)。
+次回候補: (1)`conversation_event_processor_assembly.py`への同パターンの横展開、
+(2)`stripe_webhook_entry_point.py`(5ストア)への横展開、(3)3エントリポイントへの適用が
+出揃った時点での共通ヘルパー化の要否再検討、(4)実GCP/Firestoreプロジェクト自体の作成
+(オーナー承認待ち、持ち越し継続)。
+- 最終更新: 2026-12-21 02:57 UTC(フェーズ続き483: 詳細は上記。checkout_session.pyに
+  モジュールスコープのFirestoreクライアントキャッシュ+テスト用リセットフックを実装、
+  ポイズンキャッシュ回避の回帰テスト2件追加、既存テスト1186件・schema検証28件いずれも
+  パス、回帰なし)

@@ -284,3 +284,88 @@ InMemoryへ自動フォールバックせず例外を再raiseする」方針と�
 最終更新: 2026-12-20 22:57 UTC(フェーズ続き482: 4節残課題(3)「別プロセス間での
 Firestoreクライアント重複」を再検証した結果、実際の未検討論点は同一プロセス内の
 ウォームスタート時の再構築であると判明し、6節を新規設計。実装は次回候補へ持ち越し)
+
+## 6.4. (a)案の実コード化(フェーズ続き483、3エントリポイント中checkout_session.pyのみ)
+
+6.3節次回候補(1)「(a)案(モジュール変数+テスト用`_reset_*_cache()`関数)を`checkout_
+session.py`・`conversation_event_processor_assembly.py`・`stripe_webhook_entry_point.py`
+の3エントリポイントへ実装する」に対応する。本フェーズでは3エントリポイント共通ヘルパー化
+は見送り、まず最も単純な構成(Firestoreストア1つのみ)である`checkout_session.py`に限定して
+実コード化し、パターンを確立したうえで残り2エントリポイント(`conversation_event_
+processor_assembly.py`の1ストア、`stripe_webhook_entry_point.py`の5ストア)への横展開を
+次回候補とする(いきなり3箇所+共通ヘルパー化を1フェーズで行うと手戻りリスクが高いため、
+段階的に進める)。
+
+### 6.4.1. 実装内容
+
+`checkout_session.py`に以下を追加した。
+
+```python
+_cached_firestore_client = None
+
+def _get_or_build_firestore_client(firestore_sdk):
+    global _cached_firestore_client
+    if _cached_firestore_client is None:
+        _cached_firestore_client = firestore_sdk.Client()
+    return _cached_firestore_client
+
+def _reset_firestore_client_cache_for_tests():
+    global _cached_firestore_client
+    _cached_firestore_client = None
+```
+
+`get_checkout_runtime_dependencies()`内の`FirestoreStoreProfileStore(firestore_sdk.Client())`
+を`FirestoreStoreProfileStore(_get_or_build_firestore_client(firestore_sdk))`に差し替えた。
+5.1節の方針(構築失敗時はInMemoryへ自動フォールバックせず例外を再raise)との組み合わせは、
+`_cached_firestore_client`への代入を`firestore_sdk.Client()`の呼び出しが成功した場合のみ
+行う(例外発生時は代入文自体に到達しないため、代入前の例外伝播により自然にキャッシュへ
+保存されない)ことで、6.2節で懸念した「ポイズンキャッシュ」(失敗状態をキャッシュしてしまい
+次回以降も無条件に失敗し続ける)を回避した。
+
+### 6.4.2. テスト側の対応
+
+`test_checkout_session.py`の`GetCheckoutRuntimeDependenciesTest.tearDown()`に
+`_reset_firestore_client_cache_for_tests()`を追加し、テストケースをまたいだキャッシュの
+持ち越しを防いだ。また、新規に以下2件を追加した。
+
+- `test_reuses_cached_firestore_client_across_calls`: 同一フラグ有効化状態で2回連続呼び出した
+  際に`firestore_sdk.Client()`の呼び出し回数が1回のみであること(キャッシュが再利用される
+  こと)を確認する。
+- `test_does_not_cache_failed_client_construction`: 1回目の呼び出しで構築が失敗した後、
+  2回目の呼び出しでは(原因が是正されていれば)再度構築が試みられ成功することを確認する
+  (ポイズンキャッシュ回避の回帰テスト、6.3節次回候補(2))。
+
+実装中、`mock.patch.dict(sys.modules, {...})`の既知の挙動(`with`ブロックを抜ける際に
+`sys.modules`全体を入室前のスナップショットへ復元するため、ブロック内で新たにimportされた
+モジュールはブロックを抜けた時点でsys.modulesから消える)に起因して
+`test_does_not_cache_failed_client_construction`が一時的に失敗した。原因は、同テストが
+`from firestore_store_profile_store import FirestoreStoreProfileStore`を`with`ブロックの
+**外側**(ブロックを抜けた後)で実行していたため、ブロック内で`get_checkout_runtime_
+dependencies()`がimportした`firestore_store_profile_store`モジュールとは別の(ブロックを
+抜けた後に再importされた)モジュールオブジェクトになり、`isinstance`が偽になっていたこと
+だった。既存の`test_returns_firestore_store_when_flag_enabled`が同importを`with`ブロックに
+**入る前**に行っている慣例に倣い、修正した(以後、本venture・他venture側で同様のモック
+パターンを書く際の注意点として記録)。
+
+### 6.4.3. 確認結果
+
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`1186件(既存1184件+新規2件)・
+`python3 -I schema/validate_test_cases.py`28件をいずれも再実行しパス(回帰なし)を確認した。
+実GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+### 6.4.4. 次回候補
+
+- (1) `conversation_event_processor_assembly.py`(`store`1つ、`InMemoryStoreSettingsStore`)
+  への同パターンの横展開。
+- (2) `stripe_webhook_entry_point.py`(5ストア)への横展開。5ストアそれぞれにキャッシュ変数を
+  持たせるか、1つの`dict`にまとめるかの設計判断が必要(新規論点)。
+- (3) 3エントリポイントへの適用が出揃った時点で、3エントリポイント共通のヘルパー化
+  (6.3節で検討した案)の要否を再検討する。
+- (4) オーナー承認後の結合実装フェーズで、実際のウォームスタート再利用率・接続コスト
+  削減効果を計測する(6.3節(3)から持ち越し)。
+
+最終更新: 2026-12-21 02:57 UTC(フェーズ続き483: 6.3節次回候補(1)のうち`checkout_session.py`
+分のみを実コード化。モジュールスコープキャッシュ+テスト用リセットフック+ポイズン
+キャッシュ回避の回帰テスト2件を追加。実装中に発見した`mock.patch.dict(sys.modules)`の
+挙動起因のテスト不具合も是正。既存テスト1186件・schema検証28件いずれもパス、回帰なし。
+残り2エントリポイント+共通ヘルパー化は次回候補へ持ち越し)

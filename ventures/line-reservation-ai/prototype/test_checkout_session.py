@@ -20,6 +20,7 @@ from checkout_session import (  # noqa: E402
     DEFAULT_SUCCESS_URL,
     FIRESTORE_ENABLED_ENV_VAR,
     PLAN_TO_STRIPE_PRICE_ID_PLACEHOLDER,
+    _reset_firestore_client_cache_for_tests,
     build_checkout_session_params,
     build_liff_checkout_link,
     build_line_return_link,
@@ -368,6 +369,10 @@ class CreateCheckoutSessionTest(unittest.TestCase):
 class GetCheckoutRuntimeDependenciesTest(unittest.TestCase):
     def tearDown(self):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        # design 6.2節(a)・6.3節次回候補(1): モジュールスコープのFirestoreクライアント
+        # キャッシュをテストケースをまたいでリセットする(他テストのfake_clientを
+        # 引き継がないようにするため)。
+        _reset_firestore_client_cache_for_tests()
 
     def test_returns_store_verify_id_token_placeholder_and_line_return_link(self):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
@@ -425,6 +430,66 @@ class GetCheckoutRuntimeDependenciesTest(unittest.TestCase):
         ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
             with self.assertRaises(RuntimeError):
                 get_checkout_runtime_dependencies()
+
+    def test_reuses_cached_firestore_client_across_calls(self):
+        # design 6.2節(a)・6.3節次回候補(1)で実コード化。同一プロセス内(ウォームスタート)
+        # での2回目以降の呼び出しでは`firestore_sdk.Client()`を再構築せず、モジュール
+        # スコープにキャッシュされたクライアントを再利用する。
+        from firestore_store_profile_store import FirestoreStoreProfileStore
+
+        build_count = {"n": 0}
+
+        def _counting_client():
+            build_count["n"] += 1
+            return mock.Mock()
+
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = _counting_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            deps1 = get_checkout_runtime_dependencies()
+            deps2 = get_checkout_runtime_dependencies()
+        self.assertEqual(build_count["n"], 1)
+        self.assertIsInstance(deps1["store"], FirestoreStoreProfileStore)
+        self.assertIs(deps1["store"]._client, deps2["store"]._client)
+
+    def test_does_not_cache_failed_client_construction(self):
+        # design 6.2節「ポイズンキャッシュ」回避の回帰テスト(6.3節次回候補(2))。
+        # 構築失敗時はキャッシュに保存されないため、原因(環境変数等)を是正した後の
+        # 次回呼び出しでは再度構築を試み、成功する。
+        # `firestore_store_profile_store`は`with`ブロックに入る前にimportしておく
+        # (test_returns_firestore_store_when_flag_enabledと同じ理由: `mock.patch.dict
+        # (sys.modules, ...)`はブロック終了時にsys.modules全体を入室前のスナップショットへ
+        # 復元するため、ブロック内で新規にimportされたモジュールはブロックを抜けた時点で
+        # sys.modulesから消え、ブロックの外で再importすると別のモジュールオブジェクトになり
+        # isinstanceが偽になってしまう)。
+        from firestore_store_profile_store import FirestoreStoreProfileStore
+
+        attempt = {"n": 0}
+
+        def _fails_once_then_succeeds():
+            attempt["n"] += 1
+            if attempt["n"] == 1:
+                raise RuntimeError("boom")
+            return mock.Mock()
+
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = _fails_once_then_succeeds
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            with self.assertRaises(RuntimeError):
+                get_checkout_runtime_dependencies()
+            deps = get_checkout_runtime_dependencies()
+        self.assertEqual(attempt["n"], 2)
+        self.assertIsInstance(deps["store"], FirestoreStoreProfileStore)
 
 
 class _StubQueryArgs:
