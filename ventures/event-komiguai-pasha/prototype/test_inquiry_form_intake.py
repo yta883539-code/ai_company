@@ -52,6 +52,31 @@ class FindMissingRequiredFieldsTest(unittest.TestCase):
             find_missing_required_fields(form), ["draft_id", "customer_email"]
         )
 
+    def test_refund_request_without_detail_is_missing(self):
+        # フェーズ213: category=="返金希望"の場合のみdetailも必須(バックエンド側最終防御)。
+        form = InquiryFormInput(
+            draft_id="abc123", customer_email="a@example.com", category="返金希望"
+        )
+        self.assertEqual(find_missing_required_fields(form), ["detail"])
+
+    def test_refund_request_with_detail_returns_empty(self):
+        form = InquiryFormInput(
+            draft_id="abc123",
+            customer_email="a@example.com",
+            category="返金希望",
+            detail="生成結果が期待と異なっていた",
+        )
+        self.assertEqual(find_missing_required_fields(form), [])
+
+    def test_non_refund_categories_do_not_require_detail(self):
+        # 他3区分(メール未着/再送希望/その他)はdetail未入力でも欠落扱いにしない(従来どおり)。
+        for category in ("メール未着", "再送希望", "その他"):
+            with self.subTest(category=category):
+                form = InquiryFormInput(
+                    draft_id="abc123", customer_email="a@example.com", category=category
+                )
+                self.assertEqual(find_missing_required_fields(form), [])
+
 
 class BuildMissingFieldsMessageTest(unittest.TestCase):
     def test_raises_when_nothing_missing(self):
@@ -62,6 +87,11 @@ class BuildMissingFieldsMessageTest(unittest.TestCase):
         message = build_missing_fields_message(["draft_id", "category"])
         self.assertIn("受付番号", message)
         self.assertIn("お問い合わせ区分", message)
+
+    def test_lists_label_for_missing_detail(self):
+        # フェーズ213: detailが欠落項目に含まれる場合も案内文に反映される。
+        message = build_missing_fields_message(["detail"])
+        self.assertIn("返金希望の場合は必須", message)
 
 
 class BuildInquiryDocumentTest(unittest.TestCase):
@@ -158,6 +188,21 @@ class HandleInquiryFormSubmissionTest(unittest.TestCase):
             {"category": "再送希望"}, created_at="2026-11-02T20:00:00Z"
         )
         self.assertEqual(result["status"], "missing_fields")
+        self.assertNotIn("document", result)
+
+    def test_refund_request_without_detail_is_rejected_as_missing_fields(self):
+        # フェーズ213: category=="返金希望"でdetail未入力の場合、他3項目が揃っていても
+        # missing_fieldsとして拒否されドキュメントは作られない(バックエンド側最終防御)。
+        result = handle_inquiry_form_submission(
+            {
+                "draft_id": "abc123",
+                "customer_email": "a@example.com",
+                "category": "返金希望",
+            },
+            created_at="2026-11-02T20:00:00Z",
+        )
+        self.assertEqual(result["status"], "missing_fields")
+        self.assertIn("返金希望の場合は必須", result["message"])
         self.assertNotIn("document", result)
 
     def test_accepted_returns_document(self):

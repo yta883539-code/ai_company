@@ -48,6 +48,14 @@ inquiry-response-drafting-wiring-design.md(フェーズ189・2節・3節、フ�
   `build_inquiry_response()`へ渡すようにした。`draft_exists`が`False`(下書き未発見・TTL
   失効後等)の場合は`summarize_generated_output(None)`が呼ばれ`None`を返すため、従来どおり
   `build_inquiry_response`側の「未取得」フォールバック文言が使われる。
+
+フェーズ213追記:
+- フェーズ212(landing-page/inquiry.html)でフロントエンドJSのみ実装していた
+  「category=='返金希望'の場合はdetail必須」をバックエンド側(本モジュール)にも実装した
+  (フロントJSのみに依存しない設計が必要、というフェーズ212次回候補(1)に対応)。
+  `find_missing_required_fields()`がcategory=="返金希望"かつdetailが未入力の場合のみ
+  `"detail"`を欠落項目へ追加する(他3区分ではdetailは従来どおり任意)。`REQUIRED_FORM_FIELDS`
+  自体(固定3項目)は変更していない。
 """
 
 from __future__ import annotations
@@ -65,14 +73,20 @@ from inquiry_intake import (
     summarize_generated_output,
 )
 
-# inquiry-handling-design.md 2節: draft_id・customer_email・categoryの3項目は必須
-# (detailは自由記述のため未入力を許容する)。
+# inquiry-handling-design.md 2節: draft_id・customer_email・categoryの3項目は常に必須
+# (detailは自由記述のため原則未入力を許容するが、category=="返金希望"の場合のみ
+# フェーズ213でバックエンド側も必須化する。フロントエンド側〈フェーズ212、
+# landing-page/inquiry.htmlのupdateSubmitState〉と対称の最終防御)。
 REQUIRED_FORM_FIELDS = ("draft_id", "customer_email", "category")
+
+# category=="返金希望"のときのみdetailも必須とする(フェーズ213)。
+CATEGORY_REQUIRING_DETAIL = "返金希望"
 
 FIELD_LABELS = {
     "draft_id": "お申込み時の受付番号(draft_id)",
     "customer_email": "ご連絡先メールアドレス",
     "category": "お問い合わせ区分",
+    "detail": "生成結果のどの点が期待と異なったかの詳細(返金希望の場合は必須)",
 }
 
 
@@ -106,12 +120,17 @@ def parse_inquiry_form_payload(raw_payload: dict) -> InquiryFormInput:
 
 
 def find_missing_required_fields(form: InquiryFormInput) -> list[str]:
-    """REQUIRED_FORM_FIELDSのうち欠落している項目名を入力順に返す。欠落なしなら空リスト。"""
+    """REQUIRED_FORM_FIELDSのうち欠落している項目名を入力順に返す。
+    category=="返金希望"の場合は、detailが未入力なら末尾に"detail"も追加する
+    (フェーズ213、フロントエンドのcategory依存必須化と対称のバックエンド側最終防御)。
+    欠落なしなら空リスト。"""
 
     missing = []
     for field in REQUIRED_FORM_FIELDS:
         if getattr(form, field) is None:
             missing.append(field)
+    if form.category == CATEGORY_REQUIRING_DETAIL and form.detail is None:
+        missing.append("detail")
     return missing
 
 

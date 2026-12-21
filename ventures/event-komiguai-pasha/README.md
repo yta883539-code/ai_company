@@ -5618,3 +5618,44 @@ schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、�
   ラベル切り替え・フロントエンド必須化を実装。Playwrightで動作確認〈4点〉。バックエンド側
   (inquiry_form_intake.py)のcategory依存必須化は次回候補へ持ち越し。既存テスト247件・
   schema検証22件いずれもパス、回帰なし)
+
+## 2026-12-21 05:57 UTC追記(フェーズ213)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+フェーズ212次回候補(1)「prototype/inquiry_form_intake.py側でもcategory依存のdetail必須化
+(バックエンド側の最終防御)を実装する」に対応した。`find_missing_required_fields()`に
+`form.category == "返金希望"かつform.detail is Noneの場合のみ"detail"を欠落項目へ追加する`
+分岐を追加し(新設の`CATEGORY_REQUIRING_DETAIL`定数で区分名を一箇所管理)、
+`REQUIRED_FORM_FIELDS`(固定3項目: draft_id・customer_email・category)自体は変更せず、
+他3区分(メール未着/再送希望/その他)ではdetailが従来どおり任意のままであることを維持した。
+`FIELD_LABELS`に`"detail"`のラベルを追加したため、`build_missing_fields_message()`は
+detail欠落時もフロントエンド(フェーズ212)と同趣旨の案内文を返す。これにより、
+`handle_inquiry_form_submission()`はcategory=="返金希望"でdetail未入力の場合、他3項目が
+揃っていても`{"status": "missing_fields", ...}`を返しドキュメントを作らない(フロントエンド
+JSを迂回した直接APIコール・JS無効環境からの送信にも対応する最終防御)。既存の
+`test_type3_quality_refund_request_builds_owner_summary`等、返金希望を扱う既存テストは
+いずれも元々detailを入力済みのフィクスチャだったため今回の変更による修正は不要だった。
+新規テスト5件(FindMissingRequiredFieldsTestに3件: 返金希望でdetail欠落時に検出される・
+detailありなら欠落なし・残り3区分はdetail任意のまま、BuildMissingFieldsMessageTestに1件:
+detail欠落時のラベル文言確認、HandleInquiryFormSubmissionTestに1件: 返金希望+detail欠落の
+エンドツーエンドでmissing_fieldsとなることの確認)を追加した。既存テスト247件+新規5件=
+252件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)をいずれも再実行しパス(回帰なし)を確認した。
+実LLM/Stripe/GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(45日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-21 01:57 UTCに実施済みであり、本時刻までの経過は
+約4時間のみでestablished済みの「24時間以上無回答が続く場合に再通知する」基準に遠く及ばず、
+かつ本時刻の内容も新規の重大な問題発見ではなく既存次回候補への対応(バックエンド側の
+入力検証強化)にとどまるため、本時刻での再通知は見送る(次回判断は24時間経過時点
+〈2026-12-22 01:57 UTC〉で改めて行う)。承認が必要な新規アクションは今回発生していない
+ためpending-approval.mdへの新規追記は状況記録のみ。あわせてideas.mdに新規アイデアを
+追加した(詳細はideas.md参照)。
+次回候補: (1)他venture・アイデア領域の前進(4venture中最終コミットが最も古いventureを
+優先選定する運用を継続)、(2)運営方針確認へのオーナー回答があった場合の対応方針の実行、
+(3)本フェーズで追加した`CATEGORY_REQUIRING_DETAIL`の考え方を他venture(該当する問い合わせ
+区分設計があれば)にも展開できないか確認する。
+- 最終更新: 2026-12-21 05:57 UTC(フェーズ213: inquiry_form_intake.pyのcategory依存detail
+  必須化をバックエンド側にも実装〈フロントエンドJSのみに依存しない最終防御〉。新規テスト
+  5件追加。既存テスト247件+新規5件=252件・schema検証22件いずれもパス、回帰なし)
