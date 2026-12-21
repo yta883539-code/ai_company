@@ -11009,3 +11009,43 @@ UTC〉で改めて行う)。承認が必要な新規アクションは発生し�
   再設計必要という2点のコストを理由に見送り、現状の3モジュール個別実装を維持する判断を
   記録。コード変更なし、既存テスト1190件・schema検証28件いずれもパス、回帰なし。
   ideas.mdに新規アイデア1件追加)
+
+## 2026-12-21 19:57 UTC追記(フェーズ続き487)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(line-reservation-ai)を選定した。フェーズ
+続き486次回候補(3)「本venture固有の非承認依存候補が手薄」を踏まえ、本venture固有の
+機能実装ではなく、フェーズ続き478で新規作成した他venture横断「README.mdフェーズログと
+INDEX.mdの反映タイミングのずれ」点検(cross-venture-readme-index-lag-check.md)を
+約39時間ぶりに再実行した。
+
+実施内容: 7venture全てについて`git log -1 --format='%ad|%h' -- ventures/<venture>/
+README.md`・同INDEX.mdを再取得し、README.mdの最終更新コミットがINDEX.mdの最終更新
+コミット以降になっているかを再点検した。結果、前回(2026-12-20 04:57 UTC時点)と同様に
+7venture全てで問題なし(新規のギャップ無し、回帰なし)であることを確認した。oshien-
+pasha・course-set-pasha・forklift-pashaの3venture(ローテーション除外継続中)はこの間
+フェーズ更新が発生しておらず両ファイルとも凍結状態のままである点も前回同様。詳細は
+cross-venture-readme-index-lag-check.mdの「結果(2026-12-21 19:57 UTC時点、フェーズ
+続き487再点検)」節に追記した。
+
+本フェーズは監査・ドキュメント追記のみでコード変更は伴わない。既存テスト(`python3 -I
+-m unittest discover -s prototype -p "test_*.py"`)1190件・schema検証(`python3 -I
+schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を確認した。実
+GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)から約18時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本時刻も新規の具体的な問題発見ではなく定例的な回帰確認にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-22 01:57 UTC〉で改めて行う)。承認が
+必要な新規アクションは発生していないためpending-approval.mdには全venture共通の運営
+方針確認の無回答継続状況のみ記録する。あわせてideas.mdに新規アイデアを1件追加した
+(詳細はideas.md参照、投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記は無い)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)他venture・アイデア領域の前進(引き続き優先)、(3)次回の本venture横断点検の再実行は
+概ね24〜48時間後を目安に行う。
+- 最終更新: 2026-12-21 19:57 UTC(フェーズ続き487: 詳細は上記。他venture横断README/
+  INDEX反映タイミング点検を再実行し新規のギャップなしを確認、既存テスト1190件・schema
+  検証28件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
