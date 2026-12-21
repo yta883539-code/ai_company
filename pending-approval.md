@@ -1,5 +1,39 @@
 # 承認待ちアクション
 
+日時: 2026-12-21 20:57 UTC
+venture: kura-pasha(前進対象、フェーズ402)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア1件を追加した(小規模・自動起業可能。海外在住者〈駐在員・長期
+滞在ワーキングホリデー利用者・留学生等〉向け年末年始「一時帰国」準備チェックリスト&各種
+手続き期限整理下書き生成「いちじきこくパシャっと」。ideas.md内「一時帰国」検索0件で初出
+確認済み。直近のアイデアが情報漏えい・製品回収等の企業不祥事対応に偏っていたため題材の
+多様化を意図した。投資・大規模分類のアイデアは本時刻は生成していないためpresentations.md
+への追記はなし)。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から
+除外し、残り4venture中git上の最終更新が最も古かったkura-pashaを選定した。フェーズ401で
+新設した`SUBSCRIPTION_CANCELED_NOTICE`・`REMOVED_MEMBER_NOTICE`配線を機にtone-and-
+manner-guideline.mdの「用途別文言一覧」表を再点検し、同表に`TRIAL_PERIOD_OVER_NOTICE`・
+`PAYMENT_SUSPENDED_NOTICE`・`SUBSCRIPTION_CANCELED_NOTICE`・`REMOVED_MEMBER_NOTICE`の
+4定数(いずれも生成ブロック中の即時返信文言)が漏れていたことを発見した(このうち2定数は
+フェーズ401以前からの既存の抜けであり、フェーズ401が新たに生んだ漏れではないと確認)。
+表に4行を追加し、紛らわしい既存3行(プロアクティブ送信の別メッセージ)の用途名を明確化
+する追記を行った。ドキュメントのみの追記でprototype/*.pyのコード・文言は一切変更して
+いない。既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)379件・
+run_all_tests.py 29ファイル・schema検証(`python3 -I schema/validate_test_cases.py`)32件・
+test_cloud_function_webhook.py単体(PASS=535 FAIL=0)をいずれも再実行しパス(回帰なし)を
+確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-21 01:57 UTC)から約19時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題
+発見ではなく既存ドキュメントの網羅性是正にとどまるため、再通知は見送る(次回判断は24時間
+経過時点〈2026-12-22 01:57 UTC〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+---
+
 日時: 2026-12-21 19:57 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き487)・ideas.md新規追加1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

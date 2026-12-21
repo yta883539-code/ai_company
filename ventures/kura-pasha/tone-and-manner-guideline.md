@@ -79,12 +79,24 @@ course-set-pashaは「顧客向け(公開・転送される文面)/内部記録/
 | API失敗フォールバック | 職人向け | `API_FAILURE_FALLBACK_MESSAGE` | なし |
 | 文字数上限超過フォールバック | 職人向け | `CHARACTER_LIMIT_FALLBACK_MESSAGE` | なし |
 | アカウント連携成功/要連携 | 職人向け | `LINKING_SUCCESS_MESSAGE`・`LINKING_REQUIRED_MESSAGE` | なし |
-| トライアル終了通知 | 職人向け | `format_trial_end_notification_message()` | 【鞍パシャッと】(本フェーズで統一) |
-| 決済失敗検知/復旧通知 | 職人向け | `payment_failure_notification.py` | 【鞍パシャッと】(既存) |
-| 解約完了/取り消し通知 | 職人向け | `subscription_cancellation_notification.py` | 【鞍パシャッと】(既存) |
+| トライアル終了通知(プロアクティブ送信) | 職人向け | `format_trial_end_notification_message()` | 【鞍パシャッと】(本フェーズで統一) |
+| 決済失敗検知/復旧通知(プロアクティブ送信) | 職人向け | `payment_failure_notification.py` | 【鞍パシャッと】(既存) |
+| 解約完了/取り消し通知(プロアクティブ送信) | 職人向け | `subscription_cancellation_notification.py` | 【鞍パシャッと】(既存) |
+| トライアル期間終了によるブロック中の返信 | 職人向け | `TRIAL_PERIOD_OVER_NOTICE`(フェーズ402で本表に追加) | なし |
+| 決済失敗によるブロック中の返信 | 職人向け | `PAYMENT_SUSPENDED_NOTICE`(フェーズ402で本表に追加) | なし |
+| 解約済みによるブロック中の返信 | 職人向け | `SUBSCRIPTION_CANCELED_NOTICE`(フェーズ188新設、フェーズ401でprocess_memo_event()経路にも配線、フェーズ402で本表に追加) | なし |
+| メンバー縮小除外によるブロック中の返信 | 職人向け | `REMOVED_MEMBER_NOTICE`(フェーズ401でprocess_memo_event()経路にも配線、フェーズ402で本表に追加) | なし |
 | ブロック中かつ契約継続中の候補通知 | 運営(オーナー)向け | `blocked_but_billing_owner_notification.py` | 【鞍パシャッと運営】(意図的に区別、既存) |
 
 いずれも確認した範囲で絵文字は使用されておらず、方針1と矛盾しない。
+
+(フェーズ402追記: 上記4行は、process_memo_event()が送信依頼メモ受信時にその場で返す
+「生成ブロック中」の返信文言であり、同名に見える「トライアル終了通知」「決済失敗検知/復旧
+通知」「解約完了/取り消し通知」(scheduler等からプロアクティブに送信される別メッセージ)
+とは出典が異なるため混同しないよう区別して追記した。4つとも既存の他フォールバック群
+〈検証失敗・API失敗・文字数上限超過〉と同様「なし」(見出し無し)であり方針2と矛盾しない
+ことを確認した。本フェーズはprototype/*.py内の文言を一切変更していないドキュメントのみの
+追記であり、コード変更は伴わない。)
 
 ## 残る課題
 

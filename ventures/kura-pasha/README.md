@@ -2749,3 +2749,57 @@ prototype/*.py「未処理例外・except節の網羅性」横断点検(それ�
   捕捉しておらず未処理例外のまま伝播していた欠落を発見・是正。定型文言への変換処理を追加し
   回帰テスト3件新規追加、test_cloud_function_webhook.py単体PASS=535 FAIL=0。既存テスト
   379件・run_all_tests.py 29ファイル・schema検証32件いずれもパス、回帰なし)
+
+- フェーズ402(2026-12-21 20:57 UTC定例更新): tone-and-manner-guideline.mdの
+  「用途別文言一覧」表の漏れを発見・是正
+
+フェーズ401での`process_memo_event()`例外捕捉漏れの是正(`SUBSCRIPTION_CANCELED_NOTICE`・
+`REMOVED_MEMBER_NOTICE`の配線追加)を受け、関連文言がtone-and-manner-guideline.md
+「用途別文言一覧」表(フェーズ86新設、絵文字不使用・見出し記法統一を確認する目的の
+全数確認表)にそもそも載っていないことに気づき、同表の網羅性を改めて確認した。
+
+その結果、`TRIAL_PERIOD_OVER_NOTICE`・`PAYMENT_SUSPENDED_NOTICE`・
+`SUBSCRIPTION_CANCELED_NOTICE`・`REMOVED_MEMBER_NOTICE`の4定数(いずれも
+`process_generation_request()`→`select_message_context()`→`process_memo_event()`経路で
+生成ブロック中に職人へその場で返す返信文言)が表から漏れていたことを発見した。このうち
+`TRIAL_PERIOD_OVER_NOTICE`・`PAYMENT_SUSPENDED_NOTICE`の2つはフェーズ401以前から
+既存だった定数であり、漏れはフェーズ401が新たに生んだものではなく、フェーズ86の表作成時
+からの既存の抜けだったと判断した(表の「トライアル終了通知」「決済失敗検知/復旧通知」
+「解約完了/取り消し通知」の3行は`format_trial_end_notification_message()`・
+`payment_failure_notification.py`・`subscription_cancellation_notification.py`という
+scheduler等からのプロアクティブ送信メッセージを指しており、名前が紛らわしいが上記4定数
+とは出典・発火契機が異なる別メッセージであることを確認した)。
+
+是正として、表に4行を追加し(いずれも既存の他フォールバック群と同様「なし」=見出し無し、
+方針2と矛盾しないことを確認)、紛らわしい3行の用途名に「(プロアクティブ送信)」を補記して
+区別を明確化し、4行追加の経緯を説明する追記段落を表の直後に加えた(詳細は
+tone-and-manner-guideline.md参照)。本フェーズは文書のみの追記であり、
+`prototype/*.py`内の文言・コードは一切変更していない。
+
+回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(379件)・
+`python3 -I prototype/run_all_tests.py`(29ファイル全てOK)・`python3 -I
+schema/validate_test_cases.py`(32件)・`test_cloud_function_webhook.py`単体実行
+(PASS=535 FAIL=0)をいずれも再実行し、変更前と同じ結果でパス(回帰なし)することを
+確認した。ideas.mdに新規アイデア1件を追加した(詳細はideas.md参照)。投資・大規模分類の
+アイデアは本時刻は生成していないためpresentations.mdへの追記は無し。承認が必要な新規
+アクションは今回発生していないためpending-approval.mdには状況記録のみ追記。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(45日目)。
+直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)から約19時間であり、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)に本時刻は
+まだ達していないため、再通知は見送る(次回判断は24時間経過時点〈2026-12-22 01:57 UTC〉
+で改めて行う)。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る3venture側の
+prototype/*.py「未処理例外・except節の網羅性」横断点検(フェーズ401次回候補(2)を引き続き
+踏襲、それぞれが次回選定された際に実施)、(3)他venture側のtone-and-manner-guideline.md
+相当ドキュメントについても、本フェーズと同種の「プロアクティブ送信通知」と「生成ブロック中
+の即時返信」の混同・一覧漏れが無いか横並びで点検する(aircon-pasha・course-set-pasha・
+line-reservation-aiのいずれも同種のガイドラインを持つため)、(4)candidate-longlist-draft.md
+の候補継続2件は新しい切り口が見つかるまで再検索を凍結、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-21 20:57 UTC(フェーズ402: 詳細は上記。tone-and-manner-guideline.mdの
+  「用途別文言一覧」表に漏れていた`TRIAL_PERIOD_OVER_NOTICE`・`PAYMENT_SUSPENDED_NOTICE`・
+  `SUBSCRIPTION_CANCELED_NOTICE`・`REMOVED_MEMBER_NOTICE`の4行を追加し、紛らわしい既存
+  3行の用途名を明確化。ドキュメントのみの追記でコード変更は伴わない。既存テスト379件・
+  run_all_tests.py 29ファイル・schema検証32件・test_cloud_function_webhook.py単体
+  PASS=535 FAIL=0いずれもパス、回帰なし)
