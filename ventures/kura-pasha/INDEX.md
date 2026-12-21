@@ -119,7 +119,10 @@
   `format_trial_end_notification_message()`・`TRIAL_PERIOD_OVER_NOTICE`双方を
   ボタン添付可否で文面出し分け。daily_scheduler.send_trial_end_reports()経由では
   100%の頻度で発生する確定的バグだったことも判明。新規テスト1件追加、既存380件・
-  schema検証32件パス)
+  schema検証32件パス。※フェーズ397で判明: この「380件」はdiscover収集対象外の
+  script形式ファイルへの追加分を誤って加算したもので、discover実測値は一貫して379件
+  〈回帰ではなく記録上の計算ミス、詳細はrun_all_tests.pyのdocstring・README.md
+  フェーズ397参照〉)
 - cross-venture-quick-reply-cta-text-mismatch-survey.md(フェーズ続き394。上記バグの
   他6venture横展開調査。aircon-pashaはFlex Message化済みで構造的に非該当、
   course-set-pashaはquick_reply概念自体が無く非該当、残り4ventureは「ボタンから」の

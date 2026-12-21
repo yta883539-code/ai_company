@@ -2506,3 +2506,53 @@ Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公
 - 最終更新: 2026-12-20 20:57 UTC(フェーズ396: 詳細は上記。line-reservation-aiフェーズ481
   への横展開確認回答〈本ventureは陳腐化なし〉のみでコード変更なし、既存テスト379件・
   schema検証32件いずれもパス、回帰なし)
+
+- フェーズ397(2026-12-21 00:57 UTC定例更新): 7venture中、course-set-pasha・forklift-pasha・
+  oshien-pashaは引き続き除外し、残り4venture(kura-pasha・line-reservation-ai・
+  event-komiguai-pasha・aircon-pasha)のうちgit上の最終更新が最も古かった本venture
+  (kura-pasha、前回フェーズ396・本日20:57 UTC)を今回も選定した。フェーズ396次回候補(3)
+  「テスト件数379件/380件の差異原因調査」に対応した。`python3 -I -m unittest discover
+  -s prototype -p "test_*.py"`が実際に収集するモジュールをプログラムで列挙したところ、
+  29ファイル中21ファイル(unittest.TestCaseベース)のみが対象で、残り8ファイル
+  (test_cloud_function_webhook.py・test_stripe_webhook.py・test_usage_counter_
+  workshop.py・test_checkout_session.py・test_payment_failure_notification.py・
+  test_portal_session.py・test_subscription_cancellation_notification.py・
+  test_daily_scheduler.py。いずれもモジュールレベル関数+`if __name__ == "__main__"`内
+  PASS/FAILカウントのscript形式)はdiscoverの収集対象外であることを確認した
+  (run_all_tests.pyのdocstring〈フェーズ88〜89記載〉が「3ファイルのみ収集」という
+  当時の状態のまま更新されておらず、実際には21ファイルまで増えていた陳腐化も発見)。
+  その上でフェーズ393の変更履歴を調べた結果、フェーズ393で追加したテスト1件
+  (`test_process_message_event_async_first_success_trial_end_notice_has_no_button_
+  reference`)はdiscover収集対象外のtest_cloud_function_webhook.py(script形式)に
+  追加されたモジュールレベル関数であり、discover件数には本来反映されないにもかかわらず、
+  フェーズ393〜395のREADME.md記載で「既存379件+新規1件=380件」と誤って加算されていた
+  ことが根本原因であると判明した。テストが失われた回帰ではなく、記録上の計算方法の
+  誤り(discover収集対象外ファイルへの追加分を収集対象の件数に合算してしまった)が
+  原因であり、コード・テストの実体はフェーズ393時点から一貫して正しく動作していた
+  (真の値は一貫して379件)。run_all_tests.pyのdocstringを現状(29ファイル中21ファイルが
+  discover収集対象、残り8ファイルのモジュールレベルtest_*関数は計452件、全29ファイル
+  合計831件相当)に更新し、本件の経緯・今後discover件数とscript形式ファイルの変更を
+  混同して加算しないよう注意書きを追記した。ドキュメント・docstringの是正のみで
+  テスト自体の追加・削除・ロジック変更は伴わない。回帰確認として`python3 -I
+  prototype/run_all_tests.py`(29ファイル・29ファイル全パス)・`python3 -I -m unittest
+  discover -s prototype -p "test_*.py"`(379件、変更なし)・`python3 -I
+  schema/validate_test_cases.py`(32件、変更なし)をいずれも再実行しパス(回帰なし)を
+  確認した。ideas.mdに新規アイデア1件(2027年4月入社予定の内定者向け入社前準備一元整理
+  「にゅうしゃまえじゅんびパシャっと」、小規模・自動起業可能、ideas.md内「新社会人」
+  「入社前」等検索で重複なし初出確認済み)を追加した。投資・大規模分類のアイデアは
+  本時刻生成していないためpresentations.mdへの追記は無し。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdには状況記録のみ追記。実LLM/Stripe/GCP/
+  Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+  いない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中
+  (44日目)。直近のオーナーへの直接プッシュ通知(2026-12-20 01:57 UTC)から約23時間・
+  24時間未満であり、established済みの「24時間以上無回答が続く場合に再通知する」基準には
+  僅かに届いていないため、本時刻は再通知を見送る(次回判断は24時間経過時点
+  〈2026-12-21 01:57 UTC〉で改めて行う)。
+  次回候補: (1)運営方針判断(2026-11-08 08:00 UTC記載)が得られた場合はその着手を最優先、
+  (2)残る5venture側のruntime-dependency-switching-design.md 4節記載陳腐化確認
+  (それぞれが次回選定された際に実施)、(3)candidate-longlist-draft.mdの候補継続2件は
+  新しい切り口が見つかるまで再検索を凍結、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-21 00:57 UTC(フェーズ397: 詳細は上記。「既存テスト379件/380件」差異の
+  根本原因を特定〈discover収集対象外ファイルへの追加分の誤加算、回帰ではない〉。
+  run_all_tests.pyのdocstringを現状〈21/29ファイルがdiscover対象〉に更新。ドキュメントの
+  みでテストロジック変更なし、既存テスト379件・schema検証32件いずれもパス、回帰なし)
