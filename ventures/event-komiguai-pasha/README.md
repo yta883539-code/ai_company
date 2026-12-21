@@ -5659,3 +5659,48 @@ detail欠落時のラベル文言確認、HandleInquiryFormSubmissionTestに1件
 - 最終更新: 2026-12-21 05:57 UTC(フェーズ213: inquiry_form_intake.pyのcategory依存detail
   必須化をバックエンド側にも実装〈フロントエンドJSのみに依存しない最終防御〉。新規テスト
   5件追加。既存テスト247件+新規5件=252件・schema検証22件いずれもパス、回帰なし)
+
+## 2026-12-21 09:57 UTC追記(フェーズ214)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+フェーズ213次回候補(3)「本フェーズで追加した`CATEGORY_REQUIRING_DETAIL`の考え方を他venture
+(該当する問い合わせ区分設計があれば)にも展開できないか確認する」に対応した。まず本venture
+内の兄弟モジュールである`prototype/form_submission_intake.py`(event-form.html側のフォーム
+受付処理)を確認したが、`REQUIRED_FIELDS`(capacity・entry_exit_points・admission_type)は
+いずれも区分(category)に依存しない固定必須項目であり、category値によって他フィールドの
+要否が変わるという構造自体を持たないため、`CATEGORY_REQUIRING_DETAIL`型の分岐を追加する
+余地がないことを確認した(適用対象外)。続いて他6venture側で`REQUIRED_FORM_FIELDS`・
+`find_missing_required_fields`と同名の関数・定数を持つモジュールが無いか
+`grep -rl "REQUIRED_FORM_FIELDS\|find_missing_required_fields" ventures/*/prototype`で
+横断確認したところ、該当したのは本venture自身の4ファイル(inquiry_form_intake.py・
+form_submission_intake.py・対応する各テストファイル)のみで、他6ventureには同名の
+フォーム入力必須項目チェック関数が存在しないことを確認した。さらに他venture側で
+`category`という語を扱う箇所(aircon-pasha/prototype/chatbot_intent_router.py・
+kura-pasha/prototype/post_generation_checks.py・line-reservation-ai/prototype/
+test_engine.py)を個別に確認したが、いずれも入力フォームの必須項目判定ではなく、
+chatbot_intent_router.pyはLLM分類結果のcategory文字列を受けて返信文言を組み立てる後段処理、
+post_generation_checks.pyはdelivery_notice.categoryと生成済み本文の整合性チェック(出力側の
+検証)、test_engine.pyはトピック集計のカテゴリ分割(カウント処理)であり、いずれも
+「入力フォームでcategoryの値に応じて別フィールドの要否が変わる」というフェーズ213の構造とは
+異なる。以上により、`CATEGORY_REQUIRING_DETAIL`パターンを他ventureへ展開する対象は現時点で
+存在しないと結論づけた(横展開候補なし、との確認結果自体を記録として残す)。本フェーズは
+調査・ドキュメント追記のみでコード変更を伴わないため、回帰確認として既存テスト252件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰なし)を確認した。
+実LLM/Stripe/GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(45日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-21 01:57 UTCに実施済みであり、本時刻までの経過は
+約8時間のみでestablished済みの「24時間以上無回答が続く場合に再通知する」基準に遠く及ばず、
+かつ本時刻の内容も新規の重大な問題発見ではなく横展開候補なしという調査結果にとどまるため、
+本時刻での再通知は見送る(次回判断は24時間経過時点〈2026-12-22 01:57 UTC〉で改めて行う)。
+承認が必要な新規アクションは今回発生していないためpending-approval.mdへの新規追記は状況
+記録のみ。あわせてideas.mdに新規アイデアを1件追加した(詳細はideas.md参照)。
+次回候補: (1)他venture・アイデア領域の前進(4venture中最終コミットが最も古いventureを
+優先選定する運用を継続)、(2)運営方針確認へのオーナー回答があった場合の対応方針の実行。
+- 最終更新: 2026-12-21 09:57 UTC(フェーズ214: フェーズ213次回候補(3)に対応し
+  `CATEGORY_REQUIRING_DETAIL`パターンの他venture横展開可否を調査、本venture内の
+  form_submission_intake.pyは適用対象外・他6ventureには同型の必須項目チェック関数自体が
+  存在しないことを確認し横展開候補なしと結論。ドキュメント追記のみでコード変更なし。
+  既存テスト252件・schema検証22件いずれもパス、回帰なし)
