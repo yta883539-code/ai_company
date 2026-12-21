@@ -53,6 +53,29 @@ FIRESTORE_ENABLED_ENV_VAR = "LINE_RESERVATION_AI_FIRESTORE_ENABLED"
 def _firestore_enabled() -> bool:
     return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
 
+# checkout_session._cached_firestore_client/_get_or_build_firestore_client/
+# _reset_firestore_client_cache_for_testsの横展開(runtime-dependency-switching-design.md
+# 6.2節(a)案、README.mdフェーズ続き483次回候補(1))。Cloud Functionsのウォームスタート時に
+# `firestore_sdk.Client()`が毎回再構築されるのを避けるため、モジュールスコープで構築成功時
+# のみキャッシュする(ポイズンキャッシュ回避: 構築失敗時はキャッシュに保存せず、次回呼び出し
+# で再度構築を試みる)。
+_cached_firestore_client = None
+
+
+def _get_or_build_firestore_client(firestore_sdk):
+    global _cached_firestore_client
+    if _cached_firestore_client is None:
+        _cached_firestore_client = firestore_sdk.Client()
+    return _cached_firestore_client
+
+
+def _reset_firestore_client_cache_for_tests():
+    """テスト専用: モジュールスコープのキャッシュをリセットする
+    (checkout_session._reset_firestore_client_cache_for_testsと同じ用途、各テストの
+    `tearDown`から呼ばれる)。"""
+    global _cached_firestore_client
+    _cached_firestore_client = None
+
 from business_hours_assembly import build_availability_searcher_for_store  # noqa: E402
 from cloud_function_process_event import (  # noqa: E402
     ConfirmedReplyRecorder,
@@ -252,6 +275,12 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
       環境変数・同一Firestoreクライアントで切り替えるよう本フェーズで結線した。未設定時は
       `InMemoryStoreNameProvider()`/`InMemoryRegionNameProvider()`(いずれも既定で空文字列、
       Noneを渡した場合と同じ「店舗名/地域名なしの共通文言」フォールバックに帰着する)を返す。
+    - Firestoreクライアントの構築は`checkout_session._get_or_build_firestore_client()`と
+      同じモジュールスコープキャッシュ(`_get_or_build_firestore_client()`)を経由する
+      (README.mdフェーズ続き483次回候補(1)、本フェーズで横展開)。同一プロセス内
+      (ウォームスタート)での2回目以降の呼び出しでは`firestore_sdk.Client()`を
+      再構築しない。構築失敗時はキャッシュに保存せず、次回呼び出しで再度構築を試みる
+      (ポイズンキャッシュ回避)。
     """
     if not _firestore_enabled():
         return {
@@ -266,7 +295,7 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
         from firestore_store_settings_store import FirestoreStoreSettingsStore
         from firestore_store_document_provider import FirestoreStoreDocumentProvider
 
-        firestore_client = firestore_sdk.Client()
+        firestore_client = _get_or_build_firestore_client(firestore_sdk)
         store = FirestoreStoreSettingsStore(firestore_client)
         document_provider = FirestoreStoreDocumentProvider(firestore_client)
     except Exception:

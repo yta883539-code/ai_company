@@ -23,6 +23,7 @@ from cloud_function_process_event import (  # noqa: E402
 )
 from conversation_event_processor_assembly import (  # noqa: E402
     FIRESTORE_ENABLED_ENV_VAR,
+    _reset_firestore_client_cache_for_tests,
     build_conversation_event_processor_for_payload,
     get_process_conversation_event_runtime_dependencies,
     main,
@@ -187,6 +188,10 @@ class _StubFlaskRequest:
 class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
     def tearDown(self):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        # checkout_session.GetCheckoutRuntimeDependenciesTest.tearDownと同じ理由:
+        # モジュールスコープのFirestoreクライアントキャッシュをテストケースをまたいで
+        # リセットする(他テストのfake_clientを引き継がないようにするため)。
+        _reset_firestore_client_cache_for_tests()
 
     def test_returns_expected_keys(self):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
@@ -259,6 +264,71 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
         ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
             with self.assertRaises(RuntimeError):
                 get_process_conversation_event_runtime_dependencies()
+
+    def test_reuses_cached_firestore_client_across_calls(self):
+        # checkout_session.test_reuses_cached_firestore_client_across_callsの横展開
+        # (README.mdフェーズ続き483次回候補(1))。同一プロセス内(ウォームスタート)での
+        # 2回目以降の呼び出しでは`firestore_sdk.Client()`を再構築せず、モジュールスコープに
+        # キャッシュされたクライアントを再利用する。
+        from firestore_store_settings_store import FirestoreStoreSettingsStore
+
+        build_count = {"n": 0}
+
+        def _counting_client():
+            build_count["n"] += 1
+            return mock.Mock()
+
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = _counting_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            deps1 = get_process_conversation_event_runtime_dependencies()
+            deps2 = get_process_conversation_event_runtime_dependencies()
+        self.assertEqual(build_count["n"], 1)
+        self.assertIsInstance(deps1["store"], FirestoreStoreSettingsStore)
+        self.assertIs(deps1["store"]._client, deps2["store"]._client)
+        self.assertIs(deps1["store_name_provider"], deps1["region_name_provider"])
+        self.assertIs(
+            deps1["store_name_provider"]._client, deps2["store_name_provider"]._client
+        )
+
+    def test_does_not_cache_failed_client_construction(self):
+        # checkout_session.test_does_not_cache_failed_client_constructionの横展開
+        # (README.mdフェーズ続き483次回候補(2)のポイズンキャッシュ回避回帰テスト)。
+        # 構築失敗時はキャッシュに保存されないため、原因(環境変数等)を是正した後の
+        # 次回呼び出しでは再度構築を試み、成功する。`firestore_store_settings_store`は
+        # `with`ブロックに入る前にimportしておく(test_returns_firestore_store_when_flag_
+        # enabledと同じ理由: `mock.patch.dict(sys.modules, ...)`はブロック終了時に
+        # sys.modules全体を入室前のスナップショットへ復元するため、ブロック内で新規に
+        # importされたモジュールはブロックを抜けた時点でsys.modulesから消え、ブロックの外で
+        # 再importすると別のモジュールオブジェクトになりisinstanceが偽になってしまう)。
+        from firestore_store_settings_store import FirestoreStoreSettingsStore
+
+        attempt = {"n": 0}
+
+        def _fails_once_then_succeeds():
+            attempt["n"] += 1
+            if attempt["n"] == 1:
+                raise RuntimeError("boom")
+            return mock.Mock()
+
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = _fails_once_then_succeeds
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            with self.assertRaises(RuntimeError):
+                get_process_conversation_event_runtime_dependencies()
+            deps = get_process_conversation_event_runtime_dependencies()
+        self.assertEqual(attempt["n"], 2)
+        self.assertIsInstance(deps["store"], FirestoreStoreSettingsStore)
 
 
 class MainEntryPointTest(unittest.TestCase):

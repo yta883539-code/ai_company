@@ -10858,3 +10858,52 @@ UTC〉で改めて行う)。承認が必要な新規アクションは発生し�
   モジュールスコープのFirestoreクライアントキャッシュ+テスト用リセットフックを実装、
   ポイズンキャッシュ回避の回帰テスト2件追加、既存テスト1186件・schema検証28件いずれも
   パス、回帰なし)
+
+## 2026-12-21 06:57 UTC追記(フェーズ続き484)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(line-reservation-ai)を選定した。フェーズ続き
+483次回候補(1)「`conversation_event_processor_assembly.py`への同パターンの横展開」に
+対応した。
+
+実装内容: `checkout_session.py`の`_cached_firestore_client`/`_get_or_build_firestore_
+client(firestore_sdk)`/`_reset_firestore_client_cache_for_tests()`と同じ構成を
+`conversation_event_processor_assembly.py`へそのまま横展開し、
+`get_process_conversation_event_runtime_dependencies()`内の
+`firestore_sdk.Client()`直接呼び出しを`_get_or_build_firestore_client()`経由に差し替えた。
+本モジュールは`store`用Firestoreクライアントと`store_name_provider`/`region_name_provider`
+(`FirestoreStoreDocumentProvider`)用Firestoreクライアントを同一インスタンスとして共有する
+構成(フェーズ続き196で配線済み)のため、キャッシュ導入後も両プロバイダが同じキャッシュ
+済みクライアントを参照することをテストで確認した。
+
+テスト側は`test_conversation_event_processor_assembly.py`の
+`GetProcessConversationEventRuntimeDependenciesTest.tearDown()`に
+`_reset_firestore_client_cache_for_tests()`を追加し、checkout_session側と対称の
+`test_reuses_cached_firestore_client_across_calls`(2回連続呼び出しで`firestore_sdk.
+Client()`が1回しか呼ばれず、かつ`store`と`store_name_provider`/`region_name_provider`が
+いずれも同一キャッシュクライアントを参照することを確認)・`test_does_not_cache_failed_
+client_construction`(1回目失敗後、2回目は再度構築を試みて成功することを確認、ポイズン
+キャッシュ回避の回帰テスト)の2件を追加した。
+
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1188件
+(既存1186件+新規2件)・schema検証(`python3 -I schema/validate_test_cases.py`)28件を
+いずれも再実行しパス(回帰なし)を確認した。実GCP/Firestore/LINE/Stripe接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)から約5時間しか
+経過しておらず、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+遠く及ばないため、本時刻は再通知を見送る(次回判断は24時間経過時点〈2026-12-22 01:57
+UTC〉で改めて行う)。承認が必要な新規アクションは発生していないためpending-approval.md
+には全venture共通の運営方針確認の無回答継続状況のみ記録する。あわせてideas.mdに新規
+アイデアを追加した(詳細はideas.md参照、投資・大規模分類のアイデアは本時刻は生成して
+いないためpresentations.mdへの追記は無し)。
+次回候補: (1)`stripe_webhook_entry_point.py`(5ストア)への横展開、(2)2エントリポイント
+(checkout_session.py・conversation_event_processor_assembly.py)への適用が済んだ状態での
+共通ヘルパー化の要否再検討(stripe_webhook_entry_point.py分も出揃ってから判断する方が
+手戻りが少ないため、現時点では見送り継続)、(3)実GCP/Firestoreプロジェクト自体の作成
+(オーナー承認待ち、持ち越し継続)。
+- 最終更新: 2026-12-21 06:57 UTC(フェーズ続き484: 詳細は上記。
+  conversation_event_processor_assembly.pyにモジュールスコープのFirestoreクライアント
+  キャッシュ+テスト用リセットフックを横展開、ポイズンキャッシュ回避の回帰テスト2件追加、
+  既存テスト1188件・schema検証28件いずれもパス、回帰なし)
