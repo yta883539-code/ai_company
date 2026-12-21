@@ -1,5 +1,38 @@
 # 承認待ちアクション
 
+日時: 2026-12-21 16:57 UTC
+venture: kura-pasha(前進対象、フェーズ401)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア1件を追加した(小規模・自動起業可能。個人経営の小規模電気工事店
+向け「絶縁抵抗測定・接地抵抗測定」現場メモ→法定点検記録自動整形&次回点検期限リマインド
+「ていきてんけんパシャっと」。ideas.md内を「絶縁抵抗測定」「接地抵抗測定」で検索し、
+既出の「でんきこうじパシャっと」〈工事記録簿〉・presentations.md既出の電気主任技術者向け
+大規模プラットフォームのいずれとも対象・規模が異なり重複しないことを確認済み)。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き選定対象から
+除外し、残り4venture中git上の最終更新が最も古かったkura-pashaを今回も選定した。
+prototype/*.pyの横断点検(フェーズ399〜400と同種)により、`process_memo_event()`が
+`select_message_context()`呼び出しをtry/exceptで囲む際、従来`TrialPeriodOverError`・
+`PaymentSuspendedError`の2種別しか捕捉しておらず、`process_generation_request()`が
+実際に送出しうる`SubscriptionCanceledError`(解約確定済み)・`MemberRemovedError`
+(縮小処理で除外済みメンバー)・`WorkshopNotLinkedError`(linking_storeのみ未接続という
+構成時)が未処理例外のまま呼び出し元へ伝播していた欠落を発見した。該当3例外を捕捉し
+既存の`SUBSCRIPTION_CANCELED_NOTICE`・`REMOVED_MEMBER_NOTICE`・`LINKING_REQUIRED_MESSAGE`
+へ変換する処理を追加し、回帰テスト3件を新規追加した(詳細はventures/kura-pasha/README.md
+フェーズ401参照)。既存テスト379件(unittest discover)・29ファイル(run_all_tests.py)・
+schema検証32件・test_cloud_function_webhook.py単体(PASS=535 FAIL=0)いずれもパス
+(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-21 01:57 UTC)から約15時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻の内容も実アカウント
+作成等を要する新規の重大な問題発見ではなく既存コードの未処理例外というコード品質上の欠落
+是正にとどまるため、再通知は見送る。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+---
+
 日時: 2026-12-21 15:57 UTC
 venture: aircon-pasha(前進対象、フェーズ487)・ideas.md新規追加1件・presentations.md新規追加1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

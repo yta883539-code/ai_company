@@ -29,6 +29,8 @@ from cloud_function_webhook import (
     OTHER_NEEDS_HUMAN_CUSTOMER_REPLY_TEXT,
     PAYMENT_SUSPENDED_NOTICE,
     PORTAL_LINK_UNAVAILABLE_FALLBACK,
+    REMOVED_MEMBER_NOTICE,
+    SUBSCRIPTION_CANCELED_NOTICE,
     PROFILE_COLLECTION_ASK_EMAIL_MESSAGE,
     PROFILE_COLLECTION_ASK_USAGE_TYPE_MESSAGE,
     PROFILE_COLLECTION_COMPLETED_MESSAGE,
@@ -1278,6 +1280,81 @@ def test_process_memo_event_allows_generation_within_payment_failure_grace_perio
     )
     check("猶予期間内は通常どおり生成できる", result.reply_sent is True)
     check("猶予期間内は生成一時停止フラグが立たない", result.payment_suspended is False)
+
+
+def test_process_memo_event_blocks_with_subscription_canceled_notice():
+    """フェーズ401: process_generation_request()が送出するSubscriptionCanceledErrorを
+    process_memo_event()がこれまで捕捉しておらず、未処理例外のまま呼び出し元へ伝播して
+    いた欠落への回帰テスト(解約確定済みworkshopからのメッセージでcrashしない)。
+    """
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CANCELED", "W_CANCELED")
+    workshops.set_plan("W_CANCELED", "standard")
+    workshops.set_members("W_CANCELED", "U_CANCELED", ["U_CANCELED"])
+    workshops.set_profile_collection_step("W_CANCELED", "completed")
+    workshops.set_trial_start_at("W_CANCELED", FEB)
+    workshops.set_trial_generation_used("W_CANCELED", True)
+    workshops.set_subscription_status("W_CANCELED", "canceled")
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_CANCELED"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=MAR,
+    )
+    check("解約確定済みはSUBSCRIPTION_CANCELED_NOTICEを返す", result.reply_text == SUBSCRIPTION_CANCELED_NOTICE)
+    check("解約確定済みはsubscription_canceled=True", result.subscription_canceled is True)
+    check("解約確定済みはLLMを呼び出さない", llm_call.calls == [])
+
+
+def test_process_memo_event_blocks_with_removed_member_notice():
+    """フェーズ401: process_generation_request()が送出するMemberRemovedErrorを
+    process_memo_event()がこれまで捕捉しておらず、未処理例外のまま呼び出し元へ伝播して
+    いた欠落への回帰テスト(縮小処理で除外されたメンバー自身からのメッセージでcrashしない)。
+    """
+    profiles, workshops, counters = _make_stores()
+    profiles.link("CONTRACTOR_401", "W_401_REMOVED")
+    profiles.link("MEMBER_401", "W_401_REMOVED")
+    workshops.set_plan("W_401_REMOVED", "multi_craftsman")
+    workshops.set_members("W_401_REMOVED", "CONTRACTOR_401", ["CONTRACTOR_401", "MEMBER_401"])
+    workshops.set_profile_collection_step("W_401_REMOVED", "completed")
+    workshops.set_pending_reduction_effective_at("W_401_REMOVED", FEB)
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="MEMBER_401"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=MAR,
+    )
+    check("除外済みメンバーはREMOVED_MEMBER_NOTICEを返す", result.reply_text == REMOVED_MEMBER_NOTICE)
+    check("除外済みメンバーはmember_removed=True", result.member_removed is True)
+    check("除外済みメンバーはLLMを呼び出さない", llm_call.calls == [])
+
+
+def test_process_memo_event_blocks_with_linking_required_message_when_unlinked_reaches_context():
+    """フェーズ401: process_message_event()のlinking_enabled判定が通常は未連携user_idを
+    process_memo_event()へ到達させないが、select_message_context()自体はworkshop_id未設定
+    (未連携)の場合にWorkshopNotLinkedErrorを送出する設計のため、process_memo_event()を
+    直接呼び出す呼び出し元(linking_storeのみ未接続という構成等)に対する安全側の回帰テスト。
+    """
+    profiles, workshops, counters = _make_stores()
+    # U_UNLINKEDはprofiles.link()されていない(workshop_id未設定)。
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_UNLINKED"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=MAR,
+    )
+    check("未連携user_idはLINKING_REQUIRED_MESSAGEを返す", result.reply_text == LINKING_REQUIRED_MESSAGE)
+    check("未連携user_idはworkshop_not_linked=True", result.workshop_not_linked is True)
+    check("未連携user_idはLLMを呼び出さない", llm_call.calls == [])
 
 
 def test_process_memo_event_appends_trial_end_notification_on_first_success():
@@ -4198,6 +4275,9 @@ if __name__ == "__main__":
     test_process_memo_event_allows_generation_when_subscription_active_despite_trial_over()
     test_process_memo_event_blocks_with_payment_suspended_notice_after_grace_period()
     test_process_memo_event_allows_generation_within_payment_failure_grace_period()
+    test_process_memo_event_blocks_with_subscription_canceled_notice()
+    test_process_memo_event_blocks_with_removed_member_notice()
+    test_process_memo_event_blocks_with_linking_required_message_when_unlinked_reaches_context()
     test_process_memo_event_appends_trial_end_notification_on_first_success()
     test_process_memo_event_does_not_append_trial_end_notification_on_second_success()
     test_process_memo_event_appends_first_generation_notice_on_first_generated_success()

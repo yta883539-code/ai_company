@@ -1400,8 +1400,9 @@ def ensure_member_is_active(
     (check_and_apply_pending_member_reduction)によって除外されたメンバーからの
     生成リクエストをMemberRemovedErrorとして検知する。呼び出し順序は
     (1) check_and_apply_pending_member_reduction → (2) 本関数 → (3)
-    check_and_increment_usage を想定するが、その統合自体は本モジュール未着手で
-    次の課題として残す。
+    check_and_increment_usage。この統合は`process_generation_request()`で実装済み
+    (フェーズ401で本docstringの陳腐化を是正。呼び出し元のcloud_function_webhook.py側で
+    長らくMemberRemovedErrorを捕捉していなかった欠落も同フェーズで解消した)。
     """
     if user_id == workshop_store.get_contractor_user_id(workshop_id):
         return

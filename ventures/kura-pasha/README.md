@@ -2677,3 +2677,75 @@ Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公
   supports_quick_reply=Trueへ復帰。新規テスト1件追加・既存3件書き換え、
   test_cloud_function_webhook.py単体PASS=526 FAIL=0。既存テスト379件・run_all_tests.py
   29ファイル・schema検証32件いずれもパス、回帰なし)
+
+- フェーズ401(2026-12-21 16:57 UTC定例更新): `process_memo_event()`の例外捕捉漏れ
+  (SubscriptionCanceledError・MemberRemovedError・WorkshopNotLinkedError)を発見・是正
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外し、残り4venture
+(kura-pasha・line-reservation-ai・event-komiguai-pasha・aircon-pasha)のうちgit上の最終
+更新が最も古かった本venture(kura-pasha)を今回も選定した。フェーズ399〜400と同種の
+prototype/*.py横断点検の一環として、`cloud_function_webhook.py`の`process_memo_event()`
+docstring(フェーズ64新設の4節)が「本venture側にまだdispatch層が無く常に連携済みuser_id
+のみがここへ到達する前提が確立していないため、WorkshopNotLinkedError・MemberRemovedError
+はあえて捕捉せず伝播させる(次の課題)」と記していた点に着目し、`dispatch_webhook_events()`
+(フェーズ62・63の次の課題だったもの)が既にフェーズ続き〈本docstring初出より後〉で実装
+済みであることをコード直接確認で特定した(line-reservation-aiフェーズ481・kura-pasha
+フェーズ399と同型の「実装は完了済みだが文書が追いついていない」陳腐化)。
+
+さらにコードを直接追跡したところ、単なる文書の陳腐化に留まらない実際の欠落を発見した。
+`process_message_event()`の連携判定(`linking_enabled`)は`user_profile_store`・
+`workshop_store`・`linking_store`の3つ全てが接続されている場合のみ機能し、未連携user_id
+を`process_memo_event()`へ到達させない設計だが、(a)この判定は`usage_counter_store`を
+含まないため、一度連携済みで後から`SubscriptionCanceledError`(解約確定済み)・
+`MemberRemovedError`(縮小処理で除外済みメンバー)の対象になったuser_idは判定を素通りし
+`process_memo_event()`内の`select_message_context()`→`process_generation_request()`経路で
+これら2例外が実際に送出されうる、(b)`linking_store`のみ未接続という構成では連携判定自体が
+スキップされ、未連携user_idが`WorkshopNotLinkedError`送出地点(`select_message_context()`
+冒頭)まで到達しうる、ことを確認した。`process_memo_event()`内の該当try/exceptは従来
+`TrialPeriodOverError`・`PaymentSuspendedError`の2種別しか`except`していなかったため、
+上記3例外はいずれも未処理例外のまま呼び出し元(`process_message_event()`→
+`dispatch_webhook_events()`→Cloud Function本体)へ伝播し、該当ユーザーのメッセージ受信時に
+Function自体がエラー終了する(LINEへは200が返らず、設定次第ではリトライが発生する)欠落
+だったと判断した。
+
+是正として、`usage_counter_workshop`からの import に`MemberRemovedError`・
+`SubscriptionCanceledError`・`WorkshopNotLinkedError`と対応する定型文言定数
+(`REMOVED_MEMBER_NOTICE`・`SUBSCRIPTION_CANCELED_NOTICE`、`WorkshopNotLinkedError`には
+既存の`LINKING_REQUIRED_MESSAGE`を流用)を追加し、該当try/exceptに3つのexcept節を新設した
+(`PaymentSuspendedError`節の直後)。`MemoProcessResult`に`member_removed`・
+`subscription_canceled`・`workshop_not_linked`の3フラグを追加した。あわせて
+`usage_counter_workshop.py`の`ensure_member_is_active()`docstringに残っていた「(1)→(2)→(3)
+の呼び出し順序統合は本モジュール未着手」という記載(これも`process_generation_request()`
+で統合済みのため陳腐化していた)を是正した。
+
+回帰テストとして、解約確定済み・縮小除外済みメンバー・(linking_store未接続構成を想定した)
+未連携user_idそれぞれから`process_memo_event()`を直接呼び出し、crashせず定型文言で応答し
+対応フラグがTrueになることを検証する新規テスト3件を追加した。
+`test_cloud_function_webhook.py`単体実行はPASS=535 FAIL=0(是正前526件から+9、新規3テスト
+×各3チェック)。回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`
+(379件、変更なし)・`python3 -I prototype/run_all_tests.py`(29ファイル全てOK)・
+`python3 -I schema/validate_test_cases.py`(32件)をいずれも再実行しパス(回帰なし)を
+確認した。ideas.mdに新規アイデア1件(個人経営の小規模電気工事店向け「絶縁抵抗測定・接地
+抵抗測定」現場メモ→法定点検記録自動整形&次回点検期限リマインド「ていきてんけんパシャっと」、
+小規模・自動起業可能。「絶縁抵抗測定」「接地抵抗測定」で検索し、既出の「でんきこうじ
+パシャっと」〈工事記録簿〉・presentations.md既出の電気主任技術者向け大規模プラットフォーム
+のいずれとも対象・規模が異なり重複しないことを確認済み)を追加した。投資・大規模分類の
+アイデアは本時刻生成していないためpresentations.mdへの追記は無し。承認が必要な新規
+アクションは今回発生していないためpending-approval.mdには状況記録のみ追記。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(45日目)。
+直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)から約15時間であり、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に達していないため、本時刻
+は再通知を見送る。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る3venture側の
+prototype/*.py「未処理例外・except節の網羅性」横断点検(それぞれが次回選定された際に実施。
+本フェーズで発見した「一部の例外種別しかexceptしていない」パターンが他venture側にも
+残っていないか。特にaircon-pashaのdispatch_webhook_events()は本venture側のモデルとして
+度々参照してきたため優先的に確認する)、(3)candidate-longlist-draft.mdの候補継続2件は
+新しい切り口が見つかるまで再検索を凍結、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-21 16:57 UTC(フェーズ401: 詳細は上記。`process_memo_event()`が
+  `SubscriptionCanceledError`・`MemberRemovedError`・`WorkshopNotLinkedError`の3例外を
+  捕捉しておらず未処理例外のまま伝播していた欠落を発見・是正。定型文言への変換処理を追加し
+  回帰テスト3件新規追加、test_cloud_function_webhook.py単体PASS=535 FAIL=0。既存テスト
+  379件・run_all_tests.py 29ファイル・schema検証32件いずれもパス、回帰なし)

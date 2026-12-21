@@ -63,11 +63,16 @@ from usage_counter_workshop import (
     PROFILE_COLLECTION_STEP_AWAITING_NAME,
     PROFILE_COLLECTION_STEP_AWAITING_USAGE_TYPE,
     PROFILE_COLLECTION_STEP_COMPLETED,
+    MemberRemovedError,
     PaymentSuspendedError,
+    REMOVED_MEMBER_NOTICE,
+    SUBSCRIPTION_CANCELED_NOTICE,
+    SubscriptionCanceledError,
     TrialPeriodOverError,
     UsageCheckResult,
     UsageCounterStoreProtocol,
     UserProfileStoreProtocol,
+    WorkshopNotLinkedError,
     WorkshopStoreProtocol,
     apply_contractor_transfer,
     cancel_pending_contractor_transfer,
@@ -813,6 +818,9 @@ class MemoProcessResult:
     api_failure: bool = False  # True=LLM API呼び出し自体が即時リトライ後も失敗した
     generation_paused: bool = False  # True=トライアル終了・未アップグレードのため一時停止応答
     payment_suspended: bool = False  # True=決済失敗の猶予期間超過による制限モードの応答
+    member_removed: bool = False  # True=縮小処理で除外済みメンバーからのリクエストへの応答(フェーズ401)
+    subscription_canceled: bool = False  # True=解約確定済みworkshopからのリクエストへの応答(フェーズ401)
+    workshop_not_linked: bool = False  # True=workshop未連携user_idがselect_message_contextまで到達した場合の安全側応答(フェーズ401)
     trial_end_notification_sent: bool = False  # True=今回の返信にトライアル終了通知を便乗させた
     first_generation_notice_sent: bool = False  # True=今回の返信にworkshop初回生成の確認案内を便乗させた
     limit_notice_cta_attached: bool = False  # True=トライアル中の上限接近/超過通知にCTAボタンを添付した
@@ -1187,14 +1195,19 @@ def process_memo_event(
        `TRIAL_PERIOD_OVER_NOTICE`・`PAYMENT_SUSPENDED_NOTICE`を返信して即座に処理を終える
        (aircon-pashaの`_is_generation_paused()`/`_is_payment_suspended()`と同じ「LLM呼び出し
        前にブロックする」方針)。3つのうちいずれかが未接続(None)の場合は本ブロックを
-       スキップし、従来通りusage_counter・トライアル判定なしで動作する(安全側デフォルト、
-       本venture側にまだdispatch層〈フェーズ62・63で次の課題として残した`dispatch_webhook_
-       events()`〉が無く常に連携済みuser_idのみがここへ到達する前提が確立していないため)。
-       `WorkshopNotLinkedError`・`MemberRemovedError`(未連携user_id・除外済みメンバーからの
-       リクエスト)はいずれもdispatch層が連携状態に応じてルーティングを振り分ける前提
-       (aircon-pashaのdispatch_webhook_events()参照)で、本venture側dispatch層が未実装の
-       現時点ではこの前提が保証されないため、あえて捕捉せずそのまま呼び出し元へ伝播させる
-       (次の課題)。
+       スキップし、従来通りusage_counter・トライアル判定なしで動作する(安全側デフォルト)。
+       `dispatch_webhook_events()`(フェーズ62・63で次の課題としていたもの)はフェーズ続き
+       (本docstring初出より後)で実装済みとなったが、その`process_message_event()`委譲は
+       「3ストア全接続時のみ連携判定を行い未連携user_idをここまで到達させない」だけであり
+       (process_message_event()docstring参照)、`SubscriptionCanceledError`・
+       `MemberRemovedError`(解約確定済み・縮小除外済みのリンク済みuser_idから届く
+       リクエスト)はこの連携判定の対象外のため従来通り到達しうる。`WorkshopNotLinkedError`も
+       linking_store のみ未接続という構成では連携判定自体がスキップされ到達しうる
+       (process_message_event()docstring「3つのストアのいずれかが未接続」節参照)。
+       フェーズ401までこれら3例外は本関数のtry/exceptで捕捉しておらず未処理例外のまま
+       呼び出し元へ伝播する欠落があったため、フェーズ401で`SUBSCRIPTION_CANCELED_NOTICE`・
+       `REMOVED_MEMBER_NOTICE`・`LINKING_REQUIRED_MESSAGE`への変換をそれぞれ追加した
+       (以下のtry/except参照)。
     5. (フェーズ64、新設) 4.の`process_generation_request()`が
        `GenerationRequestResult.trial_end_notification_due=True`を返した場合(経路(A)、
        trial-end-notification-design.md 2節)、最終的な返信文の末尾に
@@ -1311,9 +1324,14 @@ def process_memo_event(
         # 受け取るため、12節が懸念していた二重呼び出しは発生しない(select_message_
         # context()自身がprocess_generation_requestを呼ぶのは(d)判定に到達した場合の
         # 1回のみで、本関数側で改めて呼び出すことはない)。TrialPeriodOverError・
-        # PaymentSuspendedErrorは(d)経路でのみ送出されうる(select_message_context()の
-        # (a)(b)(c)判定自体はprocess_generation_requestを呼ばない)ため、従来通り
-        # select_message_context()呼び出し全体を1つのtry/exceptで囲めば足りる。
+        # PaymentSuspendedError・SubscriptionCanceledError・MemberRemovedErrorは
+        # (d)経路でのみ送出されうる((a)(b)(c)判定自体はprocess_generation_requestを
+        # 呼ばない)。WorkshopNotLinkedErrorはselect_message_context()冒頭のworkshop_id
+        # 解決時点((a)(b)(c)(d)いずれよりも前)で送出されうる。いずれもselect_message_
+        # context()呼び出し全体を1つのtry/exceptで囲めば足りるため、以下で4例外種別
+        # 全てをexcept節に列挙する(フェーズ401: 従来TrialPeriodOverError・
+        # PaymentSuspendedErrorの2種別しか捕捉しておらず、残り2種別は未処理例外のまま
+        # 呼び出し元へ伝播する欠落があった)。
         try:
             context = select_message_context(
                 user_id, resolved_now, user_profile_store, workshop_store, usage_counter_store,
@@ -1341,6 +1359,41 @@ def process_memo_event(
                 handled=True, reply_sent=reply_sent,
                 reply_text=PAYMENT_SUSPENDED_NOTICE if reply_sent else None,
                 payment_suspended=True,
+            )
+        except SubscriptionCanceledError:
+            # フェーズ401: process_generation_request()が送出しうるがこれまで本関数側で
+            # 捕捉していなかった(TrialPeriodOverError・PaymentSuspendedErrorのみ捕捉)ため、
+            # 解約確定済みworkshopからのメッセージで未処理例外のまま呼び出し元へ伝播していた
+            # 欠落への対応(aircon-pashaのSubscriptionCanceledError捕捉と同じ方針)。
+            reply_sent = _reply_with_retry(reply_client, reply_token, SUBSCRIPTION_CANCELED_NOTICE)
+            return MemoProcessResult(
+                handled=True, reply_sent=reply_sent,
+                reply_text=SUBSCRIPTION_CANCELED_NOTICE if reply_sent else None,
+                subscription_canceled=True,
+            )
+        except MemberRemovedError:
+            # フェーズ401: 縮小猶予期間到達後、除外対象メンバー自身が最初に送ってきた
+            # メッセージがcheck_and_apply_pending_member_reduction()の確定処理と同一
+            # リクエスト内でMemberRemovedErrorを送出するケース(上記と同じ欠落)。
+            reply_sent = _reply_with_retry(reply_client, reply_token, REMOVED_MEMBER_NOTICE)
+            return MemoProcessResult(
+                handled=True, reply_sent=reply_sent,
+                reply_text=REMOVED_MEMBER_NOTICE if reply_sent else None,
+                member_removed=True,
+            )
+        except WorkshopNotLinkedError:
+            # フェーズ401: process_message_event()の連携判定(linking_enabled)が通常は
+            # 未連携user_idをここまで到達させないが、3ストアのうちlinking_storeのみ未接続
+            # (user_profile_store・workshop_store・usage_counter_storeは接続済み)という
+            # 構成では連携判定自体がスキップされ、未連携user_idがそのままselect_message_
+            # context()まで到達しうる(process_message_event()docstring「3つのストアの
+            # いずれかが未接続」節参照)。安全側としてLINKING_REQUIRED_MESSAGEで応答する
+            # (未連携時の既存文言をそのまま流用し、新規文言は設けない)。
+            reply_sent = _reply_with_retry(reply_client, reply_token, LINKING_REQUIRED_MESSAGE)
+            return MemoProcessResult(
+                handled=True, reply_sent=reply_sent,
+                reply_text=LINKING_REQUIRED_MESSAGE if reply_sent else None,
+                workshop_not_linked=True,
             )
 
         if context.kind == MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_EXPIRED_NOTICE:
