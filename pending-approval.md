@@ -1,5 +1,43 @@
 # 承認待ちアクション
 
+日時: 2026-12-21 14:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き486)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア1件を追加した(小規模・自動起業可能。インプレスグループ会員管理
+サーバー不正アクセス〈2026年12月16日検知・18日公表、CLUB Impress・CLUB YAMAKEI・
+リットーミュージック会員サイトの3サービス停止、21日追加発表でGANREFも対象に拡大〉対応
+会員向け一次診断「インプレスかいいんのぞかれパシャっと」。ideas.md内を「インプレス」
+「CLUB Impress」「GANREF」「CLUB YAMAKEI」「リットーミュージック」「Cuenote」等で検索し、
+いずれも別事案・別文脈での言及のみで本事案自体を主題とするアイデアは無く重複しないことを
+確認済み)。投資・大規模分類のアイデアは本時刻は生成していないため、presentations.mdへの
+追記は無し。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き選定対象から
+除外し、残り4venture中git上の最終更新が最も古かったline-reservation-aiを選定した。
+runtime-dependency-switching-design.md 6.5.1節次回候補(1)「3エントリポイント
+(checkout_session.py・conversation_event_processor_assembly.py・
+stripe_webhook_entry_point.py)共通のFirestoreクライアントキャッシュヘルパー化の要否」を
+検討し、(a)3エントリポイントは独立したCloud Functionとして個別デプロイされるため共有
+ユーティリティ化は無関係な3デプロイ単位間に新たな結合を生む、(b)本venture全体のテストは
+単一プロセス内で3エントリポイント分をまとめて実行するため、単純なグローバル変数1つへの
+統合はテストケース間のキャッシュ分離が崩れ6.2節で見送った設計・テストの手戻りが再発する、
+の2点を理由に切り出しを見送り、現状の3モジュール個別実装を維持する判断を記録した
+(詳細はventures/line-reservation-ai/runtime-dependency-switching-design.md 6.6節、
+README.mdフェーズ続き486参照)。ドキュメント追記のみでコード変更は無く、既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1190件・schema検証
+(`python3 -I schema/validate_test_cases.py`)28件を再実行しいずれもパス(回帰なし)を
+確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-21 01:57 UTC)から約13時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻の内容も新規の重大な
+問題発見ではなく設計検討(切り出し見送り判断)にとどまるため、再通知は見送る。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。
+
+---
+
 日時: 2026-12-21 13:57 UTC
 venture: event-komiguai-pasha(前進対象、フェーズ215)・ideas.md新規追加2件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
