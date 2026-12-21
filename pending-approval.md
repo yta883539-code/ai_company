@@ -1,5 +1,40 @@
 # 承認待ちアクション
 
+日時: 2026-12-21 12:57 UTC
+venture: kura-pasha(前進対象、フェーズ400)・ideas.md新規追加2件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア2件を追加した(いずれも小規模・自動起業可能。年末年始に学童保育・
+放課後児童クラブが休業する期間の共働き・ひとり親家庭向け代替預け先確保支援「あずけさきパシャっと」、
+年末年始に介護サービス事業所が休業する期間の在宅介護中の家族介護者向け代替介護手段確保支援
+「かいごやすみパシャっと」。いずれもチャット/フォーム入力とLLM APIによるチェックリスト・
+問い合わせ文・依頼文下書き生成のみで構築可能であり、ideas.md内を「民間学童」「年末年始.*学童」
+「年末年始.*介護」「デイサービス.*年末年始」「ショートステイ」「介護.*代替」等で検索し重複が
+無いことを確認済み)。投資・大規模分類のアイデアは本時刻は生成していないため、presentations.md
+への追記は無し。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き選定対象から
+除外し、残り4venture中git上の最終更新が最も古かったkura-pashaを選定した。フェーズ399
+次回候補(2)に倣いprototype/*.pyの「次回候補」コメント横断点検を実施し、
+cloud_function_webhook.pyのPushBackedReplyClientに残っていた「LinePushClient.send_message()
+にquick_reply相当の引数が無いため黙って読み捨てる」という既知の制約を、LinePushClient
+(subscription_cancellation_notification.py)にquick_reply対応を追加する形で根本対応した
+(実LINE API接続は無く、InMemoryスタブ実装・テストの範囲内)。新規テスト1件追加・既存テスト
+3件を実態に合わせて書き換え、test_cloud_function_webhook.py単体PASS=526 FAIL=0(是正前524件)。
+回帰確認としてpython3 -I -m unittest discover -s prototype -p "test_*.py"(379件、変更なし)・
+python3 prototype/run_all_tests.py(29ファイル全てOK)・python3 -I schema/validate_test_cases.py
+(32件)をいずれも再実行しパス(回帰なし)を確認した。詳細はventures/kura-pasha/README.md
+フェーズ400・INDEX.md該当箇所参照。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-21 01:57 UTC)から約11時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻の内容も新規の具体的な
+問題発見ではなくコード内既知制約の根本対応(ドキュメント記載済みの次回候補の実装)にとどまる
+ため、再通知は見送る。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。
+
+---
+
 日時: 2026-12-21 11:57 UTC
 venture: aircon-pasha(前進対象、フェーズ486)・ideas.md新規追加1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

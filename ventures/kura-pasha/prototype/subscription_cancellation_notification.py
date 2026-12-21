@@ -26,13 +26,24 @@ user_id)を解決する(design 3節)。
 いただけます」)は事実と矛盾するため、`render_subscription_cancellation_scheduled_message()`
 に`is_currently_suspended`引数を追加し、`handle_subscription_cancellation_update()`から
 `usage_counter_workshop.is_payment_suspended()`で都度判定して渡す。
+
+フェーズ400: `cloud_function_webhook.PushBackedReplyClient`のdocstring(フェーズ続き392・393)に
+「`LinePushClient.send_message()`にはquick_reply相当の引数が無いため黙って読み捨てる、
+プロトコル拡張は他の呼び出し元への影響確認を含むため次回候補として残す」という既知の制約が
+記録されたまま残っていた。本venture内で`LinePushClient`を実装する具象クラスは
+`InMemoryLinePushClient`のみ(`PushBackedReplyClient`経由で呼ばれるpush_clientも実際には
+常にこのクラス)であることを`grep`で確認した上で、`send_message()`にキーワード専用引数
+`quick_reply`(デフォルトNone)を追加し、LINE Messaging APIのPush APIがReply API同様
+quickReplyオブジェクトをサポートする実仕様に合わせて拡張した。既存呼び出し元(本ファイル内の
+`handle_subscription_cancelled()`等、`payment_failure_notification.py`等の他モジュール)は
+いずれも`quick_reply`を渡さない呼び出し方のままで変更不要(デフォルト引数のため後方互換)。
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone, timedelta
-from typing import Optional, Protocol
+from typing import TYPE_CHECKING, Optional, Protocol
 
 from usage_counter_workshop import WorkshopStoreProtocol, is_payment_suspended
 
@@ -62,20 +73,41 @@ class LinePushDeliveryError(Exception):
     """LINE Push Message送信に失敗したことを表す例外(course-set-pashaと同じ位置づけ)。"""
 
 
+if TYPE_CHECKING:
+    # cloud_function_webhook.QuickReplyButton。実行時importは循環import(同モジュールが
+    # 本ファイルからLinePushClientをimportする)を避けるためTYPE_CHECKING限定とし、
+    # 型注釈自体は`from __future__ import annotations`により文字列化されるため実害は無い
+    # (フェーズ400)。
+    from cloud_function_webhook import QuickReplyButton
+
+
 class LinePushClient(Protocol):
-    def send_message(self, user_id: str, text: str) -> None:
+    def send_message(
+        self, user_id: str, text: str, *, quick_reply: Optional["QuickReplyButton"] = None
+    ) -> None:
+        """quick_replyが渡された場合、実装側はLINE Messaging APIのPush APIメッセージ
+        オブジェクトに`quickReply.items`として1件分のpostbackアクションを追加する想定
+        (ReplyClient.reply()と同じ契約、フェーズ400でPush API側にも拡張)。"""
         ...
 
 
 class InMemoryLinePushClient:
     """テスト・デモ用の送信記録のみ行うクライアント(実LINE Push API接続はオーナー
-    承認待ち、pending-approval.md参照)。"""
+    承認待ち、pending-approval.md参照)。
+
+    `sent`は従来どおり`(user_id, text)`の2要素タプルのまま変更しない(既存の呼び出し元・
+    テストへの影響を避けるため)。quick_replyは別属性`quick_replies_sent`(indexが`sent`と
+    対応)に記録する(cloud_function_webhook.InMemoryReplyClientと同じ方針、フェーズ400)。"""
 
     def __init__(self) -> None:
         self.sent: list[tuple[str, str]] = []
+        self.quick_replies_sent: list["Optional[QuickReplyButton]"] = []
 
-    def send_message(self, user_id: str, text: str) -> None:
+    def send_message(
+        self, user_id: str, text: str, *, quick_reply: Optional["QuickReplyButton"] = None
+    ) -> None:
         self.sent.append((user_id, text))
+        self.quick_replies_sent.append(quick_reply)
 
 
 @dataclass

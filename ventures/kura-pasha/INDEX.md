@@ -128,6 +128,11 @@
   course-set-pashaはquick_reply概念自体が無く非該当、残り4ventureは「ボタンから」の
   用例がWebフォーム/LPのHTMLボタンでLINE quick_replyと無関係と確認し、いずれも
   非該当としてクローズ)
+- [フェーズ400で根本対応済み] 上記フェーズ続き393の応急対応(文面出し分け)は、
+  `LinePushClient.send_message()`にquick_reply対応を追加したことで`PushBackedReplyClient.
+  supports_quick_reply`が`True`に戻り、通常は発動しなくなった(分岐ロジック自体は他実装の
+  ために温存)。詳細はsubscription_cancellation_notification.py・cloud_function_webhook.py・
+  README.mdフェーズ400参照。
 
 ## 顧客向け文面・法務
 - landing-page-wireframe.md / landing-page-copy-draft.md / landing-page/

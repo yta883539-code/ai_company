@@ -1168,6 +1168,48 @@ def test_process_memo_event_blocks_with_trial_period_over_notice():
     )
 
 
+class _NoQuickReplySupportReplyClient(InMemoryReplyClient):
+    """quick_replyを実際に添付できない`ReplyClient`実装の検証用スタブ。
+
+    フェーズ400でPushBackedReplyClient.supports_quick_reply が True に戻った後も、
+    `can_attach_button = getattr(reply_client, "supports_quick_reply", True)`分岐
+    自体(TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON等への出し分け)は他の実装のために残して
+    あるため、その分岐が引き続き正しく動作することを本クライアントで直接確認する。
+    """
+
+    supports_quick_reply = False
+
+
+def test_process_memo_event_blocks_with_trial_period_over_notice_no_button_when_unsupported():
+    # フェーズ400: PushBackedReplyClient経由では本分岐はもう通らなくなったが、
+    # supports_quick_reply=Falseを公言する`ReplyClient`実装全般に対する分岐自体は
+    # 残しているため、直接のReplyClient実装で動作を確認する。
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_TRIAL_OVER_NOBTN", "W_TRIAL_OVER_NOBTN")
+    workshops.set_plan("W_TRIAL_OVER_NOBTN", "standard")
+    workshops.set_members("W_TRIAL_OVER_NOBTN", "U_TRIAL_OVER_NOBTN", ["U_TRIAL_OVER_NOBTN"])
+    workshops.set_profile_collection_step("W_TRIAL_OVER_NOBTN", "completed")
+    workshops.set_trial_start_at("W_TRIAL_OVER_NOBTN", FEB)
+    workshops.set_trial_generation_used("W_TRIAL_OVER_NOBTN", True)
+
+    reply_client = _NoQuickReplySupportReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_TRIAL_OVER_NOBTN"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=MAR,
+    )
+    check(
+        "supports_quick_reply=False時はTRIAL_PERIOD_OVER_NOTICE_NO_BUTTONを返す",
+        result.reply_text == TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON,
+    )
+    check(
+        "supports_quick_reply=False時はquick_replyを渡さない(None)",
+        reply_client.quick_replies_sent[0] is None,
+    )
+
+
 def test_process_memo_event_allows_generation_when_subscription_active_despite_trial_over():
     profiles, workshops, counters = _make_stores()
     profiles.link("U_ACTIVE", "W_ACTIVE")
@@ -2478,7 +2520,7 @@ class _FailingLinePushClient:
     """InMemoryLinePushClientと異なり、常にLinePushDeliveryErrorを送出する検証用クライアント
     (他モジュールの同名クラスと同じ位置づけ)。"""
 
-    def send_message(self, user_id: str, text: str) -> None:
+    def send_message(self, user_id: str, text: str, *, quick_reply=None) -> None:
         raise LinePushDeliveryError("simulated outage")
 
 
@@ -2547,12 +2589,14 @@ def test_process_message_event_async_faq_route_still_handled_via_push():
     check("FAQトリガーはLLMを呼び出さない", llm_call.calls == [])
 
 
-def test_process_message_event_async_drops_quick_reply_without_error():
-    # push-delivery-quick-reply-cta-text-mismatch-design.md是正後(フェーズ続き393):
-    # PushBackedReplyClient(supports_quick_reply=False)経由では、process_memo_event()側が
-    # ボタンへの言及を含まない代替文言(TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON)・quick_reply=None
-    # を使うため、「下のボタンから」という実在しないボタンへの言及自体が発生しなくなった
-    # (是正前は実LINE未接続のためテストは例外が起きないことのみを確認していた)。
+def test_process_message_event_async_forwards_quick_reply_to_push_client():
+    # subscription_cancellation_notification.LinePushClient.send_message()にquick_reply
+    # 対応を追加した根本対応後(フェーズ400): PushBackedReplyClient.supports_quick_reply は
+    # Trueに戻り、process_memo_event()側は通常どおりTRIAL_PERIOD_OVER_NOTICE(ボタンへの
+    # 言及あり)・quick_reply=TRIAL_END_QUICK_REPLYを使う。push_client.send_message()は
+    # これを読み捨てず実際にquick_replies_sentへ記録することを確認する
+    # (フェーズ続き393時点のtest_process_message_event_async_drops_quick_reply_without_error
+    # を置き換え)。
     profiles, workshops, counters = _make_stores()
     profiles.link("U_TRIAL_OVER_ASYNC", "W_TRIAL_OVER_ASYNC")
     workshops.set_plan("W_TRIAL_OVER_ASYNC", "standard")
@@ -2571,18 +2615,19 @@ def test_process_message_event_async_drops_quick_reply_without_error():
         linking_store=linking_store,
         now=MAR,
     )
-    check("トライアル終了時はTRIAL_PERIOD_OVER_NOTICE_NO_BUTTONがpushで送信される"
-          "(ボタン添付不可のため「下のボタンから」への言及を含まない代替文言)",
-          push_client.sent == [("U_TRIAL_OVER_ASYNC", TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON)])
+    check("トライアル終了時はTRIAL_PERIOD_OVER_NOTICE(ボタン言及あり)がpushで送信される",
+          push_client.sent == [("U_TRIAL_OVER_ASYNC", TRIAL_PERIOD_OVER_NOTICE)])
+    check("quick_replyはpush_client側にも読み捨てられず記録される",
+          push_client.quick_replies_sent == [TRIAL_END_QUICK_REPLY])
     check("Function B経由でもLLMは呼び出さない", llm_call.calls == [])
 
 
-def test_process_message_event_async_first_success_trial_end_notice_has_no_button_reference():
-    # push-delivery-quick-reply-cta-text-mismatch-design.md是正後(フェーズ続き393):
-    # 生涯最初の生成成功時に便乗するトライアル終了通知(format_trial_end_notification_
-    # message())も、Function B経由(can_attach_button=False)では「下のボタンから」への
-    # 言及を含まない代替文言になることを確認する(test_process_memo_event_appends_trial_
-    # end_notification_on_first_successの同期版に対応する非同期版)。
+def test_process_message_event_async_first_success_trial_end_notice_keeps_button_reference():
+    # フェーズ400根本対応後: 生涯最初の生成成功時に便乗するトライアル終了通知
+    # (format_trial_end_notification_message())も、Function B経由(can_attach_button=True に
+    # 戻った)では通常どおり「下のボタンから」への言及を含む文言が使われ、push_client側へも
+    # quick_replyが実際に添付されることを確認する(test_process_message_event_async_first_
+    # success_trial_end_notice_has_no_button_referenceを置き換え)。
     profiles, workshops, counters = _make_stores()
     profiles.link("U_FIRST_ASYNC", "W_FIRST_ASYNC")
     workshops.set_plan("W_FIRST_ASYNC", "standard")
@@ -2601,24 +2646,29 @@ def test_process_message_event_async_first_success_trial_end_notice_has_no_butto
     )
     check("生涯最初の生成成功でtrial_end_notification_sent=True", result.trial_end_notification_sent is True)
     check(
-        "push本文に『下のボタンから』という実在しないボタンへの言及が含まれない",
-        "下のボタンから" not in (result.reply_text or ""),
+        "push本文に『下のボタンから』への言及が含まれる(ボタン添付可能に戻ったため)",
+        "下のボタンから" in (result.reply_text or ""),
     )
     check(
-        "push本文にはボタン非添付版の代替文言が便乗する",
-        format_trial_end_notification_message(1, can_attach_button=False) in (result.reply_text or ""),
+        "push本文にはボタン添付版の文言が便乗する",
+        format_trial_end_notification_message(1, can_attach_button=True) in (result.reply_text or ""),
     )
     check("push_client.sentにも同じ本文が記録される", push_client.sent == [("U_FIRST_ASYNC", result.reply_text)])
+    check("push_client.quick_replies_sentにもTRIAL_END_QUICK_REPLYが記録される",
+          push_client.quick_replies_sent == [TRIAL_END_QUICK_REPLY])
 
 
-def test_push_backed_reply_client_reply_ignores_quick_reply_argument():
+def test_push_backed_reply_client_reply_forwards_quick_reply_argument():
     # PushBackedReplyClient.reply()自体の単体確認(上記は統合経路からの確認)。
+    # フェーズ400根本対応後は読み捨てず、push_client.send_message()へそのまま転送する。
     push_client = InMemoryLinePushClient()
     client = PushBackedReplyClient(push_client, "U_DIRECT")
 
     client.reply("unused-reply-token", "本文のみ送信確認", quick_reply=TRIAL_END_QUICK_REPLY)
 
-    check("quick_replyを渡しても例外なくpush送信される", push_client.sent == [("U_DIRECT", "本文のみ送信確認")])
+    check("本文はpush送信される", push_client.sent == [("U_DIRECT", "本文のみ送信確認")])
+    check("quick_replyは読み捨てられずpush_client側へ転送される",
+          push_client.quick_replies_sent == [TRIAL_END_QUICK_REPLY])
 
 
 def test_push_backed_reply_client_reply_wraps_push_delivery_error_as_reply_api_error():
@@ -4144,6 +4194,7 @@ if __name__ == "__main__":
     test_process_memo_event_succeeds_after_reply_api_error_retried_once()
     test_process_memo_event_gives_up_after_reply_api_error_exhausts_retry()
     test_process_memo_event_blocks_with_trial_period_over_notice()
+    test_process_memo_event_blocks_with_trial_period_over_notice_no_button_when_unsupported()
     test_process_memo_event_allows_generation_when_subscription_active_despite_trial_over()
     test_process_memo_event_blocks_with_payment_suspended_notice_after_grace_period()
     test_process_memo_event_allows_generation_within_payment_failure_grace_period()
@@ -4192,9 +4243,9 @@ if __name__ == "__main__":
     test_process_message_event_async_event_without_reply_token_key_is_accepted()
     test_process_message_event_async_push_failure_retries_once_then_gives_up()
     test_process_message_event_async_faq_route_still_handled_via_push()
-    test_process_message_event_async_drops_quick_reply_without_error()
-    test_process_message_event_async_first_success_trial_end_notice_has_no_button_reference()
-    test_push_backed_reply_client_reply_ignores_quick_reply_argument()
+    test_process_message_event_async_forwards_quick_reply_to_push_client()
+    test_process_message_event_async_first_success_trial_end_notice_keeps_button_reference()
+    test_push_backed_reply_client_reply_forwards_quick_reply_argument()
     test_push_backed_reply_client_reply_wraps_push_delivery_error_as_reply_api_error()
     test_process_message_event_creates_workshop_on_valid_linking_code()
     test_process_message_event_replies_linking_required_on_invalid_text()

@@ -1868,32 +1868,29 @@ class PushBackedReplyClient:
     1回だけ再試行する既存の挙動をそのまま活かすため、push送信失敗(LinePushDeliveryError)は
     ReplyApiErrorへ変換して再送出する。
 
-    既知の制約: 本venture側の`ReplyClient`プロトコルは`quick_reply`(トライアル終了通知の
-    「▼ 有料プランへ進む」ボタン、TRIAL_END_QUICK_REPLY)を受け取れるが、
-    `LinePushClient.send_message()`にはquick_reply相当の引数が無いため、本アダプタ経由の
-    送信では`quick_reply`を黙って読み捨てる(本文のテキストメッセージ自体は変更なく送信
-    される)。LINE Messaging APIのPush API自体はquick replyオブジェクトをサポートするが、
-    `LinePushClient`プロトコルの拡張(他の呼び出し元への影響確認を含む)は本フェーズの
-    対応範囲外とし、次回候補として残す。
+    既知の制約だった事項(フェーズ続き392・393): 本venture側の`ReplyClient`プロトコルは
+    `quick_reply`(トライアル終了通知の「▼ 有料プランへ進む」ボタン、TRIAL_END_QUICK_REPLY)を
+    受け取れるが、当時の`LinePushClient.send_message()`にはquick_reply相当の引数が無かった
+    ため、本アダプタ経由の送信では`quick_reply`を黙って読み捨てていた。この読み捨てにより、
+    `format_trial_end_notification_message()`・`TRIAL_PERIOD_OVER_NOTICE`本文中の「下のボタン
+    から有料プランをお選びください」という一文が、本アダプタ経由の配信では実在しないボタンを
+    指す不整合になる実害が確認され(push-delivery-quick-reply-cta-text-mismatch-design.md
+    参照)、フェーズ続き393でクラス属性`supports_quick_reply = False`を公開し、呼び出し元
+    (process_memo_event())が`getattr(reply_client, "supports_quick_reply", True)`で判定して
+    ボタンへの言及を含まない代替文言(`TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON`等)に出し分ける
+    応急対応が取られていた。
 
-    フェーズ続き392追記: この読み捨てにより、`format_trial_end_notification_message()`・
-    `TRIAL_PERIOD_OVER_NOTICE`本文中の「下のボタンから有料プランをお選びください」という
-    一文が、本アダプタ経由の配信では実在しないボタンを指す不整合になる実害を確認した
-    (push-delivery-quick-reply-cta-text-mismatch-design.md参照)。自由文での代替導線は
-    本venture側に自由文チェックアウト意図分類が無いため機能せず、安易なテキスト代替案内は
-    追加していない。
-
-    フェーズ続き393で是正済み: クラス属性`supports_quick_reply = False`を公開し、
-    呼び出し元(process_memo_event())が`getattr(reply_client, "supports_quick_reply", True)`
-    でこれを判定して、本アダプタ経由の場合はボタンへの言及を含まない代替文言
-    (`TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON`・`format_trial_end_notification_message
-    (can_attach_button=False)`)とquick_reply=Noneを使うよう分岐するようになった(対応方針
-    「1. 本文の出し分け」を採用)。本クラス自体のquick_reply読み捨て処理自体は変更していない
-    (呼び出し元がcan_attach_button=False時にそもそもquick_replyを渡さなくなったため、
-    読み捨て自体が発生しなくなる想定)。
+    フェーズ400で根本対応: `LinePushClient.send_message()`自体にキーワード専用引数
+    `quick_reply`(デフォルトNone)を追加し(LINE Messaging APIのPush API自体はReply API同様
+    quickReplyオブジェクトをサポートする実仕様に合わせた拡張、subscription_cancellation_
+    notification.py参照)、本クラスの`reply()`も`quick_reply`を読み捨てずpush_clientへ
+    そのまま渡すようにした。これにより`supports_quick_reply`を`True`に戻し、
+    フェーズ続き393の応急対応(ボタン非添付版の代替文言への出し分け)は実際には発動しなく
+    なったが、他にも`ReplyClient`実装を追加する場合に備え、代替文言・分岐ロジック自体は
+    (将来quick_reply非対応の配信経路が増える可能性に備えて)削除せず残してある。
     """
 
-    supports_quick_reply = False
+    supports_quick_reply = True
 
     def __init__(self, push_client: LinePushClient, user_id: str) -> None:
         self._push_client = push_client
@@ -1907,7 +1904,9 @@ class PushBackedReplyClient:
         quick_reply: Optional[QuickReplyButton] = None,
     ) -> None:
         try:
-            self._push_client.send_message(self._user_id, message_text)
+            self._push_client.send_message(
+                self._user_id, message_text, quick_reply=quick_reply
+            )
         except LinePushDeliveryError as exc:
             raise ReplyApiError(str(exc)) from exc
 

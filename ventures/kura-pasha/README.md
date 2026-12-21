@@ -2625,3 +2625,55 @@ Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公
 - 最終更新: 2026-12-21 08:57 UTC(フェーズ399: 詳細は上記。`deletion_candidate.py`の
   docstring陳腐化〈削除候補最終確認の配線は実際には完了済み〉を発見・是正。ドキュメントのみ、
   コード変更なし。既存テスト379件・schema検証32件いずれもパス、回帰なし)
+
+- フェーズ400(2026-12-21 12:57 UTC定例更新): 7venture中、course-set-pasha・forklift-pasha・
+  oshien-pashaは引き続き除外し、残り4venture(kura-pasha・line-reservation-ai・
+  event-komiguai-pasha・aircon-pasha)のうちgit上の最終更新が最も古かった本venture
+  (kura-pasha)を今回も選定した。フェーズ399次回候補(2)に倣いprototype/*.pyを
+  「次回候補」コメントで横断点検した結果、`cloud_function_webhook.py`の
+  `PushBackedReplyClient`docstring(フェーズ続き392・393)に残っていた「`LinePushClient.
+  send_message()`にはquick_reply相当の引数が無いため黙って読み捨てる、LINE Messaging APIの
+  Push API自体はquick replyオブジェクトをサポートするがプロトコル拡張は他の呼び出し元への
+  影響確認を含むため次回候補として残す」という既知の制約を実コード化で解消した。本venture内で
+  `LinePushClient`を実装する具象クラスは`InMemoryLinePushClient`(subscription_
+  cancellation_notification.py)のみであることをgrepで確認した上で、`send_message()`に
+  キーワード専用引数`quick_reply`(デフォルトNone)を追加し、送信記録用に`quick_replies_sent`
+  属性を新設した(循環import回避のため`QuickReplyButton`型はTYPE_CHECKING限定import)。
+  `PushBackedReplyClient.reply()`も`quick_reply`を読み捨てずpush_clientへそのまま転送する
+  よう修正し、クラス属性`supports_quick_reply`を`False`から`True`に戻した。これにより
+  フェーズ続き393の応急対応(ボタン非添付版の代替文言`TRIAL_PERIOD_OVER_NOTICE_NO_BUTTON`
+  への出し分け)はPushBackedReplyClient経由では発動しなくなったが、他に`supports_quick_
+  reply=False`を公言する`ReplyClient`実装が現れた場合に備え分岐ロジック自体は削除せず残し、
+  その分岐が引き続き正しく動作することを検証する専用テスト(`_NoQuickReplySupportReplyClient`
+  スタブ+`test_process_memo_event_blocks_with_trial_period_over_notice_no_button_when_
+  unsupported`)を新規追加した。あわせて、挙動が変わった既存テスト3件(push経由でquick_reply
+  が読み捨てられることを確認していたもの)を、実際に転送・記録されることを確認する内容へ
+  書き換えた(関数名も実態に合わせて変更)。新規テスト1件追加・既存3件書き換えの結果、
+  `test_cloud_function_webhook.py`単体実行はPASS=526 FAIL=0(是正前524件から+2)。回帰確認
+  として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(379件、変更なし。
+  本ファイルはscript形式のためdiscover収集対象外)・`python3 prototype/run_all_tests.py`
+  (29ファイル全てOK)・`python3 -I schema/validate_test_cases.py`(32件)をいずれも再実行し
+  パス(回帰なし)を確認した。ideas.mdに新規アイデア2件(共働き・ひとり親家庭向け学童保育の
+  年末年始休業期間「代替預け先確保」一元診断&問い合わせ文下書き生成「あずけさきパシャっと」、
+  在宅介護中の家族介護者向け介護サービス事業所の年末年始休業期間「代替介護手段確保」一元診断&
+  依頼文下書き生成「かいごやすみパシャっと」、いずれも小規模・自動起業可能。「民間学童」
+  「年末年始.*学童」「年末年始.*介護」「デイサービス.*年末年始」「ショートステイ」等で
+  いずれも0件、既出の「学童保育」58件該当分はいずれも施設・事業者向け運営課題で本アイデアの
+  「保護者・家族介護者向け年末年始休業期間カバー」という論点とは重複しないことを確認済み)を
+  追加した。投資・大規模分類のアイデアは本時刻生成していないためpresentations.mdへの追記は
+  無し。承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録
+  のみ追記。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部
+  公開・送信は一切行っていない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は
+  本時刻時点で継続中(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)
+  から約11時間であり、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+  達していないため、本時刻は再通知を見送る。
+  次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る3venture側の
+  prototype/*.py「次回候補」コメント横断点検(それぞれが次回選定された際に実施。本フェーズで
+  発見した「読み捨て実装の根本対応」パターンが他venture側のPushBackedReplyClient相当にも
+  残っていないか)、(3)candidate-longlist-draft.mdの候補継続2件は新しい切り口が見つかるまで
+  再検索を凍結、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-21 12:57 UTC(フェーズ400: 詳細は上記。`PushBackedReplyClient`の
+  quick_reply読み捨てを根本対応〈LinePushClient.send_message()にquick_reply対応を追加〉、
+  supports_quick_reply=Trueへ復帰。新規テスト1件追加・既存3件書き換え、
+  test_cloud_function_webhook.py単体PASS=526 FAIL=0。既存テスト379件・run_all_tests.py
+  29ファイル・schema検証32件いずれもパス、回帰なし)
