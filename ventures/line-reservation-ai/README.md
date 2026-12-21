@@ -10907,3 +10907,61 @@ UTC〉で改めて行う)。承認が必要な新規アクションは発生し�
   conversation_event_processor_assembly.pyにモジュールスコープのFirestoreクライアント
   キャッシュ+テスト用リセットフックを横展開、ポイズンキャッシュ回避の回帰テスト2件追加、
   既存テスト1188件・schema検証28件いずれもパス、回帰なし)
+
+## 2026-12-21 10:57 UTC追記(フェーズ続き485)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(line-reservation-ai)を選定した。フェーズ続き
+484次回候補(1)「`stripe_webhook_entry_point.py`(5ストア)への同パターンの横展開」に
+対応した。
+
+実装内容: 着手前に`stripe_webhook_entry_point.get_stripe_webhook_runtime_dependencies()`の
+現状コードを確認したところ、フェーズ続き483の次回候補が前提としていた「5ストアそれぞれに
+キャッシュ変数を持たせるか、1つのdictにまとめるかの設計判断が必要」という論点は、実際には
+生じないことが判明した。本モジュールは元々5ストア(`store_profile_store`・`event_id_store`・
+`dunning_store`・`subscription_store`・`cancellation_store`)全てが
+`firestore_client = firestore_sdk.Client()`という単一の呼び出し結果を共有する構成であり
+(各ストアのコンストラクタに同一の`firestore_client`変数を渡している)、
+`checkout_session.py`・`conversation_event_processor_assembly.py`と全く同じ「キャッシュ
+変数1つ」のパターンがそのまま適用できた。この誤った前提は
+runtime-dependency-switching-design.md 6.5節で是正記録した。
+
+`_cached_firestore_client`/`_get_or_build_firestore_client(firestore_sdk)`/
+`_reset_firestore_client_cache_for_tests()`を追加し、`get_stripe_webhook_runtime_
+dependencies()`内の`firestore_client = firestore_sdk.Client()`を
+`firestore_client = _get_or_build_firestore_client(firestore_sdk)`に差し替えた。
+
+テスト側は`test_stripe_webhook_entry_point.py`の
+`GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest.tearDown()`に
+`_reset_firestore_client_cache_for_tests()`を追加し、他2モジュールと対称の
+`test_reuses_cached_firestore_client_across_calls`(2回連続呼び出しで`firestore_sdk.
+Client()`が1回しか呼ばれないこと、`store_profile_store`の`_client`および
+`dunning_store`/`subscription_store`/`cancellation_store`の`_stores`〈これら3ストアは
+`_client`自体を保持せず`firestore_client.collection("stores")`の戻り値のみ保持するため〉
+がいずれも2回の呼び出しで同一であることを確認)・`test_does_not_cache_failed_client_
+construction`(1回目の構築失敗後、2回目は再度構築を試みて成功することを確認、ポイズン
+キャッシュ回避の回帰テスト)の2件を追加した。これで3エントリポイント
+(checkout_session.py・conversation_event_processor_assembly.py・
+stripe_webhook_entry_point.py)全てへのキャッシュ横展開が完了した。
+
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1190件
+(既存1188件+新規2件)・schema検証(`python3 -I schema/validate_test_cases.py`)28件を
+いずれも再実行しパス(回帰なし)を確認した。実GCP/Firestore/LINE/Stripe接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)から約9時間しか
+経過しておらず、established済みの「24時間以上無回答が続く場合に再通知する」基準に遠く
+及ばないため、本時刻は再通知を見送る(次回判断は24時間経過時点〈2026-12-22 01:57
+UTC〉で改めて行う)。承認が必要な新規アクションは発生していないためpending-approval.md
+には全venture共通の運営方針確認の無回答継続状況のみ記録する。あわせてideas.mdに新規
+アイデアを1件追加した(詳細はideas.md参照、投資・大規模分類のアイデアは本時刻は生成して
+いないためpresentations.mdへの追記は無し)。
+次回候補: (1)3エントリポイント全てへの適用が出揃ったため、3エントリポイント共通の
+ヘルパー化(`_cached_firestore_client`等を1つのユーティリティモジュールへ切り出す案)の
+要否を改めて検討する、(2)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、
+持ち越し継続)。
+- 最終更新: 2026-12-21 10:57 UTC(フェーズ続き485: 詳細は上記。
+  stripe_webhook_entry_point.pyにモジュールスコープのFirestoreクライアントキャッシュを
+  横展開(5ストア共有の単一クライアントのため変更は最小)、ポイズンキャッシュ回避の回帰
+  テスト2件追加、既存テスト1190件・schema検証28件いずれもパス、回帰なし)

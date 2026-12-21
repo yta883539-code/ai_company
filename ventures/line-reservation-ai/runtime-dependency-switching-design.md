@@ -353,7 +353,7 @@ dependencies()`がimportした`firestore_store_profile_store`モジュールと�
 `python3 -I schema/validate_test_cases.py`28件をいずれも再実行しパス(回帰なし)を確認した。
 実GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
 
-### 6.4.4. 次回候補
+### 6.4.4. 次回候補(フェーズ続き483時点、6.5節で更新)
 
 - (1) `conversation_event_processor_assembly.py`(`store`1つ、`InMemoryStoreSettingsStore`)
   への同パターンの横展開。
@@ -368,4 +368,50 @@ dependencies()`がimportした`firestore_store_profile_store`モジュールと�
 分のみを実コード化。モジュールスコープキャッシュ+テスト用リセットフック+ポイズン
 キャッシュ回避の回帰テスト2件を追加。実装中に発見した`mock.patch.dict(sys.modules)`の
 挙動起因のテスト不具合も是正。既存テスト1186件・schema検証28件いずれもパス、回帰なし。
-残り2エントリポイント+共通ヘルパー化は次回候補へ持ち越し)
+
+### 6.5. フェーズ続き484・485: 残り2エントリポイントへの横展開完了
+
+- (完了 2026-12-21 06:57 UTC、フェーズ続き484〈git上は07:03 UTC〉): 6.4.4節次回候補(1)の
+  `conversation_event_processor_assembly.py`分を実コード化した(`checkout_session.py`と
+  同型のモジュールスコープキャッシュ+テスト用リセットフック、新規テスト2件、既存テスト
+  1186件+新規2件=1188件・schema検証28件パス、回帰なし)。本節は、このフェーズ完了時に
+  6.4.4節へ反映されていなかった(ドキュメント更新漏れ)ため、本フェーズ(続き485)で
+  まとめて追記・是正するもの。
+- (完了 2026-12-21 10:57 UTC、フェーズ続き485): 6.4.4節次回候補(2)の
+  `stripe_webhook_entry_point.py`分を実コード化した。実装前に`get_stripe_webhook_runtime_
+  dependencies()`のコードを確認したところ、次回候補(2)が前提としていた「5ストアそれぞれに
+  キャッシュ変数を持たせるか」という論点は実際には生じないことが判明した。本モジュールは
+  元々5ストア全てが`firestore_client = firestore_sdk.Client()`という単一の呼び出し結果を
+  共有する構成であり(各ストアのコンストラクタに同一の`firestore_client`を渡している)、
+  `checkout_session.py`・`conversation_event_processor_assembly.py`と全く同じ「キャッシュ
+  変数1つ」のパターンがそのまま適用できた。次回候補(2)の「5ストアそれぞれに」という記載は
+  実装前の時点での誤った前提(本節で是正)。
+  実コード化の内容: `_cached_firestore_client`/`_get_or_build_firestore_client()`/
+  `_reset_firestore_client_cache_for_tests()`を追加し、`get_stripe_webhook_runtime_
+  dependencies()`内の`firestore_sdk.Client()`呼び出しを`_get_or_build_firestore_client(
+  firestore_sdk)`に差し替えた。新規テスト2件(`test_reuses_cached_firestore_client_across_
+  calls`・`test_does_not_cache_failed_client_construction`、他2モジュールの同名テストと
+  同型)を追加し、既存の`GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest.tearDown()`
+  に`_reset_firestore_client_cache_for_tests()`呼び出しを追加した(他テストのfake_clientを
+  引き継がないため)。`dunning_store`・`subscription_store`・`cancellation_store`の3アダプタ
+  は`_client`自体を保持せず`firestore_client.collection("stores")`の戻り値(`_stores`)のみ
+  保持するため、キャッシュ共有の確認は`_stores`の同一性で行った(`_client`を直接比較できる
+  のは`store_profile_store`のみ)。
+  `python3 -I -m unittest discover -s prototype -p "test_*.py"`1190件(既存1188件+新規2件)・
+  `python3 -I schema/validate_test_cases.py`28件をいずれも再実行しパス(回帰なし)を確認した。
+  実GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+### 6.5.1. 次回候補
+
+- (1) 3エントリポイント(`checkout_session.py`・`conversation_event_processor_assembly.py`・
+  `stripe_webhook_entry_point.py`)全てへの適用が出揃ったため、6.3節で検討した3エントリ
+  ポイント共通のヘルパー化(`_cached_firestore_client`等を1つのユーティリティモジュールへ
+  切り出す案)の要否を改めて検討する(旧6.4.4節(3)の持ち越し)。3モジュールとも全く同じ
+  3関数(ほぼ同一のdocstring・実装)を重複して持つ状態であり、切り出せば保守箇所を1つに
+  減らせる一方、各モジュールが外部ヘルパーへ依存を持つことになる設計上のトレードオフ判断が
+  必要(新規論点ではなく6.3節時点からの持ち越し論点そのもの)。
+- (2) オーナー承認後の結合実装フェーズで、実際のウォームスタート再利用率・接続コスト削減
+  効果を計測する(旧6.4.4節(4)の持ち越し)。
+
+最終更新: 2026-12-21 10:57 UTC(フェーズ続き485: 上記6.5節参照。既存テスト1190件・schema
+検証28件いずれもパス、回帰なし)。

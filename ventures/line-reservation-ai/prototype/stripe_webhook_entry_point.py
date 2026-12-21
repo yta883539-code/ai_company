@@ -77,6 +77,33 @@ def _firestore_enabled() -> bool:
     return os.environ.get(FIRESTORE_ENABLED_ENV_VAR) == "1"
 
 
+# checkout_session._cached_firestore_client/_get_or_build_firestore_client/
+# _reset_firestore_client_cache_for_testsの横展開(runtime-dependency-switching-design.md
+# 6.4.4節次回候補(2))。本モジュールは5ストア全てが同一の`firestore_sdk.Client()`呼び出し
+# 1回を共有する構成(get_stripe_webhook_runtime_dependencies()参照、ストアごとに別クライアント
+# を持たせる設計ではない)ため、キャッシュ変数も他2モジュールと同じく1つで足りる(design
+# 6.4.4節が挙げていた「5ストアそれぞれにキャッシュ変数を持たせるか」という論点は、実際には
+# 生じない)。Cloud Functionsのウォームスタート時に`firestore_sdk.Client()`が毎回再構築される
+# のを避けるため、モジュールスコープで構築成功時のみキャッシュする(構築失敗時はこの変数への
+# 代入文に到達しないため、ポイズンキャッシュは生じない)。
+_cached_firestore_client = None
+
+
+def _get_or_build_firestore_client(firestore_sdk):
+    global _cached_firestore_client
+    if _cached_firestore_client is None:
+        _cached_firestore_client = firestore_sdk.Client()
+    return _cached_firestore_client
+
+
+def _reset_firestore_client_cache_for_tests():
+    """テストケースをまたいだキャッシュの持ち越しを防ぐためのリセットフック
+    (checkout_session._reset_firestore_client_cache_for_testsと同じ用途、各テストの
+    tearDown()から呼び出す想定)。"""
+    global _cached_firestore_client
+    _cached_firestore_client = None
+
+
 def _event_time_from_created(parsed: dict) -> Optional[datetime]:
     """Stripeイベント全体(トップレベル)の`created`(Unixタイムスタンプ)を`datetime`へ
     変換する。欠落・非数値の場合はNone(ガードを判定不能として常に適用する後方互換、
@@ -441,6 +468,11 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
     """`main()`が使う依存の既定値を組み立てる(design 8節、course-set-pasha/stripe_webhook.
     get_stripe_runtime_dependencies()と対称の構成)。
 
+    - Firestoreクライアント自体は`_get_or_build_firestore_client()`
+      (runtime-dependency-switching-design.md 6.4.4節次回候補(2)、本フェーズで実コード化)
+      経由でモジュールスコープにキャッシュされ、ウォームスタート時の2回目以降の呼び出しでは
+      再構築しない(checkout_session・conversation_event_processor_assemblyと同じ横展開)。
+      5ストア全てが同一のキャッシュ済みクライアントを共有する。
     - `store_profile_store`(`resolve_store_id_by_customer`が使う`InMemoryStoreProfileStore`
       インスタンスと同一のものを返す、フェーズ続き220で`subscription_plan_sync`用に追加):
       `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数が`"1"`の場合のみ`FirestoreStoreProfileStore`
@@ -516,7 +548,7 @@ def get_stripe_webhook_runtime_dependencies() -> dict:
                 FirestoreStoreCancellationStateStore,
             )
 
-            firestore_client = firestore_sdk.Client()
+            firestore_client = _get_or_build_firestore_client(firestore_sdk)
             store = FirestoreStoreProfileStore(firestore_client)
             event_id_store = FirestoreStripeEventIdStore(firestore_client)
             dunning_store = FirestoreStoreDunningStateStore(firestore_client)

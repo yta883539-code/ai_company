@@ -31,6 +31,7 @@ from stripe_webhook_entry_point import (
     InMemoryStoreCancellationStateStore,
     InMemoryStoreDunningStateStore,
     InMemoryStoreSubscriptionStateStore,
+    _reset_firestore_client_cache_for_tests,
     get_stripe_webhook_runtime_dependencies,
     main,
     receive_stripe_webhook,
@@ -1386,6 +1387,10 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
 
     def tearDown(self):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
+        # design 6.4.4節次回候補(2)・checkout_session.GetCheckoutRuntimeDependenciesTest.
+        # tearDown()と同じ理由: モジュールスコープのFirestoreクライアントキャッシュを
+        # テストケースをまたいでリセットする(他テストのfake_clientを引き継がないため)。
+        _reset_firestore_client_cache_for_tests()
 
     def test_falls_back_to_in_memory_when_flag_unset(self):
         os.environ.pop(FIRESTORE_ENABLED_ENV_VAR, None)
@@ -1469,6 +1474,82 @@ class GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest(unittest.TestCase):
         ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
             with self.assertRaises(RuntimeError):
                 get_stripe_webhook_runtime_dependencies()
+
+    def test_reuses_cached_firestore_client_across_calls(self):
+        # design 6.4.4節次回候補(2)で実コード化。同一プロセス内(ウォームスタート)での
+        # 2回目以降の呼び出しでは`firestore_sdk.Client()`を再構築せず、モジュールスコープに
+        # キャッシュされたクライアントを5ストア全てで再利用する
+        # (checkout_session.test_reuses_cached_firestore_client_across_callsと同型)。
+        from firestore_store_profile_store import FirestoreStoreProfileStore
+
+        build_count = {"n": 0}
+
+        def _counting_client():
+            build_count["n"] += 1
+            return mock.Mock()
+
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = _counting_client
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            deps1 = get_stripe_webhook_runtime_dependencies()
+            deps2 = get_stripe_webhook_runtime_dependencies()
+        self.assertEqual(build_count["n"], 1)
+        self.assertIsInstance(deps1["store_profile_store"], FirestoreStoreProfileStore)
+        self.assertIs(
+            deps1["store_profile_store"]._client, deps2["store_profile_store"]._client
+        )
+        # dunning_store/subscription_store/cancellation_storeは`_client`自体を保持せず
+        # `firestore_client.collection("stores")`の戻り値のみ保持するため(上記grep確認済み)、
+        # そちら(`_stores`)の同一性で間接的にクライアントキャッシュの共有を確認する
+        # (同一のmock.Mock()インスタンスに対する`.collection()`呼び出しは引数によらず常に
+        # 同じ`return_value`を返すため、`_stores`が一致すればクライアントも同一と言える)。
+        self.assertIs(deps1["dunning_store"]._stores, deps2["dunning_store"]._stores)
+        self.assertIs(
+            deps1["subscription_store"]._stores, deps2["subscription_store"]._stores
+        )
+        self.assertIs(
+            deps1["cancellation_store"]._stores, deps2["cancellation_store"]._stores
+        )
+
+    def test_does_not_cache_failed_client_construction(self):
+        # design 6.4.4節次回候補(2)「ポイズンキャッシュ」回避の回帰テスト
+        # (checkout_session.test_does_not_cache_failed_client_constructionと同型)。
+        # 構築失敗時はキャッシュに保存されないため、原因(環境変数等)を是正した後の次回
+        # 呼び出しでは再度構築を試み、成功する。
+        # `firestore_store_profile_store`は`with`ブロックに入る前にimportしておく
+        # (test_returns_firestore_store_when_flag_enabledと同じ理由: `mock.patch.dict
+        # (sys.modules, ...)`はブロック終了時にsys.modules全体を入室前のスナップショットへ
+        # 復元するため、ブロック内で新規にimportされたモジュールはブロックを抜けた時点で
+        # sys.modulesから消え、ブロックの外で再importすると別のモジュールオブジェクトになり
+        # isinstanceが偽になってしまう)。
+        from firestore_store_profile_store import FirestoreStoreProfileStore
+
+        attempt = {"n": 0}
+
+        def _fails_once_then_succeeds():
+            attempt["n"] += 1
+            if attempt["n"] == 1:
+                raise RuntimeError("boom")
+            return mock.Mock()
+
+        fake_firestore_module = types.ModuleType("google.cloud.firestore")
+        fake_firestore_module.Client = _fails_once_then_succeeds
+        fake_cloud_pkg = types.ModuleType("google.cloud")
+        fake_cloud_pkg.firestore = fake_firestore_module
+        with mock.patch.dict(
+            sys.modules,
+            {"google.cloud": fake_cloud_pkg, "google.cloud.firestore": fake_firestore_module},
+        ), mock.patch.dict(os.environ, {FIRESTORE_ENABLED_ENV_VAR: "1"}, clear=False):
+            with self.assertRaises(RuntimeError):
+                get_stripe_webhook_runtime_dependencies()
+            deps = get_stripe_webhook_runtime_dependencies()
+        self.assertEqual(attempt["n"], 2)
+        self.assertIsInstance(deps["store_profile_store"], FirestoreStoreProfileStore)
 
 
 class MainEntryPointTest(unittest.TestCase):
