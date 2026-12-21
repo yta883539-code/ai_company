@@ -5784,3 +5784,42 @@ isolated-module-audit.mdの運用〈各venture自身が選定フェーズで実�
   本venture自身がkura-pasha提起のモデル名是正対象に含まれない理由(作成時から5.5世代表記
   済み)を確認。監査・確認のみでコード変更なし。既存テスト252件・schema検証22件いずれも
   パス、回帰なし)
+
+## 2026-12-21 21:57 UTC追記(フェーズ217)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+kura-pasha/cross-venture-llm-cost-estimate-staleness-survey.mdが「現行Claude 5.5世代の
+後継が登場した際は改めて横断サーベイを起こす」と申し送っていた件について、claude-apiスキルで
+最新のモデル・料金情報を確認したところ、Claude Sonnet 5.6・Claude Opus 5.6が現行世代として
+追加されていることを確認した(Haiku側は5.6世代が存在せずHaiku 5.5のままが現行)。料金自体は
+Sonnet 5.6が$2.00/$10.00(Sonnet 5.5と同額)、Opus 5.6が$4.00/$20.00(Opus 5.5と同額)、
+キャッシュ読み取り単価も同額であることを確認したため、既存の試算金額はいずれも据え置きで
+正しく、本venture側のllm-api-cost-estimate.md・unit-economics-estimate.mdに残っていた
+「Sonnet 5.5」「Opus 5.5」表記のみをSonnet 5.6・Opus 5.6へ更新した(値の再計算は不要、
+金額変更なし)。フェーズ216で確認済みの通り本venture自身は当初からクリーンな5.5世代表記
+だったため今回が初めての改修になる。
+
+いずれもドキュメント内の表記修正のみでコード変更は伴わない。回帰確認として
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(252件)・
+`python3 -I schema/validate_test_cases.py`(22件)を再実行し、いずれもパス(回帰なし)を
+確認した。実LLM/Stripe/GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。承認が必要な新規アクションは今回発生していないためpending-approval.mdへの
+新規追記はない。
+運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(45日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-21 01:57 UTCに実施済みであり、本時刻までの経過は
+約20時間のみでestablished済みの「24時間以上無回答が続く場合に再通知する」基準に達して
+おらず、かつ本時刻の内容も新規の重大な問題発見ではなくモデル名表記の是正にとどまるため、
+本時刻での再通知は見送る(次回判断は24時間経過時点〈2026-12-22 01:57 UTC〉で改めて行う)。
+あわせてideas.mdに新規アイデアを1件追加した(詳細はideas.md参照)。
+
+次回候補: (1)他venture・アイデア領域の前進(4venture中最終コミットが最も古いventureを
+優先選定する運用を継続)、(2)course-set-pasha・aircon-pasha・line-reservation-ai・
+forklift-pasha側にも同様のSonnet/Opus 5.6表記更新が必要(各venture自身が次回選定された
+フェーズで着手することとし、本venture側からの追加着手は見送る)、(3)運営方針確認への
+オーナー回答があった場合の対応方針の実行。
+- 最終更新: 2026-12-21 21:57 UTC(フェーズ217: llm-api-cost-estimate.md・unit-economics-
+  estimate.mdのSonnet/Opus 5.5表記をSonnet/Opus 5.6に更新〈料金は同額のため金額変更なし〉。
+  ドキュメント修正のみでコード変更なし。既存テスト252件・schema検証22件いずれもパス、
+  回帰なし)
