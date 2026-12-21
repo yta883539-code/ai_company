@@ -2587,3 +2587,41 @@ Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公
 - 最終更新: 2026-12-21 04:57 UTC(フェーズ398: 詳細は上記。line-price-revision-2026-
   check.mdの年末定例再確認で2027年向け新規改定なしを確認。既存テスト379件・schema検証
   32件いずれもパス、回帰なし)
+
+- フェーズ399(2026-12-21 08:57 UTC定例更新): 7venture中、course-set-pasha・forklift-pasha・
+  oshien-pashaは引き続き除外し、残り4venture(kura-pasha・line-reservation-ai・
+  event-komiguai-pasha・aircon-pasha)のうちgit上の最終更新が最も古かった本venture
+  (kura-pasha)を今回も選定した。フェーズ398次回候補(1)〜(3)はいずれも運営方針確認の
+  回答待ち・凍結中のため、次回候補(2)の趣旨(line-reservation-aiフェーズ481由来の
+  「runtime-dependency-switching-design.md 4節の記載と実装の乖離」横展開確認)に倣い、
+  本venture固有のコード(prototype/*.py)をTODO・「次回候補」等のコメント検索で
+  横断点検した。その結果、`deletion_candidate.py`の`list_deletion_candidates()`
+  docstringに「data-retention-policy.md『削除候補化後の最終確認』節の配線は次回候補として
+  残す」という記載が残っていたが、実際には`deletion_candidate_final_confirmation.py`の
+  `run_due_deletion_candidate_final_confirmations()`(フェーズ233)が同関数を呼び出し、
+  `daily_scheduler.py`→`cloud_function_run_daily_workshop_checks.py`経由で既に結線済み
+  であることをコード直接確認で特定した(line-reservation-aiフェーズ481と同型の「実装は
+  完了済みだが文書が追いついていない」陳腐化)。該当docstringを実態に合わせて是正した
+  (ロジック変更なし、ドキュメントのみ)。回帰確認として`python3 -I -m unittest discover
+  -s prototype -p "test_*.py"`(379件、変更なし)・`python3 -I schema/validate_test_cases.py`
+  (32件、変更なし)をいずれも再実行しパス(回帰なし)を確認した。ideas.mdに新規アイデア
+  1件(忘年会・新年会幹事向け「匿名アレルギー・苦手食材・宗教上の制約収集&店舗伝達メモ
+  自動生成」「きをつかうパシャっと」、小規模・自動起業可能。既出の「かんじパシャっと」
+  〈招待文・会費案内・景品候補リスト生成が主題〉・おせち予約管理記事中の「苦手食材」言及
+  〈1件〉とは、参加者が匿名で申告し集約するという核心機能が異なり重複しないことを
+  「忘年会 アレルギー」「宴会 アレルギー」(いずれも0件)等の検索で確認済み)を追加した。
+  投資・大規模分類のアイデアは本時刻生成していないためpresentations.mdへの追記は無し。
+  承認が必要な新規アクションは今回発生していないためpending-approval.mdには状況記録のみ
+  追記。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部
+  公開・送信は一切行っていない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は
+  本時刻時点で継続中(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)
+  から約7時間であり、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+  達していないため、本時刻は再通知を見送る。
+  次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る5venture側の
+  prototype/*.py「次回候補」コメント横断点検(それぞれが次回選定された際に実施。本フェーズで
+  発見した「文書と実装の乖離」パターンが他venture側にも残っていないか)、(3)
+  candidate-longlist-draft.mdの候補継続2件は新しい切り口が見つかるまで再検索を凍結、
+  (4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-21 08:57 UTC(フェーズ399: 詳細は上記。`deletion_candidate.py`の
+  docstring陳腐化〈削除候補最終確認の配線は実際には完了済み〉を発見・是正。ドキュメントのみ、
+  コード変更なし。既存テスト379件・schema検証32件いずれもパス、回帰なし)

@@ -81,8 +81,10 @@ def list_deletion_candidates(
 ) -> List[str]:
     """design 4節: `deletion_candidate_at`が`now`以前に設定されているworkshop_idの
     一覧を返す(読み出し専用、削除・通知は行わない)。data-retention-policy.md
-    「削除候補化後の最終確認」節の配線からの呼び出しを想定するが、本フェーズでは
-    その配線自体は次回候補として残す。
+    「削除候補化後の最終確認」節の配線は
+    `deletion_candidate_final_confirmation.run_due_deletion_candidate_final_confirmations()`
+    (フェーズ233、daily_scheduler.py経由で結線済み)で既に完了している
+    (フェーズ続き397で判明した記載陳腐化の是正)。
     """
     candidates = []
     for workshop_id in workshop_store.all_workshop_ids():
