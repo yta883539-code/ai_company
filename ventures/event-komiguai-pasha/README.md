@@ -5575,3 +5575,46 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   event-form.html同型の.choice-group/.choice-btn 4択ボタンUIに置き換え、隠しinputで
   既存の必須項目判定・resend-note自動表示ロジックを変更せず流用。Playwrightで動作確認
   〈4点〉。既存テスト247件・schema検証22件いずれもパス、回帰なし)
+
+## 2026-12-21 01:57 UTC追記(フェーズ212)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)
+のうちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+フェーズ211次回候補(1)「返金希望選択時のdetail欄ラベル切り替え・必須化を実装する」に
+対応した。inquiry-form-ui-draft.md(フェーズ52)3節1番が定める「返金希望」選択時のdetail欄
+ラベル切り替え(「生成結果のどの点が期待と異なったか」)を実装し、detail欄の<label>に
+id="detail-label"を付与、category選択ボタンのクリックハンドラから新設の
+updateDetailLabel()を呼び出して文言・必須マークを切り替える(他区分では「詳細(任意)」
+表示に戻す)方式とした。必須化についてはフロントエンド(updateSubmitState)側のみ対応し、
+category==="返金希望"のときのみdetail欄の空欄入力を送信不可の条件に加えた(detail要素に
+"input"イベントリスナーを追加し、draft_id・customer_emailと同型のリアルタイム監視とした)。
+Playwright(ヘッドレスChromium)で、(1)「返金希望」選択直後はdetail欄が空のため送信
+ボタンがdisabledのまま、(2)detail欄に入力すると送信ボタンのdisabledが解除される、
+(3)その後「メール未着」に選択を切り替えるとラベルが「詳細(任意)」に戻る、(4)detail欄を
+空にしても「メール未着」選択時は送信ボタンがdisabledにならない(detail必須はcategoryに
+依存する)、の4点をいずれも確認した。一方、prototype/inquiry_form_intake.pyの
+REQUIRED_FORM_FIELDS(draft_id・customer_email・categoryの3項目固定、detailは全区分で
+任意という設計)側でのcategory依存の必須化(バックエンド側の最終防御)は、
+find_missing_required_fieldsのインターフェース変更・既存テスト(test_inquiry_form_intake.py)
+への影響を伴うより大きな変更のため本フェーズのスコープには含めず、次回以降の候補として
+明示的に残した(フロントJSのみに依存しない設計が将来的に必要)。変更はlanding-page/
+inquiry.htmlの静的HTML/JSのみで、prototype/配下のPythonコードへの変更は伴わない。
+既存テスト247件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で
+継続中(45日目)。直近のオーナーへの直接プッシュ通知は2026-12-20 01:57 UTCに実施済みで
+あり、本時刻でちょうど24時間が経過したため、established済みの「24時間以上無回答が続く
+場合に再通知する」基準に達した。よって本時刻はオーナーへの直接通知(プッシュ通知)を
+再送する(詳細はpending-approval.md参照)。承認が必要な新規アクションは今回発生していない
+ためpending-approval.mdへの新規追記は状況記録のみ。あわせてideas.mdに新規アイデアを
+追加した(詳細はideas.md参照)。
+次回候補: (1)prototype/inquiry_form_intake.py側でもcategory依存のdetail必須化(バックエンド
+側の最終防御)を実装する(find_missing_required_fieldsのインターフェース変更を要する)、
+(2)他venture・アイデア領域の前進(4venture中最終コミットが最も古いventureを優先選定する
+運用を継続)、(3)運営方針確認へのオーナー回答があった場合の対応方針の実行。
+- 最終更新: 2026-12-21 01:57 UTC(フェーズ212: inquiry.htmlで「返金希望」選択時のdetail欄
+  ラベル切り替え・フロントエンド必須化を実装。Playwrightで動作確認〈4点〉。バックエンド側
+  (inquiry_form_intake.py)のcategory依存必須化は次回候補へ持ち越し。既存テスト247件・
+  schema検証22件いずれもパス、回帰なし)

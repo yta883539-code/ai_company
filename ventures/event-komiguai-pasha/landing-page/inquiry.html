@@ -76,6 +76,25 @@
     表示(.selectedクラストグル)・resend-note自動表示(フェーズ209実装)のいずれも
     従来のselect版と同じ挙動になることを手動確認した。(c)返金希望選択時のdetail欄
     ラベル切り替え・必須化は本フェーズでも未着手のため、引き続き次回以降の候補とする。
+
+  フェーズ212(定例更新)で追加した点:
+  - フェーズ211次回候補(1)に対応し、inquiry-form-ui-draft.md(フェーズ52)3節1番の
+    「「返金希望」選択時は自由記述欄のラベルを「生成結果のどの点が期待と異なったか」に
+    変化させる」を実装した。detail欄の<label>にid="detail-label"を付与し、category
+    選択時に既存のupdateResendNoteと同じタイミングで呼び出すupdateDetailLabel()で、
+    category==="返金希望"の場合のみラベル文言・必須マークを切り替え、他区分では元の
+    「詳細(任意)」表示に戻す。
+  - 「必須化」についてはフロントエンド(updateSubmitState)側のみ本フェーズで対応した。
+    category==="返金希望"のときのみdetail欄の空欄入力を送信不可の条件に加えた
+    (detail要素に"input"イベントリスナーを追加し、draft_id・customer_emailと同型の
+    リアルタイム監視とした)。
+  - 一方、prototype/inquiry_form_intake.pyのREQUIRED_FORM_FIELDS(draft_id・
+    customer_email・categoryの3項目固定、detailは全区分で任意という設計)側の
+    category依存の必須化(バックエンド側バリデーション)は、find_missing_required_fields
+    のインターフェース変更・既存テスト(test_inquiry_form_intake.py)への影響を伴う
+    より大きな変更のため本フェーズのスコープには含めず、次回以降の候補として残す
+    (フロントJSのみに依存せず、将来バックエンド側でも最終防御として同種の必須化を
+    追加する必要がある点をここに明記する)。
 -->
 <html lang="ja">
 <head>
@@ -198,7 +217,7 @@
       </div>
 
       <div class="field">
-        <label for="detail">詳細(任意)</label>
+        <label for="detail" id="detail-label">詳細(任意)</label>
         <textarea id="detail" name="detail" placeholder="状況を具体的にご記入ください"></textarea>
       </div>
 
@@ -239,14 +258,23 @@
     var draftId = document.getElementById("draft_id");
     var customerEmail = document.getElementById("customer_email");
     var category = document.getElementById("category");
+    var detail = document.getElementById("detail");
+    var detailLabel = document.getElementById("detail-label");
     var submitBtn = document.getElementById("submit-btn");
     var resendNote = document.getElementById("resend-note");
+
+    // フェーズ212: inquiry-form-ui-draft.md 3節1番により、「返金希望」選択時のみ
+    // detail欄を必須項目に加える(他区分は従来どおり任意)。
+    function isDetailRequired() {
+      return category.value === "返金希望";
+    }
 
     function updateSubmitState() {
       var draftIdOk = draftId.value.trim() !== "";
       var emailOk = customerEmail.value.trim() !== "";
       var categoryOk = category.value !== "";
-      submitBtn.disabled = !(draftIdOk && emailOk && categoryOk);
+      var detailOk = !isDetailRequired() || detail.value.trim() !== "";
+      submitBtn.disabled = !(draftIdOk && emailOk && categoryOk && detailOk);
     }
 
     // inquiry-form-ui-draft.md(フェーズ52)3節1番・厳守事項相当: 「メール未着」
@@ -256,7 +284,18 @@
       resendNote.classList.toggle("visible", showNote);
     }
 
-    [draftId, customerEmail].forEach(function (el) {
+    // フェーズ212: 「返金希望」選択時はdetail欄のラベルを「生成結果のどの点が
+    // 期待と異なったか」に変化させ必須表示にする。他区分では元の「詳細(任意)」に戻す。
+    function updateDetailLabel() {
+      if (isDetailRequired()) {
+        detailLabel.innerHTML = "生成結果のどの点が期待と異なったか" +
+          "<span class=\"required\">必須</span>";
+      } else {
+        detailLabel.textContent = "詳細(任意)";
+      }
+    }
+
+    [draftId, customerEmail, detail].forEach(function (el) {
       el.addEventListener("input", updateSubmitState);
     });
 
@@ -273,11 +312,13 @@
         category.value = btn.getAttribute("data-value");
         updateSubmitState();
         updateResendNote();
+        updateDetailLabel();
       });
     });
 
     updateSubmitState();
     updateResendNote();
+    updateDetailLabel();
   })();
 
   // フェーズ169: web-form-ui-design.md(フェーズ65)2節「submit_inquiry固有の
