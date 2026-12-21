@@ -5704,3 +5704,37 @@ post_generation_checks.pyはdelivery_notice.categoryと生成済み本文の整�
   form_submission_intake.pyは適用対象外・他6ventureには同型の必須項目チェック関数自体が
   存在しないことを確認し横展開候補なしと結論。ドキュメント追記のみでコード変更なし。
   既存テスト252件・schema検証22件いずれもパス、回帰なし)
+
+## 2026-12-21 13:57 UTC追記(フェーズ215)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+prototype/inquiry_intake.py・inquiry-handling-design.mdの棚卸しを実施し、両ファイルに
+残っていた「設計文書への反映は次回候補」という記載2件が、実際にはいずれも既に反映完了済み
+(前者はinquiry-handling-design.md 3-2節フェーズ86で、後者はtone-and-manner-guideline.md
+用途別文言一覧表「問い合わせ返信下書き」行で、それぞれ実体としては既に反映済み)であるにも
+かかわらず、記載自体が更新されずに「次回候補」のまま取り残されていた陳腐化を発見し是正した。
+具体的には、(1)inquiry_intake.pyのモジュールdocstring内の「その他」区分の扱いに関する
+記述を、設計文書への反映が完了済みである旨に修正、(2)inquiry-handling-design.md 3節末尾の
+「tone-and-manner-guideline.md側への反映は次回候補」という記述を、実際に反映済みであること
+を確認した上で是正、を行った。いずれもコメント・ドキュメント文言の修正のみでコード・
+テストの振る舞い変更はない。既存テスト252件(`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+いずれもパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。
+運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(45日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-21 01:57 UTCに実施済みであり、本時刻までの経過は
+約12時間のみでestablished済みの「24時間以上無回答が続く場合に再通知する」基準に達して
+おらず、かつ本時刻の内容も新規の重大な問題発見ではなくドキュメント記載の陳腐化是正に
+とどまるため、本時刻での再通知は見送る(次回判断は24時間経過時点〈2026-12-22 01:57 UTC〉
+で改めて行う)。承認が必要な新規アクションは今回発生していないためpending-approval.mdへの
+新規追記は状況記録のみ。あわせてideas.mdに新規アイデアを2件追加した(詳細はideas.md参照)。
+次回候補: (1)他venture・アイデア領域の前進(4venture中最終コミットが最も古いventureを
+優先選定する運用を継続)、(2)運営方針確認へのオーナー回答があった場合の対応方針の実行、
+(3)他venture側にも同様の「実際には反映済みなのに次回候補のまま記載が残っている」箇所が
+無いか横断棚卸しする(今回の是正と同種のパターン)。
+- 最終更新: 2026-12-21 13:57 UTC(フェーズ215: inquiry_intake.py・inquiry-handling-
+  design.mdに残っていた「次回候補」記載2件が実際には反映済みであった陳腐化を是正。
+  ドキュメント・コメント修正のみでコード変更なし。既存テスト252件・schema検証22件
+  いずれもパス、回帰なし)
