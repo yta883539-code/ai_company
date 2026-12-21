@@ -2556,3 +2556,34 @@ Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公
   根本原因を特定〈discover収集対象外ファイルへの追加分の誤加算、回帰ではない〉。
   run_all_tests.pyのdocstringを現状〈21/29ファイルがdiscover対象〉に更新。ドキュメントの
   みでテストロジック変更なし、既存テスト379件・schema検証32件いずれもパス、回帰なし)
+
+- フェーズ398(2026-12-21 04:57 UTC定例更新): 7venture中、course-set-pasha・forklift-pasha・
+  oshien-pashaは引き続き除外し、残り4venture(kura-pasha・line-reservation-ai・
+  event-komiguai-pasha・aircon-pasha)のうちgit上の最終更新が最も古かった本venture
+  (kura-pasha)を今回も選定した。フェーズ397次回候補(1)〜(3)はいずれも運営方針確認の
+  回答待ち・凍結中のため、line-price-revision-2026-check.mdの年末定例再確認(前回クローズ
+  〈フェーズ続き379〉から約2か月経過)として、2027年に向けた新たなLINE公式アカウント
+  料金改定の有無をWebSearchで再確認した。2026年10月1日実施済みの改定(20万通/月まで1通
+  3円、20万通超は1通2.5円)が引き続き最新であり、2027年分の新たな改定告知は確認できず、
+  既存結論(料金プラン設計の前提を見直す必要はない)に変更はないことを確認した(詳細は
+  line-price-revision-2026-check.md追記参照)。ドキュメント追記のみでコード変更は無し。
+  回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`(379件)・
+  `python3 -I schema/validate_test_cases.py`(32件)をいずれも再実行しパス(回帰なし)を
+  確認した。ideas.mdに新規アイデア1件(タワーレコード オンライン不正アクセス〈2026年11月
+  19日検知・21日公表、会員情報約1,100万件が対象、12月16日時点もサービス停止継続中・再開
+  時期未定〉対応一次診断「タワレコのぞかれパシャっと」、小規模・自動起業可能、ideas.md内
+  「タワーレコード」検索で0件のため初出確認済み)を追加した。投資・大規模分類のアイデアは
+  本時刻生成していないためpresentations.mdへの追記は無し。承認が必要な新規アクションは
+  今回発生していないためpending-approval.mdには状況記録のみ追記。実LLM/Stripe/GCP/
+  Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+  いない。運営方針確認(2026-11-08 08:00 UTC記載)への無回答は本時刻時点で継続中(45日目)。
+  直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)から約3時間であり、
+  established済みの「24時間以上無回答が続く場合に再通知する」基準に達していないため、
+  本時刻は再通知を見送る。
+  次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る5venture側の
+  runtime-dependency-switching-design.md 4節記載陳腐化確認(それぞれが次回選定された際に
+  実施)、(3)candidate-longlist-draft.mdの候補継続2件は新しい切り口が見つかるまで再検索を
+  凍結、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-21 04:57 UTC(フェーズ398: 詳細は上記。line-price-revision-2026-
+  check.mdの年末定例再確認で2027年向け新規改定なしを確認。既存テスト379件・schema検証
+  32件いずれもパス、回帰なし)
