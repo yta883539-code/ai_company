@@ -6033,3 +6033,46 @@ legal-notices-draft.md)側の仮決めが確定した時点で追って更新す
 - 最終更新: 2026-12-22 18:57 UTC(フェーズ222: FAQ文案(faq-draft.md)を新規作成。
   コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。ideas.mdに
   新規アイデア2件追加)
+
+## 2026-12-22 21:57 UTC追記(フェーズ223)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+
+フェーズ222の次回候補(3)「実際のLP組み込み(landing-page/index.html試作への反映)」に
+着手したところ、index.htmlには本文書作成前から既に別文面の簡易FAQ(4問)が存在していた
+ことが判明した(フェーズ222時点で見落としていた記載漏れ)。既存4問(「警備計画はこの
+サービスだけで完成しますか」等)はそのまま残しつつ、faq-draft.mdのQ2(警備会社委託前提の
+有無)・Q3(想定イベント規模)・Q6(個人情報の取扱い)・Q8(対応範囲外の相談)の4問を
+重複なく追記する形で統合し、FAQセクションを計8問とした。Q1は既存の表現と実質重複するため
+追加せず、Q4(トライアル条件)・Q5(料金)はindex.html上部の無料トライアル案内・料金表
+セクションで既に案内済みのためFAQへの重複追加は見送り、Q7(出力結果の取扱い)は既存3問目
+(収容人数確認不可の注記)と論点が近いため見送った。pricing-plan.md・legal-notices-draft.md
+の仮決め内容自体への変更は行っていない。
+
+HTML文言の追記のみでCloud Functions等のコード変更は伴わない。既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)252件・schema検証
+(`python3 -I schema/validate_test_cases.py`)22件をいずれも再実行しパス(回帰なし)を確認
+した。実GCP/Stripe/LINE/Firestore接続、外部への公開・送信は本フェーズでも一切行って
+いない。承認が必要な新規アクションは今回発生していないため、pending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみを記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約17時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本時刻も新規の具体的な問題発見ではなくcross-document parityギャップの
+是正にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で
+改めて行う)。あわせてideas.mdに新規アイデア2件(いずれも小規模・自動起業可能)を追加した
+(詳細はideas.md参照)。投資・大規模分類のアイデアは本時刻は生成していないため、
+presentations.mdへの追記は無い。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)本フェーズで判明した「faq-draft.md作成前からHTML内に
+簡易FAQが存在していた」という記載漏れパターンが他venture側にも存在しないか横断確認する、
+(3)faq-draft.mdのQ5(料金)・Q6(個人情報の取扱い)は他文書側の仮決めが確定した時点で
+追って更新する。
+- 最終更新: 2026-12-22 21:57 UTC(フェーズ223: landing-page/index.htmlの既存簡易FAQ
+  〈4問〉とfaq-draft.md草案〈8問〉の不一致を発見し、重複しない4問を追記する形で統合。
+  コード変更なし〈HTML文言追記のみ〉、既存テスト252件・schema検証22件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア2件追加)
