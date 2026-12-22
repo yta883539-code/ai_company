@@ -11243,3 +11243,45 @@ GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公�
 - 最終更新: 2026-12-22 15:57 UTC(フェーズ続き492: 詳細は上記。本venture自身のINDEX.md
   ファイル網羅性監査を初回実施し欠落なしを確認。既存テスト1190件・schema検証28件再確認、
   回帰なし。コード変更なし。ideas.mdに新規アイデア2件追加)
+
+## 2026-12-22 19:57 UTC追記(フェーズ続き493)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+
+フェーズ続き474で`subscription_store`・`cancellation_store`・`dunning_store`の3アダプタに
+実装したlost update対応(diffベースの部分更新化)が、`stores/{storeId}`ドキュメントを共有する
+残り2アダプタ(`firestore_store_profile_store.py`・`firestore_store_settings_store.py`)にも
+必要かを確認した。両ファイルの全setter(計15メソッド)を確認した結果、いずれも自分が担当する
+1フィールドのみを`{"fieldName": value}, merge=True`で書き込む設計であり、`merge=True`は
+指定フィールド以外の既存フィールドに触れないため、他setter・他アダプタとの同時書き込みが
+あっても互いの変更を上書き・消失させることはなく、4節の対応を後から適用するまでもなく
+設計時点からlost updateが構造的に発生しない実装になっていることを確認した(是正不要)。
+詳細はconcurrent-webhook-store-document-write-race-design.md 9節に追記した。
+
+検証はコード読解のみで、プロダクションコードの変更は行っていない。既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1190件・schema検証
+(`python3 -I schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を確認した。
+
+実GCP/Firestoreプロジェクト自体の作成は引き続きオーナー承認待ちのため、本フェーズでも実
+GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約15時間・24時間
+未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、
+本時刻も新規の具体的な問題発見ではなくlost update対応の横展開監査(是正不要)にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。承認が
+必要な新規アクションは発生していないためpending-approval.mdには全venture共通の運営方針
+確認の無回答継続状況のみ記録する。あわせてideas.mdに新規アイデアを2件追加した(ソニー製
+「ブラビア」液晶テレビの無償点検・インバータートランス交換リコール改修率55.7%を踏まえた
+保有製品一次照合「ブラビアてんけんパシャっと」・帰省中に家族・友人所有車を借りる際の
+任意保険「他車運転特約」適用範囲一次チェック「たしゃうんてんパシャっと」、いずれも
+小規模・自動起業可能。投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記は無い)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-22 19:57 UTC(フェーズ続き493: 詳細は上記。stores/{storeId}共有
+  ドキュメントのlost update対応をstore_profile_store・store_settings_storeへ横展開確認し
+  是正不要と判断。既存テスト1190件・schema検証28件再確認、回帰なし。コード変更なし。
+  ideas.mdに新規アイデア2件追加)

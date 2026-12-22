@@ -1,5 +1,35 @@
 # 承認待ちアクション
 
+日時: 2026-12-22 19:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き493)・ideas.md新規追加2件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア2件(ソニー製「ブラビア」液晶テレビの無償点検・インバータートランス
+交換リコール〈改修率55.7%、2026年11月26日時点〉を踏まえた保有製品一次照合「ブラビアてんけん
+パシャっと」・帰省中に家族/友人所有車を借りる際の任意保険「他車運転特約」適用範囲一次チェック
+「たしゃうんてんパシャっと」、いずれも小規模・自動起業可能。ideas.md内「液晶テレビ」
+「ブラビア」「インバータートランス」「他車運転特約」でそれぞれ検索しいずれも0件で初出確認済み)
+を追加した。投資・大規模分類のアイデアは本時刻は生成していないためpresentations.mdへの
+追記はなし。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外し、
+残り4venture中git上の最終更新が最も古かったline-reservation-aiを選定した。フェーズ続き474で
+subscription_store・cancellation_store・dunning_storeに実装したlost update対応(diffベース
+部分更新化)を、残り2アダプタ(store_profile_store・store_settings_store)へ横展開確認した
+結果、両ファイルは各setterが自分の担当フィールドのみを`merge=True`で書き込む設計のため
+構造的にlost updateが発生せず是正不要と判断した(concurrent-webhook-store-document-
+write-race-design.md 9節・README.mdフェーズ続き493・INDEX.md既知の運営課題節に記録)。
+文書追記のみでコード変更は伴わない。既存テスト(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)1190件・schema検証(`python3 -I schema/validate_test_cases.py`)
+28件をいずれも再実行しパス(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-22 04:57 UTC)から約15時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題
+発見ではなく定例的な横展開監査(是正不要)・アイデア追加にとどまるため、再通知は見送る(次回
+判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-22 18:57 UTC
 venture: event-komiguai-pasha(前進対象、フェーズ222)・ideas.md新規追加2件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

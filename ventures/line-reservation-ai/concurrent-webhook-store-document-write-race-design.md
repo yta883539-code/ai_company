@@ -183,3 +183,39 @@ state_adapter.py` `set_subscription_state()`の`if changed:`分岐)。つまり�
 
 実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
 一切行っていない。承認が必要な新規アクションなし。
+
+## 9. 他Firestoreアダプタ(store_profile_store・store_settings_store)への横展開確認(フェーズ続き493)
+
+本節の対象は`stores/{storeId}`ドキュメントを共有する5アダプタ(subscription_store・
+cancellation_store・dunning_store・store_profile_store・store_settings_store)のうち、
+4節〜7節でlost update対応(diffベースの部分更新化)を実装済みのsubscription_store・
+cancellation_store・dunning_storeの3件を除いた残り2件(`firestore_store_profile_store.py`・
+`firestore_store_settings_store.py`)について、同種のlost updateリスクが残っていないかを
+確認した。
+
+両ファイルの全setter(`set_stripe_customer_id`・`set_owner_is_following`・
+`set_owner_user_id`・`set_suspension_reason`・`set_owner_email`・
+`set_blocked_but_billing_owner_notified_at`・`set_plan`・`set_menu_durations`・
+`set_store_faq_info`・`set_checkout_session_completed_event_time`・
+`set_business_hours_raw`・`set_weekday_business_hours_raw`・`set_closed_weekdays`・
+`set_closed_dates`・`set_slot_interval_minutes`等、計15メソッド)を確認したところ、いずれも
+「`get()`で読んだ全フィールドを含む辞書を組み立てて`set()`で書き戻す」という、4節で問題と
+なっていたパターン(3・4節で確認済みのsubscription_store等の旧実装)ではなく、各setterが
+自分の担当する1フィールドのみを`{"fieldName": value}, merge=True`で書き込む設計になっている
+ことを確認した。`merge=True`は指定したフィールドのみを更新し他の既存フィールドには一切
+触れないため、別のsetter(または別アダプタ)が同一ドキュメントの別フィールドへ同時に書き
+込んでも、互いの変更を上書き・消失させることはない。したがって両ファイルは4節の対応(b)を
+後から適用するまでもなく、設計時点からlost updateが構造的に発生しない実装になっていると
+判断した(是正不要)。
+
+検証はコード読解のみで、プロダクションコードの変更は行っていない。既存テスト
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1190件)・`python3 -I
+schema/validate_test_cases.py`(28件)を再実行し、いずれもパス(回帰なし)を確認した。
+
+## 次回候補(フェーズ続き493時点)
+
+(1) 実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、(2) 他venture・
+アイデア領域の前進。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションなし。

@@ -213,5 +213,13 @@
   (`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)を確認した。
   実GCP/Firestoreプロジェクト自体の作成は引き続きオーナー承認待ちのため、本フェーズでも
   実Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+- (確認・是正不要 2026-12-22 19:57 UTC、フェーズ続き493): フェーズ続き474で
+  subscription_store・cancellation_store・dunning_storeの3アダプタに実装したlost update
+  対応(diffベースの部分更新化)を、`stores/{storeId}`を共有する残り2アダプタ
+  (store_profile_store・store_settings_store)へも横展開確認した。両ファイルの全setterは
+  自分の担当する1フィールドのみを`merge=True`で書き込む設計のため、他setter・他アダプタとの
+  同時書き込みがあってもlost updateが構造的に発生しないことを確認した(是正不要、詳細は
+  concurrent-webhook-store-document-write-race-design.md 9節)。全1190件・schema検証28件
+  いずれもパス(回帰なし)。
   次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
   (2)他venture・アイデア領域の前進。
