@@ -100,6 +100,12 @@
   欠落の是正〉と同型の欠落がaircon-pashaに無いかを点検。aircon-pashaは例外ではなく
   真偽値ヘルパー関数による判定方式のため該当コードパス自体が存在せず、是正不要と結論。
   残る2venture〈line-reservation-ai・event-komiguai-pasha〉は次回以降に継続)
+- cross-venture-exception-handling-audit-event-komiguai-pasha.md(フェーズ406。
+  フェーズ401・405の点検を継続し、event-komiguai-pashaを対象に実施。単発購入モデルの
+  ため`SubscriptionCanceledError`等に相当する概念自体が存在せず、固有例外階層
+  `GenerationError`/`DraftEventMemoMissingError`もリトライループ直下で確実に捕捉
+  される設計のため同型の欠落なしと結論。残る1venture〈line-reservation-ai〉は次回
+  以降に継続)
 - webhook-async-two-function-design.md(process_message_event()のWebhook即時ACK・
   Cloud Tasks非同期処理・Push API応答への2関数構成翻案設計、上記review次回候補への対応。
   Function B(`process_message_event_async()`・`PushBackedReplyClient`)はフェーズ続き300で、

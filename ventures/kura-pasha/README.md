@@ -2934,3 +2934,71 @@ Billing API接続・支払い・アカウント作成・外部公開・送信は
   kura-pashaフェーズ401と同型の欠落なしと確認。コード変更なし、既存テスト379件・
   schema検証32件・test_cloud_function_webhook.py単体PASS=535 FAIL=0、
   aircon-pasha側テスト890件いずれもパス、回帰なし)
+
+- フェーズ406(2026-12-22 12:57 UTC定例更新): フェーズ405次回候補(2)に対応し、残る
+  2venture側のprototype「未処理例外・except節の網羅性」横断点検のうち
+  event-komiguai-pashaを対象に実施
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外し、残り
+4venture(kura-pasha・line-reservation-ai・event-komiguai-pasha・aircon-pasha)の
+うちgit上の最終更新が最も古かった本venture(kura-pasha)を今回も選定した。フェーズ405
+次回候補(2)(残る2venture〈line-reservation-ai・event-komiguai-pasha〉への横展開)の
+うち、構造が近く先に点検できるevent-komiguai-pashaを対象とした
+(line-reservation-aiは決済Webhook関連ファイルが6種に分かれ構造差異が大きいため
+引き続き後回しとする)。
+
+`cross-venture-exception-handling-audit-event-komiguai-pasha.md`を新規作成し、
+`prototype/cloud_function_handle_stripe_webhook.py`(`main()`)・`prototype/
+stripe_webhook.py`(`receive_stripe_webhook()`)・`prototype/draft_generation_fn.py`
+(`DraftEventMemoMissingError`の送出元)・`prototype/generation_retry_and_refund.py`
+(`GenerationError`階層の捕捉元)を直接確認した結果、(a)event-komiguai-pashaは
+kura-pasha・aircon-pashaのようなLINE公式アカウント経由のサブスクリプションモデル
+ではなくStripe Checkoutによる単発購入モデルであり、`SubscriptionCanceledError`・
+`MemberRemovedError`・`WorkshopNotLinkedError`に相当する概念自体が存在しないこと、
+(b)固有の専用例外階層`GenerationError`/`DraftEventMemoMissingError`は
+`retry_and_refund_if_needed()`のリトライループ直下で`except GenerationError`
+により確実に捕捉されており、フェーズ401のkura-pasha側欠落(専用例外が中間呼び出し
+階層を素通りして未捕捉のまま伝播し続けた構造)と同型の取りこぼしが起きる構造自体が
+ないこと、(c)返金API呼び出しの例外も個別の`except Exception`で捕捉されdesign 5節の
+既存方針どおりであること、(d)`main()`自体にcatch-all境界が無い点はaircon-pasha・
+kura-pashaと同様だがフェーズ405(d)で確認済みの7venture共通のfail-loud設計であり
+是正対象ではないこと、を確認した。したがって新規の欠落発見なし、是正不要と判断した。
+
+文書追記・コード直接確認による監査のみでコード変更は一切伴わない。回帰確認として
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`、本venture
+379件)・`python3 -I prototype/run_all_tests.py`(29ファイル全てOK)・`python3 -I
+schema/validate_test_cases.py`(32件)・`python3 prototype/test_cloud_function_
+webhook.py`(単体実行、PASS=535 FAIL=0)をいずれも再実行しパス(回帰なし)を確認し、
+あわせて点検対象のevent-komiguai-pasha側の既存テスト(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`、252件)・`python3 -I schema/validate_test_
+cases.py`(22件)も実行しパス(回帰なし)を確認した。ideas.mdに新規アイデア2件
+(冬場の加湿器使用増加に伴うタンク・フィルターのカビ・雑菌対策時期を一次チェックする
+「かしつきのおていれパシャっと」、年越しの花火・爆竹音に怯えやすい犬猫向けの事前
+対策一次チェックメモを生成する「はなびこわがりパシャっと」、いずれも小規模・
+自動起業可能)を追加した。投資・大規模分類のアイデアは本時刻生成していないため
+presentations.mdへの追記は無し。承認が必要な新規アクションは今回発生していないため
+pending-approval.mdには状況記録のみ追記。実LLM/Stripe/GCP/Firestore/LINE/Billing
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大の
+ボトルネックとして残っている件)について、本時刻時点でなお回答が確認できていない
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約8時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」
+基準に達しておらず、本時刻も新規の重大な問題発見ではなく既存設計の確認にとどまる
+ドキュメント監査のため、再通知は見送る(次回判断は24時間経過時点
+〈2026-12-23 04:57 UTC〉で改めて行う)。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る1venture
+(line-reservation-ai)側のprototype「未処理例外・except節の網羅性」横断点検を継続する
+(決済Webhook関連ファイルが6種に分かれており構造を把握するための追加の読み込みが
+必要な見込み)、(3)他venture側のtone-and-manner-guideline.md相当ドキュメントの
+横並び点検(フェーズ402次回候補(3)を引き続き踏襲)、(4)candidate-longlist-draft.md
+の候補継続2件は新しい切り口が見つかるまで再検索を凍結、(5)他venture・アイデア領域の
+前進。
+- 最終更新: 2026-12-22 12:57 UTC(フェーズ406: 詳細は上記。
+  cross-venture-exception-handling-audit-event-komiguai-pasha.md新規作成。
+  event-komiguai-pashaにkura-pashaフェーズ401と同型の欠落なしと確認。コード変更
+  なし、既存テスト379件・schema検証32件・test_cloud_function_webhook.py単体
+  PASS=535 FAIL=0、event-komiguai-pasha側テスト252件・schema検証22件いずれも
+  パス、回帰なし。ideas.mdに新規アイデア2件追加)

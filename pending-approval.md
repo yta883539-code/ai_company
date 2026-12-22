@@ -1,5 +1,35 @@
 # 承認待ちアクション
 
+日時: 2026-12-22 12:57 UTC
+venture: kura-pasha(前進対象、フェーズ406)・ideas.md新規追加2件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア2件(冬場の加湿器タンク・フィルターのカビ・雑菌対策時期一次
+チェック「かしつきのおていれパシャっと」、年越しの花火・爆竹音に怯えやすい犬猫向け
+事前対策一次チェック「はなびこわがりパシャっと」、いずれも小規模・自動起業可能。
+ideas.md内検索でいずれも初出確認済み)を追加した。投資・大規模分類のアイデアは本時刻は
+生成していないためpresentations.mdへの追記はなし。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から
+除外し、残り4venture中git上の最終更新が最も古かったkura-pashaを選定した。フェーズ405
+次回候補(2)(残る2venture〈line-reservation-ai・event-komiguai-pasha〉への専用例外
+未捕捉横断監査の継続)のうち、構造が近いevent-komiguai-pashaを対象に実施し、
+cross-venture-exception-handling-audit-event-komiguai-pasha.mdを新規作成した。
+同ventureは単発購入モデルのためSubscriptionCanceledError等に相当する概念自体がなく、
+固有例外階層GenerationError/DraftEventMemoMissingErrorもリトライループ直下で確実に
+捕捉される設計のため、フェーズ401と同型の欠落なしと確認した(是正不要)。文書追記のみで
+コード変更は伴わない。本venture既存テスト379件・run_all_tests.py 29ファイル・schema
+検証32件・test_cloud_function_webhook.py単体PASS=535 FAIL=0、点検対象event-komiguai-
+pasha側テスト252件・schema検証22件をいずれも再実行しパス(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-22 04:57 UTC)から約8時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題
+発見ではなく横断監査・アイデア追加にとどまるため、再通知は見送る(次回判断は24時間経過
+時点〈2026-12-23 04:57 UTC〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+
 日時: 2026-12-22 11:58 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き491)・ideas.md新規追加2件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
