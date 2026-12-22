@@ -11049,3 +11049,42 @@ presentations.mdへの追記は無い)。
 - 最終更新: 2026-12-21 19:57 UTC(フェーズ続き487: 詳細は上記。他venture横断README/
   INDEX反映タイミング点検を再実行し新規のギャップなしを確認、既存テスト1190件・schema
   検証28件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
+
+## 2026-12-21 23:57 UTC追記(フェーズ続き488)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+event-komiguai-pashaフェーズ217で確認済みの「Claude Sonnet 5.6・Opus 5.6が現行世代として
+追加されており、Haiku側は5.6世代が存在せずHaiku 5.5のままが現行、料金はSonnet 5.6/Opus 5.6
+いずれも5.5と同額」という内容が、同フェーズの次回候補(2)「course-set-pasha・aircon-pasha・
+line-reservation-ai・forklift-pasha側にも同様のSonnet/Opus 5.6表記更新が必要」として本venture
+側に持ち越されていたため、本フェーズで対応した。
+
+llm-api-cost-estimate.mdに残っていた「Sonnet 5.5」「Opus 5.5」表記(更新後のモデル別料金表・
+1予約あたりのコスト試算・プロンプトキャッシュ適用時の試算・pricing-plan.mdの実質単価との
+比較の各節)をSonnet 5.6・Opus 5.6へ更新した(金額は同額のため試算値の再計算は不要、
+値の変更なし。Haiku 5.5表記はそのまま維持)。更新内容は追記形式で記録し、既存の
+2026-12-14追記以前の記述(旧世代表記の経緯説明)は履歴としてそのまま残した。
+
+本フェーズはドキュメントの表記修正のみでコード変更は伴わない。既存テスト(`python3 -I
+-m unittest discover -s prototype -p "test_*.py"`)1190件・schema検証(`python3 -I
+schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を確認した。実
+GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-21 01:57 UTC)から約22時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本時刻も新規の具体的な問題発見ではなくモデル名表記の是正にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-22 01:57 UTC〉で改めて行う)。承認が
+必要な新規アクションは発生していないためpending-approval.mdには全venture共通の運営
+方針確認の無回答継続状況のみ記録する。あわせてideas.mdに新規アイデアを1件追加した
+(詳細はideas.md参照、投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記は無い)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)残るforklift-pasha側にも同様のSonnet/Opus 5.6表記更新が必要(forklift-pashaが次回
+選定された際に実施)、(3)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-21 23:57 UTC(フェーズ続き488: 詳細は上記。llm-api-cost-estimate.md
+  のSonnet/Opus 5.5表記をSonnet/Opus 5.6に更新〈料金は同額のため金額変更なし〉。
+  ドキュメント修正のみでコード変更なし。既存テスト1190件・schema検証28件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア1件追加)
