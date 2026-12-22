@@ -2846,3 +2846,37 @@ prototype/*.py「未処理例外・except節の網羅性」横断点検(フェ�
   実施しギャップなしを確認。ドキュメントのみの確認作業でコード変更は伴わない。既存テスト
   379件・run_all_tests.py 29ファイル・schema検証32件・test_cloud_function_webhook.py単体
   PASS=535 FAIL=0いずれもパス、回帰なし)
+
+- フェーズ404(2026-12-22 04:57 UTC定例更新): 回帰確認の再実行、および運営方針確認への
+  オーナー再通知の実施
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外し、残り4venture
+のうちgit上の最終更新が最も古かった本venture(kura-pasha)を今回も選定した。新規の具体的な
+課題発見やドキュメント追記は本フェーズでは行わず、既存テスト(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`379件)・`python3 -I prototype/run_all_tests.py`
+(29ファイル全てOK)・`python3 -I schema/validate_test_cases.py`(32件)・`python3
+prototype/test_cloud_function_webhook.py`(単体実行のため`-I`を外して実行、PASS=535
+FAIL=0)をいずれも再実行し、直近フェーズからの回帰が無いことを確認した。コード変更は
+一切伴わない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点でなお回答が確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-21 01:57 UTC)から約27時間が経過し、established済みの「24時間
+以上無回答が続く場合に再通知する」基準(24時間)を超えたため、本フェーズにて実際に
+PushNotificationツールでオーナーへの再通知を実施した(45日間無回答でventure全体が停止中
+である旨、および判断を仰ぎたい3択〈承認して実アカウント作成に進む/一部のみ承認/中止〉を
+明記)。再通知の実施自体は承認が必要なアクションではなく、承認要求そのものを伝える通知で
+あるため実行した。次回の再通知判断基準時刻は2026-12-23 04:57 UTC(24時間後)とする。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る3venture側の
+prototype/*.py「未処理例外・except節の網羅性」横断点検(フェーズ401次回候補(2)を引き続き
+踏襲)、(3)他venture側のtone-and-manner-guideline.md相当ドキュメントの横並び点検
+(フェーズ402次回候補(3)を引き続き踏襲)、(4)candidate-longlist-draft.mdの候補継続2件は
+新しい切り口が見つかるまで再検索を凍結、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-22 04:57 UTC(フェーズ404: 詳細は上記。既存テスト379件・
+  run_all_tests.py 29ファイル・schema検証32件・test_cloud_function_webhook.py単体
+  PASS=535 FAIL=0いずれもパス、回帰なし。運営方針確認45日目無回答につき、established済み
+  基準〈24時間〉超過を理由にオーナーへ再通知を実施)
