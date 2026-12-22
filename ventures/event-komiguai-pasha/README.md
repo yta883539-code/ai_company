@@ -5993,3 +5993,43 @@ presentations.mdへの追記は無い。
   budget_cap_auto_disable.py1件を検出したがCloud Functionエントリポイントであり
   是正不要と確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、
   回帰なし。ideas.mdに新規アイデア2件追加)
+
+## 2026-12-22 18:57 UTC追記(フェーズ222)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+
+フェーズ221の次回候補(2)で「本venture固有の新規非承認依存候補は枯渇状態」と整理した
+ため、他venture横展開の監査型タスクではなく、本venture独自のコンテンツ草案を新規作成する
+方向に切り替えた。landing-page-copy-draft.md(フェーズ76)・pricing-plan.md(フェーズ4)・
+legal-notices-draft.md(フェーズ75)・mvp-flow-draft.md(フェーズ2)の既存内容を根拠として、
+LP掲載用のFAQ文案(faq-draft.md)を本venture初となる独立ドキュメントとして新規作成した
+(全8問: サービス範囲・対象規模・無料トライアル条件・料金プラン・情報の取扱い・出力の
+位置づけ・対応範囲外事項)。他venture(aircon-pasha・course-set-pasha・forklift-pasha・
+kura-pasha・line-reservation-ai)にも独立したFAQ専用ドキュメントは存在しないため、
+本venture発のcross-venture parityギャップ解消候補として次回候補にも記録した。
+
+文書新規作成のみでコード変更は伴わない。既存テスト(`python3 -I -m unittest discover
+-s prototype -p "test_*.py"`)252件・schema検証(`python3 -I
+schema/validate_test_cases.py`)22件をいずれも再実行しパス(回帰なし)を確認した。実GCP/
+Stripe/LINE/Firestore接続、電話・メールによる実際の候補者連絡は本フェーズでも一切行って
+いない。承認が必要な新規アクションは今回発生していないため、pending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみを記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約14時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本時刻も新規の具体的な問題発見ではなくFAQ文案新規作成にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。あわせて
+ideas.mdに新規アイデア2件(いずれも小規模・自動起業可能)を追加した(詳細はideas.md
+参照)。投資・大規模分類のアイデアは本時刻は生成していないため、presentations.mdへの
+追記は無い。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)faq-draft.mdの内容を他venture側へも横展開する運用を
+検討する、(3)faq-draft.mdのQ5(料金)・Q6(個人情報の取扱い)は他文書(pricing-plan.md・
+legal-notices-draft.md)側の仮決めが確定した時点で追って更新する。
+- 最終更新: 2026-12-22 18:57 UTC(フェーズ222: FAQ文案(faq-draft.md)を新規作成。
+  コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。ideas.mdに
+  新規アイデア2件追加)

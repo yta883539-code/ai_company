@@ -24,6 +24,7 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - admin-search-ui-necessity-design.md
 - landing-page-wireframe.md / landing-page-copy-draft.md
 - custom-domain-vs-default-url-decision.md
+- faq-draft.md
 
 ## 決済・Stripe
 - one-time-checkout-no-account-design.md
