@@ -2880,3 +2880,57 @@ prototype/*.py「未処理例外・except節の網羅性」横断点検(フェ�
   run_all_tests.py 29ファイル・schema検証32件・test_cloud_function_webhook.py単体
   PASS=535 FAIL=0いずれもパス、回帰なし。運営方針確認45日目無回答につき、established済み
   基準〈24時間〉超過を理由にオーナーへ再通知を実施)
+
+- フェーズ405(2026-12-22 08:57 UTC定例更新): フェーズ404次回候補(2)に対応し、残る
+  3venture側のprototype/*.py「未処理例外・except節の網羅性」横断点検のうち
+  aircon-pashaを対象に実施
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外し、残り4venture
+(kura-pasha・line-reservation-ai・event-komiguai-pasha・aircon-pasha)のうちgit上の
+最終更新が最も古かったのは本venture(kura-pasha、2026-12-22 05:01 UTC)だったが、
+直前のフェーズ404が「新規の具体的な課題発見やドキュメント追記を伴わない回帰確認のみ」
+だったため、フェーズ404自身が設定した次回候補(2)(残る3venture側への横展開点検)を
+本venture名義の作業として継続した。`cross-venture-exception-handling-audit-aircon-pasha.md`
+を新規作成し、aircon-pashaの`prototype/cloud_function_webhook.py`
+(`process_memo_event()`・`dispatch_webhook_events()`・`receive_webhook()`・`main()`)を
+直接確認した結果、(a)aircon-pashaは解約確定・生成一時停止・決済失敗制限モードの判定を
+kura-pashaのような専用例外(`SubscriptionCanceledError`等)の送出・捕捉ではなく、
+`_is_subscription_canceled()`等の真偽値ヘルパー関数による判定方式で行っており、
+フェーズ401と同型の「深い階層の専用例外が未捕捉のまま伝播する」コードパス自体が
+存在しないこと、(b)`MemberRemovedError`・`WorkshopNotLinkedError`相当の概念
+(複数人が所属する組織単位)自体がaircon-pashaに存在しないこと、(c)解約確定後に
+無期限に生成を使い続けられる欠落(症状はkura-pashaフェーズ188相当だが真因は異なる)は
+aircon-pasha側で本フェーズより前に`subscription-canceled-immediate-block-design.md`で
+既に是正済みであること、(d)`main()`までcatch-all例外境界が存在しない点はaircon-pasha
+固有ではなく、本venture(kura-pasha)自身の`main()`/`receive_webhook()`も同様であり
+7venture共通の既存設計(fail-loudでCloud Functions側の500をLINE Platformのリトライに
+委ねる方針)であることを確認した。したがって新規の欠落発見なし、是正不要と判断した。
+文書追記・コード直接確認による監査のみでコード変更は一切伴わない。回帰確認として
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`、本venture
+379件)・`python3 -I schema/validate_test_cases.py`(32件)・`python3
+prototype/test_cloud_function_webhook.py`(単体実行、PASS=535 FAIL=0)をいずれも
+再実行しパス(回帰なし)を確認し、あわせて点検対象のaircon-pasha側の既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`、890件)も実行し
+パス(回帰なし)を確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点でなお回答が確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-22 04:57 UTC)から約4時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に遠く及ばず、本時刻も新規の具体的な問題
+発見ではなく既存設計の確認にとどまるドキュメント監査のため、再通知は見送る(次回判断は
+24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る2venture
+(line-reservation-ai・event-komiguai-pasha)側のprototype/*.py「未処理例外・except節の
+網羅性」横断点検を継続する(line-reservation-aiは決済Webhook関連ファイルが6種に分かれて
+おりaircon-pasha・kura-pashaより構造が異なるため追加の読み込みが必要な見込み)、
+(3)他venture側のtone-and-manner-guideline.md相当ドキュメントの横並び点検(フェーズ402
+次回候補(3)を引き続き踏襲)、(4)candidate-longlist-draft.mdの候補継続2件は新しい切り口が
+見つかるまで再検索を凍結、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-22 08:57 UTC(フェーズ405: 詳細は上記。
+  cross-venture-exception-handling-audit-aircon-pasha.md新規作成。aircon-pashaに
+  kura-pashaフェーズ401と同型の欠落なしと確認。コード変更なし、既存テスト379件・
+  schema検証32件・test_cloud_function_webhook.py単体PASS=535 FAIL=0、
+  aircon-pasha側テスト890件いずれもパス、回帰なし)

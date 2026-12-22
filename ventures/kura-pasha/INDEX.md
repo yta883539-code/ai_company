@@ -95,6 +95,11 @@
   と結論。フェーズ続き305・306の次回候補(2)をクローズ)
 - webhook-sync-reply-timeout-root-cause-review.md(本venture単独の経路構造確認・
   根本対策費用対効果検討、course-set-pashaフェーズ369の個別確認版)
+- cross-venture-exception-handling-audit-aircon-pasha.md(フェーズ405。フェーズ401
+  〈本venture`process_memo_event()`の`SubscriptionCanceledError`等3例外未捕捉
+  欠落の是正〉と同型の欠落がaircon-pashaに無いかを点検。aircon-pashaは例外ではなく
+  真偽値ヘルパー関数による判定方式のため該当コードパス自体が存在せず、是正不要と結論。
+  残る2venture〈line-reservation-ai・event-komiguai-pasha〉は次回以降に継続)
 - webhook-async-two-function-design.md(process_message_event()のWebhook即時ACK・
   Cloud Tasks非同期処理・Push API応答への2関数構成翻案設計、上記review次回候補への対応。
   Function B(`process_message_event_async()`・`PushBackedReplyClient`)はフェーズ続き300で、
