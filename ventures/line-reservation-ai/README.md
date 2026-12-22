@@ -11156,3 +11156,52 @@ presentations.mdへの追記は無い)。
 - 最終更新: 2026-12-22 08:00 UTC(フェーズ続き490: 詳細は上記。launch-readiness-
   checklist.mdのテスト件数記載〈1077件→1190件〉是正。既存テスト1190件・schema検証28件
   再確認、回帰なし。コード変更なし。ideas.mdに新規アイデア2件追加)
+
+## 2026-12-22 11:58 UTC追記(フェーズ続き491)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+
+他venture(subscription_store・cancellation_storeの結線漏れ、フェーズ続き469・472、
+store_name_provider/region_name_providerの結線漏れ、フェーズ続き476)と同種の〈孤立
+モジュール〉監査を本venture全体(prototype/配下、test_*.pyを除く)へ横展開した。
+各モジュールについて「自モジュール外から`import`または`モジュール名.`形式で参照されて
+いるか」を機械的に確認したところ、以下3件がノーヒットだった。いずれも中身を確認した結果、
+Cloud Functionsのエントリポイント(`main()`)または意図的に他コードから呼び出されない
+設計のモジュールであり、ライブラリとして他モジュールから`import`されないのは設計通り
+(是正不要)と判断した。
+- `budget_cap_auto_disable.py`: Pub/Sub経由のCloud Billing予算アラート用Cloud Function
+  エントリポイント(フェーズ続き430〜432・442で実コード化済み)。デプロイ対象のため
+  他モジュールからimportされない。
+- `cloud_function_send_trial_end_reports.py`: Cloud Scheduler起動想定のCloud Function
+  エントリポイント(trial-end-scheduler-design.md 5節)。同上の理由でimportなし。
+- `store_deletion_execution.py`: store-deletion-execution-design.md 2節の方針により
+  「いかなるスケジューラ・Cloud Functionsからも呼び出されない」ことを意図的な設計とした
+  モジュール(削除実行は対話セッションでオーナーが直接関数を呼ぶ想定)。docstringに明記
+  済みであり、本監査で改めて設計通りであることを確認した。
+
+上記以外のモジュールはいずれも本venture内の他モジュールまたはテストから参照されており、
+event-komiguai-pasha/kura-pasha方式の〈孤立モジュール〉型の結線漏れは本venture側には
+見つからなかった(欠落なし)。文書追記のみでコード変更は伴わない。既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1190件・schema検証
+(`python3 -I schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を確認した。
+
+実GCP/Firestoreプロジェクト自体の作成は引き続きオーナー承認待ちのため、本フェーズでも実
+GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約7時間・24時間
+未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、
+本時刻も新規の具体的な問題発見ではなく孤立モジュール監査(欠落なし)にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。承認が
+必要な新規アクションは発生していないためpending-approval.mdには全venture共通の運営方針
+確認の無回答継続状況のみ記録する。あわせてideas.mdに新規アイデアを2件追加した(いずれも
+小規模・自動起業可能に分類。詳細はideas.md参照、投資・大規模分類のアイデアは本時刻は
+生成していないためpresentations.mdへの追記は無い)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-22 11:58 UTC(フェーズ続き491: 詳細は上記。孤立モジュール監査を実施し
+  欠落なしを確認〈ノーヒット3件はいずれもCloud Functionエントリポイント/意図的未結線で
+  是正不要〉。既存テスト1190件・schema検証28件再確認、回帰なし。コード変更なし。
+  ideas.mdに新規アイデア2件追加)

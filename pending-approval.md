@@ -1,5 +1,34 @@
 # 承認待ちアクション
 
+日時: 2026-12-22 11:58 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き491)・ideas.md新規追加2件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア2件(ゲレンデ遠征前のスキー板・スノーボードのワックス・エッジ
+状態&携行品一次チェック「ゲレンデまえパシャっと」、年末年始の多忙・日照不足下での季節性の
+気分の落ち込み一次セルフチェック「きぶんパシャっと」、いずれも小規模・自動起業可能。
+ideas.md内検索でいずれも初出確認済み)を追加した。投資・大規模分類のアイデアは本時刻は
+生成していないためpresentations.mdへの追記はなし。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から
+除外し、残り4venture中git上の最終更新が最も古かったline-reservation-aiを選定した。
+他venture方式の〈孤立モジュール〉監査(prototype/配下、test_*.pyを除く全モジュールが
+自モジュール外から参照されているかの機械的確認)を横展開し、ノーヒット3件
+(budget_cap_auto_disable.py・cloud_function_send_trial_end_reports.py・
+store_deletion_execution.py)はいずれもCloud Functionエントリポイントまたは設計上
+意図的に未結線としたモジュールであり是正不要と判断した(詳細はventures/
+line-reservation-ai/README.mdフェーズ続き491参照)。文書追記のみでコード変更は伴わない。
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1190件・
+schema検証(`python3 -I schema/validate_test_cases.py`)28件をいずれも再実行しパス
+(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-22 04:57 UTC)から約7時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題
+発見ではなく定例的な孤立モジュール監査・アイデア追加にとどまるため、再通知は見送る(次回
+判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。実LLM/Stripe/GCP/Firestore/
+LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-22 09:57 UTC
 venture: aircon-pasha(前進対象、フェーズ492)・ideas.md新規追加2件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
