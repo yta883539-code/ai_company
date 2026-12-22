@@ -5948,3 +5948,48 @@ schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、�
 - 最終更新: 2026-12-22 10:57 UTC(フェーズ220: INDEX.mdのファイル網羅性監査を実施、記載
   漏れなしと確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。
   ideas.mdに新規アイデア2件追加)
+
+## 2026-12-22 14:57 UTC追記(フェーズ221)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+
+line-reservation-aiフェーズ続き491(11:58 UTC)で実施された「孤立モジュール監査」
+(prototype/配下、test_*.pyを除く全モジュールが自モジュール外のファイルから名前を
+参照されているかのgrepベースの機械的確認)を本ventureへ横展開した。prototype/配下の
+非テストモジュール24件全てについて`grep -rl`で自ファイル・対応するtest_*.py以外からの
+参照有無を確認したところ、`budget_cap_auto_disable.py`1件のみが他モジュールから一度も
+参照されない「孤立モジュール」として検出された。同モジュールのdocstringを確認したところ、
+Cloud Billing Budgets & alertsがPub/Subトピック経由で起動するCloud Function
+エントリポイント(`handle_budget_alert()`)であり、アプリ内コードから直接呼び出される
+設計ではなく、line-reservation-aiフェーズ続き491で同型のモジュール(budget_cap_auto_
+disable.py等3件)について確認済みの「Cloud Functionエントリポイントまたは設計上意図的に
+未結線としたモジュールであり是正不要」という判定と同一の位置づけであることを確認した
+(是正不要)。
+
+文書追記のみでコード変更は伴わない。既存テスト(`python3 -I -m unittest discover
+-s prototype -p "test_*.py"`)252件・schema検証(`python3 -I
+schema/validate_test_cases.py`)22件をいずれも再実行しパス(回帰なし)を確認した。実GCP/
+Stripe/LINE/Firestore接続、電話・メールによる実際の候補者連絡は本フェーズでも一切行って
+いない。承認が必要な新規アクションは今回発生していないため、pending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみを記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約10時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本時刻も新規の具体的な問題発見ではなく孤立モジュール監査(是正不要)に
+とどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で
+改めて行う)。あわせてideas.mdに新規アイデア2件(いずれも小規模・自動起業可能)を
+追加した(詳細はideas.md参照)。投資・大規模分類のアイデアは本時刻は生成していないため、
+presentations.mdへの追記は無い。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)本venture固有の新規非承認依存候補は引き続き枯渇状態の
+ため、次回以降のローテーションでも他venture・アイデア領域の前進を優先する、(3)他venture
+(aircon-pasha・kura-pasha)側でまだ孤立モジュール監査が行われていない場合、横並びで
+点検する運用を継続する。
+- 最終更新: 2026-12-22 14:57 UTC(フェーズ221: 孤立モジュール監査を実施、
+  budget_cap_auto_disable.py1件を検出したがCloud Functionエントリポイントであり
+  是正不要と確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア2件追加)
