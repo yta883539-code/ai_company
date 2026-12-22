@@ -3041,3 +3041,59 @@ tone-and-manner-guideline.md相当ドキュメントの横並び点検(フェー
   なし、既存テスト379件・schema検証32件・test_cloud_function_webhook.py単体
   PASS=535 FAIL=0、line-reservation-ai側テスト1190件・schema検証28件いずれも
   パス、回帰なし。ideas.mdに新規アイデア2件追加)
+
+- フェーズ408(2026-12-22 20:57 UTC定例更新): tone-and-manner-guideline.mdの
+  横並び点検をaircon-pasha向けに実施、漏れを発見・是正
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外し、残り
+4venture(kura-pasha・aircon-pasha・event-komiguai-pasha・line-reservation-ai)のうち
+git上の最終更新が最も古かった本venture(kura-pasha)を今回も選定した。フェーズ407
+次回候補(2)に従い、フェーズ402次回候補(3)「他venture側のtone-and-manner-
+guideline.md相当ドキュメントについても、プロアクティブ送信通知と生成ブロック中の
+即時返信の混同・一覧漏れが無いか横並びで点検する」に着手した。
+
+aircon-pasha/prototype配下を`grep`で機械的に走査し、`cloud_function_webhook.py`内の
+`GENERATION_PAUSED_MESSAGE`(トライアル終了/生成回数上限)・`PAYMENT_SUSPENDED_MESSAGE`
+(決済失敗)・`SUBSCRIPTION_CANCELED_MESSAGE`(解約確定)の3定数(いずれも生成ブロック中に
+`test_cloud_function_webhook.py`の`reply_text`アサーションで確認済みの、業者への即時
+返信)が、aircon-pasha/tone-and-manner-guideline.mdの「用途別文言一覧」表に一度も
+掲載されていなかったことを発見した。kura-pashaフェーズ402の不整合(同名文言の混同)とは
+性質が異なり、aircon-pashaは対応するプロアクティブ送信通知自体がそもそも本表の対象外の
+まま運用されていたため、単純な掲載漏れだったと判断した。
+
+是正として、aircon-pasha/tone-and-manner-guideline.mdの表に上記3行を追加し(見出しは
+既存の他フォールバック群と同様「なし」)、プロアクティブ送信通知群(trial_end_scheduler.py・
+payment_recovery_notification.py・subscription_cancellation_notification.py等)は
+運営向け/scheduler起点の別カテゴリとして本表の対象外のまま据え置く方針を明記する追記を
+行った。詳細はcross-venture-tone-manner-guideline-audit-aircon-pasha.mdに新規作成し、
+INDEX.mdにも参照を追加した。是正はaircon-pasha側のドキュメント追記のみでコード変更は
+一切伴わない。
+
+回帰確認として、本venture側の既存テスト(`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`、379件)・`python3 -I prototype/run_all_tests.py`(29ファイル全てOK)・
+`python3 -I schema/validate_test_cases.py`(32件)、および点検対象のaircon-pasha側の
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`、890件)を
+いずれも再実行しパス(回帰なし)を確認した。ideas.mdに新規アイデア2件を追加した
+(詳細はideas.md参照)。投資・大規模分類のアイデアは本時刻生成していないため
+presentations.mdへの追記は無し。承認が必要な新規アクションは今回発生していないため
+pending-approval.mdには状況記録のみ追記。実LLM/Stripe/GCP/Firestore/LINE/Billing
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大の
+ボトルネックとして残っている件)について、本時刻時点でなお回答が確認できていない
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約16時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ
+達していない(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)ため、
+本時刻は再通知を見送る。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)tone-and-manner-
+guideline.md相当ドキュメントの横並び点検の残り2venture(course-set-pasha・
+line-reservation-ai)への継続(フェーズ402次回候補(3)を引き続き踏襲)、
+(3)candidate-longlist-draft.mdの候補継続2件は新しい切り口が見つかるまで再検索を凍結、
+(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-22 20:57 UTC(フェーズ408: 詳細は上記。aircon-pashaの
+  tone-and-manner-guideline.mdに生成ブロック中即時返信3件の掲載漏れを発見・是正。
+  cross-venture-tone-manner-guideline-audit-aircon-pasha.md新規作成。コード変更なし、
+  本venture側テスト379件・run_all_tests.py 29ファイル・schema検証32件、aircon-pasha側
+  テスト890件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)

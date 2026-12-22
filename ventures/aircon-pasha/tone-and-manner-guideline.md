@@ -73,10 +73,32 @@ line-reservation-aiには無い構造を持つ。そのため本ガイドライ�
 | お手入れ案内(出力2) | 依頼者向け | llm-system-prompt-draft.md厳守事項4 | (該当なし、本文そのもの) |
 | 連携コード解決成功案内(`LINKING_SUCCESS_MESSAGE`) | 業者向け | user-account-linking-design.md 3節 | 検討要(下記参照) |
 | 連携コード送信依頼(`LINKING_REQUIRED_MESSAGE`) | 業者向け | user-account-linking-design.md 3節 | 検討要(下記参照) |
+| トライアル終了/生成回数上限によるブロック中の返信(`GENERATION_PAUSED_MESSAGE`) | 業者向け | `cloud_function_webhook.py`(trial-end-notification-design.md 4節) | なし(2026-12-22追記) |
+| 決済失敗によるブロック中の返信(`PAYMENT_SUSPENDED_MESSAGE`) | 業者向け | `cloud_function_webhook.py`(payment-failure-dunning-design.md 3節・6節) | なし(2026-12-22追記) |
+| 解約確定によるブロック中の返信(`SUBSCRIPTION_CANCELED_MESSAGE`) | 業者向け | `cloud_function_webhook.py`(subscription-canceled-immediate-block-design.md) | なし(2026-12-22追記) |
 
 いずれも確認した範囲で絵文字は使用されておらず、方針2・3と矛盾しない。上記の一覧化により、
 今後新設する業者向け文言(例: llm-quality-verification-plan.md実施後に判明する未対応
 ケース向けの文言)がどちらの宛先に属し見出しが必要かを判断しやすくする。
+
+(2026-12-22追記: kura-pashaフェーズ402が発見した「プロアクティブ送信通知」と「生成
+ブロック中の即時返信」の混同・一覧漏れの横並び点検(同フェーズ次回候補(3))を本venture
+向けに実施した結果、上記3行(`GENERATION_PAUSED_MESSAGE`・`PAYMENT_SUSPENDED_MESSAGE`・
+`SUBSCRIPTION_CANCELED_MESSAGE`、いずれも`process_message_event()`が生成ブロック中に
+業者へその場で返す即時応答で、`test_cloud_function_webhook.py`の`reply_text`アサーションで
+固定文言と確認済み)が本表から漏れていたことを発見し追加した。kura-pashaと異なり、本venture
+は`trial_end_scheduler.py`・`payment_recovery_notification.py`・
+`subscription_cancellation_notification.py`等のプロアクティブ送信通知自体がそもそも本表に
+一度も載っていなかったため、「同名の2種類の文言が混同される」形の不整合ではなく、ブロック中
+即時返信3件が単純に抜けていた形の不整合だった。プロアクティブ送信通知群(上記3ファイル・
+`blocked_but_billing_owner_notification.py`・`payment_suspension_owner_notification.py`・
+`enqueue_fallback_owner_notification.py`・`deletion_candidate_final_confirmation.py`)は
+運営(オーナー)向けまたは業者向けの別カテゴリとして本表の対象外のまま据え置き、本表には含め
+ない方針とする(いずれも「生成1回ごとの応答」ではなくscheduler等からの定期送信であり、
+本表の「用途別文言一覧」が対象とする生成フロー内の応答とは性質が異なるため)。この区別は
+kura-pashaのtone-and-manner-guideline.mdに倣い明記した。詳細は
+cross-venture-tone-manner-guideline-audit-aircon-pasha.md(kura-pasha配下)参照。本追記は
+ドキュメントのみでコード変更は伴わない。)
 
 ## フォールバック通知文言の最終確定
 
