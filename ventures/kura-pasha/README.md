@@ -2989,16 +2989,55 @@ Stripeアカウント・LINE公式アカウント等の実アカウント作成�
 ドキュメント監査のため、再通知は見送る(次回判断は24時間経過時点
 〈2026-12-23 04:57 UTC〉で改めて行う)。
 
-次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る1venture
-(line-reservation-ai)側のprototype「未処理例外・except節の網羅性」横断点検を継続する
-(決済Webhook関連ファイルが6種に分かれており構造を把握するための追加の読み込みが
-必要な見込み)、(3)他venture側のtone-and-manner-guideline.md相当ドキュメントの
-横並び点検(フェーズ402次回候補(3)を引き続き踏襲)、(4)candidate-longlist-draft.md
-の候補継続2件は新しい切り口が見つかるまで再検索を凍結、(5)他venture・アイデア領域の
-前進。
-- 最終更新: 2026-12-22 12:57 UTC(フェーズ406: 詳細は上記。
-  cross-venture-exception-handling-audit-event-komiguai-pasha.md新規作成。
-  event-komiguai-pashaにkura-pashaフェーズ401と同型の欠落なしと確認。コード変更
+フェーズ407(2026-12-22 16:57 UTC定例更新): フェーズ405次回候補(2)の残り、
+line-reservation-ai側のprototype「未処理例外・except節の網羅性」横断点検を実施した
+(event-komiguai-pashaはフェーズ406で実施済み)。
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外し、残り
+4venture(kura-pasha・aircon-pasha・event-komiguai-pasha・line-reservation-ai)のうち
+git上の最終更新が最も古かった本venture(kura-pasha)を今回も選定した。
+
+決済Webhook関連ファイル6種(`cloud_function_payment_webhook.py`・
+`cloud_function_subscription_activated_webhook.py`・
+`cloud_function_subscription_cancelled_webhook.py`・`cloud_function_webhook.py`・
+`stripe_webhook.py`・`stripe_webhook_entry_point.py`)を直接確認し、専用例外クラスの
+洗い出し(`TaskAlreadyExistsError`・`LinePushDeliveryError`/`LinePushBlockedError`)と
+送出元・捕捉元の突き合わせを行った結果、いずれも送出関数自身の中で捕捉されており、
+フェーズ401のkura-pasha側欠落(専用例外が中間呼び出し階層を素通りして未捕捉のまま
+伝播し続ける構造)と同型の取りこぼしが起きる構造自体がないことを確認した。
+`main()`のcatch-all不在は7venture共通のfail-loud設計(フェーズ405(d)で確認済み)で
+あり是正対象ではない。新規の欠落発見なし、是正不要と判断した。詳細は
+`cross-venture-exception-handling-audit-line-reservation-ai.md`参照。これにより
+フェーズ405次回候補(2)(残る2ventureへの横展開)は両方完了した。
+
+文書追記・コード直接確認による監査のみでコード変更は一切伴わない。回帰確認として
+既存テスト(本venture379件)・`run_all_tests.py`(29ファイル全てOK)・schema検証
+(32件)・`test_cloud_function_webhook.py`単体(PASS=535 FAIL=0)、および点検対象の
+line-reservation-ai側の既存テスト(1190件)・schema検証(28件)をいずれも再実行し
+パス(回帰なし)を確認した。ideas.mdに新規アイデア2件を追加した(投資・大規模分類は
+本時刻生成していないためpresentations.mdへの追記なし)。承認が必要な新規アクションは
+今回発生していないためpending-approval.mdには状況記録のみ追記した。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大の
+ボトルネックとして残っている件)について、本時刻時点でなお回答が確認できていない
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約12時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」
+基準に達しておらず、本時刻も新規の重大な問題発見ではなく既存設計の確認にとどまる
+ドキュメント監査のため、再通知は見送る(次回判断は24時間経過時点
+〈2026-12-23 04:57 UTC〉で改めて行う)。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)「未処理例外・except節の
+網羅性」横断点検はkura-pasha自身(フェーズ401発見元)・aircon-pasha・
+event-komiguai-pasha・line-reservation-aiの4venture全てで完了したため、他venture側の
+tone-and-manner-guideline.md相当ドキュメントの横並び点検(フェーズ402次回候補(3)を
+引き続き踏襲)に着手する、(3)candidate-longlist-draft.mdの候補継続2件は新しい切り口が
+見つかるまで再検索を凍結、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-22 16:57 UTC(フェーズ407: 詳細は上記。
+  cross-venture-exception-handling-audit-line-reservation-ai.md新規作成。
+  line-reservation-aiにkura-pashaフェーズ401と同型の欠落なしと確認。コード変更
   なし、既存テスト379件・schema検証32件・test_cloud_function_webhook.py単体
-  PASS=535 FAIL=0、event-komiguai-pasha側テスト252件・schema検証22件いずれも
+  PASS=535 FAIL=0、line-reservation-ai側テスト1190件・schema検証28件いずれも
   パス、回帰なし。ideas.mdに新規アイデア2件追加)

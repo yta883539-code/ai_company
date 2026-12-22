@@ -1,5 +1,36 @@
 # 承認待ちアクション
 
+日時: 2026-12-22 16:57 UTC
+venture: kura-pasha(前進対象、フェーズ407)・ideas.md新規追加2件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア2件(年末年始の帰省ラッシュ中の新幹線・高速バス運休時の振替
+輸送一次整理&代替ルート検討文案生成「ふりかえパシャっと」・成人式当日の美容室/着付け
+予約と式典会場への移動を踏まえたタイムスケジュール&持ち物チェックリスト生成
+「せいじんしきパシャっと」、いずれも小規模・自動起業可能。ideas.md内検索でいずれも
+初出確認済み)を追加した。投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記はなし。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外し、
+残り4venture中git上の最終更新が最も古かったkura-pashaを選定した。フェーズ405次回候補(2)
+の残りだったline-reservation-ai側のprototype「未処理例外・except節の網羅性」横断点検を
+実施し(event-komiguai-pashaはフェーズ406で実施済み)、決済Webhook関連ファイル6種を
+直接確認した結果、専用例外(TaskAlreadyExistsError・LinePushDeliveryError等)はいずれも
+送出関数自身の中で捕捉されておりフェーズ401のkura-pasha側欠落と同型の取りこぼしは
+存在しないことを確認した(是正不要、詳細はventures/kura-pasha/cross-venture-exception-
+handling-audit-line-reservation-ai.md参照)。これにより4venture全てで同監査が完了した。
+文書監査のみでコード変更は伴わない。既存テスト(kura-pasha379件・run_all_tests.py29
+ファイル・schema検証32件・test_cloud_function_webhook.py単体PASS=535)、および
+line-reservation-ai側の既存テスト1190件・schema検証28件をいずれも再実行しパス
+(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-22 04:57 UTC)から約12時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題
+発見ではなく定例的な横断監査完了・アイデア追加にとどまるため、再通知は見送る(次回判断は
+24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。実LLM/Stripe/GCP/Firestore/
+LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-22 15:57 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き492)・ideas.md新規追加2件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
