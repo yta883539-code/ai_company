@@ -11123,3 +11123,36 @@ presentations.md参照)。
 - 最終更新: 2026-12-22 03:57 UTC(フェーズ続き489: 詳細は上記。既存テスト1190件・
   schema検証28件の回帰確認、INDEX.mdファイル網羅性監査〈差分0件〉。コード変更なし。
   ideas.mdに新規アイデア1件追加、presentations.mdに投資版1件追加)
+
+## 2026-12-22 08:00 UTC追記(フェーズ続き490)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+
+launch-readiness-checklist.md「現状」節のテスト件数記載が2026-11-30 20:00 UTC(フェーズ続き
+427)時点の1077件のまま据え置かれ、その後のフェーズ(488等)での機能追加・テスト追加が
+反映されていない記載齟齬を発見した。`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`を再実行し現在1190件(schema検証は`python3 -I schema/validate_test_cases.py`で
+28件のまま変更なし、いずれも回帰なし)であることを確認した上で、launch-readiness-
+checklist.mdの該当記載を1077件→1190件に更新し、定期棚卸し記録に本フェーズのエントリを
+追記した(詳細は同ファイル参照)。本フェーズはドキュメントの記載是正のみでコード変更は
+伴わない。
+
+実GCP/Firestoreプロジェクト自体の作成は引き続きオーナー承認待ちのため、本フェーズでも実
+GCP/Firestore/LINE/Stripe接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 01:57 UTC)から約6時間・24時間
+未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、
+本時刻も新規の具体的な問題発見ではなくテスト件数記載の是正にとどまるため、再通知は見送る
+(次回判断は24時間経過時点〈2026-12-23 01:57 UTC〉で改めて行う)。承認が必要な新規アクションは
+発生していないためpending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ
+記録する。あわせてideas.mdに新規アイデアを2件追加した(いずれも小規模・自動起業可能に
+分類。詳細はideas.md参照、投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記は無い)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-22 08:00 UTC(フェーズ続き490: 詳細は上記。launch-readiness-
+  checklist.mdのテスト件数記載〈1077件→1190件〉是正。既存テスト1190件・schema検証28件
+  再確認、回帰なし。コード変更なし。ideas.mdに新規アイデア2件追加)
