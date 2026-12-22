@@ -2803,3 +2803,46 @@ line-reservation-aiのいずれも同種のガイドラインを持つため)、
   3行の用途名を明確化。ドキュメントのみの追記でコード変更は伴わない。既存テスト379件・
   run_all_tests.py 29ファイル・schema検証32件・test_cloud_function_webhook.py単体
   PASS=535 FAIL=0いずれもパス、回帰なし)
+
+- フェーズ403(2026-12-22 00:57 UTC定例更新): INDEX.mdファイル一覧網羅性監査、ギャップなしを確認
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外し、残り4venture
+(kura-pasha・line-reservation-ai・event-komiguai-pasha・aircon-pasha)のうちgit上の最終
+更新が最も古かった本venture(kura-pasha)を今回も選定した。forklift-pashaのフェーズ325
+(readme-index-content-consistency-check.md)と同種の監査を本venture向けに実施し、
+`ventures/kura-pasha/`直下の`.md`ファイル一覧(README.md・INDEX.md自身を除く124件)が
+INDEX.mdの記載から全て参照可能かを機械的に突合した。1件(`step4-production-usage-mock-
+script.md`)が初回の正規表現突合で未検出となったが、INDEX.mdの該当行が80文字程度で
+折り返されており`step4-production-usage-mock-\nscript.md`のように改行を挟んでいたことが
+原因の誤検出であり、ファイル本文を直接確認したところ142行目に実際には記載済みであることを
+確認した。それ以外の123件は全てINDEX.mdから参照可能であり、本venture側にはINDEX.md記載
+漏れのギャップが無いことを確認した(回帰なし)。
+
+本フェーズはドキュメントの監査のみでコード変更は一切伴わない。回帰確認として
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(379件)・`python3 -I
+prototype/run_all_tests.py`(29ファイル全てOK)・`python3 -I schema/validate_test_cases.py`
+(32件)・`python3 prototype/test_cloud_function_webhook.py`(PASS=535 FAIL=0、単体実行の
+ためimport解決上`-I`を外して実行)をいずれも再実行しパス(回帰なし)を確認した。ideas.mdに
+新規アイデア2件(帰省中に気づいた高齢の親の体調・生活変化を言語化し見守り体制チェックリスト・
+相談文案を生成する「おやのようすパシャっと」、積雪地域での長期駐車時の車上荒らし対策・
+バッテリー上がり予防リマインドを生成する「ちゅうしゃちゅうパシャっと」、いずれも小規模・
+自動起業可能)を追加した。投資・大規模分類のアイデアは本時刻生成していないため
+presentations.mdへの追記は無し。承認が必要な新規アクションは今回発生していないため
+pending-approval.mdには状況記録のみ追記。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。運営方針確認(2026-11-08 08:00 UTC
+記載)への無回答は本時刻時点で継続中(45日目)。直近のオーナーへの直接プッシュ通知
+(2026-12-21 01:57 UTC)から約23時間であり、established済みの「24時間以上無回答が続く
+場合に再通知する」基準(24時間)に本時刻はまだ達していないため、再通知は見送る(次回判断は
+2026-12-22 01:57 UTC時点で改めて行う)。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)残る3venture側の
+prototype/*.py「未処理例外・except節の網羅性」横断点検(フェーズ401次回候補(2)を引き続き
+踏襲、それぞれが次回選定された際に実施)、(3)他venture側のtone-and-manner-guideline.md
+相当ドキュメントの「プロアクティブ送信通知」と「生成ブロック中の即時返信」混同・一覧漏れ
+横並び点検(フェーズ402次回候補(3)を引き続き踏襲)、(4)本フェーズと同種のINDEX.md
+網羅性監査を他venture側のINDEX.mdにも横展開する、(5)candidate-longlist-draft.mdの候補
+継続2件は新しい切り口が見つかるまで再検索を凍結、(6)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-22 00:57 UTC(フェーズ403: 詳細は上記。INDEX.mdファイル一覧網羅性監査を
+  実施しギャップなしを確認。ドキュメントのみの確認作業でコード変更は伴わない。既存テスト
+  379件・run_all_tests.py 29ファイル・schema検証32件・test_cloud_function_webhook.py単体
+  PASS=535 FAIL=0いずれもパス、回帰なし)
