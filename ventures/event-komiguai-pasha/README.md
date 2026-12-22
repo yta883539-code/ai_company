@@ -5911,3 +5911,40 @@ Stripe/GCP/Firestore接続・支払い・アカウント作成・外部公開・
   ない場合は要件を伝えずに通話を終了する運用を明記。launch-readiness-checklist.md 3.にも
   S0新設を追記。ドキュメント追記のみでコード変更なし。既存テスト252件・schema検証22件
   いずれもパス、回帰なし)
+
+## 2026-12-22 10:57 UTC追記(フェーズ220)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+
+他venture(forklift-pashaフェーズ325・line-reservation-aiフェーズ続き478等)で継続的に
+行われている「INDEX.mdのファイル網羅性監査」(INDEX.md内の全ファイル列挙とventure配下の
+実ファイル一覧の突き合わせ)を本ventureにも横並びで適用した。本venture直下の.mdファイル
+(README.md・INDEX.md自身を除く)57件を機械的に抽出し、INDEX.md内に名前が列挙されている
+ファイル名58件(他venture配下の横断ドキュメント1件への参照を含む)と突き合わせたところ、
+57件全件がINDEX.mdに列挙済みであり、記載漏れは確認されなかった(是正不要)。
+
+あわせて既存テスト252件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/LINE/Firestore接続、電話・メールによる
+実際の候補者連絡は本フェーズでも一切行っていない。承認が必要な新規アクションは今回発生
+していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況の
+みを記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約6時間・24時間
+未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、
+本時刻も新規の具体的な問題発見ではなくINDEX.md網羅性監査(是正不要)にとどまるため、再通知
+は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。あわせてideas.mdに
+新規アイデア2件(いずれも小規模・自動起業可能)を追加した(詳細はideas.md参照)。投資・
+大規模分類のアイデアは本時刻は生成していないため、presentations.mdへの追記は無い。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)本venture固有の新規非承認依存候補は引き続き枯渇状態の
+ため、次回以降のローテーションでも他venture・アイデア領域の前進を優先する、(3)他venture側
+でまだ本フェーズと同型のINDEX.md網羅性監査が行われていない場合、横並びで点検する運用を
+継続する。
+- 最終更新: 2026-12-22 10:57 UTC(フェーズ220: INDEX.mdのファイル網羅性監査を実施、記載
+  漏れなしと確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。
+  ideas.mdに新規アイデア2件追加)
