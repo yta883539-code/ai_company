@@ -6076,3 +6076,47 @@ presentations.mdへの追記は無い。
   〈4問〉とfaq-draft.md草案〈8問〉の不一致を発見し、重複しない4問を追記する形で統合。
   コード変更なし〈HTML文言追記のみ〉、既存テスト252件・schema検証22件いずれもパス、
   回帰なし。ideas.mdに新規アイデア2件追加)
+
+## 2026-12-23 01:57 UTC追記(フェーズ224)
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(event-komiguai-pasha)を本時刻も選定した。
+
+フェーズ223の次回候補(2)「faq-draft.md作成前からHTML内に簡易FAQが存在していたという
+記載漏れパターンが他venture側にも存在しないか横断確認する」を実施した。他6venture
+(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・line-reservation-ai・
+oshien-pasha)それぞれについて、(1)本venture のfaq-draft.mdに相当する「LP掲載用の
+顧客向けFAQを主題とした独立Markdown文書」の有無、(2)landing-page/index.html内の
+「よくある質問」セクションの有無、を確認したところ、6venture全てでLP向け顧客向けFAQは
+当初からindex.htmlに直接記述されており、本venture同様に後から独立したfaq-draft.mdを
+新規作成する経緯を辿ったventureは存在しなかった(各venture配下のowner-faq-routing-
+design.md等は店舗オーナー向け運用FAQで主題・読み手が異なるため比較対象外とした)。
+独立文書とHTML実装の二重管理状態自体が他ventureでは発生していないため、フェーズ223で
+発覚した不一致パターンが再発するリスクは無いと判断し、本監査はクローズする(詳細は
+新規作成したcross-venture-faq-draft-html-parity-audit.mdを参照)。
+
+ドキュメント新規作成のみでコード変更は伴わない。既存テスト(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)252件・schema検証(`python3 -I
+schema/validate_test_cases.py`)22件をいずれも再実行しパス(回帰なし)を確認した。実GCP/
+Stripe/LINE/Firestore接続、外部への公開・送信は本フェーズでも一切行っていない。承認が
+必要な新規アクションは今回発生していないため、pending-approval.mdには全venture共通の
+運営方針確認の無回答継続状況のみを記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約21時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本時刻も新規の具体的な問題発見ではなく横断監査のクローズにとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。あわせて
+ideas.mdに新規アイデア1件(小規模・自動起業可能)を追加した(詳細はideas.md参照)。
+投資・大規模分類のアイデアは本時刻は生成していないため、presentations.mdへの追記は無い。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)本venture固有の新規非承認依存候補は引き続き枯渇状態の
+ため、次回以降のローテーションでも他venture・アイデア領域の前進を優先する、(3)
+faq-draft.mdのQ5(料金)・Q6(個人情報の取扱い)は他文書側の仮決めが確定した時点で
+追って更新する。
+- 最終更新: 2026-12-23 01:57 UTC(フェーズ224: 他venture横断でFAQ下書き文書とHTML実装の
+  不一致パターンの再発有無を監査、6venture全てで該当なしを確認しクローズ。コード変更
+  なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア
+  1件追加)

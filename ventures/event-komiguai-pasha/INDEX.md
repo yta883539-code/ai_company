@@ -62,6 +62,11 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - inquiry-response-drafting-wiring-design.md(フェーズ189〜192。問い合わせ返信下書き
   生成フローの配線設計・実コード化・`generation_result_text`用フィールド確認・
   `summarize_generated_output()`要約整形関数の実コード化)
+- cross-venture-faq-draft-html-parity-audit.md(フェーズ224。フェーズ223で発覚した
+  「独立したLP向けFAQ下書き文書を後から作成した結果、index.html側の既存FAQ記載を
+  見落とす」というパターンが他6venture側に再発していないか監査。6venture全てでLP向け
+  FAQはindex.htmlに直接記述済みで該当する独立文書自体が存在しないため、再発リスクなしと
+  確認しクローズ)
 - cross-venture-isolated-module-audit.md(フェーズ193〜196。他6venture横断の「判定ロジックは
   実装済みだが配線先が存在しない孤立モジュール」監査の進捗記録。6venture全てで最低1巡完了
   (oshien-pasha・aircon-pasha・kura-pasha・course-set-pasha・forklift-pasha・
