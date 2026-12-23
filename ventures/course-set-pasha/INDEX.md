@@ -33,6 +33,8 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 - removal-only-notice-edge-case-review.md / count-null-vs-zero-cross-venture-review.md
 - post-generation-checks-cross-area-review.md / schema-structured-output-compat-check.md
 - output-samples-validation.md
+- rendered-output-sample-gallery.md(G1・G2・G5の3ケースをSNS投稿/LINE・LIFF通知/内部記録の
+  実際の表示イメージに整形した、ヒアリング・デモ提示用の人間向け資料。フェーズ続き465+1)
 - trial-order-and-recording-responsibility-design.md(実LLM接続後、3回ずつ生成する際の
   試行順序・記録担当〈機械チェックは本エージェント、人手項目は一次判定→不合格/要確認分のみ
   オーナー最終判定〉を具体化。フェーズ457)
