@@ -29,7 +29,12 @@ owner_notified_at系・deletion系)に分けて設計したのと同じ方針で
 (`deletion_candidate_at`・`deletion_confirmation_sent_at`・
 `deletion_confirmation_unreachable_at`・`deletion_confirmation_unreachable_reason`の
 4フィールド9メソッド、フェーズ続き325で設計〈フェーズ244〉から実コード化)を対象とする。
-これにより`WorkshopStoreProtocol`全8グループの実コード化が完了した。
+これにより`WorkshopStoreProtocol`当時の全8グループの実コード化が完了した。
+
+フェーズ415で、new-year-closure-notice-design.md残課題(フェーズ413時点)として追加された
+**closure_period系グループ**(`closure_period`map型フィールド〈`start_date`/`end_date`〉の
+3メソッド、pending_contractor_transfer系グループ〈7節〉と同型)も実コード化し、本モジュール
+対象を全9グループとした。
 
 フェーズ続き316で、craftsman-profile-collection-design.md(workshop-store-firestore-
 adapter-design.mdとは別の新しい設計文書)4節の残課題として追加された
@@ -47,6 +52,7 @@ from typing import Iterable, Optional
 from usage_counter_workshop import (
     PROFILE_COLLECTION_STEP_AWAITING_NAME,
     SUBSCRIPTION_STATUSES,
+    ClosurePeriod,
     InvalidSubscriptionStatusError,
     PendingContractorTransfer,
 )
@@ -68,8 +74,9 @@ class FirestoreWorkshopStore:
     契約者引き継ぎ系グループ+trial系グループ+stripe_customer_id順引き逆引き系グループ+
     subscription_status+各種event_time系グループ+payment_failure系グループ+
     trial_end_notified_at・owner_notified_at系2種グループ+
-    deletion_candidate・deletion_confirmation系グループ。
-    design.md 全8グループの実コード化が完了している)。
+    deletion_candidate・deletion_confirmation系グループ+closure_period系グループ。
+    design.md 全8グループ+フェーズ415追加のclosure_period系グループの実コード化が
+    完了している)。
     craftsman_workshop/{workshop_id}ドキュメントを読み書きする
     (stripe_customer_id逆引きはstripe_customer_index/{stripe_customer_id}
     ドキュメントを併用する、design.md 11節)。
@@ -632,3 +639,38 @@ class FirestoreWorkshopStore:
         except Exception:
             return None
         return (snapshot.to_dict() or {}).get("deletion_confirmation_unreachable_reason")
+
+    def get_closure_period(self, workshop_id: str) -> Optional[ClosurePeriod]:
+        # new-year-closure-notice-design.md残課題・23節の統一方針: 一時的な接続エラーは
+        # 「休業期間未設定」側(None、=休業中でない扱い)に安全側合流させる
+        # (pending_contractor_transferと同じ方針、7節)。
+        try:
+            snapshot = self._doc_ref(workshop_id).get()
+        except Exception:
+            return None
+        data = (snapshot.to_dict() or {}).get("closure_period")
+        if data is None:
+            return None
+        return ClosurePeriod(
+            start_date=data["start_date"],
+            end_date=data["end_date"],
+        )
+
+    def set_closure_period(self, workshop_id: str, closure: ClosurePeriod) -> None:
+        # pending_contractor_transferと同じ方針(7節): mapフィールド全体を常に丸ごと
+        # 書き込む(部分更新は呼び出し元が常に新しいClosurePeriodインスタンス全体を
+        # 渡すため想定しない)。
+        self._doc_ref(workshop_id).set(
+            {
+                "closure_period": {
+                    "start_date": closure.start_date,
+                    "end_date": closure.end_date,
+                }
+            },
+            merge=True,
+        )
+
+    def clear_closure_period(self, workshop_id: str) -> None:
+        # pending_contractor_transferと同じ方針(7節): InMemoryのpop()とFirestoreの
+        # 明示的None書き込みは、get側が常に欠損をNone扱いする限り観測可能な挙動が一致する。
+        self._doc_ref(workshop_id).set({"closure_period": None}, merge=True)

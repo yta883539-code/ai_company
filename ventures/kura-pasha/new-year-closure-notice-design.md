@@ -150,3 +150,47 @@ validate_test_cases.py(1,322行、既存32件のテストケース定義を保�
   持ち越す。
 - closure_notice_suffix自体を実際にLLMへ生成させるプロンプト側の指示(llm-system-prompt-
   draft.mdへの反映)も未着手。
+
+## フェーズ415追記: 休業期間データの永続化(実コード化)
+
+フェーズ413残課題の2点目(休業期間データ自体の永続化先設計)に対応し、上記で有力とした
+方針(workshop単位のFirestoreドキュメントに`closure_period: {start_date, end_date}`)を
+実コード化した。単一期間のみを対象とし(複数期間対応は見送り、前節の通り将来課題として
+残す)、`pending_contractor_transfer`(7節、map型フィールド)と同型の設計を踏襲した。
+
+- `prototype/usage_counter_workshop.py`: `ClosurePeriod`データクラス(`start_date`/
+  `end_date`、いずれも`date`型)を新設し、`WorkshopStoreProtocol`に`get_closure_period`/
+  `set_closure_period`/`clear_closure_period`の3メソッドを宣言、`InMemoryWorkshopStore`
+  に実装した。あわせて、closure_notice_suffix生成要否(「現在休業期間中か」の判定)を
+  表す純粋関数`is_within_closure_period(closure, today) -> bool`を追加した
+  (開始日・終了日いずれも含む判定、`closure`が`None`〈休業期間未設定〉の場合は常に
+  `False`を返す安全側デフォルト)。
+- `prototype/firestore_workshop_adapter.py`: 同じく`pending_contractor_transfer`系の
+  実装(マップフィールド全体を常に丸ごと書き込み/Noneで明示的にクリア)を踏襲した
+  `get_closure_period`/`set_closure_period`/`clear_closure_period`を追加し、
+  `WorkshopStoreProtocol`の実コード化対象を全8グループから全9グループ(closure_period系
+  グループ)へ拡張した。
+
+テストは`test_usage_counter_workshop.py`(script形式)に4件(set/get/clear往復、workshop
+間の独立性、`is_within_closure_period`のNoneケース・境界値〈開始日当日・終了日当日を
+含む/含まないの4点〉)、`test_firestore_workshop_adapter.py`(unittest.TestCase形式)に
+6件(デフォルトNone・往復・clear・merge時の無関係フィールド非破壊2件・workshop間独立性)を
+追加した。discover集計(TestCase形式のみ)は379件→385件、`run_all_tests.py`(29ファイル
+全件、script形式8ファイル含む)・`schema/validate_test_cases.py`(34件、本フェーズでの
+変更なし)はいずれも回帰なくパスした。
+
+本フェーズはいずれも`prototype/`配下のロジック・InMemory実装・Firestoreアダプタ実装
+(フェイク接続によるテストのみ)であり、実GCP/Firestoreプロジェクトへの接続は行っていない
+(引き続きオーナー承認待ち、pending-approval.md参照)。
+
+## 残課題(フェーズ415時点)
+
+- (a) 既存受注先向け一斉案内用の別スキーマ(`closure_batch_notice`等)は未着手のまま
+  (フェーズ412からの持ち越し)。
+- `is_within_closure_period()`を実際に呼び出し、closure_notice_suffix生成時にLLMへの
+  入力コンテキストへ注入する、メッセージ処理側の配線(`cloud_function_process_event.py`
+  または同等のエントリーポイント)は未着手。
+- 職人が休業期間(開始日・終了日)を入力する操作自体(LINEトーク上の入力フロー・
+  `set_closure_period`の呼び出し元)の設計・実装も未着手。
+- `closure_period`終了後の自動クリア(`clear_closure_period`の呼び出しタイミング)は
+  日次バッチ(daily_scheduler.py等)での実施を想定しているが、具体的な配線は未設計。

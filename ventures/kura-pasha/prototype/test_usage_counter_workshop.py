@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """usage_counter_workshop.pyの検証用テスト。`python3 test_usage_counter_workshop.py`で実行する。"""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from usage_counter_workshop import (
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_EXPIRED_NOTICE,
     MESSAGE_CONTEXT_GENERATION_REQUEST,
     MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE,
+    ClosurePeriod,
     ContractorTransferTargetNotFoundError,
     InMemoryUsageCounterStore,
     InMemoryUserProfileStore,
@@ -29,6 +30,7 @@ from usage_counter_workshop import (
     is_contractor_transfer_confirmation_context,
     is_payment_suspended,
     is_trial_period_over,
+    is_within_closure_period,
     process_generation_request,
     resolve_contractor_transfer_target,
     select_message_context,
@@ -1356,6 +1358,45 @@ def test_select_message_context_workshop_not_linked_raises():
         check("workshop未連携はWorkshopNotLinkedErrorを送出する", True)
 
 
+def test_closure_period_set_get_clear_round_trips():
+    """new-year-closure-notice-design.md残課題(フェーズ413時点)のworkshop単位の
+    休業期間永続化(フェーズ415で実コード化)。set/get/clearの往復が期待通りであることを
+    確認する(pending_contractor_transferと同型のmap型フィールドの往復確認)。"""
+    _, workshops, _ = make_stores()
+    check("未設定時はNone", workshops.get_closure_period("W50") is None)
+
+    closure = ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+    workshops.set_closure_period("W50", closure)
+    stored = workshops.get_closure_period("W50")
+    check("set後はstart_dateが一致する", stored is not None and stored.start_date == date(2026, 12, 29))
+    check("set後はend_dateが一致する", stored is not None and stored.end_date == date(2027, 1, 5))
+
+    workshops.clear_closure_period("W50")
+    check("clear後はNoneに戻る", workshops.get_closure_period("W50") is None)
+
+
+def test_closure_period_independent_per_workshop():
+    """複数workshop間でclosure_periodが混線しないことを確認する。"""
+    _, workshops, _ = make_stores()
+    workshops.set_closure_period("W51", ClosurePeriod(date(2026, 12, 29), date(2027, 1, 5)))
+    check("別workshopは影響を受けずNoneのまま", workshops.get_closure_period("W52") is None)
+    workshops.clear_closure_period("W52")
+    check("未設定workshopへのclearはエラーにならず無害", workshops.get_closure_period("W51") is not None)
+
+
+def test_is_within_closure_period_none_closure_is_false():
+    check("休業期間未設定(None)は常にFalse", is_within_closure_period(None, date(2026, 12, 31)) is False)
+
+
+def test_is_within_closure_period_boundaries_inclusive():
+    closure = ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+    check("開始日前日はFalse", is_within_closure_period(closure, date(2026, 12, 28)) is False)
+    check("開始日当日はTrue(境界含む)", is_within_closure_period(closure, date(2026, 12, 29)) is True)
+    check("期間内はTrue", is_within_closure_period(closure, date(2027, 1, 1)) is True)
+    check("終了日当日はTrue(境界含む)", is_within_closure_period(closure, date(2027, 1, 5)) is True)
+    check("終了日翌日はFalse", is_within_closure_period(closure, date(2027, 1, 6)) is False)
+
+
 if __name__ == "__main__":
     test_single_craftsman_light_within_limit()
     test_multi_craftsman_shared_counter()
@@ -1434,6 +1475,10 @@ if __name__ == "__main__":
     test_select_message_context_c_not_triggered_for_non_contractor_falls_through_to_d()
     test_select_message_context_d_default_generation_request()
     test_select_message_context_workshop_not_linked_raises()
+    test_closure_period_set_get_clear_round_trips()
+    test_closure_period_independent_per_workshop()
+    test_is_within_closure_period_none_closure_is_false()
+    test_is_within_closure_period_boundaries_inclusive()
     print(f"PASS={PASS} FAIL={FAIL}")
     if FAIL:
         raise SystemExit(1)

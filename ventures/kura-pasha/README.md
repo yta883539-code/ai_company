@@ -3300,3 +3300,70 @@ validate_test_cases.pyのvalidate_cross_field_rules()にstatus=generated以外�
   schema/output.schema.jsonへ実反映、validate_test_cases.pyにテストケース2件追加。
   コード変更はschema/validate_test_cases.pyのみ、prototype/本体は変更なし。既存テスト
   379件・schema検証33件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
+
+日時: 2026-12-23 18:57 UTC
+venture: kura-pasha(前進対象、フェーズ414)
+内容: フェーズ414は前回実行時にllm-system-prompt-draft.md(出力4節)の記載修正を行ったが、
+本README.mdへのフェーズログ追記が漏れていた(他venture側で繰り返し発見されている
+「README.mdとINDEX.mdの内容整合性のずれ」と同型の記載漏れ)。本行はその是正として、
+フェーズ414の内容を遡って記録する:出力4(休業案内下書き)節のプロンプト方針が
+new-year-closure-notice-design.mdフェーズ412・413の決定((a)(b)を単一closure_notice
+〈variant〉に統合せず分離、(b)はclosure_notice_suffixとして実装済み)を反映できていない
+記載漏れを是正した。プロンプト草案ドキュメントの記載修正のみでコード変更は伴わず、既存
+テスト379件・schema/validate_test_cases.py 34件いずれもパス、回帰なし。
+理由: 承認は不要(ドキュメント記載漏れの遡及記録のみ)。支払い・アカウント作成・公開・
+送信のいずれにも該当しない。
+次回候補: (1)今後はフェーズ前進のたびにINDEX.md反映とREADME.mdフェーズログ追記を同時に
+行う運用を徹底し、本件のような記載漏れの再発を防ぐ、(2)残課題(フェーズ413時点)の
+(a)既存受注先向け一斉案内用の別スキーマ設計、(b)closure_notice_suffix生成時の判定に
+必要な休業期間データの永続化先設計。
+- 最終更新: 2026-12-23 18:57 UTC(フェーズ414: 詳細は上記。README.mdフェーズログの
+  遡及記録のみ、コード変更なし)
+
+日時: 2026-12-23 20:57 UTC
+venture: kura-pasha(前進対象、フェーズ415)・ideas.md新規追加・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、course-set-pasha・forklift-pasha・oshien-pasha・event-komiguai-pasha
+(いずれも自venture固有の非承認依存候補が枯渇状態と明記済み)を引き続き選定対象から除外し、
+残り(aircon-pasha・kura-pasha・line-reservation-ai)のうち、本venture固有の残課題
+(フェーズ413時点)に具体的かつ非承認依存で着手可能な項目(休業期間データの永続化先設計)
+が明確に残っていたため本ventureを選定した。フェーズ413残課題の2点目「休業期間データ自体の
+永続化先設計(Firestoreドキュメント構造の具体化)」を実コード化した。
+`prototype/usage_counter_workshop.py`に`ClosurePeriod`データクラス(`start_date`/
+`end_date`)を新設し、`WorkshopStoreProtocol`へ`get_closure_period`/`set_closure_period`/
+`clear_closure_period`の3メソッドを宣言・`InMemoryWorkshopStore`に実装した。あわせて、
+closure_notice_suffix生成要否(「現在休業期間中か」の判定)を表す純粋関数
+`is_within_closure_period(closure, today) -> bool`(開始日・終了日いずれも含む判定、
+未設定時は常にFalse)を追加した。`prototype/firestore_workshop_adapter.py`にも
+`pending_contractor_transfer`系グループ(7節)と同型のFirestoreアダプタ実装
+(`closure_period`map型フィールド、フェイク接続によるテストのみ)を追加し、
+`WorkshopStoreProtocol`の実コード化対象を全8グループから全9グループへ拡張した。
+詳細はnew-year-closure-notice-design.md「フェーズ415追記」・INDEX.mdを参照。
+テストは`test_usage_counter_workshop.py`(script形式)に4件、
+`test_firestore_workshop_adapter.py`(unittest.TestCase形式)に6件追加した。
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(379件→385件)・
+`python3 -I prototype/run_all_tests.py`(29ファイル全件)・
+`python3 -I schema/validate_test_cases.py`(34件、本フェーズでの変更なし)をいずれも
+再実行しパス(回帰なし)を確認した。本フェーズはInMemory実装・フェイク接続テストのみで、
+実GCP/Firestoreプロジェクトへの接続は行っていない。
+(a)既存受注先向け一斉案内用の別スキーマ切り出し、および`is_within_closure_period()`を
+実際に呼び出すメッセージ処理側の配線(`cloud_function_process_event.py`等)・職人が休業期間
+を入力する操作自体の設計は未着手のまま次フェーズ以降の課題として残る。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(46日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC)から約16時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の重大な問題
+発見ではなく既存設計残課題のコード実反映(実LLM/外部API接続・外部公開は伴わない)にとどまる
+ため、再通知は見送る(次回判断は24時間経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)(a)既存受注先向け一斉案内
+用の別スキーマ設計、(3)`is_within_closure_period()`のメッセージ処理側配線、(4)他venture・
+アイデア領域の前進。
+- 最終更新: 2026-12-23 20:57 UTC(フェーズ415: 詳細は上記。ClosurePeriodデータクラス・
+  WorkshopStoreProtocol3メソッド・InMemoryWorkshopStore実装・is_within_closure_period()
+  純粋関数・FirestoreWorkshopStoreアダプタ実装を追加。テスト10件追加(discover集計
+  379件→385件)、run_all_tests.py 29ファイル全件・schema検証34件いずれもパス、回帰なし。
+  ideas.mdに新規アイデア追加)

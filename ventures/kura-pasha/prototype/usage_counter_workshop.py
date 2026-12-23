@@ -154,7 +154,7 @@ usage-counter-workshop-key-design.md(フェーズ26)2節で確定した、生成
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Iterable, Optional, Protocol
 
 
@@ -283,6 +283,36 @@ class PendingContractorTransfer:
     candidate_member_name: str
     requested_at: datetime
     expires_at: datetime
+
+
+@dataclass
+class ClosurePeriod:
+    """`craftsman_workshop/{workshop_id}.closure_period`の机上表現。
+
+    new-year-closure-notice-design.md 残課題(フェーズ413時点)で確定した方針
+    (「現在休業期間として登録済みの期間内か」をworkshop単位のFirestoreドキュメントに
+    `{start_date, end_date}`として持たせる)をそのままコード化したもの。職人が休業期間
+    (開始日・終了日)を入力した場合にのみ設定される任意機能であり、カレンダー連携による
+    自動算出は行わない(design.md スコープ外方針を踏襲)。単一期間のみを表現し、複数期間
+    への対応はdesign.mdが「将来の複数期間対応を見込んだリスト」として残した検討事項の
+    ままとする(本フェーズでは単一期間のみを実装)。
+    """
+
+    start_date: date
+    end_date: date
+
+
+def is_within_closure_period(closure: Optional[ClosurePeriod], today: date) -> bool:
+    """`closure`が表す休業期間に`today`が含まれるか(開始日・終了日いずれも含む)を返す。
+
+    closure_notice_suffix(schema/output.schema.json、フェーズ413)を生成すべきか
+    判定するためのアプリケーション側ロジック(new-year-closure-notice-design.md
+    フェーズ412「(b)」の確定方針)。休業期間が未設定(`closure`がNone)の場合は常に
+    Falseを返す(休業中でないとみなす、安全側デフォルト)。
+    """
+    if closure is None:
+        return False
+    return closure.start_date <= today <= closure.end_date
 
 
 class UserProfileStoreProtocol(Protocol):
@@ -793,6 +823,22 @@ class WorkshopStoreProtocol(Protocol):
         読み取り(`list_unreachable_deletion_candidates()`のレポート表示用)。"""
         ...
 
+    def get_closure_period(self, workshop_id: str) -> Optional[ClosurePeriod]:
+        """new-year-closure-notice-design.md 残課題(フェーズ413時点)で確定した
+        `closure_period`(未設定ならNone)。is_within_closure_period()と組み合わせて
+        closure_notice_suffixの生成要否を判定する。"""
+        ...
+
+    def set_closure_period(self, workshop_id: str, closure: ClosurePeriod) -> None:
+        """職人が休業期間(開始日・終了日)を入力した際の書き込み処理
+        (pending_contractor_transferと同じく、呼び出し元は常に新しいClosurePeriod
+        インスタンス全体を渡す想定で、部分更新は扱わない)。"""
+        ...
+
+    def clear_closure_period(self, workshop_id: str) -> None:
+        """休業期間終了後、または職人が取り消し操作を行った場合の削除処理。"""
+        ...
+
 
 class UsageCounterStoreProtocol(Protocol):
     """`usage_counter/{workshop_id}`(month・count)への読み書きを表す。"""
@@ -928,6 +974,7 @@ class InMemoryWorkshopStore:
         self._deletion_confirmation_sent_at_by_workshop: dict[str, datetime] = {}
         self._deletion_confirmation_unreachable_at_by_workshop: dict[str, datetime] = {}
         self._deletion_confirmation_unreachable_reason_by_workshop: dict[str, str] = {}
+        self._closure_period_by_workshop: dict[str, ClosurePeriod] = {}
 
     def set_plan(self, workshop_id: str, plan_id: str) -> None:
         self._plan_id_by_workshop[workshop_id] = plan_id
@@ -1181,6 +1228,15 @@ class InMemoryWorkshopStore:
         self, workshop_id: str, value: Optional[str]
     ) -> None:
         self._deletion_confirmation_unreachable_reason_by_workshop[workshop_id] = value
+
+    def get_closure_period(self, workshop_id: str) -> Optional[ClosurePeriod]:
+        return self._closure_period_by_workshop.get(workshop_id)
+
+    def set_closure_period(self, workshop_id: str, closure: ClosurePeriod) -> None:
+        self._closure_period_by_workshop[workshop_id] = closure
+
+    def clear_closure_period(self, workshop_id: str) -> None:
+        self._closure_period_by_workshop.pop(workshop_id, None)
 
 
 class InMemoryUsageCounterStore:

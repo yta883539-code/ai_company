@@ -9,10 +9,14 @@ InMemoryWorkshopStore(usage_counter_workshop.py)の基盤グループと観測�
 """
 
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from firestore_workshop_adapter import ArrayUnion, FirestoreWorkshopStore
-from usage_counter_workshop import InvalidSubscriptionStatusError, PendingContractorTransfer
+from usage_counter_workshop import (
+    ClosurePeriod,
+    InvalidSubscriptionStatusError,
+    PendingContractorTransfer,
+)
 
 
 class _FakeSnapshot:
@@ -732,6 +736,55 @@ class FirestoreWorkshopStoreTest(unittest.TestCase):
             "w1", datetime(2026, 11, 22, 9, 0, tzinfo=timezone.utc)
         )
         self.assertIsNone(self.store.get_deletion_candidate_at("w2"))
+
+    # --- フェーズ415追加: closure_period系グループ(new-year-closure-notice-design.md
+    # 残課題〈フェーズ413時点〉。pending_contractor_transfer系グループ〈7節〉と同型) ---
+
+    def test_closure_period_default_none(self):
+        self.store.set_members("w1", "U_owner", [])
+        self.assertIsNone(self.store.get_closure_period("w1"))
+
+    def test_closure_period_roundtrip(self):
+        self.store.set_members("w1", "U_owner", [])
+        closure = ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+        self.store.set_closure_period("w1", closure)
+
+        result = self.store.get_closure_period("w1")
+        self.assertEqual(result, closure)
+
+    def test_clear_closure_period_resets_to_none(self):
+        self.store.set_members("w1", "U_owner", [])
+        self.store.set_closure_period(
+            "w1", ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+        )
+        self.store.clear_closure_period("w1")
+        self.assertIsNone(self.store.get_closure_period("w1"))
+
+    def test_set_closure_period_does_not_clobber_unrelated_fields(self):
+        # merge=True方針(design.md 2節・27節)の確認: plan_id等の無関係フィールドは消えない。
+        self.store.set_members("w1", "U_owner", [])
+        self.store.set_plan("w1", "standard")
+        self.store.set_closure_period(
+            "w1", ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+        )
+        self.assertEqual(self.store.get_plan_id("w1"), "standard")
+
+    def test_clear_closure_period_does_not_clobber_unrelated_fields(self):
+        self.store.set_members("w1", "U_owner", [])
+        self.store.set_plan("w1", "standard")
+        self.store.set_closure_period(
+            "w1", ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+        )
+        self.store.clear_closure_period("w1")
+        self.assertEqual(self.store.get_plan_id("w1"), "standard")
+
+    def test_closure_period_is_independent_per_workshop(self):
+        self.store.set_members("w1", "U_owner", [])
+        self.store.set_members("w2", "U_owner2", [])
+        self.store.set_closure_period(
+            "w1", ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+        )
+        self.assertIsNone(self.store.get_closure_period("w2"))
 
 
 if __name__ == "__main__":

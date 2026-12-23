@@ -209,6 +209,19 @@
   `prototype/`配下のコードは変更していない。既存テスト379件・schema/validate_test_cases.py
   (現在34件、いずれもパス)を再実行し回帰なしを確認した。(a)の別スキーマ切り出し・
   休業期間データの永続化先設計は引き続き次フェーズ以降の課題。
+  → フェーズ415で残課題のうち「休業期間データ自体の永続化先設計」を実コード化した。
+  `usage_counter_workshop.py`に`ClosurePeriod`データクラス(`start_date`/`end_date`)・
+  `WorkshopStoreProtocol`への`get_closure_period`/`set_closure_period`/
+  `clear_closure_period`の3メソッド宣言・`InMemoryWorkshopStore`実装・純粋関数
+  `is_within_closure_period(closure, today)`(境界日を含む判定、closure未設定時は常に
+  False)を追加し、`firestore_workshop_adapter.py`にも`pending_contractor_transfer`系
+  グループ(7節)と同型のFirestoreアダプタ実装(`closure_period`map型フィールド、
+  `WorkshopStoreProtocol`対象を全8→全9グループに拡張)を追加した。テストは
+  `test_usage_counter_workshop.py`(script形式)に4件、`test_firestore_workshop_adapter.py`
+  (TestCase形式)に6件追加(discover集計379→385件)。(a)既存受注先向け一斉案内用の
+  別スキーマ切り出し、および`closure_notice_suffix`生成時に本`is_within_closure_period()`
+  を実際に呼び出すメッセージ処理側の配線(`cloud_function_process_event.py`等)は未着手の
+  まま次フェーズ以降の課題として残る。実Firestore接続自体は引き続きオーナー承認待ち。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で
