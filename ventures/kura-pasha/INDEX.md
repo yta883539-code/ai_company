@@ -180,6 +180,10 @@
   〈SUBSCRIPTION_CANCELED_MESSAGE〉がcourse-set-pasha自身のtone-and-manner-guideline.md
   表から漏れていたことを発見し是正。対象3venture〈aircon-pasha・line-reservation-ai・
   course-set-pasha〉の点検が完了しクローズ)
+- new-year-closure-notice-design.md(フェーズ410。line-reservation-ai/new-year-
+  holiday-hours-announcement-design.mdの考え方を踏まえ、本venture未着手だった年末年始
+  休業に伴う既存受注先向け納期再案内・休業中の新規問い合わせへの返信文面を設計。
+  ドキュメント新規作成のみでコード変更は無く、次フェーズ以降で実装反映を判断する)
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

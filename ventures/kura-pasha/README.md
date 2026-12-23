@@ -3148,9 +3148,43 @@ established済みの「24時間以上無回答が続く場合に再通知する�
 ため本観点はクローズ、event-komiguai-pasha・forklift-pasha・oshien-pashaは構成が異なる
 ため対象外、(3)candidate-longlist-draft.mdの候補継続2件は新しい切り口が見つかるまで
 再検索を凍結、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-23 00:57 UTC(フェーズ409: 詳細は上記。course-set-pashaの
-  tone-and-manner-guideline.mdに生成ブロック中即時返信1件(`SUBSCRIPTION_CANCELED_MESSAGE`)
-  の掲載漏れを発見・是正。cross-venture-tone-manner-guideline-audit-course-set-pasha.md
-  新規作成。コード変更なし、本venture側テスト379件・run_all_tests.py 29ファイル・
-  schema検証32件、course-set-pasha側テスト963件・schema検証22件いずれもパス、回帰なし。
-  ideas.mdに新規アイデア2件追加)
+
+- フェーズ410(2026-12-23 05:57 UTC定例更新): 7venture中、course-set-pasha・
+  forklift-pasha・oshien-pashaは引き続き除外対象、残り4venture(kura-pasha・
+  aircon-pasha・event-komiguai-pasha・line-reservation-ai)のうちgit上の最終更新が
+  最も古かった本venture(kura-pasha)が今回の担当となった。
+
+  フェーズ409の次回候補(4)「他venture・アイデア領域の前進」を受け、line-reservation-ai
+  フェーズ続き495(2026-12-23 03:57 UTC)で新設された年末年始休業アナウンス設計
+  (new-year-holiday-hours-announcement-design.md)が本ventureには存在しないことに
+  着目し、new-year-closure-notice-design.mdを新規作成した(休業を跨ぐ既存受注先への
+  納期再案内文面、休業期間中の新規問い合わせへの返信文面付記の2パターンを設計。
+  本ventureは予約カレンダーを持たずline-reservation-aiの`closed_dates`のような
+  構造化データが無いため、職人がメモに休業期間を含めて入力する運用を前提とする、
+  より単純な設計とした)。本フェーズはドキュメント新規作成の設計提案段階にとどめ、
+  llm-system-prompt-draft.md・tone-and-manner-guideline.mdへの実装反映は次フェーズ
+  以降の判断とする。INDEX.mdにも参照を追記した。文書新規作成のみでコード変更は
+  一切伴わない。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)379件・schema検証(`python3 -I schema/validate_test_cases.py`)32件を
+  いずれも再実行しパス(回帰なし)を確認した。ideas.mdに新規アイデア1件を追加した
+  (詳細はideas.md参照)。投資・大規模分類のアイデアは本時刻生成していないため
+  presentations.mdへの追記は無し。承認が必要な新規アクションは今回発生していないため
+  pending-approval.mdには状況記録のみ追記。実LLM/Stripe/GCP/Firestore/LINE/Billing
+  API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+  Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大の
+  ボトルネックとして残っている件)について、本時刻時点でなお回答が確認できていない
+  (46日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC、運営方針確認に
+  加えリポジトリ全体が約50MBに達した旨も併せて通知済み)から1時間しか経過しておらず、
+  established済みの「24時間以上無回答が続く場合に再通知する」基準に遠く及ばないため、
+  本時刻は再通知を見送る(次回判断は24時間経過時点〈2026-12-24 04:57 UTC以降〉で
+  改めて行う)。
+
+  次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)上記新設の休業案内
+  テンプレートを実装へ反映するかどうかの判断、(3)candidate-longlist-draft.mdの候補
+  継続2件は新しい切り口が見つかるまで再検索を凍結、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-23 05:57 UTC(フェーズ410: 詳細は上記。年末年始休業に伴う既存
+  受注先向け納期再案内・新規問い合わせ返信文面の設計を新規作成〈実装反映は次フェーズ
+  以降の判断〉。コード変更なし、本venture側テスト379件・schema検証32件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア1件追加)
