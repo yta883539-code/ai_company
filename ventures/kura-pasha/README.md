@@ -3216,8 +3216,44 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   実装着手を正式に決める場合はschema/output.schema.json・prototype/配下への反映、
   (3)candidate-longlist-draft.mdの候補継続2件は新しい切り口が見つかるまで再検索を凍結、
   (4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-23 08:57 UTC(フェーズ411: 詳細は上記。new-year-closure-notice-
-  design.mdの休業案内テンプレート案をllm-system-prompt-draft.md・tone-and-manner-
-  guideline.mdへ実装方針として反映〈schema/prototype反映は次フェーズ以降〉。コード
-  変更なし、本venture側テスト379件・schema検証32件いずれもパス、回帰なし。ideas.mdに
-  新規アイデア2件追加)
+- フェーズ412(2026-12-23 11:57 UTC定例更新): フェーズ411の次回候補(2)「出力4(休業案内
+  下書き)の実装着手を正式に決める場合はschema/output.schema.json・prototype/配下への
+  反映」に対応するため、実際にschema/output.schema.jsonへ`closure_notice`を追加しようと
+  したところ、(a)既存受注先向け一斉案内と(b)新規問い合わせ文末付記が、出力1〜3や
+  既存のsubscription_procedure_notice等とは性質の異なる2系統であることが判明した。
+  (a)は顧客メッセージではなく職人自身が休業期間・対象受注を入力する管理操作であり、
+  line-reservation-aiの「休業アナウンス生成ボタン」と同系統の職人側管理機能のため、
+  本venture共通のoutput.schema.json(顧客メッセージ→構造化出力用)には含めず、将来実装
+  する場合は専用の別スキーマ/別エンドポイントとして切り出す方針と判断した。(b)は
+  status=generatedのまま、アプリケーション側が保持する「現在休業期間中か」という状態を
+  文脈注入し付記文を生成させる、third_party_names(フェーズ183)に近い補助フィールド
+  (`closure_notice_suffix`想定)として追加するのが整合的と判断した。安易な実装を避け、
+  この構造判断の確定とnew-year-closure-notice-design.mdへの追記(フェーズ412追記)
+  までを本フェーズの成果とし、schema/output.schema.json・validate_test_cases.py
+  (既存32件のテストケース定義)・prototype/配下への実際のコード反映(特に休業期間
+  データの永続化先設計が未着手)は、影響範囲の精査を要するため次フェーズ以降に
+  改めて着手する。ドキュメント追記のみでコード変更は一切伴わない。既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)379件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)32件をいずれも再実行しパス(回帰なし)を
+  確認した。ideas.mdに新規アイデア2件を追加した(詳細はideas.md参照、うち1件は
+  投資・大規模につき要相談でpresentations.mdにも簡易プレゼンを追記)。承認が必要な
+  新規アクションは今回発生していないためpending-approval.mdには状況記録のみ追記。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+  Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大の
+  ボトルネックとして残っている件)について、本時刻時点でなお回答が確認できていない
+  (46日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC)から約7時間しか
+  経過しておらず、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+  遠く及ばないため、本時刻は再通知を見送る(次回判断は24時間経過時点〈2026-12-24
+  04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+  次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)(a)既存受注先向け
+  一斉案内用の別スキーマ設計、(3)(b)`closure_notice_suffix`のoutput.schema.json・
+  validate_test_cases.pyへの実反映(休業期間データの永続化先設計含む)、(4)
+  candidate-longlist-draft.mdの候補継続2件は新しい切り口が見つかるまで再検索を凍結、
+  (5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-23 11:57 UTC(フェーズ412: 詳細は上記。new-year-closure-notice-
+  design.mdへ出力4の(a)(b)構造的差異の整理を追記〈schema/prototype反映は次フェーズ
+  以降〉。コード変更なし、本venture側テスト379件・schema検証32件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア2件追加)
