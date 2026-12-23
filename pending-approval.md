@@ -1,5 +1,32 @@
 # 承認待ちアクション
 
+日時: 2026-12-23 07:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き496)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+
+(1) ideas.mdに新規アイデア2件を追加した。1件目はADDress・HafH・LivingAnywhere Commons等
+サブスク型多拠点居住サービス利用者向け、郵便物・重要書類の受け取り先一元整理「じゅうしょどこ
+パシャっと」(小規模・自動起業可能)。2件目はその発展版である、ADDress・HafH等提携住居事業者
+×日本郵便・民間私書箱事業者横断「単一デジタル住所」郵便物自動転送・受け取り代行プラットフォーム
+(投資・大規模につき要相談、presentations.mdに簡易プレゼンを追記)。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かったline-reservation-aiを選定した。前フェーズ(フェーズ続き495)
+の次回候補(2)に対応し、owner-settings-wireframe.mdの「臨時休業日」欄に「[休業アナウンス
+文面を生成]」ボタンの導線を追加し、new-year-holiday-hours-announcement-design.mdの残課題を
+解消済みに更新した。ドキュメント追記のみでコード変更は伴わない。既存テスト(`python3 -I -m
+unittest discover -s prototype -p "test_*.py"`)1190件・schema検証(`python3 -I
+schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点でなお回答が確認できていない(46日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC)から約3時間しか経過しておらず、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に遠く及ばないため、本時刻は再通知を見送る
+(次回判断は24時間経過時点〈2026-12-23 04:57 UTC以降〉で改めて行う)。
+
+---
+
 日時: 2026-12-23 06:57 UTC
 venture: aircon-pasha(前進対象、フェーズ497)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

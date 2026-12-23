@@ -11372,3 +11372,41 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   new-year-holiday-hours-announcement-design.md新規作成、tone-and-manner-guideline.mdに
   「年末年始休業アナウンス」節を追加、INDEX.mdにも参照を追記。コード変更なし、既存テスト
   1190件・schema検証28件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
+
+## 2026-12-23 07:57 UTC追記(フェーズ続き496): owner-settings-wireframe.mdへ休業アナウンス
+生成ボタンの導線を反映
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+
+前フェーズ(フェーズ続き495)の次回候補(2)に対応し、owner-settings-wireframe.mdの
+「1. 営業情報設定ページ」の「臨時休業日」欄に「[休業アナウンス文面を生成]」ボタンを
+追加した。表示条件は`closed_dates`内に1日刻みで3日以上連続する区間が存在することとし
+(1〜2日の単発休業日では表示しない、閾値は暫定)、押すと店舗設定の「メッセージトーン」欄に
+連動した3トーンいずれかで、連続区間の開始日・終了日・`closed_weekdays`考慮後の営業再開日を
+埋め込んだ文面をその場に表示する設計とした。送信自体は引き続き店主によるLINE公式アカウント
+マネージャーへのコピー&ペースト運用とし、本サービスからの自動一斉送信機能は実LINE API接続が
+未承認のため今回もスコープ外とした(new-year-holiday-hours-announcement-design.md既出の方針を
+踏襲)。あわせて同ファイルの「残課題」節に本対応の解消を記録した。文書追記のみでコード変更・
+外部サービス接続は一切行っていない。
+
+回帰確認として既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+1190件・schema検証(`python3 -I schema/validate_test_cases.py`)28件をいずれも再実行しパス
+(回帰なし)を確認した。実GCP/Stripe/LINE/Firestore接続、外部への公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションは今回発生していないため、pending-approval.md
+には全venture共通の運営方針確認の無回答継続状況のみを記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC)から約3時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ達していない
+(次回判断は24時間経過時点〈2026-12-23 04:57 UTC以降〉で改めて行う)ため、本時刻は再通知を
+見送る。あわせてideas.mdに新規アイデア1〜2件を追加した(詳細はideas.md参照)。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)連続区間検出・翌営業日算出の
+専用コード実装(実LINE API接続・本格開発フェーズまで見送り継続中だが、方針の再確認のみ
+次回行ってもよい)、(3)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-23 07:57 UTC(フェーズ続き496: 詳細は上記。
+  owner-settings-wireframe.mdに「[休業アナウンス文面を生成]」ボタンの導線を反映、
+  new-year-holiday-hours-announcement-design.mdの残課題を解消済みに更新。コード変更なし、
+  既存テスト1190件・schema検証28件いずれもパス、回帰なし。ideas.mdに新規アイデア追加)
