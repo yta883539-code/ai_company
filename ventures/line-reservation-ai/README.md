@@ -11332,3 +11332,43 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   にSUSPENDED_NEW_BOOKING_MESSAGEの掲載漏れを発見・是正。
   cross-venture-tone-manner-guideline-audit-line-reservation-ai.md新規作成。コード変更なし、
   既存テスト1190件・schema検証28件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
+
+## 2026-12-23 03:57 UTC追記(フェーズ続き495): 年末年始休業アナウンス文面を新規設計
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+
+ad-hoc-closed-dates-support.mdで実装済みの`closed_dates`(臨時休業日)は、顧客が予約を
+試みた際にその日を候補から除外する受動的な仕組みのみで、年末年始(12/29〜1/3頃)のような
+まとまった休業に先立って既存顧客へ能動的に告知する文面が未設計だったことに着目した
+(ideas.md・ventures内を「年末年始」「正月」で検索し該当なし、初出)。
+new-year-holiday-hours-announcement-design.mdを新規作成し、(1)`closed_dates`の連続区間
+検出による休業期間の表示方法、(2)`closed_weekdays`も考慮した営業再開日の自動算出方針、
+(3)tone-and-manner-guideline.md準拠のstandard/カジュアル/フォーマル別告知文面案、
+(4)休業期間中の通常の満席時メッセージとの発生経路の違い、を設計した。あわせて
+tone-and-manner-guideline.mdに新規節「年末年始休業アナウンス」を追加し、INDEX.mdにも
+参照を追記した。文書新規作成・追記のみでコード変更は一切伴わない。
+
+回帰確認として既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+1190件・schema検証(`python3 -I schema/validate_test_cases.py`)28件をいずれも再実行しパス
+(回帰なし)を確認した。実GCP/Stripe/LINE/Firestore接続、外部への公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションは今回発生していないため、pending-approval.md
+には全venture共通の運営方針確認の無回答継続状況のみを記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約23時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ達していない
+(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)ため、本時刻は再通知を
+見送る。あわせてideas.mdに新規アイデア1件(家庭用冷蔵庫の自動製氷機給水ポンプ部品自主回収を
+受けた中古家電販売店・賃貸物件オーナー向け在庫一括照合&告知文面一括生成「ざいこせいひょう
+パシャっと」、小規模・自動起業可能)を追加した。投資・大規模分類のアイデアは本時刻は
+生成していないため、presentations.mdへの追記は無い。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)owner-settings-wireframe.md
+の「臨時休業日」入力欄に本告知文面を生成する導線(ボタン等)を追加するワイヤーフレーム反映、
+(3)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-23 03:57 UTC(フェーズ続き495: 詳細は上記。
+  new-year-holiday-hours-announcement-design.md新規作成、tone-and-manner-guideline.mdに
+  「年末年始休業アナウンス」節を追加、INDEX.mdにも参照を追記。コード変更なし、既存テスト
+  1190件・schema検証28件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
