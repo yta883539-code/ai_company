@@ -67,10 +67,14 @@ ad-hoc-closed-dates-support.md で実装済みの`closed_dates`(臨時休業日)
   「[休業アナウンス文面を生成]」ボタンの導線をワイヤーフレーム反映した。表示条件〈連続3日
   以上の休業区間がある場合のみ〉・連動するトーン出し分け・本文面のコピー&ペースト運用
   〈自動一斉送信は引き続きスコープ外〉の詳細は同ファイル「1. 営業情報設定ページ」節の
-  2026-12-23 07:57 UTC追記を参照。専用コード実装自体は下記の通り引き続き見送り)
-- 連続区間検出・翌営業日算出のロジック自体はAvailabilitySearcher/reminder_scheduler.pyの
-  既存`closed_dates`/`closed_weekdays`データ構造だけで計算可能だが、専用コード実装は
-  実LINE API接続・本格開発フェーズまで見送る(MVPでは店主が日付を目視確認し手入力する
-  運用で足りると判断)。
+  2026-12-23 07:57 UTC追記を参照。専用コード実装自体は下記の通り2026-12-23 10:57 UTCに
+  `prototype/closed_date_range_announcement.py`として実装済み)
+- (解消済み 2026-12-23 10:57 UTC: 連続区間検出・翌営業日算出のロジック自体を
+  `prototype/closed_date_range_announcement.py`として実装した
+  〈`find_consecutive_closed_date_ranges()`・`next_business_day()`・
+  `build_announcement_candidates()`、単体テスト18件追加〉。文面生成〈トーン出し分け〉への
+  実際の組み込み・呼び出し側からの接続は引き続き未着手で、実LINE API接続・本格開発フェーズ
+  まで見送る。MVP運用〈店主が日付を目視確認し手入力〉は当面併存させ、本モジュールは
+  「専用ロジックを用意しておく」という前倒し実装の位置づけとする)。
 - 予約とれる君venture全体としての残る大きな課題は、引き続き実LLM/実LINE API/実Cloud
   Scheduler接続自体(オーナー承認待ち、pending-approval.md参照)のみ。

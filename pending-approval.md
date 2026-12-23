@@ -14535,3 +14535,31 @@ schema/validate_test_cases.py`)25件をいずれも再実行しパス(回帰な�
 発見ではなく既存断片候補の実名検証にとどまるため、再通知は見送る(次回判断は24時間経過
 時点〈2026-12-23 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing
 API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+日時: 2026-12-23 10:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き497)・ideas.md新規追加2件(うち投資・
+大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア2件(新幹線「特大荷物スペースつき座席」事前予約忘れ防止&代替
+案内「とくだいにもつパシャっと」〈小規模・自動起業可能〉、およびその発展版の鉄道各社横断
+特大荷物スペース空席統合照会&自動予約代行プラットフォーム〈投資・大規模につき要相談〉)を
+追加した。後者はpresentations.mdにも簡易プレゼンを追記した。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外し、
+残り(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)中git上の最終更新が
+最も古かったline-reservation-aiを選定した。new-year-holiday-hours-announcement-design.md
+残課題に記載していた「連続休業区間検出・翌営業日算出の専用コード実装」に対応し、
+`prototype/closed_date_range_announcement.py`(find_consecutive_closed_date_ranges()・
+next_business_day()・build_announcement_candidates()の3関数)を新規実装した。文面生成
+(トーン出し分け)への組み込み自体は引き続きスコープ外とし、design docの残課題にその旨
+明記した。新規テスト18件を追加し、既存テスト(`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`)1190件と合わせ計1208件、schema検証(`python3 -I schema/validate_test_cases.py`)
+28件をいずれも再実行しパス(回帰なし)を確認した。INDEX.mdにも参照を追記した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(46日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC)から約6時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の重大な問題
+発見ではなく専用コード実装(実LINE API接続・外部公開は伴わない)にとどまるため、再通知は
+見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。

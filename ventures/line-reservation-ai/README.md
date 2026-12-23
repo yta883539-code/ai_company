@@ -11410,3 +11410,47 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   owner-settings-wireframe.mdに「[休業アナウンス文面を生成]」ボタンの導線を反映、
   new-year-holiday-hours-announcement-design.mdの残課題を解消済みに更新。コード変更なし、
   既存テスト1190件・schema検証28件いずれもパス、回帰なし。ideas.mdに新規アイデア追加)
+
+## 2026-12-23 10:57 UTC追記(フェーズ続き497): 連続休業区間検出・翌営業日算出ロジックを実装
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+
+フェーズ続き496次回候補(2)に対応し、new-year-holiday-hours-announcement-design.md
+残課題に記載していた「連続区間検出・翌営業日算出のロジック自体の専用コード実装」を
+`prototype/closed_date_range_announcement.py`として実装した。内容は(1)
+`find_consecutive_closed_date_ranges()`: `closed_dates`(frozenset[date])を1日刻みの
+連続区間にまとめる、(2)`next_business_day()`: `closed_weekdays`・`closed_dates`の両方を
+考慮して翌営業日を算出する(無限ループ防止のため400日の探索上限を設け、見つからない場合は
+`NextBusinessDayNotFoundError`を送出)、(3)`build_announcement_candidates()`:
+owner-settings-wireframe.mdの表示条件(3日以上連続する区間のみ)でフィルタした
+(区間, 翌営業日)のペアを返す、の3関数。文面生成(トーン出し分け)自体への組み込みは
+引き続きスコープ外とし、design docの残課題にその旨明記した(MVPでは店主が日付を目視確認
+する運用を当面併存させる)。実LINE API接続・外部公開・支払い・アカウント作成・送信は
+一切行っていない。
+
+新規テストファイル`test_closed_date_range_announcement.py`(18件、空集合・単日・年末年始
+例〈12/29〜1/3〉・業務日またぎの区間分割・閾値境界・日曜定休日考慮・探索上限超過時の
+例外送出等を網羅)を追加し、既存テスト(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)1190件と合わせ計1208件、schema検証(`python3 -I schema/validate_test_cases.py`)
+28件をいずれも再実行しパス(回帰なし)を確認した。INDEX.mdの該当節にも本モジュールへの
+参照を追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC)から約6時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ達していない
+(次回判断は24時間経過時点〈2026-12-23 04:57 UTC以降〉で改めて行う)ため、本時刻は再通知を
+見送る。あわせてideas.mdに新規アイデア2件(新幹線特大荷物スペース予約の一次案内「とくだい
+にもつパシャっと」〈小規模・自動起業可能〉、およびその発展版の鉄道各社横断統合照会プラット
+フォーム〈投資・大規模〉)を追加し、後者はpresentations.mdにも簡易プレゼンを追記した。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)
+`build_announcement_candidates()`をowner-settings-wireframe.mdの「[休業アナウンス文面を
+生成]」ボタンの文面生成本体(トーン出し分けテンプレートへの日付埋め込み)と接続する設計、
+(3)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-23 10:57 UTC(フェーズ続き497: 詳細は上記。
+  prototype/closed_date_range_announcement.py新規実装〈連続休業区間検出・翌営業日算出〉、
+  テスト18件追加(計1208件)・schema検証28件いずれもパス、回帰なし。INDEX.md・
+  new-year-holiday-hours-announcement-design.mdの残課題を更新。ideas.mdに新規アイデア2件
+  追加、うち1件はpresentations.mdにも追記)

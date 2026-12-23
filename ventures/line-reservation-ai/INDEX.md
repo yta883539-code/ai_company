@@ -39,7 +39,8 @@
 - cross-venture-tone-manner-guideline-audit-line-reservation-ai.md(kura-pasha起点の横並び点検、
   SUSPENDED_NEW_BOOKING_MESSAGEの掲載漏れを発見・是正)
 - new-year-holiday-hours-announcement-design.md(年末年始の臨時休業アナウンス文面設計、
-  店主からの一斉送信用、顧客への即時返信とは別カテゴリ)
+  店主からの一斉送信用、顧客への即時返信とは別カテゴリ。連続区間検出・翌営業日算出の
+  専用ロジックはprototype/closed_date_range_announcement.pyとして実装済み)
 - multi-turn-scenario-harness-design.md / candidate-selection-multiturn-crosscheck.md
 - candidate-presentation-and-selection-design.md / candidate-selection-details-suspension-recheck-design.md
 - prompt-caching-design.md / precheck-strengthening.md / mandatory-two-step-order-enforcement-design.md

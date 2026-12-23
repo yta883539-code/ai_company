@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""closed_date_range_announcement.pyの単体テスト。
+new-year-holiday-hours-announcement-design.mdで設計した、連続休業区間の検出と
+翌営業日算出を検証する。"""
+
+import sys
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from closed_date_range_announcement import (  # noqa: E402
+    ClosedDateRange,
+    NextBusinessDayNotFoundError,
+    build_announcement_candidates,
+    find_consecutive_closed_date_ranges,
+    next_business_day,
+)
+
+
+class FindConsecutiveClosedDateRangesTest(unittest.TestCase):
+    def test_empty_set_returns_empty_list(self):
+        self.assertEqual(find_consecutive_closed_date_ranges(frozenset()), [])
+
+    def test_single_date_is_single_day_range(self):
+        ranges = find_consecutive_closed_date_ranges(frozenset({date(2026, 12, 25)}))
+        self.assertEqual(ranges, [ClosedDateRange(date(2026, 12, 25), date(2026, 12, 25))])
+
+    def test_new_year_holiday_example_from_design_doc(self):
+        closed = frozenset(
+            date(2026, 12, 29) + timedelta(days=i) for i in range(6)
+        )
+        ranges = find_consecutive_closed_date_ranges(closed)
+        self.assertEqual(ranges, [ClosedDateRange(date(2026, 12, 29), date(2027, 1, 3))])
+
+    def test_single_business_day_gap_splits_into_two_ranges(self):
+        closed = frozenset(
+            {date(2026, 12, 29), date(2026, 12, 30), date(2027, 1, 2), date(2027, 1, 3)}
+        )
+        ranges = find_consecutive_closed_date_ranges(closed)
+        self.assertEqual(
+            ranges,
+            [
+                ClosedDateRange(date(2026, 12, 29), date(2026, 12, 30)),
+                ClosedDateRange(date(2027, 1, 2), date(2027, 1, 3)),
+            ],
+        )
+
+    def test_ranges_are_sorted_by_start_date_regardless_of_input_order(self):
+        closed = frozenset({date(2027, 1, 2), date(2026, 12, 29)})
+        ranges = find_consecutive_closed_date_ranges(closed)
+        self.assertEqual(
+            ranges,
+            [
+                ClosedDateRange(date(2026, 12, 29), date(2026, 12, 29)),
+                ClosedDateRange(date(2027, 1, 2), date(2027, 1, 2)),
+            ],
+        )
+
+
+class ClosedDateRangeLengthAndThresholdTest(unittest.TestCase):
+    def test_length_days_single_day(self):
+        self.assertEqual(ClosedDateRange(date(2026, 12, 25), date(2026, 12, 25)).length_days, 1)
+
+    def test_length_days_multi_day(self):
+        self.assertEqual(ClosedDateRange(date(2026, 12, 29), date(2027, 1, 3)).length_days, 6)
+
+    def test_meets_default_threshold_at_exactly_three_days(self):
+        self.assertTrue(
+            ClosedDateRange(date(2026, 12, 29), date(2026, 12, 31)).meets_announcement_threshold()
+        )
+
+    def test_does_not_meet_default_threshold_at_two_days(self):
+        self.assertFalse(
+            ClosedDateRange(date(2026, 12, 29), date(2026, 12, 30)).meets_announcement_threshold()
+        )
+
+    def test_custom_threshold(self):
+        two_day_range = ClosedDateRange(date(2026, 12, 29), date(2026, 12, 30))
+        self.assertTrue(two_day_range.meets_announcement_threshold(threshold_days=2))
+
+
+class NextBusinessDayTest(unittest.TestCase):
+    def test_plain_next_day_with_no_restrictions(self):
+        self.assertEqual(next_business_day(date(2026, 12, 24)), date(2026, 12, 25))
+
+    def test_skips_closed_weekday_sunday(self):
+        # 2027-01-03は日曜日。closed_weekdays={6}(日曜定休)なら1/4(月)が翌営業日。
+        self.assertEqual(
+            next_business_day(date(2027, 1, 2), closed_weekdays=frozenset({6})),
+            date(2027, 1, 4),
+        )
+
+    def test_skips_additional_closed_dates_beyond_the_range(self):
+        # 休業区間自体が12/29〜1/3でも、1/4がさらに臨時休業(closed_dates)なら1/5が翌営業日。
+        self.assertEqual(
+            next_business_day(
+                date(2027, 1, 3), closed_dates=frozenset({date(2027, 1, 4)})
+            ),
+            date(2027, 1, 5),
+        )
+
+    def test_raises_when_no_business_day_found_within_lookahead(self):
+        with self.assertRaises(NextBusinessDayNotFoundError):
+            next_business_day(date(2026, 12, 24), closed_weekdays=frozenset(range(7)))
+
+
+class BuildAnnouncementCandidatesTest(unittest.TestCase):
+    def test_filters_out_ranges_below_threshold(self):
+        closed = frozenset(
+            {
+                date(2026, 12, 25),  # 単発1日(閾値未満、除外)
+                date(2026, 12, 29),
+                date(2026, 12, 30),
+                date(2026, 12, 31),
+                date(2027, 1, 1),
+                date(2027, 1, 2),
+                date(2027, 1, 3),
+            }
+        )
+        candidates = build_announcement_candidates(closed)
+        self.assertEqual(len(candidates), 1)
+        closed_range, resume_date = candidates[0]
+        self.assertEqual(closed_range, ClosedDateRange(date(2026, 12, 29), date(2027, 1, 3)))
+        self.assertEqual(resume_date, date(2027, 1, 4))
+
+    def test_resume_date_accounts_for_closed_weekday_after_range(self):
+        # 休業区間の翌日(1/4)が日曜定休日なら、1/5が翌営業日になる。
+        closed = frozenset(
+            {date(2026, 12, 29), date(2026, 12, 30), date(2026, 12, 31)}
+        )
+        candidates = build_announcement_candidates(
+            closed, closed_weekdays=frozenset({6})
+        )
+        self.assertEqual(len(candidates), 1)
+        _, resume_date = candidates[0]
+        self.assertEqual(resume_date, date(2027, 1, 1))
+
+    def test_no_candidates_when_all_ranges_below_threshold(self):
+        closed = frozenset({date(2026, 12, 25), date(2026, 12, 26)})
+        self.assertEqual(build_announcement_candidates(closed), [])
+
+    def test_empty_closed_dates_returns_empty_list(self):
+        self.assertEqual(build_announcement_candidates(frozenset()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
