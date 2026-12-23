@@ -101,6 +101,42 @@ generated/out_of_scope/insufficient_inputの3値構成自体は変更しない(�
   フィールドを持つ)を将来追加する方針とするが、実スキーマファイル(schema/
   output.schema.json)への反映は、出力4自体の実装着手が決まった次フェーズ以降の課題
   とする(本フェーズはプロンプト草案への方針明記にとどめる)。
+  → (フェーズ414追記: 下記参照。実際にはフェーズ412で(a)(b)を単一の`variant`付き
+  `closure_notice`としては統合せず、構造が異なる別物として切り分ける方針に変更された
+  ため、上記の「`variant`フィールドを持つ単一の`closure_notice`」という想定は古い。)
+
+## 2026-12-23 18:57 UTC追記(フェーズ414): 出力4プロンプト方針の(a)(b)分離反映
+〈new-year-closure-notice-design.mdフェーズ412・413との整合〉
+
+new-year-closure-notice-design.mdのフェーズ412で、(a)既存受注先向け一斉案内と
+(b)休業期間中の新規問い合わせ文末付記は、トリガー(職人の管理操作 vs 顧客メッセージへの
+status分岐)が異なる別物であり、単一の`closure_notice`(`variant`フィールドで出し分け)
+として統合しない方針に修正された。さらにフェーズ413で(b)は実際に
+`closure_notice_suffix`(status=generatedのときのみ非null許容の補助フィールド、
+third_party_names同様requiredに含めない)としてschema/output.schema.jsonへ反映済みである
+(既存テスト379件・schema検証33件パス、回帰なし)。しかし本プロンプト草案(上記「出力4」節)
+は依然フェーズ411時点の「(a)(b)を単一のclosure_notice〈variant〉として将来追加する」
+という古い想定のままになっており、フェーズ412・413の決定を反映できていなかった
+(ventures/kura-pasha内を「closure_notice」「variant」で検索し、本ファイルと
+new-year-closure-notice-design.mdのみに該当箇所があることを確認、他ファイルへの
+波及なし)。本フェーズで以下のとおり是正する。
+
+- (b)は実装済みのため、プロンプト側の指示も実スキーマに合わせて明記する。
+  LLMへの入力時、アプリケーション側が「現在休業期間中である」と判定した場合に限り、
+  そのコンテキストをシステムプロンプトへ注入し(例:「本メッセージは休業期間中
+  〈〜YYYY-MM-DD〉に受信されました」)、`status=generated`の通常の出力1生成に加えて
+  `closure_notice_suffix`に付記文(「休業明け〈休業終了日の翌日〉にあらためて
+  ご連絡いたします」)を格納させる。休業期間中でない場合は`closure_notice_suffix`は
+  常にnullとする。
+- (a)は職人自身が起動する管理操作であり顧客メッセージへのLLM応答生成とは別経路のため、
+  本プロンプト草案(顧客メッセージ→構造化出力用)の対象外とする。(a)用のプロンプト・
+  入出力スキーマ(`closure_batch_notice`等の別ファイル)の設計自体は、
+  new-year-closure-notice-design.mdの残課題(フェーズ413時点)として未着手のまま次
+  フェーズ以降に持ち越す。
+
+本フェーズはプロンプト草案ドキュメントの記載是正のみであり、`prototype/`配下の
+コード・schema/output.schema.json自体への変更は伴わない。既存テスト379件・
+schema/validate_test_cases.py(現在34件)を再実行しパス(回帰なし)を確認した。
 
 ## 未検証事項
 
@@ -582,7 +618,8 @@ schema検証32件いずれもパス。design.md 5節のonboarding-guide.mdへの
 
 次の課題: onboarding-guide.mdへの入力時留意事項の文言追加(design.md 5節)。
 
-最終更新: 2026-09-26 00:00 UTC(フェーズ183: 厳守事項9の機械チェック補助フィールド
-〈third_party_names〉・チェック関数をschema/post_generation_checks.pyへ実装。新規
-テスト6件追加、venture全体16ファイル全件・schema検証32件いずれもパス。
-onboarding-guide.md更新は次の課題)
+最終更新: 2026-12-23 18:57 UTC(フェーズ414: 出力4〈休業案内下書き〉節のプロンプト方針が
+new-year-closure-notice-design.mdフェーズ412・413の決定〈(a)(b)を単一closure_notice
+〈variant〉に統合せず分離、(b)はclosure_notice_suffixとして実装済み〉を反映できていない
+記載漏れを是正。プロンプト草案ドキュメントの記載修正のみでコード変更は伴わず、既存
+テスト379件・schema/validate_test_cases.py 34件いずれもパス、回帰なし)
