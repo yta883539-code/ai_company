@@ -11607,7 +11607,59 @@ established済みの「24時間以上無回答が続く場合に再通知する�
 次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)
 実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、(3)他venture・
 アイデア領域の前進(引き続き優先)。
-- 最終更新: 2026-12-23 19:57 UTC(フェーズ続き500: 詳細は上記。
-  concurrent-webhook-store-document-write-race-design.md 10節を新規追加し、
-  conversation_state_storeについてもlost updateリスクなしを確認。コード変更なし、
-  既存テスト1217件・schema検証28件いずれもパス、回帰なし)
+
+## 2026-12-23 22:57 UTC追記(フェーズ続き501): FirestoreBookingRecordStoreの実コード化
+
+booking-record-store-design.md「MVPスコープの範囲外として残す点」に残っていた、
+`InMemoryBookingRecordStore`のFirestore版クラスへの差し替えを実コード化した。
+
+1. `prototype/firestore_booking_record_adapter.py`に`FirestoreBookingRecordStore`を
+   新規実装。`InMemoryBookingRecordStore`と同じ9メソッド(record_confirmed/
+   list_booking_entries/count_confirmed_bookings/customer_records/
+   find_upcoming_bookings_for_customer/count_unique_customers/record_cancelled/
+   record_visited/record_no_show_confirmed/record_reminder_replied)をすべて実装した。
+2. firestore-data-model.mdに6節(`stores/{storeId}/bookingRecords/{autoId}`)を新設し、
+   スキーマ(slotKey/bookingDate/startMinutes/customerName/menu/statusOverride/
+   reminderReplied)とクエリ設計(どのメソッドがどの条件のクエリを発行するか)を記録した。
+   同一`slot_key`がキャンセル・タイムアウト後に別顧客へ再提供されるケースに対応するため、
+   ドキュメントIDはslotKeyではなく自動採番とした(InMemoryBookingRecordStore._recordsが
+   listである設計をそのまま踏襲)。
+3. 本アダプタは他のFirestoreアダプタ(conversation_state_store等、単一ドキュメントの
+   get/set/deleteのみ)と異なり、本venture初のFirestoreクエリ(`where()`チェーン・
+   `collection_group()`)ベースの実装になる。`list_booking_entries()`が要求する
+   複合インデックス(`statusOverride` ASC, `bookingDate` ASC)をfirestore-composite-
+   index-plan.md索引#6・`firestore.indexes.json`に追加した。`customer_records()`
+   (全店舗横断の`collection_group`検索)・`find_upcoming_bookings_for_customer()`
+   (店舗内の等値フィルタ2個)はいずれもFirestoreの自動インデックスで足りると判断し、
+   追加インデックスは設けていない。
+4. `prototype/test_firestore_booking_record_adapter.py`を新規作成(10件)。
+   軽量フェイククライアント(`where()`チェーン・`collection_group()`・自動採番ID・
+   `update()`に対応)を使い、実GCP/Firestore接続は行っていない。店舗横断の分離、
+   同一slot_key再利用時の非上書き(2件目として追記されること)、キャンセル後の
+   一覧除外と顧客詳細への残存、等を確認した。
+
+既存テスト1217件・新規10件=計1227件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれも
+パス(回帰なし)を確認した。実GCP/Firestoreプロジェクト自体の作成・実接続は引き続き
+オーナー承認待ちのため、本フェーズでも実Firestore接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+
+本フェーズで未着手のまま残る点: 本アダプタをConversationFlowStateMachineへ注入する
+ランタイム組み立て関数(store_profile_store.get_conversation_flow_runtime_dependencies()
+相当)への実際の結線は行っていない(conversation_state_storeがフェーズ続き499で
+「孤立モジュール」になっていたのと同種の配線作業が、本アダプタでも次回以降の課題として
+残る)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC)から約18時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ
+達していない(次回判断は24時間経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)ため、
+本時刻は再通知を見送る。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)本フェーズで新設した
+FirestoreBookingRecordStoreのランタイム結線(上記「未着手のまま残る点」参照)、
+(3)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(4)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-23 22:57 UTC(フェーズ続き501: 詳細は上記。
+  FirestoreBookingRecordStoreを新規実装しfirestore-data-model.md 6節・複合インデックス
+  #6を追加。新規テスト10件、既存テスト1217件・schema検証28件いずれもパス、回帰なし)

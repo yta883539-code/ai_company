@@ -26,6 +26,7 @@ firestore-transaction-design.md・firestore-data-model.md・trial-end-scheduler-
 | 3 | `notificationLogEntries`(`stores/{storeId}/notificationLogEntries/{autoId}`) | トライアル終了レポート(Cloud Function E)の`auto_handled_faq_count`集計: 特定1店舗内で`category == "auto_handled_faq" AND createdAt >= trialStartAt AND createdAt < trialStartAt+14days`を`count()`集約 | `category` ASC, `createdAt` ASC | Collection(呼び出し時に`storeId`が既知の1店舗クエリのため、collection groupではなく通常のサブコレクションクエリで足りる) | firestore-data-model.md 4節「トライアル期間(14日)を跨いだ集計クエリ」 |
 | 4 | `stores`(ルートコレクション) | トライアル終了レポート候補抽出: 全店舗から`trialStartAt <= (now - 14日) AND trialEndReportSentAt == null`を検出 | `trialStartAt` ASC, `trialEndReportSentAt` ASC | Collection(`stores`はルートコレクションのため通常スコープで全店舗を横断できる) | trial-end-scheduler-design.md 3節「Firestoreクエリへの変換は〜」 |
 | 5 | `conversations`(`stores/{storeId}/conversations/{sessionId}`) | Cloud Function C: 全店舗横断で前日リマインド・当日再送の候補となりうる確定予約(`stage == "confirmed" AND archivedAt == null`)を抽出 | `stage` ASC, `archivedAt` ASC | **Collection group**(#1・#2と同じく店舗ごとのサブコレクション構造を全店舗横断で読むため) | reminder-scheduler-composite-index-design.md(フェーズ続き199) |
+| 6 | `bookingRecords`(`stores/{storeId}/bookingRecords/{autoId}`) | `FirestoreBookingRecordStore.list_booking_entries()`: 1店舗内で`statusOverride == null AND bookingDate >= start AND bookingDate <= end`を満たす来店予定レコードを抽出 | `statusOverride` ASC, `bookingDate` ASC | Collection(呼び出し時に`storeId`が既知の1店舗クエリのため、collection groupではなく通常のサブコレクションクエリで足りる) | firestore-data-model.md 6節(本フェーズで新設、line-reservation-aiフェーズ続き501) |
 
 補足:
 - #1・#2は`stores/{storeId}/...`という同名サブコレクションが店舗ごとに存在する構造
@@ -55,7 +56,7 @@ firestore-transaction-design.md・firestore-data-model.md・trial-end-scheduler-
 
 ## 生成した`firestore.indexes.json`
 
-上記1〜4を`gcloud firestore indexes composite create`相当の宣言的定義として
+上記1〜4(および後日追加した#5・#6)を`gcloud firestore indexes composite create`相当の宣言的定義として
 `firestore.indexes.json`(venture直下)に書き出した。実際の`gcloud firestore deploy
 --only firestore:indexes`実行は、GCPプロジェクト作成・Firestore有効化(オーナー承認待ち)
 の後にステップ2の一部として行う。

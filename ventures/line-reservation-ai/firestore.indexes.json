@@ -39,6 +39,14 @@
         { "fieldPath": "stage", "order": "ASCENDING" },
         { "fieldPath": "archivedAt", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "bookingRecords",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "statusOverride", "order": "ASCENDING" },
+        { "fieldPath": "bookingDate", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

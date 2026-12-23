@@ -388,6 +388,49 @@ EscalationConsolidator の `_Window`(集約通知の時間窓管理)に対応す
 Firestoreトランザクションでの読み書きが必要になる可能性が高い
 (同一顧客からの連続イベントが短時間に重なるケースがあるため)。
 
+### 6. `stores/{storeId}/bookingRecords/{autoId}`
+
+`InMemoryBookingRecordStore`(booking-record-store-design.md)に対応する、確定予約の
+履歴を1件ずつ保持する追記型(append-only)コレクション。`bookingSlots`(2節)が
+「現在の枠の状態」のみを持つ1ドキュメント=1枠のモデルなのに対し、本コレクションは
+「過去に確定した予約の記録」を時系列で積み上げるモデルで、同一の`slotKey`が
+キャンセル・タイムアウト後に別の顧客へ再提供されるケースでも新規ドキュメントとして
+追記される(ドキュメントIDをslotKeyにすると上書きされてしまうため、自動採番IDを使う)。
+
+```
+// bookingRecords/{autoId}
+{
+  slotKey: "2026-08-09_15:30",      // (storeId, dateStr, timeStr)からstoreIdを除いた文字列
+                                      // (2節・3節と同じ形式)。status更新系メソッドの検索キー。
+  bookingDate: "2026-08-09",        // ISO8601の日付文字列。範囲クエリで文字列比較のまま
+                                      // 大小判定できるようTimestamp型ではなく文字列を採用
+                                      // (他のdateフィールドと異なり時刻精度が不要なため)。
+  startMinutes: 930,                // 0時からの分数(InMemoryBookingRecordStoreと同じ)
+  customerName: "田中太郎",
+  menu: "カット",
+  statusOverride: null | "キャンセル済み" | "変更済み" | "来店済み" | "無断キャンセル確定",
+  reminderReplied: false            // customer-reply-detection-design.md準拠
+}
+```
+
+- `list_booking_entries(store_id, start_date, end_date)`は`statusOverride == null`
+  (等値)と`bookingDate`の範囲(`>=`/`<=`)を組み合わせるため、Firestoreの複合インデックス
+  (`statusOverride` ASC, `bookingDate` ASC、COLLECTIONスコープ)を要求する。
+  firestore-composite-index-plan.md索引#6として本フェーズで追加した。
+- `customer_records(customer_name)`は`InMemoryBookingRecordStore`の実装がstore_idを
+  受け取らず全店舗を横断検索する仕様をそのまま踏襲するため、`collection_group
+  ("bookingRecords")`によるコレクショングループクエリになる。`customerName`の等値
+  フィルタ1個のみなのでFirestoreの自動インデックスで足り、追加の複合インデックスは不要。
+- `find_upcoming_bookings_for_customer(store_id, customer_name)`は`customerName`+
+  `statusOverride`の2つの等値フィルタの組み合わせのみ(範囲条件を含まない)のため、
+  これもFirestoreの自動インデックスで足りる。
+- `count_confirmed_bookings`/`count_unique_customers`は全件ストリーム読み取りで集計する
+  素朴な実装にとどめている。Firestoreの`count()`集約クエリに置き換えて読み取りコストを
+  抑える余地は残るが、本フェーズでは機能実装を優先し次回以降の課題として残す
+  (firestore-traffic-cost-estimate.mdの残課題〈実測待ち〉と同列)。
+- 実装: `prototype/firestore_booking_record_adapter.py`
+  (`FirestoreBookingRecordStore`、本フェーズで新規コード化)。
+
 ## engine.pyとの対応関係のまとめ
 
 | engine.pyのクラス/メソッド | Firestore側 |
@@ -398,6 +441,7 @@ Firestoreトランザクションでの読み書きが必要になる可能性�
 | `NotificationLogAggregator.consultation_count`等 | `notificationLogEntries`への`category`別`count()`クエリ |
 | `EscalationConsolidator._windows` (dict) | `stores/{storeId}/escalationWindows/{sessionId}` |
 | `stores`設定(owner-settings-wireframe.md) | `stores/{storeId}` |
+| `InMemoryBookingRecordStore._records` (list) | `stores/{storeId}/bookingRecords/{autoId}` |
 
 ## 残課題
 

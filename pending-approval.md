@@ -1,5 +1,47 @@
 # 承認待ちアクション
 
+日時: 2026-12-23 22:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き501)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、course-set-pasha・forklift-pasha・oshien-pasha・event-komiguai-pasha
+(いずれも自venture固有の非承認依存候補が枯渇状態と明記済み)を引き続き選定対象から除外し、
+残り(aircon-pasha・kura-pasha・line-reservation-ai)中、aircon-pashaは直前フェーズ(本日
+21:57 UTC台)・kura-pashaは20:57 UTC台でそれぞれ選定済みのため除外し、最終更新が最も古い
+line-reservation-aiを選定した。booking-record-store-design.md「MVPスコープの範囲外として
+残す点」に残っていた`InMemoryBookingRecordStore`のFirestore版アダプタ未コード化を解消し、
+`FirestoreBookingRecordStore`(`prototype/firestore_booking_record_adapter.py`)を新規実装
+した(get/setのみの既存6アダプタと異なり、本venture初のFirestoreクエリ〈where()チェーン・
+collection_group()〉ベースの実装)。firestore-data-model.mdに6節を新設してスキーマ・
+クエリ設計を記録し、`list_booking_entries()`が要求する複合インデックスをfirestore-
+composite-index-plan.md索引#6・`firestore.indexes.json`に追加した。新規テスト10件
+(軽量フェイクFirestoreクライアントのみ、実GCP/Firestore接続なし)、既存テスト1217件と
+合わせて計1227件・schema検証28件いずれも再実行しパス(回帰なし)を確認した。本アダプタを
+ConversationFlowStateMachineへ注入するランタイム組み立て関数への実際の結線は本フェーズでは
+未着手のまま次回以降の課題として残した。
+(2) ideas.mdに新規アイデア2件(福袋販売時の景品表示法・特定商取引法上の表示義務一次チェック
+&告知文生成「ふくぶくろひょうじパシャっと」〈小規模・自動起業可能〉、およびその発展版の
+EC事業者向け表示リスク自動検知&販売ページ適正化統合プラットフォーム〈投資・大規模につき
+要相談〉)を追加した。後者はpresentations.mdにも簡易プレゼンを追記した。直近のアイデアが
+不正アクセス公表対応の一次診断系に偏っていたため、題材の多様化(年末年始商戦の福袋という
+季節性トピック・法令遵守の論点)を意図して選定した。ideas.md内を「福袋」で検索し、既出3件
+(購入後返品チェック・転売対策・初売り予約台帳)とは論点(販売前の表示義務)が異なり重複
+しないことを確認した(初出)。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+なお本時刻時点で、前回(21:57 UTC)の「ポイントクラブのぞかれパシャっと」公表日訂正
+(2026年12月17日→12月4日)の確認依頼は未回答のまま残っている(オーナー確認が得られ次第、
+次に選定されたventureが訂正作業を実施する想定)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(46日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC)から約18時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の重大な問題
+発見ではなく既存設計残課題のコード実反映(軽量フェイク接続テストのみ)にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+---
+
 日時: 2026-12-23 21:57 UTC
 venture: aircon-pasha(前進対象、フェーズ502)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・ideas.md記載訂正の確認依頼1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録と確認依頼のみ。

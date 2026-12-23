@@ -92,11 +92,38 @@
   動作する(record_store自体がインメモリのため)。テスト7件新規追加、既存分含め全210件パス
   (詳細はREADME.mdフェーズ(続き93)参照))
 
+## Firestoreアダプタのコード化(2026-12-23 22:57 UTC追記、フェーズ続き501)
+
+上記「MVPスコープの範囲外として残す点」の1項目目だった、実Firestore版クラスへの
+差し替えを`FirestoreBookingRecordStore`(`prototype/firestore_booking_record_adapter.py`)
+として実コード化した。`InMemoryBookingRecordStore`と同じ9メソッド
+(record_confirmed/list_booking_entries/count_confirmed_bookings/customer_records/
+find_upcoming_bookings_for_customer/count_unique_customers/record_cancelled/
+record_visited/record_no_show_confirmed/record_reminder_replied)をすべて実装した。
+
+他のFirestoreアダプタ(conversation_state_store等)が単一ドキュメントのget/set/deleteの
+みだったのに対し、本アダプタは本venture初となるFirestoreクエリ(`where()`チェーン・
+`collection_group()`)ベースの実装になる。スキーマ・クエリ設計の詳細は
+firestore-data-model.md 6節(新設)、複合インデックス追加(索引#6)は
+firestore-composite-index-plan.mdおよび`firestore.indexes.json`参照。
+
+同一`slot_key`がキャンセル・タイムアウト後に別顧客へ再提供されるケースに対応するため、
+ドキュメントIDはslotKeyではなく自動採番とした(`InMemoryBookingRecordStore._records`が
+listである設計をそのまま踏襲)。テスト10件新規追加
+(`prototype/test_firestore_booking_record_adapter.py`、軽量フェイククライアントを使用。
+実GCP/Firestore接続は行っていない)。既存テスト1217件と合わせて全1227件・schema検証28件
+いずれもパス(回帰なし)を確認した。
+
 ## MVPスコープの範囲外として残す点(次の課題)
 
 いずれも実ホスティング基盤への接続時に、この最小インターフェースを実装したFirestore版
 クラスへ差し替える際に併せて設計する。
 
+- (解消済み 2026-12-23 22:57 UTC、フェーズ続き501: 上記「Firestoreアダプタのコード化」
+  参照。`FirestoreBookingRecordStore`として実コード化した。ただし
+  `conversation_event_processor_assembly.py`等への実際の結線〈どのランタイム組み立て関数が
+  本アダプタをConversationFlowStateMachineへ注入するか〉はまだ未着手で、次回以降の課題
+  として残る)
 - 複数プロセス・複数インスタンス間での永続化(engine.pyの他の状態と同様、単一プロセスの
   メモリ内でのみ有効)。
 - 「[今週分をCSVで書き出す]」ボタン押下→実際のファイルダウンロードへの配線、および

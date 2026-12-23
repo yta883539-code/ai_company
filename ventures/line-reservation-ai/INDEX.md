@@ -105,6 +105,11 @@
   dependencies()への結線まで完了済み〈フェーズ続き499。他6アダプタ(profile/
   settings/dunning/subscription/cancellation/document_provider)より遅れて
   実コード化された最後のFirestoreアダプタ〉)
+- booking-record-store-design.md(実コード化: prototype/
+  firestore_booking_record_adapter.py〈フェーズ続き501〉。本venture初の
+  Firestoreクエリ〈where()チェーン・collection_group()〉ベースのアダプタ。
+  詳細はfirestore-data-model.md 6節。ランタイム組み立て関数への結線は未着手で
+  次回以降の課題として残る)
 
 ## 店舗・オーナー設定・オンボーディング
 - store-settings-save-flow-design.md / owner-settings-wireframe.md
