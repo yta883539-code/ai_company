@@ -74,7 +74,9 @@ line-reservation-ai/new-year-holiday-hours-announcement-design.md(予約シス�
 
 ## 次フェーズへの申し送り
 
-- 上記テンプレート案をllm-system-prompt-draft.mdの区分一覧へ実装として反映するかどうかは
-  次フェーズ以降の判断とする(本フェーズは設計提案にとどめる)。
-- 既存の出力1〜3とは異なる「新規区分」を追加することになるため、追加する場合は
-  tone-and-manner-guideline.mdの「用途別文言一覧」表にも追記が必要になる点に留意する。
+- (フェーズ411で反映済み)上記テンプレート案は、出力1〜3とは独立した「出力4(休業案内
+  下書き)」としてllm-system-prompt-draft.mdの方針に反映し、tone-and-manner-guideline.md
+  の「用途別文言一覧」表にも2行追記した。
+- schema/output.schema.jsonへの構造化出力(`closure_notice`フィールド)への反映・
+  prototype/配下への実装着手は、出力4自体の実装が決まった次フェーズ以降の課題として
+  継続する。

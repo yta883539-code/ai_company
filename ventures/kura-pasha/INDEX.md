@@ -184,6 +184,11 @@
   holiday-hours-announcement-design.mdの考え方を踏まえ、本venture未着手だった年末年始
   休業に伴う既存受注先向け納期再案内・休業中の新規問い合わせへの返信文面を設計。
   ドキュメント新規作成のみでコード変更は無く、次フェーズ以降で実装反映を判断する)
+  → フェーズ411でllm-system-prompt-draft.mdへ出力4(休業案内下書き、既存受注先向け/
+  新規問い合わせ付記の2パターン)として方針を反映し、tone-and-manner-guideline.mdの
+  用途別文言一覧表にも2行追加した。プロンプト草案・ガイドライン文書への方針明記のみで、
+  `status`enum拡張やschema/output.schema.jsonへの実装・prototype/配下のコード変更は
+  伴わない(実装着手は出力4の実装自体が決まった次フェーズ以降の課題)。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

@@ -87,6 +87,8 @@ course-set-pashaは「顧客向け(公開・転送される文面)/内部記録/
 | 解約済みによるブロック中の返信 | 職人向け | `SUBSCRIPTION_CANCELED_NOTICE`(フェーズ188新設、フェーズ401でprocess_memo_event()経路にも配線、フェーズ402で本表に追加) | なし |
 | メンバー縮小除外によるブロック中の返信 | 職人向け | `REMOVED_MEMBER_NOTICE`(フェーズ401でprocess_memo_event()経路にも配線、フェーズ402で本表に追加) | なし |
 | ブロック中かつ契約継続中の候補通知 | 運営(オーナー)向け | `blocked_but_billing_owner_notification.py` | 【鞍パシャッと運営】(意図的に区別、既存) |
+| 休業案内下書き・既存受注先向け(出力4、任意機能) | 職人向け(下書き) | llm-system-prompt-draft.md(フェーズ411追加、new-year-closure-notice-design.md反映) | 【休業前の納期案内】 |
+| 休業案内下書き・新規問い合わせ向け付記(出力1派生、任意機能) | 職人向け(下書き) | llm-system-prompt-draft.md(フェーズ411追加、new-year-closure-notice-design.md反映) | なし(出力1本文末尾への付記) |
 
 いずれも確認した範囲で絵文字は使用されておらず、方針1と矛盾しない。
 

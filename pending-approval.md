@@ -1,5 +1,41 @@
 # 承認待ちアクション
 
+日時: 2026-12-23 08:57 UTC
+venture: kura-pasha(前進対象、フェーズ411)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+
+(1) ideas.mdに新規アイデア2件を追加した。1件目は生成AI動画(Google Veo 3.1・Kling AI・
+Runway Gen-3等)で作る広告・SNS動画向け、著作権・肖像権一次リスクチェック&利用規約要点
+整理「どうがリスクパシャっと」(小規模・自動起業可能。ideas.md内を「AI動画生成」
+「生成AI動画」「AI生成動画」で検索した結果いずれも0件、初出)。2件目はその発展版である、
+広告代理店・MCN・ECモール運営者向けAI動画生成ツール横断・継続監視型著作権/肖像権
+コンプライアンス管理プラットフォーム(投資・大規模につき要相談、presentations.mdに
+簡易プレゼンを追記)。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から
+除外し、event-komiguai-pasha自身が「本venture固有の新規非承認依存候補は枯渇状態」と
+明記している点も尊重して見送った上で、残り3venture(aircon-pasha・kura-pasha・
+line-reservation-ai)のうちgit上の最終更新が最も古かったkura-pashaを選定した。
+フェーズ410の次回候補(2)「休業案内テンプレートを実装へ反映するかどうかの判断」に対応し、
+new-year-closure-notice-design.mdで設計提案にとどめていた休業案内下書き(既存受注先
+向け/休業期間中の新規問い合わせ付記)をllm-system-prompt-draft.mdへ出力1〜3とは独立
+した「出力4(任意機能)」として実装方針を反映し、tone-and-manner-guideline.mdの用途別
+文言一覧表にも2行追記した。`status`enumの変更・schema/output.schema.jsonへの実反映・
+prototype/配下のコード変更はいずれも伴わない(出力4自体の実装着手は次フェーズ以降の
+判断)。既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+379件・schema検証(`python3 -I schema/validate_test_cases.py`)32件をいずれも再実行し
+パス(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点でなお回答が確認できていない(47日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC、運営方針確認に加えリポジトリ全体が約50MBに達した旨
+も併せて通知済み)から約4時間しか経過しておらず、established済みの「24時間以上無回答が
+続く場合に再通知する」基準に遠く及ばないため、本時刻は再通知を見送る(次回判断は24時間
+経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+---
+
 日時: 2026-12-23 07:57 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き496)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
