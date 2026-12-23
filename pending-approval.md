@@ -1,5 +1,37 @@
 # 承認待ちアクション
 
+日時: 2026-12-22 23:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き494)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア1件(LLMゲートウェイ「LiteLLM」のマルチテナント・アクセス制御
+不備〈Berri AI製、JVN・IPA/JPCERT-CCが2026年12月16日公表〉への自社導入状況一次診断&
+アップグレード手順下書き生成「テナントもれパシャっと」、小規模・自動起業可能。既出のLiteLLM
+関連2件〈あいのりパシャっと・ガードレールエスケープパシャっと〉とは対象CVE番号・脆弱性の
+性質が異なり、ideas.md内「149240」「49468」「017105」「LiteLLM」で検索し本件が初出である
+ことを確認済み)を追加した。投資・大規模分類のアイデアは本時刻は生成していないため
+presentations.mdへの追記はなし。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外し、
+残り4venture中git上の最終更新が最も古かったline-reservation-aiを選定した。kura-pashaフェーズ
+408次回候補(2)「tone-and-manner-guideline.md相当ドキュメントの横並び点検の残り2venture
+(course-set-pasha・line-reservation-ai)への継続」に従い、本venture自身のtone-and-manner-
+guideline.mdを点検した結果、SUSPENDED_NEW_BOOKING_MESSAGE(新規予約受付停止中の顧客への
+即時返信)が同ガイドラインに一度も記載されていなかったことを発見し、新規の節を追加して
+是正した(実装・他設計文書側の記載には漏れなし、あくまでtone-and-manner-guideline.md
+自体の一覧漏れ)。詳細はcross-venture-tone-manner-guideline-audit-line-reservation-ai.md
+に新規作成した。文書追記のみでコード変更は伴わない。既存テスト(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)1190件・schema検証(`python3 -I
+schema/validate_test_cases.py`)28件をいずれも再実行しパス(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(45日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-22 04:57 UTC)から約19時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題
+発見ではなく定例的な横並び点検(ドキュメント一覧漏れの是正)・アイデア追加にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
 日時: 2026-12-22 22:57 UTC
 venture: aircon-pasha(前進対象、フェーズ495)・ideas.md新規追加2件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

@@ -36,6 +36,8 @@
 - intent-to-flow-mapping.md / chatbot-first-response-architecture-comparison.md
 - channel-agnostic-session-id.md / character-limit-fallback-design.md
 - message-tone-variants.md / tone-and-manner-guideline.md / fixed-vocabulary-tone-check-design.md
+- cross-venture-tone-manner-guideline-audit-line-reservation-ai.md(kura-pasha起点の横並び点検、
+  SUSPENDED_NEW_BOOKING_MESSAGEの掲載漏れを発見・是正)
 - multi-turn-scenario-harness-design.md / candidate-selection-multiturn-crosscheck.md
 - candidate-presentation-and-selection-design.md / candidate-selection-details-suspension-recheck-design.md
 - prompt-caching-design.md / precheck-strengthening.md / mandatory-two-step-order-enforcement-design.md

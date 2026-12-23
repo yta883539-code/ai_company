@@ -11285,3 +11285,50 @@ presentations.mdへの追記は無い)。
   ドキュメントのlost update対応をstore_profile_store・store_settings_storeへ横展開確認し
   是正不要と判断。既存テスト1190件・schema検証28件再確認、回帰なし。コード変更なし。
   ideas.mdに新規アイデア2件追加)
+
+## 2026-12-22 23:57 UTC追記(フェーズ続き494): tone-and-manner-guideline.mdの横並び点検、
+掲載漏れを発見・是正
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から除外した
+上で、残り4venture(aircon-pasha・event-komiguai-pasha・kura-pasha・line-reservation-ai)の
+うちgit上の最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+
+kura-pashaフェーズ408次回候補(2)「tone-and-manner-guideline.md相当ドキュメントの横並び
+点検の残り2venture(course-set-pasha・line-reservation-ai)への継続」に従い、本venture自身の
+tone-and-manner-guideline.mdを対象に点検を行った。`prototype/cloud_function_process_event.py`
+を走査した結果、`SUSPENDED_NEW_BOOKING_MESSAGE`(新規予約受付停止〈休止モード/制限モード/
+解約済みのいずれか〉中に顧客へ送る即時返信、aircon-pashaのGENERATION_PAUSED_MESSAGE等に
+相当)がtone-and-manner-guideline.mdに一度も記載されていないことを発見した。本文言自体は
+suspension-reason-new-booking-block-design.md等の他設計文書には既に記載・実装・検証済みで
+あり、実装漏れや文言不一致はない(あくまでtone-and-manner-guideline.md側の一覧漏れ)。
+line-reservation-aiのtone-and-manner-guideline.mdは他venture(aircon-pasha等)のような
+「用途別文言一覧」表ではなく確定・前日リマインドメッセージのみを扱うプローズ形式のため、
+是正は新規の節「予約受付停止中の即時返信(新規)」を追加する形で行った。
+
+是正としてtone-and-manner-guideline.mdに上記の節を追加し、INDEX.mdに参照を追加、詳細を
+cross-venture-tone-manner-guideline-audit-line-reservation-ai.mdに新規作成した。是正は
+ドキュメント追記のみでコード変更は一切伴わない。
+
+回帰確認として既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+1190件・schema検証(`python3 -I schema/validate_test_cases.py`)28件をいずれも再実行しパス
+(回帰なし)を確認した。実GCP/Stripe/LINE/Firestore接続、外部への公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションは今回発生していないため、pending-approval.md
+には全venture共通の運営方針確認の無回答継続状況のみを記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(45日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約19時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ達していない
+(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)ため、本時刻は再通知を
+見送る。あわせてideas.mdに新規アイデア1件(LLMゲートウェイ「LiteLLM」のマルチテナント・
+アクセス制御不備〈JVN、2026年12月16日公表〉への自社導入状況一次診断「テナントもれ
+パシャっと」、小規模・自動起業可能)を追加した。投資・大規模分類のアイデアは本時刻は
+生成していないため、presentations.mdへの追記は無い。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)tone-and-manner-guideline.md
+相当ドキュメントの横並び点検は本venture分も完了したため、残るcourse-set-pasha分への適用
+(ただし同ventureは選定対象から除外中のため、選定ローテーションに戻った際に着手)、
+(3)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-22 23:57 UTC(フェーズ続き494: 詳細は上記。tone-and-manner-guideline.md
+  にSUSPENDED_NEW_BOOKING_MESSAGEの掲載漏れを発見・是正。
+  cross-venture-tone-manner-guideline-audit-line-reservation-ai.md新規作成。コード変更なし、
+  既存テスト1190件・schema検証28件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
