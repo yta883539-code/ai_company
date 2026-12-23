@@ -275,6 +275,19 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
       環境変数・同一Firestoreクライアントで切り替えるよう本フェーズで結線した。未設定時は
       `InMemoryStoreNameProvider()`/`InMemoryRegionNameProvider()`(いずれも既定で空文字列、
       Noneを渡した場合と同じ「店舗名/地域名なしの共通文言」フォールバックに帰着する)を返す。
+    - `conversation_state_store`:
+      `firestore_conversation_state_adapter.FirestoreConversationStateStore`
+      (ConversationStateStoreProtocol、`stores/{storeId}/conversations/{sessionId}`
+      サブコレクション向け実装)は、アダプタ自体はコード化済みだったにもかかわらず本関数への
+      結線が抜けていた〈孤立モジュール〉(store_name_provider/region_name_providerが
+      フェーズ続き476で辿った経路と同型。本フェーズで発見・結線)。`store`と同じ
+      `LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数・同一Firestoreクライアントで
+      切り替える(本フェーズで結線)。未設定時は従来通り`None`のまま返す(`build_conversation_
+      event_processor_for_payload()`の既定値`None`に委ね、`ConversationEventProcessor`は
+      hydrate/dehydrateを行わない後方互換動作のまま)。読み取り・書き込み・削除失敗時は常に
+      例外を再raiseする設計(firestore_conversation_state_adapter.py docstring、dunning_store
+      等と同じ安全側方針)のため、Firestoreクライアント構築自体の失敗と合わせて`store`と
+      同じtry/except配下でまとめて再raiseされる。
     - Firestoreクライアントの構築は`checkout_session._get_or_build_firestore_client()`と
       同じモジュールスコープキャッシュ(`_get_or_build_firestore_client()`)を経由する
       (README.mdフェーズ続き483次回候補(1)、本フェーズで横展開)。同一プロセス内
@@ -289,15 +302,18 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
             "llm_call": _llm_call_not_implemented,
             "store_name_provider": InMemoryStoreNameProvider(),
             "region_name_provider": InMemoryRegionNameProvider(),
+            "conversation_state_store": None,
         }
     try:
         from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
         from firestore_store_settings_store import FirestoreStoreSettingsStore
         from firestore_store_document_provider import FirestoreStoreDocumentProvider
+        from firestore_conversation_state_adapter import FirestoreConversationStateStore
 
         firestore_client = _get_or_build_firestore_client(firestore_sdk)
         store = FirestoreStoreSettingsStore(firestore_client)
         document_provider = FirestoreStoreDocumentProvider(firestore_client)
+        conversation_state_store = FirestoreConversationStateStore(firestore_client)
     except Exception:
         _logger.exception(
             "%s=1 but Firestore client construction failed; re-raising "
@@ -312,6 +328,7 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
         "llm_call": _llm_call_not_implemented,
         "store_name_provider": document_provider,
         "region_name_provider": document_provider,
+        "conversation_state_store": conversation_state_store,
     }
 
 

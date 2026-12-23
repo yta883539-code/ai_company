@@ -99,6 +99,12 @@
 - store-profile-store-firestore-adapter-design-onboarding-flag.md
 - processor-cache-persistence-design.md / runtime-dependency-switching-design.md
 - idle-conversation-trigger-design.md / store-id-resolution-and-owner-identity-design.md
+- conversation-state-wiring-design.md(実コード化: prototype/
+  firestore_conversation_state_adapter.py、
+  conversation_event_processor_assembly.get_process_conversation_event_runtime_
+  dependencies()への結線まで完了済み〈フェーズ続き499。他6アダプタ(profile/
+  settings/dunning/subscription/cancellation/document_provider)より遅れて
+  実コード化された最後のFirestoreアダプタ〉)
 
 ## 店舗・オーナー設定・オンボーディング
 - store-settings-save-flow-design.md / owner-settings-wireframe.md

@@ -1,5 +1,53 @@
 # 承認待ちアクション
 
+日時: 2026-12-23 16:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き499)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+
+(1) ideas.mdに新規アイデア2件を追加した。1件目は宝飾ブランド「TASAKI」公式サイト不正
+アクセス(2026年11月19日〜26日侵入、12月1日調査で発覚、12月18日公表。オンラインストア
+会員最大16,903件・注文最大3,438件・配送先最大225件・問い合わせ画像最大411件が対象、
+氏名・フリガナ・メールアドレス・電話番号・生年月日・性別が対象、カード情報・パスワードは
+対象外)を受けた、利用者向け一次診断「タサキのぞかれパシャっと」(小規模・自動起業可能。
+ideas.md内を「TASAKI」「タサキ」で検索した結果いずれも0件、初出)。2件目はその発展版
+である、大規模グループ企業・ブランド向け、不正アクセス公表の「続報」自動追跡&対象範囲
+差分通知プラットフォーム(投資・大規模につき要相談、presentations.mdに簡易プレゼンを
+追記)。後者の着想過程で、WebSearchで確認したカインズ第三報(2026年12月21日公表、最大
+175万8036件+非会員EC利用者1万7344件)が、ideas.md内に既出の「CAINZ Reform」事案
+(2387行目付近、2026年12月10日公表、17,127件)の第一報が第二報(12月13日、38万7647件)
+→第三報へと対象範囲を拡大した同一事案の続報であることを新規発見したが、「該当アイデア
+自体の削除・修正はオーナー確認なくunilateralに行わない」という既定方針(2026-12-12記載)
+に従い、ideas.md本文は現状のまま保持し、別事案としての新規起案は見送った(発見事実は
+本記録とpresentations.mdの新規プレゼン課題節にのみ記録)。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaを引き続き選定対象から
+除外し、event-komiguai-pashaも「本venture固有の新規非承認依存候補は枯渇状態」と明記した
+状態を維持していることを確認した上で、残り3venture(aircon-pasha・kura-pasha・
+line-reservation-ai)のうちaircon-pashaは直前のフェーズ(本日15:57 UTC台)で選定済みの
+ため除外し、git上の最終更新がより古かったline-reservation-ai(直近更新2026-12-23
+13:57 UTC)を選定した。`conversation_event_processor_assembly.get_process_conversation_
+event_runtime_dependencies()`のFirestore結線状況を棚卸しした結果、
+`conversation-state-wiring-design.md`(フェーズ続き189)が設計した
+`ConversationStateStoreProtocol`向けの実Firestore接続実装自体が、他6アダプタ(profile/
+settings/dunning/subscription/cancellation/document_provider)と異なり一度もコード化
+されていなかったことを発見し、本フェーズで`prototype/firestore_conversation_state_
+adapter.py`(`FirestoreConversationStateStore`)を新規実装、`get_process_conversation_
+event_runtime_dependencies()`への結線まで完了した。読み取り・書き込み・削除失敗時は常に
+例外を再raiseする設計(dunning_store等と同じ安全側方針)。新規テスト6件(計1217件)・
+schema検証28件をいずれも再実行しパス(回帰なし)を確認した。実GCP/Firestoreプロジェクト
+自体の作成は引き続きオーナー承認待ちのため、本フェーズでも実Firestore接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点でなお回答が確認できていない(46日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC、運営方針確認に加えリポジトリ全体が約50MBに達した旨
+も併せて通知済み)から約12時間しか経過しておらず、established済みの「24時間以上無回答が
+続く場合に再通知する」基準に届いていないため、本時刻は再通知を見送る(次回判断は24時間
+経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+---
+
 日時: 2026-12-23 15:57 UTC
 venture: aircon-pasha(前進対象、フェーズ500)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

@@ -11501,3 +11501,78 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   prototype/closed_date_range_announcement.pyに日付・区間ラベル整形ヘルパー2関数を
   追加、テスト5件追加(計1211件)・schema検証28件いずれもパス、回帰なし。ideas.mdに
   新規アイデア2件追加、うち1件はpresentations.mdにも追記)
+
+## 2026-12-23 16:57 UTC追記(フェーズ続き499): conversation_state_storeの結線漏れを是正
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pasha・event-komiguai-pasha
+(自venture固有の非承認依存候補が枯渇状態と明記済み)を引き続き選定対象から除外した
+上で、残り3venture(aircon-pasha・kura-pasha・line-reservation-ai)のうち直前の
+フェーズ(本日15:57 UTC台)でaircon-pashaが選定済みのため除外し、git上の最終更新が
+より古かったkura-pasha(14:57 UTC)ではなく本venture(line-reservation-ai、13:57 UTC)
+を選定した。
+
+`conversation_event_processor_assembly.get_process_conversation_event_runtime_
+dependencies()`のFirestore結線状況を、store_name_provider/region_name_provider
+(フェーズ続き476で是正済み)・stripe_webhook_entry_point.py側の5ストア
+(フェーズ続き469・472で是正済み)と同種の観点で棚卸ししたところ、
+`conversation-state-wiring-design.md`(フェーズ続き189)が設計した
+`ConversationStateStoreProtocol`に対する実Firestore接続実装自体が、本フェーズまで
+一度もコード化されていなかったことを発見した(他6つのFirestoreアダプタ(profile/
+settings/dunning/subscription/cancellation/document_provider)はいずれも実コード化
+済みで、かつ全て結線済みだった点との対比)。
+
+本フェーズで以下を実装した。
+
+1. `prototype/firestore_conversation_state_adapter.py`新規作成:
+   `FirestoreConversationStateStore`クラス。firestore-data-model.md 3節準拠、
+   `stores/{storeId}/conversations/{sessionId}`サブコレクション向けのget/set/delete
+   実装。`_persist_conversation_state()`が既にcamelCaseスキーマへ変換済みのdictを
+   渡してくるため、他アダプタと異なりフィールド名変換・部分更新(diffベースupdate)は
+   行わない薄いパススルー(InMemoryConversationStateStoreと同じset()の全置換挙動)。
+   読み取り・書き込み・削除失敗時は常に例外を再raiseする設計(dunning_store等と同じ
+   安全側方針)。
+2. `conversation_event_processor_assembly.get_process_conversation_event_runtime_
+   dependencies()`に`conversation_state_store`を結線(FIRESTORE_ENABLED未設定時は
+   `None`のまま、設定時は`store`等と同一のキャッシュ済みFirestoreクライアントで
+   `FirestoreConversationStateStore`を注入)。`build_conversation_event_processor_
+   for_payload()`/`process_conversation_event_from_payload()`/`main(request)`側の
+   引数自体はフェーズ続き195〜197時点で既に`conversation_state_store`を受け取る
+   設計になっていたため、本関数への結線漏れのみが原因で、Firestore有効化後も
+   会話状態の永続化(hydrate/dehydrate)が常に無効のままになる状態だった。
+3. `prototype/test_firestore_conversation_state_adapter.py`新規作成(6件:
+   未知の会話のget、set→getの往復、set全置換〈mergeしない〉確認、delete、
+   存在しない会話へのdelete冪等性、store/user単位の分離)。
+4. `test_conversation_event_processor_assembly.py`の既存2テスト
+   (`test_returns_expected_keys`・`test_returns_firestore_store_when_flag_enabled`)
+   を拡張し、`conversation_state_store`キーの存在(未設定時None/設定時Firestore実装
+   かつ同一クライアント共有)を検証するアサーションを追加した。
+
+新規テスト6件(計1217件、`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証28件(`python3 -I schema/validate_test_cases.py`)を
+いずれも再実行しパス(回帰なし)を確認した。実GCP/Firestoreプロジェクト自体の作成は
+引き続きオーナー承認待ちのため、本フェーズでも実Firestore接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。INDEX.mdの「Firestore・インフラ」節にも
+本モジュールへの参照を追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC)から約12時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ
+達していない(次回判断は24時間経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)ため、
+本時刻は再通知を見送る。あわせてideas.mdに新規アイデア2件(宝飾ブランド「TASAKI」
+公式サイト不正アクセス〈2026年12月18日公表、オンラインストア会員最大16,903件等〉
+対応一次診断「タサキのぞかれパシャっと」〈小規模・自動起業可能〉、およびその発展版の
+不正アクセス公表の「続報」自動追跡&対象範囲差分通知プラットフォーム〈投資・大規模〉)
+を追加し、後者はpresentations.mdにも簡易プレゼンを追記した。後者の着想の過程で、
+WebSearchで確認したカインズ第三報(2026年12月21日、最大175万8036件)が、ideas.md
+既出の「CAINZ Reform」事案(2387行目付近、17,127件)の第一報が第二報・第三報へと
+拡大していった同一事案の続報であることも併せて確認し、別事案としての新規起案は
+見送った。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)
+`conversation_state_store`結線により理論上は可能になったhydrate/dehydrateの
+end-to-end動作確認(実Firestore接続が前提のため引き続き承認待ち)、(3)他venture・
+アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-23 16:57 UTC(フェーズ続き499: 詳細は上記。
+  firestore_conversation_state_adapter.py新規実装・conversation_event_processor_
+  assembly.pyへの結線、テスト6件追加(計1217件)・schema検証28件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア2件追加、うち1件はpresentations.mdにも追記)
