@@ -117,3 +117,36 @@ validate_test_cases.py(1,322行、既存32件のテストケース定義を保�
 永続化先の設計が未着手)は、影響範囲の精査(既存32件のschema検証ケースへの影響確認含む)
 を要するため、次フェーズ以降に改めて着手する。ドキュメント追記のみでコード変更は
 一切伴わない。
+
+## フェーズ413追記: (b) closure_notice_suffixのschema反映
+
+フェーズ412の次回候補(3)に対応し、(b)新規問い合わせ文末付記の構造判断(status=generated
+のときのみ非null許容の補助フィールド)を実際にschema/output.schema.jsonへ反映した。
+
+- `closure_notice_suffix`(型`["string","null"]`)をトップレベルのプロパティとして追加し、
+  third_party_names(フェーズ183)と同様、`required`配列には含めなかった(既存フィクスチャ
+  への後方互換性を保つため)。
+- validate_test_cases.pyのvalidate_cross_field_rules()に、closure_notice_suffixが非null
+  のときstatus=generated以外であればエラーとする片方向チェックを追加した(逆方向、すなわち
+  休業期間中なら必ず非nullであるべきという制約はアプリケーション側の状態に依存するため
+  スキーマ検証の対象外とした、上記フェーズ412追記の整理のとおり)。
+- 新規ポジティブケース`G_CN1_new_during_closure_period`(status=generatedかつ
+  closure_notice_suffix非null)、新規ネガティブケース
+  `NEGATIVE_CASE_CLOSURE_NOTICE_SUFFIX_PRESENT_WHEN_STATUS_MISMATCH`
+  (status=out_of_scopeなのにclosure_notice_suffixが非nullのまま残る違反)を追加し、
+  schema検証33件(既存32件+新規1件、テストケース自体は23→24件に1件増)がいずれもパスする
+  ことを確認した。既存テスト(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)379件も再実行し回帰なしを確認した。
+
+## 残課題(フェーズ413時点)
+
+- (a) 既存受注先向け一斉案内用の別スキーマ(`closure_batch_notice`等)は未着手のまま。
+- 休業期間データ自体の永続化先(「現在休業期間として登録済みの期間内か」をどこに保持し、
+  アプリケーション側がどう判定するか)は未設計のまま。他ventureの各種stateストア
+  (例: kura-pasha自身のpending_contractor_transfer、line-reservation-aiのclosed_dates)
+  と同様、workshop単位のFirestoreドキュメント(例: `closure_period`フィールドに
+  `{start_date, end_date}`または将来の複数期間対応を見込んだリスト)として持たせる方針が
+  有力だが、実Firestore接続自体がオーナー承認待ちのため、設計の具体化は次フェーズ以降に
+  持ち越す。
+- closure_notice_suffix自体を実際にLLMへ生成させるプロンプト側の指示(llm-system-prompt-
+  draft.mdへの反映)も未着手。

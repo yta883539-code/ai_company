@@ -195,6 +195,13 @@
   文末付記(status=generatedのまま補助フィールド`closure_notice_suffix`想定で追加する
   方針)の構造的差異を整理・確定した(設計判断のみ、スキーマ・コードの実反映は次フェーズ
   以降)。
+  → フェーズ413で(b)を実際にschema/output.schema.jsonへ反映した。`closure_notice_suffix`
+  (型`["string","null"]`、third_party_namesと同様requiredには含めないトップレベル補助
+  フィールド)を追加し、validate_test_cases.pyにstatus=generated以外で非nullなら違反と
+  する片方向チェック・新規ポジティブケース1件・ネガティブケース1件を追加した(schema検証
+  32件→33件、テストケース23→24件、いずれもパス)。既存テスト379件も再実行し回帰なしを
+  確認した。(a)の別スキーマ切り出し、および休業期間データ自体の永続化先設計は未着手の
+  まま次フェーズ以降の課題として残る。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

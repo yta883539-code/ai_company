@@ -3257,3 +3257,46 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   design.mdへ出力4の(a)(b)構造的差異の整理を追記〈schema/prototype反映は次フェーズ
   以降〉。コード変更なし、本venture側テスト379件・schema検証32件いずれもパス、
   回帰なし。ideas.mdに新規アイデア2件追加)
+
+日時: 2026-12-23 14:57 UTC
+venture: kura-pasha(前進対象、フェーズ413)・ideas.md新規追加2件(うち投資・大規模1件、
+presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、course-set-pasha・forklift-pasha・oshien-pasha・event-komiguai-pasha
+(いずれも自venture固有の非承認依存候補が枯渇状態と明記済み)を引き続き選定対象から除外し、
+残り(aircon-pasha・kura-pasha・line-reservation-ai)中、直近の最終更新が最も古かった本
+ventureを選定した。フェーズ412次回候補(3)に対応し、new-year-closure-notice-design.mdで
+確定していた構造判断(b)(status=generatedのときのみ非null許容の補助フィールド
+`closure_notice_suffix`)を、実際にschema/output.schema.jsonへ反映した
+(トップレベルプロパティとして追加、third_party_namesと同様`required`配列には含めない)。
+validate_test_cases.pyのvalidate_cross_field_rules()にstatus=generated以外で非nullなら
+違反とする片方向チェックを追加し、新規ポジティブケース`G_CN1_new_during_closure_period`・
+新規ネガティブケース`NEGATIVE_CASE_CLOSURE_NOTICE_SUFFIX_PRESENT_WHEN_STATUS_MISMATCH`を
+追加した(schema検証32件→33件、テストケース23→24件、いずれもパス)。既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)379件も再実行し回帰なし
+を確認した。new-year-closure-notice-design.md・INDEX.mdにも反映内容を追記した。
+(a)既存受注先向け一斉案内の別スキーマ切り出し、および休業期間データ自体の永続化先設計
+(Firestoreドキュメント構造の具体化)は未着手のまま次フェーズ以降の課題として残る。
+(2) ideas.mdに新規アイデア2件(第103回箱根駅伝〈2027年1月2日・3日開催〉沿道の個人商店・
+飲食店向け交通規制案内&来店促進SNS告知文生成「えきでんおうえんパシャっと」〈小規模・
+自動起業可能〉、およびその発展版のリアルタイム人流予測×沿道事業者向け広告配信プラット
+フォーム〈投資・大規模につき要相談〉)を追加した。候補検討の過程で「けいひわけパシャっと」
+(経費レシート自動仕分け)案を最初に検討したが、ideas.md内を「経費レシート」で検索した
+結果、2026-07-30 16:58 UTC付の既出アイデア「個人事業主向けAI領収書・レシートパシャッと
+仕訳」と実質的に重複することが判明したため採用せず、ideas.md内を「箱根駅伝」で検索し
+0件(初出)を確認した上記の題材に差し替えた。後者はpresentations.mdにも簡易プレゼンを
+追記した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(46日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC)から約10時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の重大な問題
+発見ではなく既存設計判断のschema実反映(実LLM/外部API接続・外部公開は伴わない)にとどまる
+ため、再通知は見送る(次回判断は24時間経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+- 最終更新: 2026-12-23 14:57 UTC(フェーズ413: 詳細は上記。closure_notice_suffixを
+  schema/output.schema.jsonへ実反映、validate_test_cases.pyにテストケース2件追加。
+  コード変更はschema/validate_test_cases.pyのみ、prototype/本体は変更なし。既存テスト
+  379件・schema検証33件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)

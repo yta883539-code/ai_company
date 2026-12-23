@@ -386,6 +386,19 @@ def validate_cross_field_rules(instance, path="$"):
         if invite_notice is not None:
             errors.append(f"{path}: status={status!r}のときworkshop_invite_noticeはnullである必要があります")
 
+    # 2026-12-23追加(フェーズ413): new-year-closure-notice-design.md『フェーズ412追記』(b)
+    # 対応のclosure_notice_suffix非null制約チェック。third_party_namesと異なりorder_summary
+    # 配下ではなくトップレベルの補助フィールドのため、他のkind系フィールドと同様にここで
+    # status単位のチェックを行う。status=generated以外で非nullなら違反とする(逆方向、
+    # すなわち休業期間中なら必ず非nullであるべきという制約はアプリケーション側の状態に
+    # 依存するためスキーマ検証の対象外、design.md参照)。
+    closure_notice_suffix = instance.get("closure_notice_suffix")
+    if closure_notice_suffix is not None and status != "generated":
+        errors.append(
+            f"{path}: status={status!r}のときclosure_notice_suffixはnullである必要があります"
+            "(status=generatedのときのみ非null許容、design.md『フェーズ412追記』(b)参照)"
+        )
+
     return errors
 
 
@@ -944,6 +957,48 @@ TEST_CASES = {
             "includes_invite_code": False,
         },
     },
+    # 2026-12-23追加(フェーズ413): new-year-closure-notice-design.md『フェーズ412追記』(b)
+    # 対応。休業期間中にアプリケーション側が「現在休業期間中である」と判定した状態で新規の
+    # 制作依頼メッセージを受け取った場合の、status=generatedかつclosure_notice_suffix非null
+    # のケース。
+    "G_CN1_new_during_closure_period": {
+        "status": "generated",
+        "out_of_scope_message": None,
+        "missing_fields_request": None,
+        "order_summary": {
+            "category": "new",
+            "saddle_type": "ブリティッシュ",
+            "leather_type": "牛革",
+            "hardware_spec": None,
+            "usage": "競技用",
+            "due_date": "3ヶ月",
+            "remarks": None,
+            "body": "区分:新規制作/鞍の型:ブリティッシュ/革の種類:牛革/用途:競技用/納期:3ヶ月",
+        },
+        "delivery_notice": {
+            "category": "new",
+            "body": (
+                "新しい鞍をお届けします。装着直後は革が体に馴染むまで時間がかかりますので、"
+                "最初は短時間の騎乗から始め、徐々に締め具合を調整してください。雨天時は"
+                "使用後に乾いた布で水分を拭き取ってください。"
+            ),
+        },
+        "care_notice": (
+            "定期的にオイル・クリームで革に保湿を与えてください。高温多湿・直射日光を避けた"
+            "場所で保管し、カビ・ひび割れを防いでください。金具部分は使用後に乾拭きしさびを防いでください。"
+        ),
+        "subscription_procedure_notice": None,
+        "member_retention_notice": None,
+        "contractor_transfer_notice": None,
+        "contractor_transfer_confirmation": None,
+        "contractor_transfer_expired_notice": None,
+        "checkout_notice": None,
+        "workshop_invite_notice": None,
+        "closure_notice_suffix": (
+            "なお、誠に勝手ながら12/29〜1/5は工房を休業とさせていただいております。"
+            "詳しいお見積り・納期のご案内は1/6以降にあらためてご連絡申し上げます。"
+        ),
+    },
 }
 
 # 厳守事項4違反(categoryの不一致)を意図的に仕込んだ不正フィクスチャ。
@@ -1171,6 +1226,30 @@ NEGATIVE_CASE_WORKSHOP_INVITE_CODE_MISMATCH = {
     },
 }
 
+# 2026-12-23追加(フェーズ413): new-year-closure-notice-design.md『フェーズ412追記』(b)違反
+# (status=generated以外でclosure_notice_suffixが非nullのまま残ってしまうケース)を意図的に
+# 仕込んだ不正フィクスチャ。out_of_scopeなのに休業案内文末付記が紛れ込んでしまった想定。
+# validate_cross_field_rulesが実際にこの違反を検出できることを確認するためのネガティブ
+# テスト。
+NEGATIVE_CASE_CLOSURE_NOTICE_SUFFIX_PRESENT_WHEN_STATUS_MISMATCH = {
+    "status": "out_of_scope",
+    "out_of_scope_message": "本サービスは受注整理・納品案内・お手入れ案内の下書き作成支援のみを行っております。",
+    "missing_fields_request": None,
+    "order_summary": None,
+    "delivery_notice": None,
+    "care_notice": None,
+    "subscription_procedure_notice": None,
+    "member_retention_notice": None,
+    "contractor_transfer_notice": None,
+    "contractor_transfer_confirmation": None,
+    "contractor_transfer_expired_notice": None,
+    "checkout_notice": None,
+    "workshop_invite_notice": None,
+    "closure_notice_suffix": (
+        "なお、誠に勝手ながら12/29〜1/5は工房を休業とさせていただいております。"
+    ),
+}
+
 
 def main():
     total = 0
@@ -1312,6 +1391,22 @@ def main():
     else:
         failed += 1
         print("[NG] NEG9_workshop_invite_code_mismatch_is_detected: includes_invite_code不一致を検出できませんでした(バリデータの不備)")
+
+    # ネガティブテスト: closure_notice_suffixがstatus!=generatedで非nullのまま残ってしまう
+    # 制約違反(design.md『フェーズ412追記』(b)相当)がちゃんと検出されることを確認する
+    total += 1
+    neg_errors10 = validate_against_schema(NEGATIVE_CASE_CLOSURE_NOTICE_SUFFIX_PRESENT_WHEN_STATUS_MISMATCH, SCHEMA)
+    neg_errors10 += validate_cross_field_rules(NEGATIVE_CASE_CLOSURE_NOTICE_SUFFIX_PRESENT_WHEN_STATUS_MISMATCH)
+    if neg_errors10:
+        print("[OK] NEG10_closure_notice_suffix_present_when_status_mismatch_is_detected (想定通りエラー検出)")
+        for e in neg_errors10:
+            print(f"      - {e}")
+    else:
+        failed += 1
+        print(
+            "[NG] NEG10_closure_notice_suffix_present_when_status_mismatch_is_detected: "
+            "closure_notice_suffixの制約違反を検出できませんでした(バリデータの不備)"
+        )
 
     print()
     print(f"合計 {total} 件中 {total - failed} 件パス、{failed} 件失敗")
