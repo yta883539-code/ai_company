@@ -15,6 +15,8 @@ from closed_date_range_announcement import (  # noqa: E402
     NextBusinessDayNotFoundError,
     build_announcement_candidates,
     find_consecutive_closed_date_ranges,
+    format_closed_range_label,
+    format_date_with_weekday,
     next_business_day,
 )
 
@@ -143,6 +145,23 @@ class BuildAnnouncementCandidatesTest(unittest.TestCase):
 
     def test_empty_closed_dates_returns_empty_list(self):
         self.assertEqual(build_announcement_candidates(frozenset()), [])
+
+
+class FormatDateWithWeekdayTest(unittest.TestCase):
+    def test_formats_design_doc_example_dates(self):
+        self.assertEqual(format_date_with_weekday(date(2026, 12, 29)), "12/29(火)")
+        self.assertEqual(format_date_with_weekday(date(2027, 1, 3)), "1/3(日)")
+        self.assertEqual(format_date_with_weekday(date(2027, 1, 4)), "1/4(月)")
+
+
+class FormatClosedRangeLabelTest(unittest.TestCase):
+    def test_formats_design_doc_example_range(self):
+        closed_range = ClosedDateRange(date(2026, 12, 29), date(2027, 1, 3))
+        self.assertEqual(format_closed_range_label(closed_range), "12/29(火)〜1/3(日)")
+
+    def test_single_day_range_still_uses_tilde_separator(self):
+        closed_range = ClosedDateRange(date(2026, 12, 25), date(2026, 12, 25))
+        self.assertEqual(format_closed_range_label(closed_range), "12/25(金)〜12/25(金)")
 
 
 if __name__ == "__main__":

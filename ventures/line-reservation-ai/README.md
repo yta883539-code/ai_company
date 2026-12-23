@@ -11454,3 +11454,50 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   テスト18件追加(計1208件)・schema検証28件いずれもパス、回帰なし。INDEX.md・
   new-year-holiday-hours-announcement-design.mdの残課題を更新。ideas.mdに新規アイデア2件
   追加、うち1件はpresentations.mdにも追記)
+
+## 2026-12-23 13:57 UTC追記(フェーズ続き498): 休業区間の日付ラベル整形ヘルパーを追加
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pasha・event-komiguai-pasha
+(自venture固有の非承認依存候補が枯渇状態と明記済み)を引き続き選定対象から除外した
+上で、残り3venture(aircon-pasha・kura-pasha・line-reservation-ai)のうちgit上の
+最終更新が最も古かった本venture(line-reservation-ai)を本時刻も選定した。
+
+フェーズ続き497次回候補(2)「`build_announcement_candidates()`を文面生成本体〈トーン
+出し分けテンプレートへの日付埋め込み〉と接続する設計」について着手を検討したが、
+new-year-holiday-hours-announcement-design.md残課題に明記済みの「文面生成〈トーン
+出し分け〉への実際の組み込み・呼び出し側からの接続は実LINE API接続・本格開発フェーズ
+まで見送る」という直近(フェーズ続き497)の決定を同一日のうちに覆すのは避け、
+その判断自体は維持した。代わりに、将来いつ本接続に着手しても再利用できる、より
+小さく独立した部品として、`prototype/closed_date_range_announcement.py`に
+`format_date_with_weekday()`(日付を"12/29(火)"形式に整形、tone-and-manner-
+guideline.mdの数字表記規約準拠)・`format_closed_range_label()`(ClosedDateRangeを
+"12/29(火)〜1/3(日)"形式のラベルに整形)の2関数を追加した。両関数は本venture内の
+engine.py `_WEEKDAY_JA`(label_from_slot_key()等で使用)と同じ曜日表記を用いるが、
+本モジュールはengine.pyに依存しない自己完結設計を踏襲しているため、
+アンダースコア始まりの内部定数を参照する代わりに同じ配列を本モジュール内に別途
+定義した(コード重複だが意図的、design doc内の既存方針どおり)。
+テスト5件(日付整形3件・区間ラベル整形2件)を追加し、既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1208件と合わせ
+計1211件、schema検証(`python3 -I schema/validate_test_cases.py`)28件をいずれも
+再実行しパス(回帰なし)を確認した。文面生成〈トーン出し分け〉への実際の組み込み・
+呼び出し側からの接続自体は引き続き見送ったままであり、スコープを変更していない。
+実LINE API接続・外部公開・支払い・アカウント作成・送信は一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC)から約9時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ
+達していない(次回判断は24時間経過時点〈2026-12-23 04:57 UTC以降〉で改めて行う)ため、
+本時刻は再通知を見送る。あわせてideas.mdに新規アイデア2件(新卒内定者向け「内定ブルー」
+一次相談&人事担当者向け面談トークスクリプト下書き生成「ないていブルーパシャっと」
+〈小規模・自動起業可能〉、およびその発展版の内定辞退防止・歩留まり改善統合プラット
+フォーム〈投資・大規模〉)を追加し、後者はpresentations.mdにも簡易プレゼンを追記した。
+直近のアイデアが情報漏えい公表・脆弱性診断に偏っていたため、題材の多様化を意図して
+非セキュリティ系(新卒採用領域)を選定した。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)文面生成〈トーン
+出し分け〉への実際の組み込み・呼び出し側からの接続(design doc記載のとおり実LINE API
+接続・本格開発フェーズまで見送り継続)、(3)他venture・アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-23 13:57 UTC(フェーズ続き498: 詳細は上記。
+  prototype/closed_date_range_announcement.pyに日付・区間ラベル整形ヘルパー2関数を
+  追加、テスト5件追加(計1211件)・schema検証28件いずれもパス、回帰なし。ideas.mdに
+  新規アイデア2件追加、うち1件はpresentations.mdにも追記)

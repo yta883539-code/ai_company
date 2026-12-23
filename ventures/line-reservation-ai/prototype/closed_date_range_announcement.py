@@ -31,6 +31,28 @@ class NextBusinessDayNotFoundError(RuntimeError):
     (例: closed_weekdaysが7曜日全てを含むような設定ミス)。"""
 
 
+# engine.py の_WEEKDAY_JA(label_from_slot_key()等で使用)と同じ曜日表記。
+# 本モジュールはengine.pyに依存しない自己完結設計のため、別途定義する
+# (engine._WEEKDAY_JAはアンダースコア始まりのモジュール内部定数で公開APIではない)。
+_WEEKDAY_JA = ("月", "火", "水", "木", "金", "土", "日")
+
+
+def format_date_with_weekday(d: date) -> str:
+    """tone-and-manner-guideline.mdの数字表記規約("12/29(火)"形式)で日付を整形する。
+    文面生成(トーン出し分け)自体への組み込みはnew-year-holiday-hours-announcement-
+    design.md残課題のとおり見送り中だが、呼び出し側がいつ着手しても同じ書式の日付
+    ラベルを使えるよう、日付表示部分のみ先に用意しておく。"""
+    return f"{d.month}/{d.day}({_WEEKDAY_JA[d.weekday()]})"
+
+
+def format_closed_range_label(closed_range: ClosedDateRange) -> str:
+    """ClosedDateRangeを「12/29(火)〜1/3(日)」形式のラベルに整形する。"""
+    return (
+        f"{format_date_with_weekday(closed_range.start)}"
+        f"〜{format_date_with_weekday(closed_range.end)}"
+    )
+
+
 @dataclass(frozen=True)
 class ClosedDateRange:
     start: date
