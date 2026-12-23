@@ -175,6 +175,11 @@
   次回候補(3)の横並び点検をaircon-pasha向けに実施。生成ブロック中の即時返信3件
   〈GENERATION_PAUSED_MESSAGE等〉がaircon-pasha自身のtone-and-manner-guideline.md
   表から漏れていたことを発見し是正。course-set-pasha・line-reservation-aiは次回以降に継続)
+- cross-venture-tone-manner-guideline-audit-course-set-pasha.md(フェーズ409。フェーズ402
+  次回候補(3)の横並び点検をcourse-set-pasha向けに実施。生成ブロック中の即時返信1件
+  〈SUBSCRIPTION_CANCELED_MESSAGE〉がcourse-set-pasha自身のtone-and-manner-guideline.md
+  表から漏れていたことを発見し是正。対象3venture〈aircon-pasha・line-reservation-ai・
+  course-set-pasha〉の点検が完了しクローズ)
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

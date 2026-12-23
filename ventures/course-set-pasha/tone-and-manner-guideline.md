@@ -111,12 +111,21 @@ aircon-pashaは「業者→依頼者」という単方向の実務代行構造�
 | 文字数上限超過フォールバック | セッター向け | `LENGTH_LIMIT_FALLBACK_MESSAGE` | なし |
 | 生成一時停止通知(トライアル/上限) | セッター向け | `GENERATION_PAUSED_MESSAGE` | なし |
 | 決済保留中の一時停止通知 | セッター向け | `PAYMENT_SUSPENDED_MESSAGE` | なし |
+| 解約確定後の生成ブロック即時返信 | セッター向け | `SUBSCRIPTION_CANCELED_MESSAGE` | なし |
 | トライアル終了通知 | セッター向け | `trial_end_scheduler.py` | 【】(本フェーズで統一) |
 | 決済失敗検知/リマインド通知 | セッター向け | `payment_recovery_notification.py`他 | 【】(本フェーズで統一) |
 | 決済復旧通知 | セッター向け | `payment_recovery_notification.py` | 【】(本フェーズで統一) |
 | 解約完了/取り消し通知 | セッター向け | `subscription_cancellation_notification.py` | 【】(既存) |
 
 いずれも確認した範囲で絵文字は使用されておらず、方針2・3と矛盾しない。
+
+(kura-pashaフェーズ409の横並び点検により追記: `SUBSCRIPTION_CANCELED_MESSAGE`は
+`customer.subscription.deleted`受信後、生成ブロック中にメモを送ってきたセッターへその場で
+返す即時返信〈`_is_subscription_canceled`、`test_cloud_function_webhook.py`1659・1731行目の
+`reply_text`アサーションで確認〉であり、直下の「解約完了/取り消し通知」
+〈`subscription_cancellation_notification.py`、解約確定時にscheduler等から能動的に送信する
+プロアクティブ通知〉とは送信契機が異なる別文言である。従来本表から漏れていたため追加した。
+詳細はkura-pasha/cross-venture-tone-manner-guideline-audit-course-set-pasha.md参照)
 
 ## 残る課題
 

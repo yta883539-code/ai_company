@@ -3097,3 +3097,60 @@ line-reservation-ai)への継続(フェーズ402次回候補(3)を引き続き�
   cross-venture-tone-manner-guideline-audit-aircon-pasha.md新規作成。コード変更なし、
   本venture側テスト379件・run_all_tests.py 29ファイル・schema検証32件、aircon-pasha側
   テスト890件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
+
+- フェーズ409(2026-12-23 00:57 UTC定例更新): tone-and-manner-guideline.mdの
+  横並び点検をcourse-set-pasha向けに実施、掲載漏れを発見・是正
+
+7venture中、course-set-pasha・forklift-pasha・oshien-pashaは引き続き除外対象だが、
+フェーズ402次回候補(3)「他venture側のtone-and-manner-guideline.md相当ドキュメントの
+横並び点検」の残り対象が今回はcourse-set-pashaだったため(aircon-pashaはフェーズ408、
+line-reservation-aiは自venture側フェーズ続き494でそれぞれ点検済み)、点検対象としては
+course-set-pashaを選定した(venture前進のローテーション選定自体は引き続き、残り4venture
+〈kura-pasha・aircon-pasha・event-komiguai-pasha・line-reservation-ai〉のうちgit上の
+最終更新が最も古かった本venture〈kura-pasha〉が今回の担当)。
+
+course-set-pasha/prototype配下を`grep`で機械的に走査し、`cloud_function_webhook.py`内の
+`SUBSCRIPTION_CANCELED_MESSAGE`(解約確定後に生成ブロック中のセッターへその場で返す
+即時返信、`test_cloud_function_webhook.py`1659・1731行目の`reply_text`アサーションで
+確認済み)が、course-set-pasha/tone-and-manner-guideline.mdの「用途別文言一覧」表に
+一度も掲載されていなかったことを発見した。同表には`GENERATION_PAUSED_MESSAGE`・
+`PAYMENT_SUSPENDED_MESSAGE`の2件は既に掲載済みであり、aircon-pashaフェーズ408(3件
+まとめて未掲載)とは異なり本件は1件のみの単純な掲載漏れだった。
+
+是正として、course-set-pasha/tone-and-manner-guideline.mdの表に上記1行を追加し(見出しは
+既存の他フォールバック群と同様「なし」)、直下の「解約完了/取り消し通知」
+(`subscription_cancellation_notification.py`、プロアクティブ送信)とは送信契機が異なる
+別文言である旨の注記も追加した。是正はcourse-set-pasha側のドキュメント追記のみでコード
+変更は一切伴わない。詳細はcross-venture-tone-manner-guideline-audit-course-set-pasha.mdに
+新規作成し、INDEX.mdにも参照を追加した。
+
+回帰確認として、本venture側の既存テスト(`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`、379件)・`python3 -I prototype/run_all_tests.py`(29ファイル全てOK)・
+`python3 -I schema/validate_test_cases.py`(32件)、および点検対象のcourse-set-pasha側の
+既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`、963件)・
+`python3 -I schema/validate_test_cases.py`(22件)をいずれも再実行しパス(回帰なし)を
+確認した。ideas.mdに新規アイデア2件を追加した(詳細はideas.md参照)。投資・大規模分類の
+アイデアは本時刻生成していないためpresentations.mdへの追記は無し。承認が必要な新規
+アクションは今回発生していないためpending-approval.mdには状況記録のみ追記。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大の
+ボトルネックとして残っている件)について、本時刻時点でなお回答が確認できていない
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-22 04:57 UTC)から約20時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ
+達していない(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)ため、
+本時刻は再通知を見送る。
+
+次回候補: (1)運営方針判断が得られた場合はその着手を最優先、(2)フェーズ402次回候補(3)の
+対象3venture(aircon-pasha・line-reservation-ai・course-set-pasha)はいずれも点検完了の
+ため本観点はクローズ、event-komiguai-pasha・forklift-pasha・oshien-pashaは構成が異なる
+ため対象外、(3)candidate-longlist-draft.mdの候補継続2件は新しい切り口が見つかるまで
+再検索を凍結、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-23 00:57 UTC(フェーズ409: 詳細は上記。course-set-pashaの
+  tone-and-manner-guideline.mdに生成ブロック中即時返信1件(`SUBSCRIPTION_CANCELED_MESSAGE`)
+  の掲載漏れを発見・是正。cross-venture-tone-manner-guideline-audit-course-set-pasha.md
+  新規作成。コード変更なし、本venture側テスト379件・run_all_tests.py 29ファイル・
+  schema検証32件、course-set-pasha側テスト963件・schema検証22件いずれもパス、回帰なし。
+  ideas.mdに新規アイデア2件追加)

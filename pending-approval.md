@@ -1,5 +1,38 @@
 # 承認待ちアクション
 
+日時: 2026-12-23 00:57 UTC
+venture: kura-pasha(前進対象、フェーズ409)・ideas.md新規追加1件・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) ideas.mdに新規アイデア1件(NTTドコモ「ケータイデータ復旧サービス」の「ショップ受取」が
+DOCOPY提供終了に伴い2026年12月22日で受付終了したことを踏まえた代替受取方法一次整理&
+問い合わせ文案生成「ドコピーしゅうりょうパシャっと」、小規模・自動起業可能。ideas.md内
+「DOCOPY」「ケータイデータ復旧」「ドコピー」でそれぞれ検索しいずれも0件で初出確認済み)を
+追加した。投資・大規模分類のアイデアは本時刻は生成していないためpresentations.mdへの
+追記はなし。
+(2) 7venture中、course-set-pasha・forklift-pasha・oshien-pashaは今回も選定対象から除外し、
+残り4venture中git上の最終更新が最も古かったkura-pashaを選定した。フェーズ402次回候補(3)の
+横並び点検(tone-and-manner-guideline.md相当ドキュメントの「プロアクティブ送信通知」と
+「生成ブロック中の即時返信」の混同・一覧漏れ確認)の残り対象だったcourse-set-pashaを点検し、
+`SUBSCRIPTION_CANCELED_MESSAGE`(解約確定後の生成ブロック中即時返信)1件が
+course-set-pasha/tone-and-manner-guideline.mdの用途別文言一覧表から漏れていたことを発見・
+是正した(詳細はkura-pasha/cross-venture-tone-manner-guideline-audit-course-set-pasha.md
+新規作成分を参照)。これで対象3venture(aircon-pasha・line-reservation-ai・
+course-set-pasha)の横並び点検が完了しクローズした。文書追記のみでコード変更は伴わない。
+既存テスト(kura-pasha側: `python3 -I -m unittest discover -s prototype -p "test_*.py"`
+379件・`python3 -I prototype/run_all_tests.py` 29ファイル・`python3 -I
+schema/validate_test_cases.py` 32件、course-set-pasha側: 同discoverコマンド963件・
+schema検証22件)をいずれも再実行しパス(回帰なし)を確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(46日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-22 04:57 UTC)から約20時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題
+発見ではなく定例的な横並び点検(ドキュメント一覧漏れの是正)・アイデア追加にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-23 04:57 UTC〉で改めて行う)。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
 日時: 2026-12-22 23:57 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き494)・ideas.md新規追加1件・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
