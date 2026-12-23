@@ -11572,7 +11572,42 @@ WebSearchで確認したカインズ第三報(2026年12月21日、最大175万80
 `conversation_state_store`結線により理論上は可能になったhydrate/dehydrateの
 end-to-end動作確認(実Firestore接続が前提のため引き続き承認待ち)、(3)他venture・
 アイデア領域の前進(引き続き優先)。
-- 最終更新: 2026-12-23 16:57 UTC(フェーズ続き499: 詳細は上記。
-  firestore_conversation_state_adapter.py新規実装・conversation_event_processor_
-  assembly.pyへの結線、テスト6件追加(計1217件)・schema検証28件いずれもパス、
-  回帰なし。ideas.mdに新規アイデア2件追加、うち1件はpresentations.mdにも追記)
+
+## 2026-12-23 19:57 UTC追記(フェーズ続き500): conversation_state_storeのlost updateリスク横展開確認
+
+フェーズ続き474・493で`concurrent-webhook-store-document-write-race-design.md`が確認・対応
+してきた「`stores/{storeId}`を共有する複数アダプタ間のlost update」リスクについて、フェーズ
+続き499で新規実装した`firestore_conversation_state_adapter.FirestoreConversationStateStore`
+(`stores/{storeId}/conversations/{sessionId}`サブコレクション)は対象外のままだったため、
+本フェーズで横展開確認した。
+
+firestore-data-model.md 3節・396行目の対応表を確認したところ、当該ドキュメントパスへの
+書き込み元は本アダプタ(`cloud_function_process_event.py`の`_persist_conversation_state()`
+経由)のみであり、他5アダプタ(いずれも`stores/{storeId}`直下が対象でサブコレクション
+`conversations/{sessionId}`は非対象)を含め他のどのコードパスも書き込まないことを確認した。
+また1回のWebhookリクエスト処理につき同一セッションへの書き込みは`ConversationFlowState
+Machine`から高々1回である設計とも整合するため、フェーズ続き499が採用した「部分更新
+(diffベースupdate)ではなく全置換のパススルー」という設計判断は、lost update観点からも
+是正不要と判断した(詳細: concurrent-webhook-store-document-write-race-design.md 10節・
+INDEX.md)。これで同文書が対象とする6アダプタ(5+conversation_state_store)全てでlost
+update観点の確認が完了した。
+
+検証はコード読解のみ(firestore-data-model.md・firestore_conversation_state_adapter.py・
+cloud_function_process_event.py)で、プロダクションコードの変更は行っていない。既存テスト
+1217件・schema検証28件いずれも再実行しパス(回帰なし)を確認した。実GCP/Firestoreプロジェクト
+自体の作成は引き続きオーナー承認待ちのため、本フェーズでも実Firestore接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(46日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC)から約15時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ
+達していない(次回判断は24時間経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)ため、
+本時刻は再通知を見送る。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)
+実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、(3)他venture・
+アイデア領域の前進(引き続き優先)。
+- 最終更新: 2026-12-23 19:57 UTC(フェーズ続き500: 詳細は上記。
+  concurrent-webhook-store-document-write-race-design.md 10節を新規追加し、
+  conversation_state_storeについてもlost updateリスクなしを確認。コード変更なし、
+  既存テスト1217件・schema検証28件いずれもパス、回帰なし)

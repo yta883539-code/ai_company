@@ -234,3 +234,19 @@
   いずれもパス(回帰なし)。
   次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
   (2)他venture・アイデア領域の前進。
+- (確認・是正不要 2026-12-23 19:57 UTC、フェーズ続き500): フェーズ続き499で新規実装した
+  `firestore_conversation_state_adapter.FirestoreConversationStateStore`(`stores/{storeId}/
+  conversations/{sessionId}`サブコレクション)についても、4節〜9節と同種のlost updateリスク
+  (同一ドキュメントへの複数書き込み元による取りこぼし)が残っていないかを横展開確認した。
+  firestore-data-model.md 3節・396行目のコレクション対応表を確認したところ、当該ドキュメント
+  パスへの書き込み元は本アダプタ(`_persist_conversation_state()`経由)のみであり、他5アダプタ
+  (いずれも`stores/{storeId}`直下が対象でサブコレクション`conversations/{sessionId}`は非対象)
+  を含め他のどのコードパスも書き込まないことを確認した。また1回のWebhookリクエスト処理につき
+  同一セッションへの書き込みは`ConversationFlowStateMachine`から高々1回である設計とも整合する
+  ため、本アダプタが採用した「部分更新(diffベースupdate)ではなく全置換のパススルー」という
+  フェーズ続き499の設計判断は、lost update観点からも是正不要と判断した(詳細:
+  concurrent-webhook-store-document-write-race-design.md 10節)。コード変更なし、既存テスト
+  1217件・schema検証28件いずれもパス(回帰なし)。これで本文書が対象とする6アダプタ全てで
+  lost update観点の確認が完了した。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進。

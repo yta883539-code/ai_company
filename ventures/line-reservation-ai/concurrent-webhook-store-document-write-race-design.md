@@ -219,3 +219,45 @@ schema/validate_test_cases.py`(28件)を再実行し、いずれもパス(回帰
 
 実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
 一切行っていない。承認が必要な新規アクションなし。
+
+## 10. `conversation_state_store`(フェーズ続き499で新規実装)への横展開確認(フェーズ続き500)
+
+フェーズ続き499で新規実装された`firestore_conversation_state_adapter.
+FirestoreConversationStateStore`は、本文書が対象としてきた`stores/{storeId}`ドキュメントを
+共有する5アダプタ(subscription_store・cancellation_store・dunning_store・
+store_profile_store・store_settings_store)とは異なる`stores/{storeId}/
+conversations/{sessionId}`サブコレクションに書き込む設計である
+(firestore_conversation_state_adapter.py docstring、firestore-data-model.md 3節)。
+同アダプタのdocstringは「他アダプタと異なりフィールド名変換・部分更新(diffベースupdate)は
+行わない薄いパススルー」である旨を既に明記しているが、4節で問題となった「lost update」
+自体が本当に発生しえない設計かどうか(コード根拠)は本文書側でまだ明示的に確認していな
+かったため、本フェーズで確認した。
+
+firestore-data-model.md 3節・396行目を確認したところ、`stores/{storeId}/
+conversations/{sessionId}`ドキュメントへの書き込み元は
+`ConversationFlowStateMachine._states`(= `cloud_function_process_event.py`の
+`_persist_conversation_state()`経由の`conversation_state_store.set()`呼び出し)の
+1箇所のみであり、他のどのアダプタ・どのsetterもこのドキュメントパスへ書き込まない
+(他5アダプタはいずれも`stores/{storeId}`直下のドキュメントが対象で、サブコレクション
+`conversations/{sessionId}`は対象外)。また同一`sessionId`(= `userId`)に対する
+書き込みも、1回のLINE Webhookリクエスト処理につき`_persist_conversation_state()`が
+単一の会話フロー(`ConversationFlowStateMachine`)から高々1回呼ばれる設計であり、
+同一ユーザーからの複数リクエストが同時に重複処理される前提自体を本venture側は想定して
+いない(他のwebhook冪等性設計でも同様の前提を置いている)。したがって、4節で実際に
+問題となった「同一ドキュメントの異なるフィールドへの同時書き込みによる取りこぼし」という
+意味でのlost updateは、`conversation_state_store`について構造的に発生しえないことを
+確認した(是正不要、フェーズ続き499の設計判断は妥当)。
+
+検証はコード読解のみ(`firestore-data-model.md`・`firestore_conversation_state_adapter.py`・
+`cloud_function_process_event.py`)で、プロダクションコードの変更は行っていない。既存テスト
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1217件)・`python3 -I
+schema/validate_test_cases.py`(28件)を再実行し、いずれもパス(回帰なし)を確認した。
+
+## 次回候補(フェーズ続き500時点)
+
+(1) 実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、(2) 他venture・
+アイデア領域の前進。本文書が対象とする6アダプタ(5+conversation_state_store)はいずれも
+lost update観点での確認が完了し、残課題なし。
+
+実LLM/Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションなし。
