@@ -1,5 +1,42 @@
 # 承認待ちアクション
 
+日時: 2026-12-24 04:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き502)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、本日中にgit更新済みのcourse-set-pasha・event-komiguai-pasha・kura-pasha・
+forklift-pasha・aircon-pasha、および次回選定期限2027-02-28まで繰り下げ済みのoshien-pashaを
+除外し、残った中で最終更新が最も古かったline-reservation-ai(前回更新2026-12-23 22:57 UTC
+フェーズ続き501)を選定した。フェーズ続き501「未着手のまま残る点」に残っていた、
+FirestoreBookingRecordStore(アダプタ自体はフェーズ続き501でコード化済み)を実際に
+ConversationFlowStateMachineへ注入するランタイム組み立て関数への結線(孤立モジュール是正、
+store_name_provider・conversation_state_storeが辿ったのと同型の配線ギャップ)を行った。
+build_conversation_event_processor_for_payload()・process_conversation_event_from_payload()
+にrecord_store引数を追加して透過し、get_process_conversation_event_runtime_dependencies()
+では既存のLINE_RESERVATION_AI_FIRESTORE_ENABLED環境変数・同一Firestoreクライアントで
+FirestoreBookingRecordStoreに切り替えるよう結線した(未設定時は従来通りNoneのまま)。
+新規テスト4件を追加し、既存テスト1227件・新規4件=計1231件・schema検証28件いずれもパス
+(回帰なし)を確認した。
+(2) ideas.mdに新規アイデア2件(新NISAの年間投資枠超過・非課税保有限度額〈簿価残高方式での
+再利用〉一次チェックツール「NISA枠パシャっと」〈小規模・自動起業可能〉、およびその発展版
+である証券会社横断・新NISA枠リアルタイム統合ダッシュボード&枠超過防止アラートプラット
+フォーム〈投資・大規模につき要相談〉)を追加した。ideas.md内を「NISA」「非課税保有限度額」
+「簿価残高」でそれぞれ検索した結果、「NISA」の既出8件はいずれも「こどもNISA」(2027年開始
+予定の年齢制限撤廃制度)を主題とするものであり、本アイデアが扱う新NISA一般枠の年間枠超過・
+簿価残高方式での枠再利用という切り口とは異なることを確認した(初出)。後者はpresentations.md
+にも簡易プレゼンを追記した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+コード変更(record_storeの結線)は既存のDIパターンに沿った配線追加であり、実GCP/Firestore
+プロジェクト自体の作成・実接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(47日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC)から24時間が経過したため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に本時刻で達した。本フェーズでオーナーへの
+再通知を実施する。
+
+---
+
 日時: 2026-12-24 03:57 UTC
 venture: aircon-pasha(前進対象、フェーズ503)・ideas.md新規追加2件(うち投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

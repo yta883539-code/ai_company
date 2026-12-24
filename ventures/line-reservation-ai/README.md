@@ -11663,3 +11663,46 @@ FirestoreBookingRecordStoreのランタイム結線(上記「未着手のまま�
 - 最終更新: 2026-12-23 22:57 UTC(フェーズ続き501: 詳細は上記。
   FirestoreBookingRecordStoreを新規実装しfirestore-data-model.md 6節・複合インデックス
   #6を追加。新規テスト10件、既存テスト1217件・schema検証28件いずれもパス、回帰なし)
+
+## 2026-12-24 04:57 UTC追記(フェーズ続き502): FirestoreBookingRecordStoreのランタイム結線(孤立モジュール是正)
+
+フェーズ続き501「本フェーズで未着手のまま残る点」に残っていた、
+`FirestoreBookingRecordStore`(アダプタ自体はコード化済み)を実際に
+`ConversationFlowStateMachine`へ注入するランタイム組み立て関数への結線を行った。
+store_name_provider/region_name_provider(フェーズ続き476)・conversation_state_store
+(フェーズ続き499〜501)が辿った経路と同型の〈孤立モジュール〉で、
+`build_conversation_flow_state_machine_for_store()`(store_profile_store.py)自体は
+`record_store`引数を既に受け取れる状態だったが、呼び出し元の
+`build_conversation_event_processor_for_payload()`(conversation_event_processor_
+assembly.py)がこれを渡していなかった。
+
+1. `build_conversation_event_processor_for_payload()`に`record_store`引数を追加し、
+   `build_conversation_flow_state_machine_for_store()`へそのまま透過するよう結線した。
+2. `process_conversation_event_from_payload()`にも同引数を追加し、
+   `build_conversation_event_processor_for_payload()`への呼び出しに透過した。
+3. `get_process_conversation_event_runtime_dependencies()`に`record_store`キーを追加。
+   `store`・`conversation_state_store`等と同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`
+   環境変数・同一Firestoreクライアントで`FirestoreBookingRecordStore`に切り替える
+   (未設定時は従来通り`None`のまま、`ConversationFlowStateMachine`は予約レコードの
+   永続化を行わない後方互換動作に委ねる)。
+4. `test_conversation_event_processor_assembly.py`にテスト4件を追加(record_store未指定時
+   のNone既定・DI経由での結線確認・ランタイム依存のキー一覧への追加・Firestore有効時の
+   `FirestoreBookingRecordStore`インスタンス化とクライアント共有の確認)。
+
+既存テスト1227件・新規4件=計1231件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれも
+パス(回帰なし)を確認した。本フェーズもドキュメント・既存コードへの配線追加のみで、
+実GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(47日目)。直近のオーナーへの直接プッシュ通知(2026-12-23 04:57 UTC)から24時間が経過
+したため、established済みの「24時間以上無回答が続く場合に再通知する」基準に本時刻で
+達した。本フェーズでオーナーへの再通知を実施する(pending-approval.md参照)。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)実GCP/Firestoreプロジェクト
+自体の作成(オーナー承認待ち、持ち越し継続)、(3)他venture・アイデア領域の前進
+(引き続き優先)。
+- 最終更新: 2026-12-24 04:57 UTC(フェーズ続き502: 詳細は上記。
+  FirestoreBookingRecordStoreのランタイム結線〈孤立モジュール是正〉。新規テスト4件、
+  既存テスト1227件・schema検証28件いずれもパス、回帰なし。24時間基準到達によりオーナーへ
+  再通知)

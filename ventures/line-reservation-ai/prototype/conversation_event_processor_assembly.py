@@ -93,7 +93,7 @@ from cloud_function_process_event import (  # noqa: E402
     handle_process_conversation_event,
     resolve_store_id_from_destination,
 )
-from engine import NotificationLogAggregator  # noqa: E402
+from engine import InMemoryBookingRecordStore, NotificationLogAggregator  # noqa: E402
 from store_profile_store import build_conversation_flow_state_machine_for_store  # noqa: E402
 from store_settings_save_flow import (  # noqa: E402
     InMemoryStoreSettingsStore,
@@ -111,6 +111,7 @@ def build_conversation_event_processor_for_payload(
     store_profile: Optional[OwnerFollowStatusStoreProtocol] = None,
     store_name_provider: Optional[StoreNameProviderProtocol] = None,
     region_name_provider: Optional[RegionNameProviderProtocol] = None,
+    record_store: Optional[InMemoryBookingRecordStore] = None,
 ) -> ConversationEventProcessor:
     """Cloud Tasksからデキューされたペイロード1件から、1店舗分の
     ConversationEventProcessorを組み立てる(handle_process_conversation_event()の
@@ -143,10 +144,19 @@ def build_conversation_event_processor_for_payload(
     本関数(および呼び出し元get_process_conversation_event_runtime_dependencies())への
     結線自体が本フェーズまで抜けていた〈孤立モジュール〉。本フェーズでパラメータを追加し、
     他の実Firestore依存引数と同じDIパターンで結線した(詳細: INDEX.mdフェーズ続き476)。
+
+    record_store: firestore_booking_record_adapter.FirestoreBookingRecordStore
+    (フェーズ続き501で実コード化済み)も、build_conversation_flow_state_machine_for_store()
+    自体はrecord_store引数を既に受け取れる状態だったにもかかわらず、本関数からの結線が
+    抜けていた〈孤立モジュール〉(store_name_provider/region_name_providerが
+    フェーズ続き476で辿った経路と同型)。本フェーズで本関数にパラメータを追加し、
+    他の実Firestore依存引数と同じDIパターンで結線した。
     """
     store_id = resolve_store_id_from_destination(payload)
     logs = NotificationLogAggregator()
-    flow = build_conversation_flow_state_machine_for_store(store_id, store, logs=logs)
+    flow = build_conversation_flow_state_machine_for_store(
+        store_id, store, logs=logs, record_store=record_store
+    )
     searcher = build_availability_searcher_for_store(store_id, store)
 
     return ConversationEventProcessor(
@@ -181,6 +191,7 @@ def process_conversation_event_from_payload(
     store_profile: OwnerFollowStatusStoreProtocol | None = None,
     store_name_provider: StoreNameProviderProtocol | None = None,
     region_name_provider: RegionNameProviderProtocol | None = None,
+    record_store: InMemoryBookingRecordStore | None = None,
 ) -> ProcessEventResult:
     """Cloud Function B(process_conversation_event)の実エントリポイント本体。
 
@@ -218,6 +229,7 @@ def process_conversation_event_from_payload(
             store_profile=store_profile,
             store_name_provider=store_name_provider,
             region_name_provider=region_name_provider,
+            record_store=record_store,
         )
     except MissingDestinationError as exc:
         return ProcessEventResult(status_code=400, detail=f"missing_destination: {exc}")
@@ -288,6 +300,15 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
       例外を再raiseする設計(firestore_conversation_state_adapter.py docstring、dunning_store
       等と同じ安全側方針)のため、Firestoreクライアント構築自体の失敗と合わせて`store`と
       同じtry/except配下でまとめて再raiseされる。
+    - `record_store`: `firestore_booking_record_adapter.FirestoreBookingRecordStore`
+      (フェーズ続き501で実コード化済み)も、アダプタ自体・`build_conversation_flow_
+      state_machine_for_store()`側の受け口は揃っていたにもかかわらず、本関数・
+      `build_conversation_event_processor_for_payload()`への結線自体が抜けていた
+      〈孤立モジュール〉(store_name_provider/conversation_state_storeと同型。本フェーズで
+      発見・結線)。`store`と同じ`LINE_RESERVATION_AI_FIRESTORE_ENABLED`環境変数・同一
+      Firestoreクライアントで切り替える。未設定時は従来通り`None`のまま返す
+      (`build_conversation_flow_state_machine_for_store()`の既定値`None`に委ね、
+      `ConversationFlowStateMachine`は予約レコードの永続化を行わない後方互換動作のまま)。
     - Firestoreクライアントの構築は`checkout_session._get_or_build_firestore_client()`と
       同じモジュールスコープキャッシュ(`_get_or_build_firestore_client()`)を経由する
       (README.mdフェーズ続き483次回候補(1)、本フェーズで横展開)。同一プロセス内
@@ -303,17 +324,20 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
             "store_name_provider": InMemoryStoreNameProvider(),
             "region_name_provider": InMemoryRegionNameProvider(),
             "conversation_state_store": None,
+            "record_store": None,
         }
     try:
         from google.cloud import firestore as firestore_sdk  # 実利用時のみimport
         from firestore_store_settings_store import FirestoreStoreSettingsStore
         from firestore_store_document_provider import FirestoreStoreDocumentProvider
         from firestore_conversation_state_adapter import FirestoreConversationStateStore
+        from firestore_booking_record_adapter import FirestoreBookingRecordStore
 
         firestore_client = _get_or_build_firestore_client(firestore_sdk)
         store = FirestoreStoreSettingsStore(firestore_client)
         document_provider = FirestoreStoreDocumentProvider(firestore_client)
         conversation_state_store = FirestoreConversationStateStore(firestore_client)
+        record_store = FirestoreBookingRecordStore(firestore_client)
     except Exception:
         _logger.exception(
             "%s=1 but Firestore client construction failed; re-raising "
@@ -329,6 +353,7 @@ def get_process_conversation_event_runtime_dependencies() -> dict:
         "store_name_provider": document_provider,
         "region_name_provider": document_provider,
         "conversation_state_store": conversation_state_store,
+        "record_store": record_store,
     }
 
 

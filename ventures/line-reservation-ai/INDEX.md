@@ -108,8 +108,10 @@
 - booking-record-store-design.md(実コード化: prototype/
   firestore_booking_record_adapter.py〈フェーズ続き501〉。本venture初の
   Firestoreクエリ〈where()チェーン・collection_group()〉ベースのアダプタ。
-  詳細はfirestore-data-model.md 6節。ランタイム組み立て関数への結線は未着手で
-  次回以降の課題として残る)
+  詳細はfirestore-data-model.md 6節。ランタイム組み立て関数
+  〈conversation_event_processor_assembly.build_conversation_event_processor_
+  for_payload()・get_process_conversation_event_runtime_dependencies()〉への
+  結線もフェーズ続き502で完了済み)
 
 ## 店舗・オーナー設定・オンボーディング
 - store-settings-save-flow-design.md / owner-settings-wireframe.md

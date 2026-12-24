@@ -21,6 +21,7 @@ from cloud_function_process_event import (  # noqa: E402
     InMemoryStoreNameProvider,
     MissingDestinationError,
 )
+from engine import InMemoryBookingRecordStore  # noqa: E402
 from conversation_event_processor_assembly import (  # noqa: E402
     FIRESTORE_ENABLED_ENV_VAR,
     _reset_firestore_client_cache_for_tests,
@@ -108,6 +109,22 @@ class BuildConversationEventProcessorForPayloadTest(unittest.TestCase):
         )
         self.assertIs(processor._store_name_provider, store_name_provider)
         self.assertIs(processor._region_name_provider, region_name_provider)
+
+    def test_record_store_defaults_to_none(self):
+        # firestore_booking_record_adapter.FirestoreBookingRecordStoreの結線漏れ
+        # (本フェーズで是正)以前の既定動作: 未指定時はNoneのまま(予約レコードの永続化を
+        # 行わない後方互換動作に委ねる)。
+        processor = build_conversation_event_processor_for_payload(
+            _payload(), self.store, self.push_client
+        )
+        self.assertIsNone(processor._flow._record_store)
+
+    def test_record_store_is_wired_through(self):
+        record_store = InMemoryBookingRecordStore()
+        processor = build_conversation_event_processor_for_payload(
+            _payload(), self.store, self.push_client, record_store=record_store
+        )
+        self.assertIs(processor._flow._record_store, record_store)
 
     def test_processor_can_process_a_new_booking_message(self):
         processor = build_conversation_event_processor_for_payload(
@@ -205,6 +222,7 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
                 "store_name_provider",
                 "region_name_provider",
                 "conversation_state_store",
+                "record_store",
             },
         )
         self.assertIsInstance(deps["store"], InMemoryStoreSettingsStore)
@@ -214,6 +232,9 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
         # 未設定時はNoneのまま(ConversationEventProcessorのhydrate/dehydrateを行わない
         # 既定の後方互換動作に委ねる、firestore_conversation_state_adapter.py docstring参照)。
         self.assertIsNone(deps["conversation_state_store"])
+        # record_storeも同様に未設定時はNoneのまま(予約レコードの永続化を行わない
+        # 既定の後方互換動作に委ねる、firestore_booking_record_adapter.py docstring参照)。
+        self.assertIsNone(deps["record_store"])
 
     def test_llm_call_placeholder_raises_not_implemented(self):
         deps = get_process_conversation_event_runtime_dependencies()
@@ -231,6 +252,7 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
         from firestore_store_settings_store import FirestoreStoreSettingsStore
         from firestore_store_document_provider import FirestoreStoreDocumentProvider
         from firestore_conversation_state_adapter import FirestoreConversationStateStore
+        from firestore_booking_record_adapter import FirestoreBookingRecordStore
 
         fake_client = mock.Mock()
         fake_firestore_module = types.ModuleType("google.cloud.firestore")
@@ -256,6 +278,10 @@ class GetProcessConversationEventRuntimeDependenciesTest(unittest.TestCase):
         # Firestoreクライアントを共有する。
         self.assertIsInstance(deps["conversation_state_store"], FirestoreConversationStateStore)
         self.assertIs(deps["conversation_state_store"]._client, fake_client)
+        # record_storeはfirestore_booking_record_adapter.FirestoreBookingRecordStoreの
+        # 結線漏れ(本フェーズで是正)。storeと同一のFirestoreクライアントを共有する。
+        self.assertIsInstance(deps["record_store"], FirestoreBookingRecordStore)
+        self.assertIs(deps["record_store"]._client, fake_client)
 
     def test_reraises_without_in_memory_fallback_when_client_construction_fails(self):
         # design 3.2節: Firestoreクライアント構築失敗時はInMemoryへ自動フォールバックせず
