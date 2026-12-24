@@ -7882,3 +7882,49 @@ schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、�
 - 最終更新: 2026-12-20 05:57 UTC(フェーズ325: 詳細は上記。readme-index-content-
   consistency-check.md新規作成、ギャップなしと確認。コード変更なし、既存テスト148件・
   schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加)
+
+### フェーズ326(2026-12-23 23:57 UTC定例更新): llm-api-cost-estimate.md・unit-economics-estimate.mdのSonnet/Opus 5.6表記更新、unit-economics-estimate.md側のHaiku 4.5残存も是正
+
+7venture中、直近git更新が最も古かった本venture(前回最終更新フェーズ325・2026-12-20
+05:57 UTC)を今回も選定した。着手前にフェーズ325までの次回候補を確認したところ、
+本venture固有の新規非承認依存候補(実GCP/Stripe/LINEアカウント作成、建荷協・労働局への
+問い合わせ)はいずれもオーナー承認待ちのままで着手不能であり、WebSearch/WebFetchを要する
+横展開候補もフェーズ69・321で構造的限界に達したと結論済みのため、他venture(event-
+komiguai-pasha)で直近行われた横展開候補がないか確認した。
+
+event-komiguai-pashaがフェーズ217で、llm-api-cost-estimate.mdのモデル料金表記を
+「Sonnet 5.5・Opus 5.5」から「Sonnet 5.6・Opus 5.6」へ更新していた(claude-apiスキルで
+確認した結果、Sonnet 5.6・Opus 5.6の入出力単価はSonnet 5.5・Opus 5.5と完全に同額であり、
+Haiku側は5.6世代が存在せずHaiku 5.5のままが現行であることを確認した上での表記更新、
+金額の再計算は不要)。本venture側のllm-api-cost-estimate.md(フェーズ5作成・フェーズ315で
+Haiku 4.5→5.5是正済み)を点検したところ、同様にSonnet/Opus表記が5.5のままであることを
+確認したため、event-komiguai-pashaのフェーズ217と同じ内容(表記更新のみ、金額据え置き)を
+本venture側にも適用した。
+
+あわせてunit-economics-estimate.md(フェーズ不明・2026-11-14作成、llm-api-cost-estimate.md
+フェーズ5作成分を転記した統合試算文書)を点検したところ、転記元がフェーズ315でHaiku 4.5→
+Haiku 5.5に是正された後も、本ファイル側の転記表は「Haiku 4.5(約0.62円/約1.36円)」のまま
+据え置かれており、フェーズ315の是正が反映されていなかった(cross-venture parityギャップ)
+ことを新たに発見した。金額が異なる実質的な記載誤り(Haiku 4.5時点の金額のまま)だったため、
+Haiku 5.5の正しい金額(約0.06円/約0.14円)に是正し、あわせてSonnet/Opus表記も5.6へ更新した。
+
+実GCP/Stripe/LINEアカウント作成、建荷協各支部・労働局への実際の問い合わせ・送信は本フェーズ
+でも一切行っていない。既存テスト148件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証11件(`python3 -I schema/validate_test_cases.py`)をいずれも
+再実行しパス(回帰なし、コード変更なし、文書訂正のみ)。承認が必要な新規アクションは発生
+していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ
+記録する。あわせてideas.mdに新規アイデア2件(年末年始セキュリティ計画停止の検討支援
+「けいかくていしパシャっと」〈小規模・自動起業可能〉・その発展版の統合カレンダー&通知
+プラットフォーム〈投資・大規模〉)を追加し、presentations.mdに後者の簡易プレゼンを追記した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成、建荷協・労働局への問い合わせ
+連絡)がオーナーから承認された場合は、proposal-path-priority-ranking.mdのランキング
+(パスA→パスB→パスC)に従った着手を最優先とする、(2)他venture側でモデル料金表記の5.6
+更新・関連文書への転記漏れがまだ点検されていない場合、横並びで点検する運用を継続する、
+(3)本venture固有の新規非承認依存候補は引き続き枯渇状態のため、次回以降のローテーションでも
+他venture・アイデア領域の前進を優先する。
+- 最終更新: 2026-12-23 23:57 UTC(フェーズ326: 詳細は上記。llm-api-cost-estimate.md・
+  unit-economics-estimate.mdのSonnet/Opus 5.6表記更新。unit-economics-estimate.md側で
+  フェーズ315是正が未反映のままHaiku 4.5の金額が残存していたcross-venture parityギャップも
+  発見・是正。既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
+  アイデア2件、presentations.mdに1件追加)
