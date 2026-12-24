@@ -3367,3 +3367,40 @@ closure_notice_suffix生成要否(「現在休業期間中か」の判定)を表
   純粋関数・FirestoreWorkshopStoreアダプタ実装を追加。テスト10件追加(discover集計
   379件→385件)、run_all_tests.py 29ファイル全件・schema検証34件いずれもパス、回帰なし。
   ideas.mdに新規アイデア追加)
+
+日時: 2026-12-24 00:57 UTC
+venture: kura-pasha(前進対象、フェーズ416)・ideas.md新規追加・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、course-set-pasha・forklift-pasha・oshien-pasha・event-komiguai-pasha
+(いずれも自venture固有の非承認依存候補が枯渇状態と明記済み)を引き続き選定対象から除外し、
+残り(aircon-pasha・kura-pasha・line-reservation-ai)のうち、git上の最終更新が最も古かった
+kura-pashaを選定した。フェーズ415残課題の2点目「`is_within_closure_period()`を実際に
+呼び出し、closure_notice_suffix生成時にLLMへの入力コンテキストへ注入する、メッセージ処理側
+の配線」を実コード化した。`usage_counter_workshop.py`に新定数`MESSAGE_CONTEXT_CLOSURE_
+PERIOD_ACTIVE`を追加し、`cloud_function_webhook.process_memo_event()`の(d)
+`generation_request`経路で`workshop_store.get_closure_period()`・`is_within_closure_
+period()`を呼び出し、休業期間中のみ`{"kind": ..., "closure_end_date": "YYYY-MM-DD"}`を
+LLM呼び出しのcontext引数へ渡すよう配線した(休業期間外・`closure_period`未設定時は従来通り
+`context=None`で既存挙動を変えない)。詳細はnew-year-closure-notice-design.md
+「フェーズ416追記」を参照。新規テスト3件(休業期間中/期間外/未設定の3パターン)を追加し、
+discover集計385件(本フェーズでの増減なし、新規テストはscript形式のtest_cloud_function_
+webhook.pyのため)・run_all_tests.py 29ファイル全件・schema検証34件いずれもパス(回帰なし)
+を確認した。
+(2) ideas.mdに新規アイデアを追加した(詳細はideas.md参照)。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(47日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC)から約20時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の重大な問題
+発見ではなく既存設計残課題のコード実反映(InMemory実装のみ、実LLM/外部API接続・外部公開は
+伴わない)にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-24 04:57 UTC
+以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)(a)既存受注先向け一斉案内
+用の別スキーマ設計、(3)職人が休業期間を入力する操作自体(LINEトーク上の入力フロー)の設計、
+(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-24 00:57 UTC(フェーズ416: 詳細は上記。MESSAGE_CONTEXT_CLOSURE_
+  PERIOD_ACTIVE定数新設・process_memo_event()の(d)経路への文脈注入配線を追加。テスト3件
+  追加、run_all_tests.py 29ファイル全件・schema検証34件いずれもパス、回帰なし。ideas.mdに
+  新規アイデア追加)

@@ -222,6 +222,17 @@
   別スキーマ切り出し、および`closure_notice_suffix`生成時に本`is_within_closure_period()`
   を実際に呼び出すメッセージ処理側の配線(`cloud_function_process_event.py`等)は未着手の
   まま次フェーズ以降の課題として残る。実Firestore接続自体は引き続きオーナー承認待ち。
+  → フェーズ416で上記の配線を実コード化した。本venture側のエントリーポイントは
+  `cloud_function_process_event.py`ではなく`cloud_function_webhook.process_memo_event()`
+  であるため、`usage_counter_workshop.py`に(a)(b)(c)の`MessageContext.kind`とは別レイヤーの
+  新定数`MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE`を追加し、`process_memo_event()`の(d)
+  `generation_request`経路で`get_closure_period()`・`is_within_closure_period()`を
+  呼び出して休業期間中のみ`{"kind": ..., "closure_end_date": ...}`をLLM呼び出しの
+  context引数へ渡すよう配線した(休業期間外・未設定時は従来通りcontext=Noneのまま)。
+  新規テスト3件(test_cloud_function_webhook.py、script形式)を追加し、discover集計385件
+  (増減なし)・run_all_tests.py 29ファイル全件・schema検証34件いずれもパス(回帰なし)。
+  (a)の別スキーマ切り出し、職人が休業期間を入力する操作自体の設計、`clear_closure_period()`
+  の自動クリア配線は未着手のまま次フェーズ以降の課題として残る。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

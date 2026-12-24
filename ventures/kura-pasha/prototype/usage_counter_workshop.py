@@ -1731,6 +1731,14 @@ MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION = "contractor_transfer_confirma
 MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE = "member_retention_notice"
 MESSAGE_CONTEXT_GENERATION_REQUEST = "generation_request"
 
+# new-year-closure-notice-design.md フェーズ416追記: 上記4つのMessageContext.kindとは
+# 別レイヤー。(d) MESSAGE_CONTEXT_GENERATION_REQUEST経路の中で、is_within_closure_period()
+# がTrueの場合にのみ、LlmCallClient.generate()のcontext引数へ追加で注入する補助的な
+# kind(status=generated時のclosure_notice_suffix〈フェーズ413〉生成を促す文脈)。
+# (a)(b)(c)のような強制文脈(通常生成を差し替える)ではなく、(d)の通常生成と共存する点が
+# 異なる(llm-system-prompt-draft.md フェーズ414追記「文脈注入」節参照)。
+MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE = "closure_period_active"
+
 
 @dataclass
 class MessageContext:

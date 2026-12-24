@@ -194,3 +194,45 @@ validate_test_cases.py(1,322行、既存32件のテストケース定義を保�
   `set_closure_period`の呼び出し元)の設計・実装も未着手。
 - `closure_period`終了後の自動クリア(`clear_closure_period`の呼び出しタイミング)は
   日次バッチ(daily_scheduler.py等)での実施を想定しているが、具体的な配線は未設計。
+
+## フェーズ416追記: (b)メッセージ処理側への配線(closure_period_active文脈注入)
+
+フェーズ415残課題の2点目(`is_within_closure_period()`をメッセージ処理側へ配線する)に
+対応した。本venture側のエントリーポイントは`cloud_function_process_event.py`ではなく
+`cloud_function_webhook.process_memo_event()`(select_message_context()の(d)
+`generation_request`経路)である。
+
+- `usage_counter_workshop.py`に新定数`MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE =
+  "closure_period_active"`を追加した。これは(a)(b)(c)が使う`MessageContext.kind`
+  (通常生成を差し替える強制文脈)とは別レイヤーであり、(d)の通常生成と共存する追加の
+  LLM入力コンテキストという位置づけを明記した(既存4定数とコメントで区別)。
+- `process_memo_event()`の(d)経路(`generation_result = context.generation_result`
+  以降)で、`workshop_store.get_closure_period(workshop_id)`と`is_within_closure_
+  period()`を呼び出し、休業期間中(開始日・終了日いずれも含む)の場合のみ
+  `{"kind": MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE, "closure_end_date": "YYYY-MM-DD"}`
+  を組み立て、通常生成の初回呼び出し・検証エラー後の再生成呼び出しの両方へ
+  `context=`として渡すようにした(休業期間中でない場合・`closure_period`未設定の場合は
+  従来通り`context=None`のままで、既存の全呼び出し元の挙動を変えない)。
+- llm-system-prompt-draft.mdフェーズ414追記が明記した契約(「現在休業期間中である」旨を
+  システムプロンプトへ注入し、`closure_notice_suffix`に付記文を生成させる)のうち、
+  アプリケーション側の文脈注入部分を実コード化した。実際のプロンプト組み立て自体は
+  `LlmCallClient.generate()`がProtocol(実LLM未接続)であるため、実LLM接続後の課題として
+  引き続き残る(contractor_transfer系(a)(b)(c)と同じ位置づけ)。
+
+新規テスト3件(`test_cloud_function_webhook.py`、休業期間中はcontextが注入される/
+登録済み休業期間の範囲外では注入されない/`closure_period`自体が未設定の既存workshopでは
+従来通りcontextを渡さない、の3パターン)を追加した。`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`385件・`python3 -I prototype/run_all_tests.py`29ファイル全件
+(script形式8ファイル含む)・`python3 -I schema/validate_test_cases.py`34件をいずれも
+再実行しパス(回帰なし)を確認した。本フェーズはいずれも`prototype/`配下のロジック・
+InMemory実装のみであり、実GCP/Firestore/LINE API接続、支払い・アカウント作成・外部公開・
+送信は一切行っていない(引き続きオーナー承認待ち、pending-approval.md参照)。
+
+## 残課題(フェーズ416時点)
+
+- (a) 既存受注先向け一斉案内用の別スキーマ(`closure_batch_notice`等)は未着手のまま
+  (フェーズ412からの持ち越し)。
+- 職人が休業期間(開始日・終了日)を入力する操作自体(LINEトーク上の入力フロー・
+  `set_closure_period`の呼び出し元)の設計・実装は未着手のまま。
+- `closure_period`終了後の自動クリア(`clear_closure_period`の呼び出しタイミング)は
+  日次バッチ(daily_scheduler.py等)での実施を想定しているが、具体的な配線は未設計。

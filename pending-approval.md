@@ -15067,3 +15067,37 @@ README.md側へのフェーズログ追記が漏れていたことに気づき�
 ため、再通知は見送る(次回判断は24時間経過時点〈2026-12-24 04:57 UTC以降〉で改めて行う)。
 実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
 一切行っていない。
+
+
+日時: 2026-12-24 00:57 UTC
+venture: kura-pasha(前進対象、フェーズ416)・ideas.md新規追加2件(うち投資・大規模1件、
+presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、course-set-pasha・forklift-pasha・oshien-pasha・event-komiguai-pasha
+(いずれも自venture固有の非承認依存候補が枯渇状態と明記済み)を引き続き選定対象から除外し、
+残り(aircon-pasha・kura-pasha・line-reservation-ai)中、git上の最終更新が最も古かった
+kura-pashaを選定した。フェーズ415残課題の2点目「is_within_closure_period()をメッセージ
+処理側へ配線する」に対応し、usage_counter_workshop.pyに新定数MESSAGE_CONTEXT_CLOSURE_
+PERIOD_ACTIVEを追加のうえ、cloud_function_webhook.process_memo_event()の(d)
+generation_request経路で休業期間中のみLLM呼び出しへclosure_period_active文脈を注入
+するよう配線した(休業期間外・closure_period未設定時は従来通りcontext=Noneのまま)。
+新規テスト3件を追加し、discover集計385件(増減なし)・run_all_tests.py 29ファイル全件・
+schema検証34件いずれもパス(回帰なし)を確認した。詳細はnew-year-closure-notice-design.md
+「フェーズ416追記」・README.md・INDEX.mdを参照。
+(2) ideas.mdに新規アイデア2件(定年・早期退職後の小さな起業の一次相談・簡易事業計画・開業
+手続きチェックリスト生成「セカンドキャリア起業パシャっと」〈小規模・自動起業可能〉、および
+その発展版の地域スキルシェア型シニア人材マッチングプラットフォーム〈投資・大規模につき
+要相談〉)を追加した。「シニア起業」「定年後.*起業」「セカンドキャリア」等での検索結果が
+いずれも0件であることを確認し初出とした(直近のアイデアが不正アクセス公表・年末年始の
+セキュリティ/資金繰り論点に偏っていたため、今回は非セキュリティ系の新テーマを選定した)。
+後者はpresentations.mdにも簡易プレゼンを追記した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(47日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-23 04:57 UTC)から約20時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の重大な問題
+発見ではなく既存設計残課題のコード実反映(InMemory実装のみ、実LLM/外部API接続・外部公開は
+伴わない)にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-24 04:57 UTC
+以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。

@@ -34,7 +34,7 @@ import os
 import random
 import sys
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Protocol, Tuple
 
@@ -56,6 +56,7 @@ from chatbot_intent_router import (  # noqa: E402
 from payment_failure_notification import PAYMENT_SUSPENDED_NOTICE
 from post_generation_checks import run_all_checks
 from usage_counter_workshop import (
+    MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_EXPIRED_NOTICE,
     MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE,
@@ -76,6 +77,7 @@ from usage_counter_workshop import (
     WorkshopStoreProtocol,
     apply_contractor_transfer,
     cancel_pending_contractor_transfer,
+    is_within_closure_period,
     select_message_context,
 )
 from owner_faq_router import (  # noqa: E402
@@ -1427,8 +1429,26 @@ def process_memo_event(
         limit_notice = format_limit_approaching_notice(generation_result.usage, is_trial)
         limit_notice_is_trial = is_trial
 
+        # new-year-closure-notice-design.md フェーズ416: (d)generation_request経路でのみ、
+        # is_within_closure_period()がTrueの場合に限りclosure_period_active文脈を注入する
+        # (フェーズ413のclosure_notice_suffix〈status=generated時のみ非null許容〉を
+        # 実際にLLMへ生成させるための、message-context-selection-design.mdの(a)(b)(c)とは
+        # 別レイヤーの追加文脈。(a)(b)(c)のように通常生成を差し替えるものではなく、
+        # 4.のprocess_generation_request()自体の可否判定とも独立している)。
+        closure = workshop_store.get_closure_period(generation_result.usage.workshop_id)
+        resolved_today = (now if now is not None else datetime.now(timezone.utc)).date()
+        if is_within_closure_period(closure, resolved_today):
+            generation_context = {
+                "kind": MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE,
+                "closure_end_date": closure.end_date.isoformat(),
+            }
+        else:
+            generation_context = None
+    else:
+        generation_context = None
+
     try:
-        instance = _generate_with_api_retry(llm_call, memo_text)
+        instance = _generate_with_api_retry(llm_call, memo_text, context=generation_context)
     except LlmApiError:
         reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
         return MemoProcessResult(
@@ -1443,7 +1463,8 @@ def process_memo_event(
         retried = True
         try:
             instance = _generate_with_api_retry(
-                llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors)
+                llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors),
+                context=generation_context,
             )
         except LlmApiError:
             reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)

@@ -7,7 +7,7 @@ import hmac
 import logging
 import random
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import copy
 
@@ -77,9 +77,11 @@ from chatbot_intent_router import (
 )
 from subscription_cancellation_notification import InMemoryLinePushClient, LinePushDeliveryError
 from usage_counter_workshop import (
+    MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_EXPIRED_NOTICE,
     MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE,
+    ClosurePeriod,
     InMemoryUsageCounterStore,
     InMemoryUserProfileStore,
     InMemoryWorkshopStore,
@@ -1233,6 +1235,94 @@ def test_process_memo_event_allows_generation_when_subscription_active_despite_t
     check("有償契約中(active)はトライアル終了後も通常どおり生成できる", result.reply_sent is True)
     check("有償契約中は通常の生成本文を返す", "【受注内容整理メモ】" in result.reply_text)
     check("有償契約中は生成一時停止フラグが立たない", result.generation_paused is False)
+
+
+# ---------------------------------------------------------------------------
+# new-year-closure-notice-design.md フェーズ416: (d)generation_request経路への
+# closure_period_active文脈注入(closure_notice_suffix生成のためのLLM入力コンテキスト)
+# ---------------------------------------------------------------------------
+
+def test_process_memo_event_injects_closure_period_active_context_when_within_period():
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CLOSURE", "W_CLOSURE")
+    workshops.set_plan("W_CLOSURE", "standard")
+    workshops.set_members("W_CLOSURE", "U_CLOSURE", ["U_CLOSURE"])
+    workshops.set_profile_collection_step("W_CLOSURE", "completed")
+    workshops.set_trial_start_at("W_CLOSURE", FEB)
+    workshops.set_trial_generation_used("W_CLOSURE", True)
+    workshops.set_subscription_status("W_CLOSURE", "active")
+    workshops.set_closure_period(
+        "W_CLOSURE", ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_CLOSURE"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=datetime(2027, 1, 1, 9, 0, 0),
+    )
+    check("休業期間中(開始日〜終了日の範囲内)でも通常どおり生成できる", result.reply_sent is True)
+    check(
+        "休業期間中はclosure_period_active文脈をLLM呼び出しへ渡す",
+        llm_call.calls[0][2] == {
+            "kind": MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE,
+            "closure_end_date": "2027-01-05",
+        },
+    )
+
+
+def test_process_memo_event_omits_closure_context_outside_closure_period():
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CLOSURE_OUT", "W_CLOSURE_OUT")
+    workshops.set_plan("W_CLOSURE_OUT", "standard")
+    workshops.set_members("W_CLOSURE_OUT", "U_CLOSURE_OUT", ["U_CLOSURE_OUT"])
+    workshops.set_profile_collection_step("W_CLOSURE_OUT", "completed")
+    workshops.set_trial_start_at("W_CLOSURE_OUT", FEB)
+    workshops.set_trial_generation_used("W_CLOSURE_OUT", True)
+    workshops.set_subscription_status("W_CLOSURE_OUT", "active")
+    workshops.set_closure_period(
+        "W_CLOSURE_OUT", ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_CLOSURE_OUT"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=datetime(2027, 1, 10, 9, 0, 0),
+    )
+    check("登録済みの休業期間の範囲外では通常どおり生成できる", result.reply_sent is True)
+    check(
+        "休業期間の範囲外ではcontextを渡さない(既存動作を変えない)",
+        llm_call.calls[0][2] is None,
+    )
+
+
+def test_process_memo_event_omits_closure_context_when_closure_period_not_set():
+    # closure_periodを一度も設定していないworkshop(既存の大多数)で挙動が変わらない
+    # ことを確認する回帰テスト。
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CLOSURE_UNSET", "W_CLOSURE_UNSET")
+    workshops.set_plan("W_CLOSURE_UNSET", "standard")
+    workshops.set_members("W_CLOSURE_UNSET", "U_CLOSURE_UNSET", ["U_CLOSURE_UNSET"])
+    workshops.set_profile_collection_step("W_CLOSURE_UNSET", "completed")
+    workshops.set_trial_start_at("W_CLOSURE_UNSET", FEB)
+    workshops.set_trial_generation_used("W_CLOSURE_UNSET", True)
+    workshops.set_subscription_status("W_CLOSURE_UNSET", "active")
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_CLOSURE_UNSET"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=MAR,
+    )
+    check("closure_period未設定時も通常どおり生成できる", result.reply_sent is True)
+    check("closure_period未設定時はcontextを渡さない", llm_call.calls[0][2] is None)
 
 
 def test_process_memo_event_blocks_with_payment_suspended_notice_after_grace_period():
