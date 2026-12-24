@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!--
+  フォークリフトパシャっと FAQページ 実装ドラフト(フェーズ328・2026-12-24 22:57 UTC)
+
+  位置づけ: faq-entry-point-design.md(フェーズ328)が設計した「契約者向けセルフサービス
+  FAQ(owner-operation-self-service-faq.md)への導線」のうち、採用方針(候補A: 設定ページ
+  経由の独立FAQページ)を画面モックアップ化したもの。settings.htmlと同じ実装方針
+  (JS不使用・外部公開なし・バックエンド接続なし)を踏襲する。
+
+  表示要素と設計文書の対応:
+  - Q1〜Q7の本文: owner-operation-self-service-faq.md「3. FAQ項目」の内容をそのまま
+    転記(文言の要約・言い換えは行わない。本文中の設計文書ファイル名への言及は運営者向けの
+    参考情報のため、契約者向け画面では省略した)。
+  - 「設定に戻る」リンク: faq-entry-point-design.md「4. 画面設計」の方針どおり、
+    settings.htmlへの一方向リンクのみを置く(他画面からの相互リンクは設けない)。
+
+  未実装・意図的なプレースホルダー:
+  - 本ページ自体はAIが動的に生成するものではなく、Q1〜Q7の固定テキストを表示する静的
+    ページである(owner_faq_router.py相当のLLM非経由という他venture群の設計方針と同じ
+    考え方)。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>よくあるご質問(ドラフト・非公開) - フォークリフトパシャっと</title>
+<style>
+  :root {
+    --color-bg: #f5f7f6;
+    --color-fg: #22282a;
+    --color-accent: #e08a1e;
+    --color-accent-dark: #a8620f;
+    --color-card: #ffffff;
+    --color-border: #dbe3e0;
+    --color-muted: #5a6563;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+  .draft-banner {
+    background: #3a3f3d;
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .screen {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header.app-bar {
+    padding: 12px 4px 20px;
+  }
+  header.app-bar .logo {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--color-accent-dark);
+  }
+  header.app-bar .lead {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 14px;
+    margin: 0 0 8px;
+    color: var(--color-fg);
+  }
+  .card p {
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+    color: var(--color-fg);
+  }
+  .back-link {
+    display: block;
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-accent-dark);
+    text-decoration: none;
+    padding: 12px;
+    margin-top: 4px;
+  }
+  footer.note {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--color-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="draft-banner">
+  実装ドラフト・非公開 / フェーズ328(2026-12-24 22:57 UTC) / 静的ページ(バックエンド未接続)
+</div>
+<div class="screen">
+
+  <header class="app-bar">
+    <div class="logo">フォークリフトパシャっと</div>
+    <p class="lead">よくあるご質問</p>
+  </header>
+
+  <section class="card">
+    <h2>Q1. 料金プランを変更したい(台数区分の変更・アップグレード/ダウングレード)</h2>
+    <p>
+      お客様ご自身でプラン変更できます(Stripeカスタマーポータル経由)。変更後のプランは
+      自動的に反映されます。ライト(1台まで)/スタンダード(3台まで)/複数台(10台まで)の
+      3プランは保有台数を基準にしているため、保有台数が変わった場合はプラン変更をおすすめ
+      します。10台を超える規模をご検討の場合は、運営者までお問い合わせください。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Q2. 無料トライアルはいつまで?延長できる?</h2>
+    <p>
+      初回の点検記録整形成功から30日間、または生成5回到達のいずれか早い方まで無料です。
+      クレジットカード登録なしで始められるため、自動で課金されることはありません。トライ
+      アル終了が近づくと通知が届きます。終了時点で有料プランを選ばれない場合は、利用が
+      制限モードに移行するだけで、意図しない請求は発生しません。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Q3. 解約したい/解約後の再開はどうなる?</h2>
+    <p>
+      Stripeカスタマーポータルからご自身で解約手続きができます。本サービスでは、解約が
+      確定した通知を受け取った時点で、すぐに点検記録の整形が停止します(他の月額サービスで
+      多い「請求期間の終了時点まで有効」とは異なりますのでご注意ください)。すでに作成済みの
+      記録データが削除されることはありません。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Q4. 複数台のフォークリフトを保有しているが、車両ごとにどう管理される?</h2>
+    <p>
+      送信いただいたメモに書かれた車両番号の表記がそのまま車両の識別に使われます。
+      「2号機」と「２号機」のような表記ゆれは自動では統合されませんので、社内で車両番号の
+      表記を統一してご入力いただくことをおすすめします。登録済み車両数はプランの対象台数の
+      判定にも使われるため、表記ゆれによる重複登録が多いと、実際の保有台数より多くカウント
+      され、プラン超過と判定される場合があります。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Q5. 月間生成回数の上限に近づいた/超過分の課金はどうなる?</h2>
+    <p>
+      上限に到達しても生成が止まることはなく、従量課金(プランごとに1回あたり80〜100円)で
+      引き続きご利用いただけます。月間生成回数の90%に達した時点で、1回だけ事前に通知が
+      届きます。特定自主検査の実施時期が複数台で重なるなど、月内の生成回数が想定より多く
+      なる場面でも、記録整形自体が止まることはありません。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Q6. アクセスURL(設定ページ)が分からなくなった/漏洩が心配</h2>
+    <p>
+      設定ページの「アクセスURLを再発行する」操作、または運営者へのお問い合わせにより
+      再発行できます。再発行すると古いアクセスURLはすぐに使えなくなり、新しいアクセスURLが
+      登録済みのメールアドレス宛に送られます。メールアドレスの変更も同じ操作から行えます。
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Q7. 生成された点検記録・リマインド通知の内容がイメージと違う</h2>
+    <p>
+      実際の点検・特定自主検査の実施、検査標章の貼付、点検結果の良否判断はお客様・検査業者
+      様側で行っていただく前提で、本サービスは記録の整形と期限管理の下書き作成にとどまり
+      ます。送信いただくメモに、点検種別・実施日・点検項目・結果(annual区分の場合は検査
+      業者名)を具体的にお書きいただくと、整形結果の精度が上がりやすくなります。個別の
+      生成結果の修正は運営者側では承っておりません。
+    </p>
+  </section>
+
+  <a class="back-link" href="settings.html">← 設定に戻る</a>
+
+  <footer class="note">
+    ※ 本ページはMVP設計検討用のドラフトです。ドメイン取得・ホスティング・外部公開は行って
+    いません。
+  </footer>
+
+</div>
+</body>
+</html>

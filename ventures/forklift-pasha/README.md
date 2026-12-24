@@ -7977,3 +7977,47 @@ ideas.mdに新規アイデア2件(東海道・山陽新幹線「のぞみ」「�
   faq.md新規作成〈本venture未着手だったcross-venture parityギャップを解消〉。文書作成のみ、
   コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
   アイデア2件、presentations.mdに1件追加)
+
+### フェーズ328(2026-12-24 22:57 UTC定例更新): 契約者向けセルフサービスFAQへの導線を設計・実装(faq-entry-point-design.md新設、faq.html新規モックアップ、settings.htmlにFAQカード追加)
+
+7venture中、本日中(2026-12-24)の更新ローテーション(forklift→course-set→aircon→
+line-reservation-ai→kura-pasha→event-komiguai-pasha→forklift…の巡回)に従い、前回
+(フェーズ327・07:57 UTC)から最も間隔が空いていた本ventureを今回も選定した。フェーズ327
+「5. 次のステップ候補」に残っていた「本FAQへの導線の具体設計(設定ページへのFAQセクション
+追加方式、または初回アクセス時のメール本文への抜粋掲載方式のいずれを採るか)」に着手した。
+
+faq-entry-point-design.mdを新設し、(1)設定ページ(settings.html)へのFAQセクション追加と
+(2)オンボーディング完了メールへの抜粋掲載の2候補を比較した結果、実メール送信・実バック
+エンド接続のいずれにも依存せず既存のモックアップ資産のみで完結する候補(1)を採用する方針を
+決定した。これに基づき、owner-operation-self-service-faq.mdのQ1〜Q7をそのまま転記した
+独立ページ`web-form-mockup/faq.html`を新規作成し、`web-form-mockup/settings.html`に
+「困ったときは」カードを追加してfaq.htmlへの直接リンクを1本置いた。faq.html自体は
+settings.htmlへの「戻るリンク」のみを持つ一方向遷移とし、daily-result.html等の送信完了
+画面とは異なる常設ページ(plan-selection.htmlと同種)としてweb-form-ui-design.md
+(フェーズ207)の「送信完了画面への直接リンクを設けない」方針の対象外であることを
+明記した。index.htmlのkubun-link一覧へのfaq.html直接追加は、FAQが日常業務の主要導線
+ではなく設定ページ経由の副次的な参照先であるとの理由で見送った。
+
+本フェーズはHTML(モックアップ)・設計文書の追加のみでプロトタイプ側のPythonコードの
+変更は伴わない。既存テスト148件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+いずれもパス(回帰なし)であることを確認した。実GCP/Stripe接続、建荷協各支部・労働局への
+実際の問い合わせ・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは
+発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況の
+みを記録する。あわせてideas.mdに新規アイデア2件(初詣・縁日限定の屋台〈露店〉出店者向け
+道路使用許可申請書・露店営業許可申請書下書き作成支援「ろてんきょかパシャっと」〈小規模・
+自動起業可能〉、およびその発展版の全国警察署・自治体・保健所向け屋台出店許可申請オンライン
+一元受付・審査状況照会プラットフォーム〈投資・大規模につき要相談〉)を追加し、
+presentations.mdに後者の簡易プレゼンを追記した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)実
+メール送信の運用開始後、onboarding-guide.md手順2のメール本文テンプレート設計に着手する際、
+本FAQへのリンク(候補B)を合わせて追加検討する、(3)残るoshien-pashaは次回選定期限
+(2027-02-28)まで繰り下げ済みのため、同venture側の同種FAQ導線横展開要否は選定再開時に
+改めて確認する。
+- 最終更新: 2026-12-24 22:57 UTC(フェーズ328: 詳細は上記。faq-entry-point-design.md新設、
+  faq.html新規モックアップ、settings.htmlにFAQカード追加。文書・モックアップ追加のみ、
+  コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
+  アイデア2件、presentations.mdに1件追加)

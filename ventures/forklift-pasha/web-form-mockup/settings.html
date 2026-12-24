@@ -26,6 +26,12 @@
     処理(新トークン発行・メール送信)はJS不使用のため未実装で、確認メッセージの表示のみを
     再現する。
 
+  フェーズ328追記(2026-12-24 22:57 UTC): faq-entry-point-design.md(フェーズ328)の
+  方針に基づき、「困ったときは」カードを新設し、新規作成したfaq.html(契約者向けセルフ
+  サービスFAQのQ1〜Q7)への直接リンクを1本追加した。daily-result.html等の送信完了画面
+  とは異なりfaq.htmlは常設ページ(plan-selection.htmlと同種)であるため、web-form-ui-
+  design.mdの「送信完了画面への直接リンクを設けない」方針の対象外とした。
+
   未実装・意図的なプレースホルダー:
   - アクセストークン自体の値("f3x9k2...")はダミー表示。実際の値はサーバー側でランダム
     発行される(access-token-reissue-design.md 1節)。
@@ -254,6 +260,15 @@
       </div>
       <button type="button" class="confirm-btn" disabled>新しいURLをメールで受け取る</button>
     </div>
+  </section>
+
+  <!-- 4. FAQへの導線: faq-entry-point-design.md(フェーズ328) -->
+  <section class="card">
+    <h2>困ったときは</h2>
+    <p class="card-hint">
+      料金プラン・トライアル・解約・車両の管理方法などよくあるご質問をまとめています。
+    </p>
+    <a class="reissue-btn" href="faq.html" style="border-color: var(--color-accent-dark); color: var(--color-accent-dark); text-decoration: none; margin-top: 8px; display: block;">よくあるご質問を見る</a>
   </section>
 
   <footer class="note">
