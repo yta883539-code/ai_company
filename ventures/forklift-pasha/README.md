@@ -7928,3 +7928,52 @@ Haiku 5.5の正しい金額(約0.06円/約0.14円)に是正し、あわせてSon
   フェーズ315是正が未反映のままHaiku 4.5の金額が残存していたcross-venture parityギャップも
   発見・是正。既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
   アイデア2件、presentations.mdに1件追加)
+
+### フェーズ327(2026-12-24 07:57 UTC定例更新): 契約者向けセルフサービスFAQ本文(owner-operation-self-service-faq.md相当)を新規作成、本venture未着手だったcross-venture parityギャップを解消
+
+7venture中、直近git更新が最も古かった本venture(前回最終更新フェーズ326・2026-12-23
+23:57 UTC)を今回も選定した。着手前に、他4venture(aircon-pasha・course-set-pasha・
+kura-pasha・line-reservation-ai)がいずれも持つ「owner-faq-routing-design.md」「owner-
+operation-self-service-faq.md」「unfollow-billing-faq.md」の3点セットが、本venture側には
+1件も存在しないことを発見した(本venture固有のINDEX.md「既知の運営課題」には記載が無く、
+これまで見落とされていたcross-venture parityギャップ)。
+
+本venture(forklift-pasha)はtech-stack.mdフェーズ70の暫定決定により入力チャネルが
+LINE非依存の汎用Webフォームであるため、他4venture共通の「LINEトークルーム内コマンド方式
+(『FAQ』→『Q1』等)」である owner-faq-routing-design.md はそのままの形では移植できず、
+また「友だち解除(ブロック)後も課金が続く」という前提のunfollow-billing-faq.mdも、LINEの
+「友だち解除」に相当する概念自体が本ventureには存在しないため同様に適用対象外と判断した。
+一方、owner-operation-self-service-faq.md相当の「FAQ本文そのものの整理」はチャネルに依存
+しない内容であり本venture側でも作成可能だったため、本フェーズではこの1点に絞って着手した。
+
+pricing-plan.md(台数ベース3プラン)・trial-end-condition-design.md(30日/生成5回)・
+subscription-canceled-immediate-block-design.md(解約確定時の即時ブロック、他venture群の
+「期間終了時点で有効」とは異なる本venture固有の挙動)・vehicle-label-duplicate-handling-
+design.md(vehicle_idの完全一致判定)・usage-and-fleet-overage-notification-design.md
+(利用率90%方式の事前通知)・access-token-reissue-design.md(アクセスURL再発行)の各既存
+設計文書を参照し、本venture固有の7項目(Q1〜Q7)として
+`ventures/forklift-pasha/owner-operation-self-service-faq.md`を新規作成した。FAQへの導線
+(設定ページへのセクション追加等)の実装は本フェーズの範囲外とし、次回候補に残した。
+
+文書作成のみでコード変更は伴わないため、既存テスト148件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証11件
+(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰なし)である
+ことを確認した。実GCP/Stripe接続、建荷協各支部・労働局への実際の問い合わせ・送信は本
+フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。あわせて
+ideas.mdに新規アイデア2件(東海道・山陽新幹線「のぞみ」「みずほ」全車指定席期間〈2026年
+12月25日〜2027年1月5日〉の指定席確保状況一次チェック&自由席代替案内生成「ぜんせきしてい
+パシャっと」〈小規模・自動起業可能〉、およびその発展版の全国主要新幹線・特急路線向け繁忙期
+自由席廃止対応統合案内&リアルタイム空席連携プラットフォーム〈投資・大規模につき要相談〉)を
+追加し、presentations.mdに後者の簡易プレゼンを追記した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)本FAQへの
+導線(設定ページへのFAQセクション追加、またはオンボーディング完了メールへの抜粋掲載)の
+具体設計、(3)残るoshien-pashaは次回選定期限(2027-02-28)まで繰り下げ済みのため、同venture
+側の同種FAQ横展開要否は選定再開時に改めて確認する。
+- 最終更新: 2026-12-24 07:57 UTC(フェーズ327: 詳細は上記。owner-operation-self-service-
+  faq.md新規作成〈本venture未着手だったcross-venture parityギャップを解消〉。文書作成のみ、
+  コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
+  アイデア2件、presentations.mdに1件追加)

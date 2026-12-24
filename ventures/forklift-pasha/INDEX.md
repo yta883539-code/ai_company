@@ -74,6 +74,12 @@ course-set-pasha/INDEX.md・line-reservation-ai/INDEX.mdと同型)。新しい�
 - schema/ (output.schema.json・validate_test_cases.py)
 - prototype/ (InMemoryスタブ実装・テスト) / emulator-test/
 
+## 契約者サポート
+- owner-operation-self-service-faq.md(フェーズ327。契約者向けセルフサービスFAQ本文
+  Q1〜Q7。他4venture共通のowner-faq-routing-design.md〈LINEコマンド方式〉・unfollow-
+  billing-faq.mdは本ventureの入力チャネル〈汎用Webフォーム、LINE非依存〉に構造上
+  適用できないため未作成のまま。FAQ本文への導線実装は次回候補)
+
 ## 顧客向け文面・法務・ビジュアル
 - landing-page-wireframe.md / landing-page-copy-draft.md / landing-page/
 - web-form-ui-design.md / web-form-mockup/
