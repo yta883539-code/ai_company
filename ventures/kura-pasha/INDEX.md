@@ -60,6 +60,9 @@
 - line-webhook-event-id-idempotency-design.md / line-webhook-event-id-store-firestore-adapter-design.md
 - contractor-transfer-design.md / contractor-transfer-confirmation-detection-design.md
 - contractor-transfer-expired-notice-design.md / contractor-transfer-non-contractor-message-design.md
+- closure-period-input-flow-design.md(フェーズ続き417。職人が休業期間を自由文で伝える
+  入力フローの設計。contractor-transfer方式〈自由文+LLM抽出+2段階確認〉を踏襲する方針。
+  詳細は上記new-year-closure-notice-design.mdのフェーズ417追記欄を参照)
 - requester-personal-info-inclusion-handling-design.md
 - usage-counter-workshop-key-design.md / firestore-usage-counter-provider-adapter-design.md
 - limit-approaching-notification-design.md
@@ -233,6 +236,17 @@
   (増減なし)・run_all_tests.py 29ファイル全件・schema検証34件いずれもパス(回帰なし)。
   (a)の別スキーマ切り出し、職人が休業期間を入力する操作自体の設計、`clear_closure_period()`
   の自動クリア配線は未着手のまま次フェーズ以降の課題として残る。
+  → フェーズ417で「職人が休業期間を入力する操作自体の設計」に着手し、
+  closure-period-input-flow-design.mdを新設した。固定3問シーケンス方式
+  (craftsman-profile-collection-design.md)ではなく、contractor-transfer方式
+  (自由文+LLMによる日付抽出+2段階確認、`pending_contractor_transfer`と同型の状態保持)
+  を踏襲する方針を決定し、status enumへの追加候補5状態
+  (`closure_period_registration_selection`/`_unclear`/`_confirmed`/`_cancelled`/
+  `_reconfirm_unclear`)・`pending_closure_period_registration`フィールド・既存
+  `closure_period`上書き時の確認文言分岐を設計した。設計決定のみでschema/output.schema.json・
+  `prototype/`配下のコード変更は伴わない(実コード化・llm-system-prompt-draft.mdへの反映は
+  次フェーズ以降の課題)。`clear_closure_period()`の自動クリア配線・休業の後からの解除操作は
+  引き続き別課題として持ち越す。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

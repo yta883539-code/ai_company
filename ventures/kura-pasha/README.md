@@ -3404,3 +3404,39 @@ webhook.pyのため)・run_all_tests.py 29ファイル全件・schema検証34件
   PERIOD_ACTIVE定数新設・process_memo_event()の(d)経路への文脈注入配線を追加。テスト3件
   追加、run_all_tests.py 29ファイル全件・schema検証34件いずれもパス、回帰なし。ideas.mdに
   新規アイデア追加)
+
+- フェーズ417(2026-12-24 05:57 UTC定例更新): 7venture中、course-set-pasha・
+  forklift-pashaは自venture固有の非承認依存候補が枯渇済みで選定対象から除外、
+  oshien-pashaは次の命名権再確認期限(2027-02-28)まで新規候補が自然発生しないため
+  優先度を下げている。残る候補のうち本時刻時点で最も更新が止まっていたkura-pasha
+  (前回最終更新00:57 UTC)を本時刻も選定し、フェーズ416が残した次回候補(3)
+  「職人が休業期間(開始日・終了日)を入力する操作自体(LINEトーク上の入力フロー)の設計」
+  に着手した。closure-period-input-flow-design.mdを新設し、craftsman-profile-
+  collection-design.mdの固定3問シーケンス方式ではなく、contractor-transfer-design.mdの
+  自由文+LLM日付抽出+2段階確認方式(`pending_contractor_transfer`と同型の状態保持)を
+  踏襲する方針を決定した。status enumへの追加候補5状態
+  (`closure_period_registration_selection`/`_unclear`/`_confirmed`/`_cancelled`/
+  `_reconfirm_unclear`)・`pending_closure_period_registration`フィールド・既存
+  `closure_period`が設定済みの場合の上書き確認文言分岐を設計した。詳細はINDEX.mdの
+  new-year-closure-notice-design.mdフェーズ417追記欄、および本ファイル自体を参照。
+
+  本フェーズは設計文書の新規作成のみでコード変更は伴わない。既存テスト385件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・run_all_tests.py
+  29ファイル全件・schema検証34件をいずれも再実行しパス(回帰なし)を確認した。実GCP/
+  Firestore/LINE API接続、支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (48日目)。直近のオーナーへの直接プッシュ通知(line-reservation-aiフェーズ502、
+  2026-12-24 04:57 UTC)から約1時間・24時間未満のため、established済みの「24時間以上
+  無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題発見では
+  なく既存残課題の設計前進(実装・外部接続を伴わない)にとどまるため、再通知は見送る。
+  あわせてideas.mdに新規アイデアを追記した。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)本ドキュメント2節・3節の
+  設計をschema/output.schema.json・`usage_counter_workshop.py`・
+  `firestore_workshop_adapter.py`・Webhookハンドラへ実コード化する、(3)(a)既存受注先向け
+  一斉案内用の別スキーマ(フェーズ412からの持ち越し)、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-24 05:57 UTC(フェーズ417: 詳細は上記。closure-period-input-flow-
+  design.md新設〈職人が休業期間を入力する操作自体の設計決定、contractor-transfer方式を
+  踏襲〉。コード変更なし、既存テスト385件・run_all_tests.py 29ファイル全件・schema検証
+  34件いずれもパス、回帰なし。ideas.mdに新規アイデア追加)
