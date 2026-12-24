@@ -399,6 +399,105 @@ def validate_cross_field_rules(instance, path="$"):
             "(status=generatedのときのみ非null許容、design.md『フェーズ412追記』(b)参照)"
         )
 
+    # 2026-12-24追加(フェーズ418): closure-period-input-flow-design.md(フェーズ417)2節
+    # 対応のstatus2値(closure_period_registration_selection/
+    # closure_period_registration_unclear)の非null制約チェック。contractor_transfer_notice用
+    # のロジックと同じ設計思想を踏襲(specified_member_nameの代わりにstart_date/end_date)。
+    closure_period_statuses = {
+        "closure_period_registration_selection",
+        "closure_period_registration_unclear",
+    }
+    closure_period_notice = instance.get("closure_period_notice")
+    if status in closure_period_statuses:
+        if instance.get("out_of_scope_message") is not None:
+            errors.append(f"{path}: status={status}のときout_of_scope_messageはnullである必要があります")
+        if instance.get("missing_fields_request") is not None:
+            errors.append(f"{path}: status={status}のときmissing_fields_requestはnullである必要があります")
+        for f in generated_fields:
+            if instance.get(f) is not None:
+                errors.append(f"{path}: status={status}のとき{f}はnullである必要があります")
+        if instance.get("subscription_procedure_notice") is not None:
+            errors.append(f"{path}: status={status}のときsubscription_procedure_noticeはnullである必要があります")
+        if instance.get("member_retention_notice") is not None:
+            errors.append(f"{path}: status={status}のときmember_retention_noticeはnullである必要があります")
+        if transfer_notice is not None:
+            errors.append(f"{path}: status={status}のときcontractor_transfer_noticeはnullである必要があります")
+        if confirmation is not None:
+            errors.append(f"{path}: status={status}のときcontractor_transfer_confirmationはnullである必要があります")
+        if expired_notice is not None:
+            errors.append(f"{path}: status={status}のときcontractor_transfer_expired_noticeはnullである必要があります")
+        if checkout_notice is not None:
+            errors.append(f"{path}: status={status}のときcheckout_noticeはnullである必要があります")
+        if invite_notice is not None:
+            errors.append(f"{path}: status={status}のときworkshop_invite_noticeはnullである必要があります")
+        if closure_period_notice is None:
+            errors.append(f"{path}: status={status}のときclosure_period_noticeは非nullである必要があります")
+        else:
+            if closure_period_notice.get("kind") != status:
+                errors.append(
+                    f"{path}.closure_period_notice.kind: status({status!r})と"
+                    f"一致していません(実際={closure_period_notice.get('kind')!r})"
+                )
+            expected_has_dates = status == "closure_period_registration_selection"
+            has_start = closure_period_notice.get("start_date") is not None
+            has_end = closure_period_notice.get("end_date") is not None
+            if has_start != expected_has_dates or has_end != expected_has_dates:
+                errors.append(
+                    f"{path}.closure_period_notice.start_date/end_date: "
+                    f"status={status!r}のとき非null={expected_has_dates}である必要があります"
+                    f"(実際のstart_date={closure_period_notice.get('start_date')!r}, "
+                    f"end_date={closure_period_notice.get('end_date')!r})"
+                )
+    else:
+        if closure_period_notice is not None:
+            errors.append(f"{path}: status={status!r}のときclosure_period_noticeはnullである必要があります")
+
+    # 2026-12-24追加(フェーズ418): closure-period-input-flow-design.md(フェーズ417)2節
+    # 対応のstatus3値(closure_period_registration_confirmed/
+    # closure_period_registration_cancelled/closure_period_registration_reconfirm_unclear)の
+    # 非null制約チェック。contractor_transfer_confirmation用のロジックと同じ設計思想を踏襲。
+    closure_period_confirmation_statuses = {
+        "closure_period_registration_confirmed",
+        "closure_period_registration_cancelled",
+        "closure_period_registration_reconfirm_unclear",
+    }
+    closure_period_confirmation = instance.get("closure_period_confirmation")
+    if status in closure_period_confirmation_statuses:
+        if instance.get("out_of_scope_message") is not None:
+            errors.append(f"{path}: status={status}のときout_of_scope_messageはnullである必要があります")
+        if instance.get("missing_fields_request") is not None:
+            errors.append(f"{path}: status={status}のときmissing_fields_requestはnullである必要があります")
+        for f in generated_fields:
+            if instance.get(f) is not None:
+                errors.append(f"{path}: status={status}のとき{f}はnullである必要があります")
+        if instance.get("subscription_procedure_notice") is not None:
+            errors.append(f"{path}: status={status}のときsubscription_procedure_noticeはnullである必要があります")
+        if instance.get("member_retention_notice") is not None:
+            errors.append(f"{path}: status={status}のときmember_retention_noticeはnullである必要があります")
+        if transfer_notice is not None:
+            errors.append(f"{path}: status={status}のときcontractor_transfer_noticeはnullである必要があります")
+        if confirmation is not None:
+            errors.append(f"{path}: status={status}のときcontractor_transfer_confirmationはnullである必要があります")
+        if expired_notice is not None:
+            errors.append(f"{path}: status={status}のときcontractor_transfer_expired_noticeはnullである必要があります")
+        if checkout_notice is not None:
+            errors.append(f"{path}: status={status}のときcheckout_noticeはnullである必要があります")
+        if invite_notice is not None:
+            errors.append(f"{path}: status={status}のときworkshop_invite_noticeはnullである必要があります")
+        if closure_period_notice is not None:
+            errors.append(f"{path}: status={status}のときclosure_period_noticeはnullである必要があります")
+        if closure_period_confirmation is None:
+            errors.append(f"{path}: status={status}のときclosure_period_confirmationは非nullである必要があります")
+        else:
+            if closure_period_confirmation.get("kind") != status:
+                errors.append(
+                    f"{path}.closure_period_confirmation.kind: status({status!r})と"
+                    f"一致していません(実際={closure_period_confirmation.get('kind')!r})"
+                )
+    else:
+        if closure_period_confirmation is not None:
+            errors.append(f"{path}: status={status!r}のときclosure_period_confirmationはnullである必要があります")
+
     return errors
 
 
@@ -999,6 +1098,112 @@ TEST_CASES = {
             "詳しいお見積り・納期のご案内は1/6以降にあらためてご連絡申し上げます。"
         ),
     },
+    # 2026-12-24追加(フェーズ418): closure-period-input-flow-design.md2節対応の
+    # 新規status5値に対する正常系フィクスチャ。
+    "CP1_closure_period_registration_selection": {
+        "status": "closure_period_registration_selection",
+        "out_of_scope_message": None,
+        "missing_fields_request": None,
+        "order_summary": None,
+        "delivery_notice": None,
+        "care_notice": None,
+        "subscription_procedure_notice": None,
+        "member_retention_notice": None,
+        "contractor_transfer_notice": None,
+        "contractor_transfer_confirmation": None,
+        "contractor_transfer_expired_notice": None,
+        "checkout_notice": None,
+        "workshop_invite_notice": None,
+        "closure_period_notice": {
+            "kind": "closure_period_registration_selection",
+            "start_date": "2026-12-29",
+            "end_date": "2027-01-05",
+            "body": "2026年12月29日から2027年1月5日まで休業期間として登録します。よろしいですか?",
+        },
+        "closure_period_confirmation": None,
+    },
+    "CP2_closure_period_registration_unclear": {
+        "status": "closure_period_registration_unclear",
+        "out_of_scope_message": None,
+        "missing_fields_request": None,
+        "order_summary": None,
+        "delivery_notice": None,
+        "care_notice": None,
+        "subscription_procedure_notice": None,
+        "member_retention_notice": None,
+        "contractor_transfer_notice": None,
+        "contractor_transfer_confirmation": None,
+        "contractor_transfer_expired_notice": None,
+        "checkout_notice": None,
+        "workshop_invite_notice": None,
+        "closure_period_notice": {
+            "kind": "closure_period_registration_unclear",
+            "start_date": None,
+            "end_date": None,
+            "body": "休業期間の開始日と終了日を、具体的な日付(例:12月29日〜1月5日)でもう一度教えてください。",
+        },
+        "closure_period_confirmation": None,
+    },
+    "CPC1_closure_period_registration_confirmed": {
+        "status": "closure_period_registration_confirmed",
+        "out_of_scope_message": None,
+        "missing_fields_request": None,
+        "order_summary": None,
+        "delivery_notice": None,
+        "care_notice": None,
+        "subscription_procedure_notice": None,
+        "member_retention_notice": None,
+        "contractor_transfer_notice": None,
+        "contractor_transfer_confirmation": None,
+        "contractor_transfer_expired_notice": None,
+        "checkout_notice": None,
+        "workshop_invite_notice": None,
+        "closure_period_notice": None,
+        "closure_period_confirmation": {
+            "kind": "closure_period_registration_confirmed",
+            "body": "休業期間として登録しました(2026年12月29日〜2027年1月5日)。",
+        },
+    },
+    "CPC2_closure_period_registration_cancelled": {
+        "status": "closure_period_registration_cancelled",
+        "out_of_scope_message": None,
+        "missing_fields_request": None,
+        "order_summary": None,
+        "delivery_notice": None,
+        "care_notice": None,
+        "subscription_procedure_notice": None,
+        "member_retention_notice": None,
+        "contractor_transfer_notice": None,
+        "contractor_transfer_confirmation": None,
+        "contractor_transfer_expired_notice": None,
+        "checkout_notice": None,
+        "workshop_invite_notice": None,
+        "closure_period_notice": None,
+        "closure_period_confirmation": {
+            "kind": "closure_period_registration_cancelled",
+            "body": "休業期間の登録を取り消しました。",
+        },
+    },
+    "CPC3_closure_period_registration_reconfirm_unclear": {
+        "status": "closure_period_registration_reconfirm_unclear",
+        "out_of_scope_message": None,
+        "missing_fields_request": None,
+        "order_summary": None,
+        "delivery_notice": None,
+        "care_notice": None,
+        "subscription_procedure_notice": None,
+        "member_retention_notice": None,
+        "contractor_transfer_notice": None,
+        "contractor_transfer_confirmation": None,
+        "contractor_transfer_expired_notice": None,
+        "checkout_notice": None,
+        "workshop_invite_notice": None,
+        "closure_period_notice": None,
+        "closure_period_confirmation": {
+            "kind": "closure_period_registration_reconfirm_unclear",
+            "body": "休業期間として登録してよろしいか、『はい』か『いいえ』でお答えください。",
+        },
+    },
 }
 
 # 厳守事項4違反(categoryの不一致)を意図的に仕込んだ不正フィクスチャ。
@@ -1250,6 +1455,33 @@ NEGATIVE_CASE_CLOSURE_NOTICE_SUFFIX_PRESENT_WHEN_STATUS_MISMATCH = {
     ),
 }
 
+# 2026-12-24追加(フェーズ418)。closure_period_notice.kindがstatusと不一致な不正フィクスチャ
+# (closure_period_registration_unclearなのにkind=closure_period_registration_selectionの
+# まま出力してしまうケースを想定)。validate_cross_field_rulesが検出できることを確認する
+# ためのネガティブテスト。NEGATIVE_CASE_CONTRACTOR_TRANSFER_KIND_MISMATCHと同じ設計思想。
+NEGATIVE_CASE_CLOSURE_PERIOD_NOTICE_KIND_MISMATCH = {
+    "status": "closure_period_registration_unclear",
+    "out_of_scope_message": None,
+    "missing_fields_request": None,
+    "order_summary": None,
+    "delivery_notice": None,
+    "care_notice": None,
+    "subscription_procedure_notice": None,
+    "member_retention_notice": None,
+    "contractor_transfer_notice": None,
+    "contractor_transfer_confirmation": None,
+    "contractor_transfer_expired_notice": None,
+    "checkout_notice": None,
+    "workshop_invite_notice": None,
+    "closure_period_notice": {
+        "kind": "closure_period_registration_selection",
+        "start_date": "2026-12-29",
+        "end_date": "2027-01-05",
+        "body": "2026年12月29日から2027年1月5日まで休業期間として登録します。よろしいですか?",
+    },
+    "closure_period_confirmation": None,
+}
+
 
 def main():
     total = 0
@@ -1407,6 +1639,19 @@ def main():
             "[NG] NEG10_closure_notice_suffix_present_when_status_mismatch_is_detected: "
             "closure_notice_suffixの制約違反を検出できませんでした(バリデータの不備)"
         )
+
+    # ネガティブテスト: closure_period_notice.kindのstatus不一致がちゃんと
+    # 検出されることを確認する
+    total += 1
+    neg_errors11 = validate_against_schema(NEGATIVE_CASE_CLOSURE_PERIOD_NOTICE_KIND_MISMATCH, SCHEMA)
+    neg_errors11 += validate_cross_field_rules(NEGATIVE_CASE_CLOSURE_PERIOD_NOTICE_KIND_MISMATCH)
+    if neg_errors11:
+        print("[OK] NEG11_closure_period_notice_kind_mismatch_is_detected (想定通りエラー検出)")
+        for e in neg_errors11:
+            print(f"      - {e}")
+    else:
+        failed += 1
+        print("[NG] NEG11_closure_period_notice_kind_mismatch_is_detected: kind不一致を検出できませんでした(バリデータの不備)")
 
     print()
     print(f"合計 {total} 件中 {total - failed} 件パス、{failed} 件失敗")

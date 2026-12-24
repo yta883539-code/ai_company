@@ -1,5 +1,44 @@
 # 承認待ちアクション
 
+日時: 2026-12-24 20:57 UTC
+venture: kura-pasha(前進対象、フェーズ418)・ideas.md新規追加2件(うち投資・大規模1件、
+presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、本日中(2026-12-24)に既に更新済みのaircon-pasha・course-set-pasha・
+event-komiguai-pasha・forklift-pasha・line-reservation-ai、次回選定期限が2027-02-28まで
+繰り下げ済みのoshien-pashaを除外し、残りのkura-pasha(本日の最終更新が最も古かった、
+05:57 UTC)を選定した。フェーズ417が残した次回候補(2)「closure-period-input-flow-
+design.md2節・3節の設計をschema/output.schema.json・`usage_counter_workshop.py`・
+`firestore_workshop_adapter.py`・Webhookハンドラへ実コード化する」のうちschema改訂部分に
+着手し、schema/output.schema.jsonの`status` enumへ`closure_period_registration_selection`/
+`_unclear`/`_confirmed`/`_cancelled`/`_reconfirm_unclear`の5値(既存19状態→24状態)を追加、
+`closure_period_notice`・`closure_period_confirmation`の2フィールドを新設した(third_party_
+names/closure_notice_suffixの前例に倣いrequiredには含めず、既存34フィクスチャの改訂は不要
+とした)。validate_test_cases.pyへ対応する非null制約・kind一致検証を追加し、新規フィクスチャ
+6件(正常系5+ネガティブ1)を追加(schema検証34件→40件)。既存テスト385件・run_all_tests.py
+29ファイル全件・schema検証40件いずれもパス、回帰なし。実コード配線(`usage_counter_
+workshop.py`等への実装)は次フェーズ以降の課題として残した。コード変更は伴わない
+(schema・検証スクリプトのみ)。
+(2) ideas.mdに新規アイデア2件(個人事業主の家事代行・清掃代行業者向け年末大掃除作業完了後の
+ビフォーアフター報告・来年の定期清掃契約提案文生成「おおそうじほうこくパシャっと」〈小規模・
+自動起業可能〉、およびその発展版の家事代行・清掃代行業界向け作業完了報告書自動生成+顧客生涯
+価値(LTV)管理・リピート契約転換最適化プラットフォーム〈投資・大規模につき要相談〉)を追加
+した。後者はpresentations.mdにも簡易プレゼンを追記した。なお着想過程でWebSearchにより
+2026年12月21日公表のノジマ(ノジマモバイル会員、最大約1848万件)・GMOグローバルサイン・
+ホールディングス(あんしんWPサーバー)等の不正アクセス事案を確認したが、いずれもideas.md内に
+既出(重複)であることを確認したため、今回は非セキュリティ系の題材(家事代行・清掃代行業界)を
+選定した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(48日目)。直近のオーナーへの
+直接プッシュ通知(line-reservation-aiフェーズ続き502、2026-12-24 04:57 UTC)から約16時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達して
+おらず、本時刻も新規の重大な問題発見ではなくschema改訂による既存設計の前進(実装・外部接続
+を伴わない)にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-25 04:57 UTC
+以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-24 19:57 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き503)・ideas.md新規追加2件(うち投資・
 大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認

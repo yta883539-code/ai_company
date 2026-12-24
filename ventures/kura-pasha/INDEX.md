@@ -247,6 +247,16 @@
   `prototype/`配下のコード変更は伴わない(実コード化・llm-system-prompt-draft.mdへの反映は
   次フェーズ以降の課題)。`clear_closure_period()`の自動クリア配線・休業の後からの解除操作は
   引き続き別課題として持ち越す。
+  → フェーズ418でschema改訂に着手し、schema/output.schema.jsonの`status` enumへ
+  フェーズ417設計の5状態を実際に追加した(既存19状態+5=24状態)。`closure_period_notice`
+  (contractor_transfer_noticeと同じ設計思想、start_date/end_dateを保持)・
+  `closure_period_confirmation`(contractor_transfer_confirmationと同じ設計思想)の
+  2フィールドを新設し、third_party_names/closure_notice_suffixの前例に倣いrequiredには
+  含めなかった(既存34フィクスチャの改訂を不要にするため)。validate_test_cases.pyに
+  対応する非null制約・kind一致検証を追加し、新規フィクスチャ6件(正常系5+ネガティブ1)を
+  追加(schema検証34件→40件)。`pending_closure_period_registration`の状態保持実装・
+  `usage_counter_workshop.py`・`firestore_workshop_adapter.py`・Webhookハンドラへの実配線は
+  引き続き次フェーズ以降の課題として残る。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

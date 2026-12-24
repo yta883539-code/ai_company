@@ -3440,3 +3440,48 @@ webhook.pyのため)・run_all_tests.py 29ファイル全件・schema検証34件
   design.md新設〈職人が休業期間を入力する操作自体の設計決定、contractor-transfer方式を
   踏襲〉。コード変更なし、既存テスト385件・run_all_tests.py 29ファイル全件・schema検証
   34件いずれもパス、回帰なし。ideas.mdに新規アイデア追加)
+
+- フェーズ418(2026-12-24 20:57 UTC定例更新): 7venture中、本日中(2026-12-24)に既に
+  更新済みのaircon-pasha・course-set-pasha・event-komiguai-pasha・forklift-pasha・
+  line-reservation-ai、次回選定期限が2027-02-28まで繰り下げ済みのoshien-pashaを除外し、
+  残るkura-pasha(本日最終更新が最も古かった、05:57 UTC)を本時刻も選定し、フェーズ417が
+  残した次回候補(2)「closure-period-input-flow-design.md2節・3節の設計をschema/
+  output.schema.json・`usage_counter_workshop.py`・`firestore_workshop_adapter.py`・
+  Webhookハンドラへ実コード化する」のうち、schema改訂部分に着手した。
+  schema/output.schema.jsonの`status` enumへ`closure_period_registration_selection`/
+  `_unclear`/`_confirmed`/`_cancelled`/`_reconfirm_unclear`の5値(既存19状態+5=24状態)を
+  追加し、`closure_period_notice`(selection/unclearのときのみ非null、
+  contractor_transfer_noticeと同じ設計思想、specified_member_nameの代わりにstart_date/
+  end_dateを保持)・`closure_period_confirmation`(confirmed/cancelled/
+  reconfirm_unclearのときのみ非null、contractor_transfer_confirmationと同じ設計思想)の
+  2フィールドを新設した。third_party_names/closure_notice_suffixの前例を踏襲し、両
+  フィールドはrequiredには含めず(既存34フィクスチャの改訂を不要にするための方針)、代わりに
+  validate_test_cases.py側のコード側検証(非null制約・kind一致検証)はcontractor_transfer系
+  と同じ厳密さで追加した。新規正常系フィクスチャ5件(CP1/CP2/CPC1/CPC2/CPC3)・ネガティブ
+  テスト1件(NEG11、kind不一致検出)を追加し、schema検証は34件→40件となった。
+  `usage_counter_workshop.py`・`firestore_workshop_adapter.py`・Webhookハンドラへの実配線
+  (`set_closure_period`呼び出し元の実装)は本フェーズでは行わず、design.md3節(状態保持・
+  `pending_closure_period_registration`フィールド設計)の実コード化とあわせて次フェーズ以降
+  の課題として残す。既存テスト385件(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)・run_all_tests.py 29ファイル全件・schema検証40件(新規6件含む)いずれも
+  パス、回帰なし。実GCP/Firestore/LINE API接続、支払い・アカウント作成・外部公開・送信は
+  一切行っていない。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (48日目)。直近のオーナーへの直接プッシュ通知(line-reservation-aiフェーズ続き502、
+  2026-12-24 04:57 UTC)から約16時間・24時間未満のため、established済みの「24時間以上
+  無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の具体的な問題発見ではなく
+  既存残課題のschema改訂前進(実装・外部接続を伴わない)にとどまるため、再通知は見送る
+  (次回判断は24時間経過時点〈2026-12-25 04:57 UTC以降〉で改めて行う)。あわせてideas.mdに
+  新規アイデアを追記した。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)closure-period-input-
+  flow-design.md3節の状態保持設計(`pending_closure_period_registration`フィールド)を
+  `usage_counter_workshop.py`・`firestore_workshop_adapter.py`・Webhookハンドラへ実コード化
+  する、(3)(a)既存受注先向け一斉案内用の別スキーマ(フェーズ412からの持ち越し)、
+  (4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-24 20:57 UTC(フェーズ418: 詳細は上記。schema/output.schema.jsonへ
+  closure_period_notice/closure_period_confirmation・status5値を追加、validate_test_cases.py
+  へ対応する非null制約検証とフィクスチャ6件を追加。コード実配線は次フェーズ以降。既存テスト
+  385件・run_all_tests.py 29ファイル全件・schema検証40件いずれもパス、回帰なし。ideas.mdに
+  新規アイデア追加)
