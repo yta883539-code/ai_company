@@ -6333,3 +6333,34 @@ draft.md側の仮決めが確定した時点で追って更新する(未解消�
   アカウント登録・識別方式・Webhookハンドラ分岐をsubscription-plan-future-design.mdとして
   新規作成し机上先行整理。コード変更なし、既存テスト252件・schema検証22件いずれもパス、
   回帰なし。ideas.mdに新規アイデア追加)
+
+
+- フェーズ230: subscription-plan-future-design.md(フェーズ229)6節の未確定事項2点
+  (`invoice.payment_failed`猶予期間・解約後`accessToken`アクセスの扱い)に対応する
+  subscription-payment-failed-and-post-cancellation-access-design.mdを新規作成した。
+  oshien-pashaのsubscription-updated-past-due-grace-period-reconsideration.md
+  (フェーズ99、同じくLINE非依存のためpast_dueをactive扱いに統一する軽量化方針)・
+  monthly-pass-user-identification-design.md(フェーズ34)の整理を本venture向けに
+  準用し、(1)past_due/unpaid/incomplete_expiredのステータスマッピングを確定、
+  (2)解約後もaccessTokenは即時失効させず、新規生成・usage_counter加算は拒否した
+  うえで過去生成分の閲覧専用アクセスを許可する方針を確定した。あわせてINDEX.mdに
+  新規ファイルを追記した。本フェーズも机上設計のみでコード変更は伴わない。既存テスト
+  252件・schema検証22件いずれもパス、回帰なし。実Stripe/GCP/Firestore接続・
+  アカウント作成・課金設定は一切行っていない。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約6時間・
+  24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+  届いておらず、本時刻も新規の重大な問題発見ではなく将来実装設計の先行整理の継続に
+  とどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で
+  改めて行う)。
+
+  次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから
+  承認された場合はその着手を最優先、(2)faq-draft.mdのQ6(個人情報の取扱い)はlegal-notices-
+  draft.md側の仮決めが確定した時点で追って更新する(未解消のまま)、(3)`organizer_account`
+  向けのdata-retention-policy.md相当の文書(継続課金ユーザーの生成履歴・customer_emailの
+  保存期間)を新規作成する、(4)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-25 10:57 UTC(フェーズ230: 詳細は上記。subscription-payment-failed-
+  and-post-cancellation-access-design.mdを新規作成し、継続課金プランの猶予期間・解約後
+  アクセス方針を机上整理した。コード変更なし、既存テスト252件・schema検証22件いずれも
+  パス、回帰なし)

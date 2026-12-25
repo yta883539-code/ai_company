@@ -15,6 +15,9 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - subscription-plan-future-design.md(フェーズ229。継続課金プラン〈ライト・
   スタンダード〉将来実装時のアカウント登録・accessToken識別方式・Webhookハンドラ分岐の
   机上先行設計。実装着手は未確定)
+- subscription-payment-failed-and-post-cancellation-access-design.md(フェーズ230。
+  上記フェーズ229の未確定事項2点〈`invoice.payment_failed`猶予期間・解約後`accessToken`
+  アクセス〉への対応方針。oshien-pashaフェーズ99・フェーズ34の整理を準用。実装着手は未確定)
 
 ## LLM・出力品質
 - llm-system-prompt-draft.md / llm-api-cost-estimate.md
