@@ -124,12 +124,24 @@ transfer`(7節、map型フィールド、`craftsman_workshop/{workshop_id}`直�
   (`pending_contractor_transfer`・`closure_period`と同型のmerge=True方針)を
   いずれも追加し、両モジュールのテスト(各6件、計12件)を新設した。既存テスト385件・
   run_all_tests.py 29ファイル全件(391件)・schema検証40件いずれもパス(回帰なし)。
-- 2節の設計(`schema/output.schema.json`への5状態追加)は未着手のまま残る
+- ~~2節の設計(`schema/output.schema.json`への5状態追加)~~ → フェーズ418で対応済み
   (`closure_period_notice`・`closure_period_confirmation`オブジェクト定義を含む)。
-- Webhookハンドラ(`cloud_function_webhook.py`)への分岐配線(751行目付近の
-  contractor_transfer分岐、1052〜1056行目付近の確認結果処理と対称の位置に追加)。
-  2節のschema改訂後、かつ3節のpendingフィールド実コード化(本フェーズで完了)の後に
-  行う必要があるため、次は2節のschema改訂から着手する。
+- ~~Webhookハンドラ(`cloud_function_webhook.py`)への分岐配線(751行目付近の
+  contractor_transfer分岐、1052〜1056行目付近の確認結果処理と対称の位置に追加)~~ →
+  フェーズ420で対応済み。`format_reply_text()`へ5状態→2フィールド(`closure_period_notice`/
+  `closure_period_confirmation`)の2分岐を追加し、`usage_counter_workshop.py`へ
+  `apply_closure_period_registration()`/`cancel_pending_closure_period_registration()`
+  (`apply_contractor_transfer`/`cancel_pending_contractor_transfer`と同型)の2関数を
+  新設した。ただし、status=closure_period_registration_selection検知時に
+  `pending_closure_period_registration`を書き込む側(`start_pending_contractor_transfer`
+  相当)・確認待ち文脈の検知(`is_contractor_transfer_confirmation_context`相当)・
+  `process_memo_event()`のcontext.kind分岐への組み込みは、contractor_transfer側でも
+  同種の書き込み・検知関数(`resolve_contractor_transfer_target`・
+  `start_pending_contractor_transfer`・`is_contractor_transfer_confirmation_context`)が
+  現状`cloud_function_webhook.py`のどこからも呼び出されていない(フェーズ420で新規発見した
+  既存の配線漏れ)ため、design.md本来のスコープ(751行目・1052〜1056行目の2箇所への対称配線)
+  を超えるとして今回は対応を見送った。contractor_transfer側のこの配線漏れの是正方針と
+  あわせて別課題として次フェーズ以降に残す。
 - llm-system-prompt-draft.mdへ、休業期間登録意図の検知基準・日付抽出ルール
   (5節が残した年補完ルールを含む)を反映する。
 - 4節の上書き確認文言の具体的な文面確定。

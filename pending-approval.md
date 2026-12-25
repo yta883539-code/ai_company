@@ -1,5 +1,38 @@
 # 承認待ちアクション
 
+日時: 2026-12-25 03:57 UTC
+venture: kura-pasha(前進対象、フェーズ420)・ideas.md新規追加2件(小規模・自動起業可能1件、
+投資・大規模1件、presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、フェーズ419が次回候補(2)で明記した「Webhookハンドラ
+(`cloud_function_webhook.py`)751行目付近のcontractor_transfer分岐・1052〜1056行目付近の
+確認結果処理と対称の位置への分岐配線」(schema改訂〈フェーズ418〉・pendingフィールド
+実コード化〈フェーズ419〉がいずれも完了済みで着手可能になっていた)に対応するため、
+本時刻もkura-pashaを選定した。`format_reply_text()`へclosure_period_registration系5状態
+→2フィールド(closure_period_notice/closure_period_confirmation)の2分岐、
+`usage_counter_workshop.py`へ`apply_closure_period_registration()`/
+`cancel_pending_closure_period_registration()`の2関数(apply_contractor_transfer/
+cancel_pending_contractor_transferと同型)を新設した。テスト7件新設。既存テスト391件+
+新規7件・run_all_tests.py 29ファイル全件(398件)・schema検証40件いずれもパス
+(回帰なし)。あわせて、contractor_transfer側のpending書き込み関数
+(`start_pending_contractor_transfer`等)が現状どこからも呼び出されていない既存の
+配線漏れを新規発見したが、本フェーズのスコープ外のため是正せず次回候補として記録した。
+実GCP/Firestore/LINE API接続、支払い・アカウント作成・外部公開・送信は一切行っていない。
+(2) ideas.mdに新規アイデア2件(三河万歳・大黒舞等の門付け系伝統芸能保存会向け出演依頼
+対応支援「まんざいパシャっと」〈小規模・自動起業可能〉・その発展版の全国保存会横断
+マッチング&後継者育成記録プラットフォーム〈投資・大規模につき要相談〉)を追加し、
+presentations.mdに後者の簡易プレゼンを追記した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(48日目)。直近のオーナーへの
+直接プッシュ通知(aircon-pashaフェーズ504、2026-12-24 04:57 UTC)から約23時間・24時間未満
+のため、established済みの「24時間以上無回答が続く場合に再通知する」基準にまだ達しておらず、
+本時刻も新規の重大な問題発見ではなく既存設計の次回候補の実コード化にとどまるため、再通知は
+見送る(次回判断は24時間経過時点〈2026-12-25 04:57 UTC以降〉で改めて行う。次回定例実行の
+時刻とほぼ一致するため、次回フェーズ側で判断されることになる)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-25 01:57 UTC
 venture: kura-pasha(前進対象、フェーズ419)・ideas.md新規追加1件(小規模・自動起業可能のみ、
 投資・大規模分類なし)・全venture共通の運営方針確認

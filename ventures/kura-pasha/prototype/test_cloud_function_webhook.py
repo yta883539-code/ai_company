@@ -846,6 +846,76 @@ def test_process_memo_event_workshop_invite_request_unclear_returns_notice_body(
     check("workshop_invite_request_unclearはworkshop_invite_notice.bodyを返す", result.reply_text == TEST_CASES["WIR2_workshop_invite_request_unclear"]["workshop_invite_notice"]["body"])
 
 
+# closure-period-input-flow-design.md(フェーズ417)6節「次回候補」のWebhookハンドラ配線
+# (751行目付近のcontractor_transfer分岐と対称の位置)。schema側に5状態・2フィールドを
+# 追加したまま(フェーズ418)format_reply_text()への配線を忘れる、WIR1/WIR2と同型の
+# 既知バグパターンを踏襲しないための回帰テスト(フェーズ続き504)。
+def test_process_memo_event_closure_period_registration_selection_returns_notice_body():
+    reply_client = InMemoryReplyClient()
+    result = process_memo_event(
+        _make_event("年末年始は12/29〜1/5まで休業します"),
+        _StubLlmCall([TEST_CASES["CP1_closure_period_registration_selection"]]),
+        reply_client,
+    )
+    check(
+        "closure_period_registration_selectionはclosure_period_notice.bodyを返す",
+        result.reply_text == TEST_CASES["CP1_closure_period_registration_selection"]["closure_period_notice"]["body"],
+    )
+
+
+def test_process_memo_event_closure_period_registration_unclear_returns_notice_body():
+    reply_client = InMemoryReplyClient()
+    result = process_memo_event(
+        _make_event("年末年始しばらく休みます"),
+        _StubLlmCall([TEST_CASES["CP2_closure_period_registration_unclear"]]),
+        reply_client,
+    )
+    check(
+        "closure_period_registration_unclearはclosure_period_notice.bodyを返す",
+        result.reply_text == TEST_CASES["CP2_closure_period_registration_unclear"]["closure_period_notice"]["body"],
+    )
+
+
+def test_process_memo_event_closure_period_registration_confirmed_returns_confirmation_body():
+    reply_client = InMemoryReplyClient()
+    result = process_memo_event(
+        _make_event("はい"),
+        _StubLlmCall([TEST_CASES["CPC1_closure_period_registration_confirmed"]]),
+        reply_client,
+    )
+    check(
+        "closure_period_registration_confirmedはclosure_period_confirmation.bodyを返す",
+        result.reply_text == TEST_CASES["CPC1_closure_period_registration_confirmed"]["closure_period_confirmation"]["body"],
+    )
+
+
+def test_process_memo_event_closure_period_registration_cancelled_returns_confirmation_body():
+    reply_client = InMemoryReplyClient()
+    result = process_memo_event(
+        _make_event("いいえ"),
+        _StubLlmCall([TEST_CASES["CPC2_closure_period_registration_cancelled"]]),
+        reply_client,
+    )
+    check(
+        "closure_period_registration_cancelledはclosure_period_confirmation.bodyを返す",
+        result.reply_text == TEST_CASES["CPC2_closure_period_registration_cancelled"]["closure_period_confirmation"]["body"],
+    )
+
+
+def test_process_memo_event_closure_period_registration_reconfirm_unclear_returns_confirmation_body():
+    reply_client = InMemoryReplyClient()
+    result = process_memo_event(
+        _make_event("んー"),
+        _StubLlmCall([TEST_CASES["CPC3_closure_period_registration_reconfirm_unclear"]]),
+        reply_client,
+    )
+    check(
+        "closure_period_registration_reconfirm_unclearはclosure_period_confirmation.bodyを返す",
+        result.reply_text
+        == TEST_CASES["CPC3_closure_period_registration_reconfirm_unclear"]["closure_period_confirmation"]["body"],
+    )
+
+
 # ---------------------------------------------------------------------------
 # process_memo_event() の checkout_intent 実Checkout Session発行(フェーズ72)
 #
@@ -4342,6 +4412,11 @@ if __name__ == "__main__":
     test_process_memo_event_checkout_intent_returns_notice_body()
     test_process_memo_event_workshop_invite_request_returns_notice_body()
     test_process_memo_event_workshop_invite_request_unclear_returns_notice_body()
+    test_process_memo_event_closure_period_registration_selection_returns_notice_body()
+    test_process_memo_event_closure_period_registration_unclear_returns_notice_body()
+    test_process_memo_event_closure_period_registration_confirmed_returns_confirmation_body()
+    test_process_memo_event_closure_period_registration_cancelled_returns_confirmation_body()
+    test_process_memo_event_closure_period_registration_reconfirm_unclear_returns_confirmation_body()
     test_process_memo_event_checkout_intent_issues_real_checkout_session_when_connected()
     test_process_memo_event_checkout_intent_requires_linking_when_unlinked_with_client_connected()
     test_process_memo_event_checkout_intent_rejects_non_contractor()

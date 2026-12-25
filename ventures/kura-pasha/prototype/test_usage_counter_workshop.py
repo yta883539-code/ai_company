@@ -21,7 +21,9 @@ from usage_counter_workshop import (
     TrialPeriodOverError,
     UnknownPlanError,
     WorkshopNotLinkedError,
+    apply_closure_period_registration,
     apply_contractor_transfer,
+    cancel_pending_closure_period_registration,
     cancel_pending_contractor_transfer,
     check_and_apply_pending_member_reduction,
     check_and_expire_pending_contractor_transfer,
@@ -1449,6 +1451,55 @@ def test_pending_closure_period_registration_independent_per_workshop():
     )
 
 
+def test_apply_closure_period_registration_sets_closure_and_clears_pending():
+    """closure-period-input-flow-design.md 3節・4節: status=
+    closure_period_registration_confirmed(「はい」等の肯定応答)を受けた後の確定処理が、
+    pending_closure_period_registrationの内容をclosure_periodへ反映し(既存closure_period
+    の有無によらず常に上書き)、同時にpendingを削除することを検証する
+    (apply_contractor_transferと同型)。
+    """
+    _, workshops, _ = make_stores()
+    workshops.set_closure_period("W70", ClosurePeriod(date(2026, 8, 10), date(2026, 8, 13)))
+    workshops.set_pending_closure_period_registration(
+        "W70",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    result = apply_closure_period_registration("W70", workshops)
+    check("戻り値のstart_dateは新しい期間", result.start_date == date(2026, 12, 29))
+    check("戻り値のend_dateは新しい期間", result.end_date == date(2027, 1, 5))
+
+    stored = workshops.get_closure_period("W70")
+    check("workshop_store側のclosure_periodが新しい期間で上書きされる", stored == ClosurePeriod(date(2026, 12, 29), date(2027, 1, 5)))
+    check(
+        "確定処理後はpending_closure_period_registrationが削除される",
+        workshops.get_pending_closure_period_registration("W70") is None,
+    )
+
+
+def test_cancel_pending_closure_period_registration_clears_without_updating_closure():
+    """closure-period-input-flow-design.md 3節: kind=closure_period_registration_
+    cancelledのとき、pending_closure_period_registrationを削除するのみでclosure_period
+    自体は更新しないことを検証する(cancel_pending_contractor_transferと同型)。
+    """
+    _, workshops, _ = make_stores()
+    workshops.set_closure_period("W71", ClosurePeriod(date(2026, 8, 10), date(2026, 8, 13)))
+    workshops.set_pending_closure_period_registration(
+        "W71",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    cancel_pending_closure_period_registration("W71", workshops)
+    check(
+        "キャンセル後はpending_closure_period_registrationが削除される",
+        workshops.get_pending_closure_period_registration("W71") is None,
+    )
+    check(
+        "closure_periodは変更されない",
+        workshops.get_closure_period("W71") == ClosurePeriod(date(2026, 8, 10), date(2026, 8, 13)),
+    )
+
+
 if __name__ == "__main__":
     test_single_craftsman_light_within_limit()
     test_multi_craftsman_shared_counter()
@@ -1533,6 +1584,8 @@ if __name__ == "__main__":
     test_is_within_closure_period_boundaries_inclusive()
     test_pending_closure_period_registration_set_get_clear_round_trips()
     test_pending_closure_period_registration_independent_per_workshop()
+    test_apply_closure_period_registration_sets_closure_and_clears_pending()
+    test_cancel_pending_closure_period_registration_clears_without_updating_closure()
     print(f"PASS={PASS} FAIL={FAIL}")
     if FAIL:
         raise SystemExit(1)

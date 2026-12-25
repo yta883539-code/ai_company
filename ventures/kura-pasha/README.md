@@ -3536,3 +3536,62 @@ webhook.pyのため)・run_all_tests.py 29ファイル全件・schema検証34件
   `usage_counter_workshop.py`・`firestore_workshop_adapter.py`へ実コード化、テスト12件新設。
   既存テスト385件+新規6件・run_all_tests.py 29ファイル全件(391件)・schema検証40件いずれも
   パス、回帰なし。Webhookハンドラへの配線は次フェーズ以降。ideas.mdに新規アイデア2件追加)
+
+- フェーズ420(2026-12-25 03:57 UTC定例更新): 7venture中、フェーズ419が次回候補(2)で
+  明記した「Webhookハンドラ(`cloud_function_webhook.py`)751行目付近のcontractor_transfer
+  分岐・1052〜1056行目付近の確認結果処理と対称の位置への分岐配線」(2節のschema改訂
+  〈フェーズ418〉・3節のpendingフィールド実コード化〈フェーズ419〉がいずれも完了済みで
+  著手可能になっていた)に対応するため、本時刻もkura-pashaを選定した。
+
+  2点を実装した。(1)`format_reply_text()`(751行目付近のcontractor_transfer分岐の直後)に
+  `closure_period_registration_selection`/`closure_period_registration_unclear`→
+  `closure_period_notice.body`、`closure_period_registration_confirmed`/
+  `closure_period_registration_cancelled`/`closure_period_registration_reconfirm_unclear`→
+  `closure_period_confirmation.body`を返す2分岐を追加した(contractor_transfer系の2分岐と
+  完全に対称)。course-set-pashaフェーズ241由来の既知バグパターン(schemaにstatusを追加した
+  まま`format_reply_text()`配線を忘れ、該当status生成時にValueErrorで返信自体が失敗する)を
+  本venture側でも踏襲しないための対応であり、本venture自身も過去にworkshop_invite_request系で
+  同型の配線漏れを一度起こしている(2026-09-13判明分)。(2)`usage_counter_workshop.py`
+  (1052〜1056行目の`apply_contractor_transfer`/`cancel_pending_contractor_transfer`と対称の
+  位置)に`apply_closure_period_registration()`(pending_closure_period_registrationの
+  start_date/end_dateからClosurePeriodを組み立ててset_closure_period()で上書きし〈4節の方針
+  通り既存closure_periodの有無によらず常に上書き〉、同時にpendingを削除)・
+  `cancel_pending_closure_period_registration()`(pendingの削除のみ、closure_period自体は
+  更新しない)の2関数を新設した。
+
+  なお、contractor_transfer系についても確認したところ、`resolve_contractor_transfer_target`/
+  `start_pending_contractor_transfer`(status=contractor_transfer_selection検知時にpendingを
+  書き込む側の関数)自体が現状`cloud_function_webhook.py`のどこからも呼び出されていない
+  (単体テストでのみ検証されている)ことを本フェーズで確認した。これは本ventureの既存実装に
+  以前から存在する配線漏れであり、本フェーズのスコープ(design.md6節が明記した751行目・
+  1052〜1056行目の2箇所への対称配線)には含まれないため是正は行わず、次回候補として残す
+  (contractor_transfer側のこの配線漏れ自体も合わせて次フェーズ以降で検討する)。
+
+  テストは`test_usage_counter_workshop.py`に`apply_closure_period_registration`/
+  `cancel_pending_closure_period_registration`の往復確認2関数、`test_cloud_function_webhook.py`
+  に`process_memo_event`経由で5状態(CP1/CP2/CPC1/CPC2/CPC3フィクスチャ)それぞれが正しい
+  本文を返すことを確認する5関数、計7関数を新設した。既存テスト391件+新規7件・
+  run_all_tests.py 29ファイル全件(398件)・schema検証40件(変更なし)いずれもパス
+  (回帰なし)を確認した。実GCP/Firestore/LINE API接続、支払い・アカウント作成・外部公開・
+  送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+  pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+  あわせてideas.mdに新規アイデア2件を追加した。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (48日目)。直近のオーナーへの直接プッシュ通知(aircon-pashaフェーズ504、
+  2026-12-24 04:57 UTC)から約23時間・24時間未満のため、established済みの「24時間以上
+  無回答が続く場合に再通知する」基準にまだ達しておらず、再通知は見送る(次回判断は
+  24時間経過時点〈2026-12-25 04:57 UTC以降〉で改めて行う。次回フェーズの実行時刻と
+  ほぼ一致するため、次回フェーズ側で判断されることになる)。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)本フェーズで発見した
+  contractor_transfer側の配線漏れ(`start_pending_contractor_transfer`が未呼び出し)の
+  是正要否の検討、(3)llm-system-prompt-draft.mdへの休業期間登録意図検知基準・日付抽出
+  ルールの反映(design.md5節が残した年補完ルールを含む)、(4)4節の上書き確認文言の具体的な
+  文面確定、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-25 03:57 UTC(フェーズ420: 詳細は上記。format_reply_text()への
+  closure_period_registration系2分岐の配線、apply_closure_period_registration/
+  cancel_pending_closure_period_registrationの2関数新設。テスト7件新設。既存テスト391件+
+  新規7件・run_all_tests.py 29ファイル全件(398件)・schema検証40件いずれもパス、回帰なし。
+  contractor_transfer側のpending書き込み配線漏れを新規発見〈是正は次フェーズ以降〉。
+  ideas.mdに新規アイデア2件追加)

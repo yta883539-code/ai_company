@@ -1737,6 +1737,40 @@ def cancel_pending_contractor_transfer(
     workshop_store.clear_pending_contractor_transfer(workshop_id)
 
 
+def apply_closure_period_registration(
+    workshop_id: str,
+    workshop_store: WorkshopStoreProtocol,
+) -> ClosurePeriod:
+    """closure-period-input-flow-design.md 3節の確定処理
+    (apply_contractor_transfer()と同型)。status=closure_period_registration_confirmed
+    (「はい」等の肯定応答)を受けた後に呼び出す想定。pending_closure_period_registration
+    に保持済みのstart_date/end_dateからClosurePeriodを組み立ててset_closure_period()で
+    上書きし(4節の方針通り、既存closure_periodの有無によらず常に上書き)、同時に
+    pending_closure_period_registrationを削除する。pending未設定での呼び出しは
+    呼び出し元の不整合(本来confirmed分岐はpending存在時のみ到達する想定)のため、
+    AttributeErrorをそのまま送出する(apply_contractor_transfer()が
+    ContractorTransferTargetNotFoundErrorで明示的に検証するのとは異なり、本関数では
+    専用の例外は設けない。pending状態が構造的に消えるケースは現状存在しないため)。
+    """
+    pending = workshop_store.get_pending_closure_period_registration(workshop_id)
+    closure = ClosurePeriod(start_date=pending.start_date, end_date=pending.end_date)
+    workshop_store.set_closure_period(workshop_id, closure)
+    workshop_store.clear_pending_closure_period_registration(workshop_id)
+    return closure
+
+
+def cancel_pending_closure_period_registration(
+    workshop_id: str,
+    workshop_store: WorkshopStoreProtocol,
+) -> None:
+    """closure-period-input-flow-design.md 3節:
+    kind=closure_period_registration_cancelledのとき、
+    pending_closure_period_registrationを削除するのみでclosure_period自体は
+    更新しない(cancel_pending_contractor_transfer()と同型)。
+    """
+    workshop_store.clear_pending_closure_period_registration(workshop_id)
+
+
 def check_and_expire_pending_contractor_transfer(
     workshop_id: str,
     now: datetime,

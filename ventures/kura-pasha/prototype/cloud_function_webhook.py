@@ -75,7 +75,9 @@ from usage_counter_workshop import (
     UserProfileStoreProtocol,
     WorkshopNotLinkedError,
     WorkshopStoreProtocol,
+    apply_closure_period_registration,
     apply_contractor_transfer,
+    cancel_pending_closure_period_registration,
     cancel_pending_contractor_transfer,
     is_within_closure_period,
     select_message_context,
@@ -758,6 +760,14 @@ def format_reply_text(
         return instance["contractor_transfer_confirmation"]["body"]
     if status == "contractor_transfer_expired_notice":
         return instance["contractor_transfer_expired_notice"]["body"]
+    if status in ("closure_period_registration_selection", "closure_period_registration_unclear"):
+        return instance["closure_period_notice"]["body"]
+    if status in (
+        "closure_period_registration_confirmed",
+        "closure_period_registration_cancelled",
+        "closure_period_registration_reconfirm_unclear",
+    ):
+        return instance["closure_period_confirmation"]["body"]
     if status in ("checkout_intent", "pricing_inquiry", "checkout_intent_unclear"):
         return instance["checkout_notice"]["body"]
     if status in ("workshop_invite_request", "workshop_invite_request_unclear"):
