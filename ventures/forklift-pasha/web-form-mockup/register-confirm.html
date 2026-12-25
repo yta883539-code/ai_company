@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!--
+  フォークリフトパシャっと 初回登録送信完了(メールをご確認ください)画面 実装ドラフト
+  (フェーズ330・2026-12-25 17:57 UTC)
+
+  位置づけ: register.html(同フェーズ新設)からの送信後遷移先。
+  initial-registration-http-entry-point-design.md 3節「LP(landing-page-copy-draft.md)の
+  フォームもJS不使用のモックアップのため、送信後は常に『メールをご確認ください』という
+  案内画面に遷移させる割り切りを採用する」にそのまま対応する(成功時・missing_email/
+  invalid_email時の分岐自体はJS不使用のため表現しない。register.html側に参考表示を置くのみ)。
+
+  未実装・意図的なプレースホルダー: 入力したメールアドレスの再掲は行わない(本画面に到達した
+  時点では実際の送信先が成功しているかJS不使用では判定できないため、「ご登録のメールアドレス
+  宛に」という一般的な文言に留める)。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>メールをご確認ください(ドラフト・非公開) - フォークリフトパシャっと</title>
+<style>
+  :root {
+    --color-bg: #f5f7f6;
+    --color-fg: #22282a;
+    --color-accent: #e08a1e;
+    --color-accent-dark: #a8620f;
+    --color-card: #ffffff;
+    --color-border: #dbe3e0;
+    --color-muted: #5a6563;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+  .draft-banner {
+    background: #3a3f3d;
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .screen {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header.app-bar {
+    padding: 12px 4px 20px;
+    text-align: center;
+  }
+  header.app-bar .logo {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--color-accent-dark);
+  }
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 20px 14px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .card .icon {
+    font-size: 36px;
+  }
+  .card h2 {
+    font-size: 16px;
+    margin: 8px 0 10px;
+  }
+  .card p {
+    font-size: 13px;
+    color: var(--color-muted);
+    line-height: 1.7;
+    margin: 0;
+  }
+  .card p + p {
+    margin-top: 10px;
+  }
+  footer.note {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--color-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="draft-banner">
+  実装ドラフト・非公開 / フェーズ330(2026-12-25 17:57 UTC) / 実際のメール送信は行っていません
+</div>
+<div class="screen">
+
+  <header class="app-bar">
+    <div class="logo">フォークリフトパシャっと</div>
+  </header>
+
+  <section class="card">
+    <div class="icon">✉️</div>
+    <h2>メールをご確認ください</h2>
+    <p>
+      ご登録のメールアドレス宛に、ご利用開始用のアクセスURLをお送りしました。
+      メール内のURLからアクセスして、始業前点検の記録を始めてください。
+    </p>
+    <p>
+      ログインID・パスワードは発行していません。このメールは大切に保管し、
+      URLをブックマークしてご利用ください。
+    </p>
+    <p>
+      数分経ってもメールが届かない場合は、迷惑メールフォルダもご確認ください。
+    </p>
+  </section>
+
+  <footer class="note">
+    ※ 本ページはMVP設計検討用のドラフトです。ドメイン取得・ホスティング・外部公開は行っていません。
+  </footer>
+
+</div>
+</body>
+</html>

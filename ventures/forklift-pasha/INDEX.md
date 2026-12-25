@@ -95,6 +95,8 @@ course-set-pasha/INDEX.md・line-reservation-ai/INDEX.mdと同型)。新しい�
 - hero-visual-license-confirmation-and-final-selection.md
 - hero-image-overlay-placement-design.md / free-stock-asset-search.md
 - visual-asset-procurement-cost-review.md / year-round-proposal-wording-design.md
+- web-form-mockup/register.html・register-confirm.html(フェーズ330。手順1「初回登録
+  〈メールアドレス入力〉」画面と送信完了「メールをご確認ください」画面のモックアップ)
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウントの作成が未承認で止まっており

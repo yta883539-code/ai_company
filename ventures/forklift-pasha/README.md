@@ -8067,3 +8067,47 @@ URLの再発行」セクション内の確認メッセージに同居する任�
 - 最終更新: 2026-12-25 07:57 UTC(フェーズ329: 詳細は上記。owner-operation-self-service-
   faq.mdの記載不正確2件を是正。文書修正のみ、コード変更なし、既存テスト148件・schema検証
   11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
+
+### フェーズ330(2026-12-25 17:57 UTC定例更新): onboarding-guide.md「次のステップ候補」だった手順1(初回登録・メールアドレス入力)画面のモックアップを新規作成
+
+7venture中、本日中(2026-12-25)の更新ローテーションで既に更新済みのcourse-set-pasha・
+kura-pasha・oshien-pasha・line-reservation-ai・event-komiguai-pasha・aircon-pashaを除外し、
+残る本ventureを選定した。フェーズ329同様、承認待ち事項(実GCP/Stripe/メール送信接続)に
+紐づかない候補として、onboarding-guide.md(フェーズ225)「次のステップ候補」2点目
+「手順1のメールアドレス入力画面(現状web-form-mockup/に図版化されたページが存在しない)の
+モックアップ作成」に着手した。
+
+initial-registration-http-entry-point-design.md(フェーズ318。`receive_initial_
+registration_request()`のエラーコード`missing_email`/`invalid_email`、3節「送信後は常に
+『メールをご確認ください』という案内画面に遷移させる」割り切り)・payment-identity-
+verification-design.md(入力項目はメールアドレスのみの最小構成)・landing-page-copy-draft.md
+(CTA文言「30日間無料で試してみる(カード登録不要)」)の既存設計内容を転記する形で、
+web-form-mockup/register.html(入力画面)・register-confirm.html(送信完了「メールを
+ご確認ください」画面)の2ファイルを新規作成した。settings.html・daily.html等と同じ実装方針
+(JS不使用・外部公開なし・バックエンド接続なし)を踏襲し、送信ボタンは`<button type="button"
+disabled>`とした。missing_email/invalid_emailの2エラー文言はJS不使用のため動的な出し分けが
+できず、register.html下部に「入力エラー時の表示例(参考)」として静的に並記するに留めた。
+本venture内で唯一「internal_idがまだ存在しない」段階の画面であるため、settings.htmlにある
+アクセストークン表示欄は設けていない。
+
+onboarding-guide.md「次のステップ候補」に本件と、既に実装済みだったフェーズ226/227
+(初回daily入力成功時の確認案内)の2点について「(解消済み)」の注記を追加し、INDEX.mdにも
+新規ファイル2件を記載した。モックアップHTML2件の新規追加のみでプロトタイプのPythonコード
+変更は伴わない。既存テスト148件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+いずれもパス(回帰なし)であることを確認した。実GCP/Stripe/メール送信接続、支払い・
+アカウント作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは
+発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況の
+みを記録する。あわせてideas.mdに新規アイデア2件を追加した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)新設
+register.htmlの「入力エラー時の表示例」で参考表示したmissing_email/invalid_emailの文言が、
+実際にreceive_initial_registration_request()が返すエラー文言(現状はエラーコード文字列
+そのもの)と一致していないため、実装時にどちらの文言を正とするか(UI向けの日本語文言への
+変換レイヤーを設けるか)の整理が必要、(3)残るoshien-pashaは次回選定期限(2027-02-28)まで
+繰り下げ済みのため、同venture側の同種モックアップ横展開要否は選定再開時に改めて確認する。
+- 最終更新: 2026-12-25 17:57 UTC(フェーズ330: 詳細は上記。register.html・
+  register-confirm.htmlを新規作成。文書・モックアップ追加のみ、コード変更なし、既存テスト
+  148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)

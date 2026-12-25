@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!--
+  フォークリフトパシャっと 初回登録(メールアドレス入力)画面 実装ドラフト
+  (フェーズ330・2026-12-25 17:57 UTC)
+
+  位置づけ: onboarding-guide.md(フェーズ225)「次のステップ候補」1点目
+  「手順1のメールアドレス入力画面(現状web-form-mockup/に図版化されたページが存在しない)
+  のモックアップ作成」に対応するもの。initial-registration-http-entry-point-design.md
+  (フェーズ318。receive_initial_registration_request()・エラーコード missing_email/
+  invalid_email)・landing-page-copy-draft.md(CTA文言「30日間無料で試してみる(カード
+  登録不要)」)の内容を踏まえ、settings.html・daily.html等と同じ実装方針(JS不使用・
+  外部公開なし・バックエンド接続なし)を踏襲した静的モックアップ。
+
+  他画面との違い: 本venture内で唯一「internal_idがまだ存在しない」段階の画面であり、
+  アクセストークン表示欄を持たない(settings.htmlとの最大の違い)。入力項目はメール
+  アドレスのみ(payment-identity-verification-design.md 2節「氏名・事業者名・車両情報等は
+  入力を求めない最小構成」)。
+
+  未実装・意図的なプレースホルダー:
+  - 送信ボタンは<button type="button" disabled>とし、実際の送信(internal_id発行・
+    アクセストークン発行・メール送信)には一切つながっていない。
+  - エラー表示(missing_email/invalid_email)はJS不使用のため動的な出し分けができず、
+    本ページ下部に「入力エラー時の表示例」として静的に並記するに留める(daily.htmlの
+    異常あり/なし切替のようなCSSのみの状態切替は、未入力・不正入力という2種のエラー文言を
+    同時に見せる本画面の用途には馴染まないため採用しなかった)。
+  - 送信後の遷移先は register-confirm.html(「メールをご確認ください」案内、
+    initial-registration-http-entry-point-design.md 3節の割り切りを反映)。実際の遷移も
+    JS不使用のため<a>リンクで模擬する。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>無料で始める(ドラフト・非公開) - フォークリフトパシャっと</title>
+<style>
+  :root {
+    --color-bg: #f5f7f6;
+    --color-fg: #22282a;
+    --color-accent: #e08a1e;
+    --color-accent-dark: #a8620f;
+    --color-card: #ffffff;
+    --color-border: #dbe3e0;
+    --color-muted: #5a6563;
+    --color-warn: #b5402a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Helvetica Neue", Arial, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+  .draft-banner {
+    background: #3a3f3d;
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .screen {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header.app-bar {
+    padding: 12px 4px 20px;
+  }
+  header.app-bar .logo {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--color-accent-dark);
+  }
+  header.app-bar .lead {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    font-size: 14px;
+    color: var(--color-muted);
+    margin: 0 0 10px;
+  }
+  .card .card-hint {
+    font-size: 12px;
+    color: var(--color-muted);
+    margin: 6px 0 0;
+  }
+  .email-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .email-field input[type="email"] {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+  }
+  .email-field .field-hint {
+    font-size: 11px;
+    color: var(--color-muted);
+    margin: 6px 0 0;
+  }
+  button.cta-btn {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    background: var(--color-accent);
+    color: #fff;
+  }
+  button.cta-btn:disabled {
+    opacity: 0.6;
+  }
+  .trial-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--color-muted);
+    margin-top: 8px;
+  }
+  .error-sample {
+    border-color: var(--color-warn);
+  }
+  .error-sample .error-msg {
+    font-size: 12px;
+    color: var(--color-warn);
+    font-weight: bold;
+    margin: 0 0 8px;
+  }
+  footer.note {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--color-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="draft-banner">
+  実装ドラフト・非公開 / フェーズ330(2026-12-25 17:57 UTC) / 送信ボタンは無効化されています(バックエンド未接続)
+</div>
+<div class="screen">
+
+  <header class="app-bar">
+    <div class="logo">フォークリフトパシャっと</div>
+    <p class="lead">メールアドレスを入力して、無料で始めましょう</p>
+  </header>
+
+  <!-- 初回登録フォーム: initial-registration-http-entry-point-design.md 2節 -->
+  <section class="card">
+    <h2>メールアドレスで登録</h2>
+    <p class="card-hint">
+      お名前・事業者名・車両情報の入力は不要です。入力いただいたメールアドレス宛に、
+      ご利用開始用のURLをお送りします(payment-identity-verification-design.md)。
+      ログインID・パスワードは発行しません。
+    </p>
+    <div class="email-field">
+      <label for="register-email">メールアドレス</label>
+      <input type="email" id="register-email" name="email" placeholder="例: yamada@example.com">
+      <p class="field-hint">※ このアドレス宛にアクセスURL(https://example.com/f/{アクセストークン})をお送りします。</p>
+    </div>
+    <a href="register-confirm.html">
+      <button type="button" class="cta-btn">30日間無料で試してみる</button>
+    </a>
+    <p class="trial-note">カード登録不要 / 30日間、または点検記録の生成5回に到達するまで無料(いずれか早い方)</p>
+  </section>
+
+  <!-- 入力エラー時の表示例: initial-registration-http-entry-point-design.md 3節のエラーコードに対応 -->
+  <section class="card error-sample">
+    <h2>入力エラー時の表示例(参考)</h2>
+    <p class="error-msg">メールアドレスを入力してください。</p>
+    <p class="card-hint">↑ missing_email(未入力のまま送信した場合)</p>
+    <p class="error-msg" style="margin-top: 10px;">メールアドレスの形式が正しくないようです。ご確認のうえ、もう一度入力してください。</p>
+    <p class="card-hint">↑ invalid_email(「@」を含まない等、形式が不正な場合)</p>
+    <p class="card-hint">
+      ※ 本モックアップはJS不使用のため、上記2件は実際の入力値に応じた動的な出し分けではなく、
+      文言確認用の参考表示として並記している(実装時はreceive_initial_registration_request()の
+      戻り値に応じてどちらか一方のみを表示する)。
+    </p>
+  </section>
+
+  <footer class="note">
+    ※ 本ページはMVP設計検討用のドラフトです。ドメイン取得・ホスティング・外部公開は行っていません。
+  </footer>
+
+</div>
+</body>
+</html>

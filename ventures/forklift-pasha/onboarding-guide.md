@@ -114,7 +114,10 @@ kura-pasha/onboarding-guide.mdの構成を踏襲しつつ、本venture固有の
 
 - 手順3「未検証の仮説」2点目に対応する、初回daily入力成功時の確認案内(kura-pasha/
   first-generation-self-check-notification-design.md相当)の本venture向け設計。
+  (解消済み・フェーズ226/227。first-daily-generation-confirmation-notice-design.md参照)
 - 手順1のメールアドレス入力画面(現状web-form-mockup/に図版化されたページが存在しない)の
   モックアップ作成。
+  (解消済み・フェーズ330。web-form-mockup/register.html〈入力画面〉・
+  register-confirm.html〈送信完了「メールをご確認ください」画面〉を新規作成した)
 - 実メール送信・実Stripe/実GCPプロジェクト接続後、本ガイドの各手順が実際の画面遷移と
   一致しているかのエンドツーエンド確認(オーナー承認待ち、本フェーズ時点ではまだ着手不可)。
