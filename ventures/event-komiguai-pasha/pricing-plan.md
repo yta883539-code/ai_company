@@ -116,10 +116,11 @@ Firestoreへの接続・アカウント作成・課金設定は一切行って�
   schema/output.schema.json・schema/validate_test_cases.py(フェーズ5)として解消済み。
 - ~~(2)有人警備計画・シフト管理SaaSとの価格・機能比較調査(フェーズ3の次回候補から持ち越し)~~:
   competitor-comparison.md(フェーズ11)として解消済み。
-- (3)継続課金プラン(ライト・スタンダード)を将来実装する場合のアカウント登録・認証(メール
-  アドレス+マジックリンク等)・Stripe Subscription連携・Webhookハンドラの設計一式
-  (フェーズ227で新規発見。オーナー承認(1〜2)の状況・単発利用MVPの実績を踏まえて着手要否を
-  再検討する)。
+- ~~(3)継続課金プラン(ライト・スタンダード)を将来実装する場合のアカウント登録・認証(メール
+  アドレス+マジックリンク等)・Stripe Subscription連携・Webhookハンドラの設計一式~~:
+  subscription-plan-future-design.md(フェーズ229)として机上設計を先行整理済み(forklift-
+  pasha・oshien-pashaのaccessToken分離方式を準用)。実装着手自体はオーナー承認(1〜2)の
+  状況・単発利用MVPの実績を踏まえて改めて判断する(未着手のまま)。
 - ~~(4)faq-draft.mdのQ5(料金)は、本フェーズの決定(MVPは単発利用のみ)を踏まえた表現に
   更新の要否を確認する~~: フェーズ228でfaq-draft.md Q5をMVPは単発利用のみである旨の表現に
   改訂し、あわせてlanding-page/index.htmlの料金表・FAQ(単発/サブスク選択の設問)も同様に
@@ -140,3 +141,8 @@ runtime-dependency-switching-design.mdとの突き合わせにより、本文書
 食い違いを新規発見。MVP(初回リリース)は単発利用のみとし、継続課金プランはMVPスコープ外
 〈将来検討〉とすることを決定。ドキュメント更新のみでコード変更は伴わない。既存テスト252件・
 schema検証22件いずれもパス、回帰なし)。
+追記: 2026-12-25 08:57 UTC(フェーズ229: 継続課金プラン実装時のアカウント登録・識別方式
+〈forklift-pasha・oshien-pashaのaccessToken分離方式を準用〉・Stripe Subscription
+Webhookハンドラ分岐をsubscription-plan-future-design.mdとして机上先行整理。実装着手は
+依然未確定〈将来検討のまま〉。コード変更なし、既存テスト252件・schema検証22件いずれも
+パス、回帰なし)。

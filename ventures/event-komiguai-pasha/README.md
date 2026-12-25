@@ -6287,3 +6287,49 @@ draft.md側の仮決めが確定した時点で追って更新する(未解消�
   landing-page/index.htmlの料金表現をMVP決定〈単発利用のみ〉に合わせて改訂。文書・HTML
   文言の改訂のみ、コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。
   ideas.mdに新規アイデア1件追加)
+
+## フェーズ229(2026-12-25 08:57 UTC)
+
+pricing-plan.md(フェーズ227)次回候補(3)に対応し、継続課金プラン(ライト・スタンダード)を
+将来実装する場合のアカウント登録・認証、Stripe Subscription連携、Webhookハンドラの設計一式を
+subscription-plan-future-design.mdとして新規作成した。本ventureはLINE公式アカウントを持たず
+(tech-stack.mdフェーズ7)、他5venture共通のLINEユーザーID方式が使えないため、同じくLINE
+非依存のoshien-pashaがmonthly-pass-user-identification-design.md(フェーズ34)で整理した
+「forklift-pashaのaccessToken分離方式を準用する」解法をそのまま採用した。具体的には、
+`organizer_account/{internal_id}`(自動生成ID、Stripeの`client_reference_id`と紐付け)と
+利用者配布用の`accessToken`フィールドを分離し、アクセスURLは`/o/{accessToken}`形式とする。
+登録フローはメールアドレス+マジックリンク(tech-stack.mdフェーズ7が候補として残していた方式)
+とし、Stripe Checkout(`mode: "subscription"`)完了時の`checkout.session.completed`で
+`accessToken`を発行・メール送信する。継続課金専用のWebhookイベント分岐(`customer.
+subscription.updated`・`customer.subscription.deleted`・`invoice.payment_failed`)を
+机上整理し、既存の単発利用(`one_time_draft`)とはコレクション・識別方式が完全に分離して
+おり競合しないことを確認した。あわせてpricing-plan.mdの次回候補(3)を本文書の作成をもって
+解消済みとして更新した(実装着手自体は未確定のまま)。
+
+`invoice.payment_failed`時の猶予期間の有無・解約後の`accessToken`アクセスの扱いの2点は
+未確定のまま次回候補として残した。legal-notices-draft.md・faq-draft.md Q6への反映は、
+継続課金プラン自体の実装着手が確定していないため本フェーズでは見送った。
+
+本フェーズは新規設計文書の作成のみでprototype側のPythonコードの変更は伴わない。
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(252件、変更なし)・
+`python3 -I schema/validate_test_cases.py`(22件、変更なし)を実行しいずれもパス(回帰なし)
+であることを確認した。実LLM/Stripe/GCP/Firestore接続、アカウント作成・外部への公開・送信は
+一切行っていない。承認が必要な新規アクションは今回発生していないため、pending-approval.mdには
+全venture共通の運営方針確認の状況のみを記録する。あわせてideas.mdに新規アイデアを追加した
+(詳細はideas.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約4時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+届いておらず、本時刻も新規の重大な問題発見ではなく将来実装設計の先行整理にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから
+承認された場合はその着手を最優先、(2)faq-draft.mdのQ6(個人情報の取扱い)はlegal-notices-
+draft.md側の仮決めが確定した時点で追って更新する(未解消のまま)、(3)継続課金プランの
+`invoice.payment_failed`猶予期間・解約後`accessToken`アクセスの扱い(本フェーズで新規発見、
+実装着手確定後に再検討)、(4)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-25 08:57 UTC(フェーズ229: 詳細は上記。継続課金プラン実装時の
+  アカウント登録・識別方式・Webhookハンドラ分岐をsubscription-plan-future-design.mdとして
+  新規作成し机上先行整理。コード変更なし、既存テスト252件・schema検証22件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア追加)

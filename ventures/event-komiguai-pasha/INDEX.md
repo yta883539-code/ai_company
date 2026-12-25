@@ -12,6 +12,9 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - market-research.md / competitor-comparison.md / mvp-flow-draft.md
 - pricing-plan.md / unit-economics-estimate.md / candidate-longlist-draft.md
 - customer-interview-design.md / interview-rehearsal-script.md
+- subscription-plan-future-design.md(フェーズ229。継続課金プラン〈ライト・
+  スタンダード〉将来実装時のアカウント登録・accessToken識別方式・Webhookハンドラ分岐の
+  机上先行設計。実装着手は未確定)
 
 ## LLM・出力品質
 - llm-system-prompt-draft.md / llm-api-cost-estimate.md
