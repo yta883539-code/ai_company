@@ -92,10 +92,17 @@ unreachable_at_untouched_when_deletion_store_not_given`の2件を追加)。
   sent_at == null AND deletion_confirmation_unreachable_at == null`の2つの等価条件を含めた
   単一クエリとして実装し直す(フェーズ299時点では`sent_at`のみの等価条件だったが、本フェーズ
   で`unreachable_at`も条件に追加)。
-- 本venture側にはaircon-pasha等が持つ`firestore-composite-index-plan.md`・
+- ~~本venture側にはaircon-pasha等が持つ`firestore-composite-index-plan.md`・
   `firestore.indexes.json`がまだ存在しない(deployment-runbook.mdで複合インデックス1件が
   必要になる旨の記載修正のみ済)ため、これらのファイル新設・複合インデックスの具体的な
-  フィールド構成の記載は次回候補として残す。
+  フィールド構成の記載は次回候補として残す。~~ → 解消済み(2026-12-25 16:57 UTC追記、
+  README.mdフェーズ471での次回候補陳腐化棚卸し)。本項目はフェーズ300執筆時点では
+  未着手だったが、その直後のフェーズ301(2026-10-17 03:00 UTC)で
+  `firestore-composite-index-plan.md`・`firestore.indexes.json`が新設され、本#4索引
+  (`deletion_confirmation_sent_at`・`deletion_confirmation_unreachable_at`・
+  `deletion_candidate_at`の3フィールド複合インデックス)として既に反映済みである。
+  フェーズ300からフェーズ301解消までの間、本ファイルの本節には解消済みの注記が
+  付記されないまま約2ヶ月以上「次回候補として残す」という陳腐化記載が残っていた。
 - InMemory実装・既存テスト(`test_deletion_candidate.py`・`test_deletion_candidate_final_
   confirmation.py`)の`select_due_deletion_candidate_final_confirmations()`自体は変更不要
   (インメモリ線形走査にコスト差はなく、Protocolのシグネチャを変える必要がないため)。

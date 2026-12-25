@@ -4265,3 +4265,73 @@ rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替�
   記載であることを新規発見し是正。他7件の個別design.mdは陳腐化なしを確認。コード変更なし、
   既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件、
   presentations.mdに1件追加)
+
+### フェーズ471(2026-12-25 16:57 UTC定例更新): 「次回候補」陳腐化棚卸しの継続(5件確認、1件是正)
+
+7venture中、本venture固有の非承認依存候補が枯渇状態と明記済みのcourse-set-pasha自身を除く
+各ventureの最終更新を確認したところ、aircon-pasha(13:57 UTC)・course-set-pasha(本venture、
+06:57 UTC)が同程度に古く、本venture側にはフェーズ470次回候補(4)「個別design.mdファイルの
+『次回候補』陳腐化棚卸し継続」という承認非依存で着手可能な候補が明確に残っていたため、本時刻も
+本venture側の棚卸し継続を選定した(aircon-pashaは自身の次回候補(3)が直近13:57 UTC時点で
+「変化なし」の定期再確認を終えたばかりで短時間での再実行は情報価値が薄いと判断)。
+
+フェーズ470で確認済みの8件(apology-tone-horizontal-check-result.md・application-form-
+submission-http-entry-point-design.md・chatbot-intent-classification-escalation-design.md・
+checkout-session-completed-event-order-guard-design.md・cloud-functions-generation-
+decision.md・cloud-monitoring-alert-policy-design.md・competitor-comparison.md・
+count-null-vs-zero-cross-venture-review.md)に続き、ファイル名のアルファベット順で次の5件
+(deletion-candidate-query-consolidation-decision.md・deletion-candidate-stale-event-
+guard-design.md・enqueue-failure-partial-processing-safety-design.md・enqueue-fallback-
+owner-notification-design.md・firestore-composite-index-plan.md)を確認した。
+
+このうちdeletion-candidate-query-consolidation-decision.md(フェーズ299・300作成)の
+「実装方針」節に、「本venture側にはfirestore-composite-index-plan.md・firestore.indexes.json
+がまだ存在しないため、これらのファイル新設は次回候補として残す」という記載がそのまま
+残っていたが、実際には直後のフェーズ301(2026-10-17 03:00 UTC)で両ファイルが新設され、
+該当の複合インデックス(#4: `deletion_confirmation_sent_at`・`deletion_confirmation_
+unreachable_at`・`deletion_candidate_at`の3フィールド構成)として既に反映済みであることを
+firestore-composite-index-plan.mdの記載(フェーズ301作成、54行目)と突き合わせて確認した。
+つまりフェーズ300執筆から約2ヶ月以上、既に解消済みの課題を「次回候補として残す」と書き続ける
+陳腐化記載が放置されていたため、同ファイルに取り消し線と是正記録を追記し是正した。
+
+他4件(deletion-candidate-stale-event-guard-design.md・enqueue-failure-partial-processing-
+safety-design.md・enqueue-fallback-owner-notification-design.md・firestore-composite-
+index-plan.md自身)はいずれも次回候補の記載が実際の対応状況と整合しており(前3件は既に
+フェーズ内で取り消し線による自己是正済み、firestore-composite-index-plan.md自身は実
+GCPプロジェクト作成待ちという現状のブロッカーを正確に反映)、新たな陳腐化は見つからなかった。
+
+本フェーズは上記1ファイルの記載是正のみでコード変更は伴わない。回帰確認として
+`python3 -I -m unittest discover -s ventures/course-set-pasha/prototype -p "test_*.py"`
+(963件)・`python3 -I ventures/course-set-pasha/schema/validate_test_cases.py`(22件)を
+再実行し、いずれもパス(回帰なし)であることを確認した。実GCP/Stripe/LINEアカウント作成、
+顧客(個人経営ボルダリングジムオーナー候補)への実際の問い合わせ・連絡・謝礼発送は本フェーズ
+でも一切行っていない。承認が必要な新規アクション(支払い・アカウント作成・外部公開・送信等)
+は本フェーズでは発生していないため、pending-approval.mdには全venture共通の運営方針確認の
+無回答継続状況のみ記録する。あわせてideas.mdに新規アイデア2件(大晦日深夜〜元日にかけての
+花火・爆竹の音に驚いて逃げ出した犬猫の捜索支援「まいごパシャっと」〈小規模・自動起業可能〉、
+その発展版の全国自治体動物愛護センター・警察署・動物病院・SNS地域コミュニティ横断、迷い犬猫
+情報一元集約・マイクロチップ照合通知マッチングプラットフォーム〈投資・大規模につき要相談〉)
+を追加し、presentations.mdに後者の簡易プレゼンを追記した。ideas.md内を「迷い猫」「迷い犬」
+「まいごパシャ」で検索し、いずれも初出であることを確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(49日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-25 04:57 UTC)から約12時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も新規の重大な問題
+発見ではなく既存design.mdの記載是正・新規アイデア追加にとどまるため、再通知は見送る
+(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認(2026-11-08 08:00 UTC記載)および謝礼方針・連絡可否の回答が
+引き続き未回答のため、得られた場合はその着手を最優先、(2)実LLM接続の承認後、
+rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)残り19ケースへの
+表示整形拡張は引き続き有用性確認後に判断、(4)本venture配下の残り28件(41件中、本フェーズまで
+累計13件確認済み)の個別design.mdファイルの「次回候補」陳腐化棚卸しを次回以降も継続する、
+(5)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+優先的に選定する運用を継続)。
+- 最終更新: 2026-12-25 16:57 UTC(フェーズ471: 詳細は上記。deletion-candidate-query-
+  consolidation-decision.mdの「firestore-composite-index-plan.md未新設」という次回候補が
+  フェーズ301〈2026-10-17〉時点で既に解消済みだった陳腐化記載を新規発見し是正。他4件は
+  陳腐化なしを確認。コード変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。
+  ideas.mdに新規アイデア2件、presentations.mdに1件追加)
