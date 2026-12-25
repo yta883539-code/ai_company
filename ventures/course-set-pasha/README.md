@@ -4210,3 +4210,58 @@ rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替�
   欠落を新規発見し、省略対象に含める方針を同文書・llm-system-prompt-draft.md厳守事項4に
   追記。G5フィクスチャは記載漏れでなく正しい省略だったと確認。コード変更なし、
   既存テスト963件・schema検証22件いずれもパス、回帰なし)
+
+### フェーズ470(2026-12-25 06:57 UTC定例更新)
+
+7venture中、本venture(前回最終更新フェーズ469・2026-12-25 00:57 UTC)が最も更新が止まって
+いた(oshien-pashaは2027-02-28まで選定対象外、forklift-pashaは承認待ち依存候補のみ残存の
+ため選定対象外)ため今回も選定した。フェーズ469までの次回候補(1)〜(2)はいずれも運営方針確認
+(2026-11-08 08:00 UTC記載)・謝礼方針・連絡可否の回答待ち、および実LLM接続の承認待ちのまま
+変化がないことを確認した(着手不能の状況に変化なし)。
+
+新規に着手可能な範囲として、本venture配下で「次回候補」を含む個別design.mdファイル(41件)の
+うち未確認分から数件を選び、aircon-pashaフェーズ436と同種の「次回候補」陳腐化棚卸しを行った。
+cloud-functions-generation-decision.md 3節の次回候補「tech-stack.md・hosting-platform-
+selection.mdのホスティング候補記載に2nd gen確定の決定を将来反映する余地が残る」が、実際には
+本venture自身のtech-stack.md(フェーズ253、2026-09-25 21:00 UTC)・line-reservation-aiの
+hosting-platform-selection.md(フェーズ続き271)の両方で既に反映済み(`grep`で該当記述を
+確認)であり、しかもいずれの反映もフェーズ424(2026-11-15以降)より前の2026-09-25時点で
+完了していたことを新規発見した。つまりフェーズ424がこの項目を「引き続き残る次回候補」として
+書き足したこと自体が、既に解消済みの課題を未対応と書き続ける陳腐化記載であった。
+cloud-functions-generation-decision.md 3節に取り消し線と是正記録を追記し、次回候補から
+除去した。他に確認したapology-tone-horizontal-check-result.md・application-form-submission-
+http-entry-point-design.md・chatbot-intent-classification-escalation-design.md・
+checkout-session-completed-event-order-guard-design.md・cloud-monitoring-alert-policy-
+design.md・competitor-comparison.md・count-null-vs-zero-cross-venture-review.mdの7件は
+いずれも次回候補の記載が実際の対応状況と整合しており陳腐化は見つからなかった。
+
+本フェーズは上記1ファイルの記載是正のみでコード変更は伴わない。回帰確認として
+`python3 -I -m unittest discover -s ventures/course-set-pasha/prototype -p "test_*.py"`
+(963件)・`python3 -I ventures/course-set-pasha/schema/validate_test_cases.py`(22件)を
+再実行し、いずれもパス(回帰なし)であることを確認した。実GCP/Stripe/LINEアカウント作成、
+顧客(個人経営ボルダリングジムオーナー候補)への実際の問い合わせ・連絡・謝礼発送は本フェーズ
+でも一切行っていない。承認が必要な新規アクション(支払い・アカウント作成・外部公開・送信等)
+は本フェーズでは発生していないため、pending-approval.mdには全venture共通の運営方針確認の
+無回答継続状況のみ記録する。あわせてideas.mdに新規アイデア2件(クリスマス装飾の撤去・
+正月飾りへの切り替えタイミング案内「とりかえパシャっと」〈小規模・自動起業可能〉、
+その発展版の自治体・大手小売チェーン向け実物回収・店舗横断切り替え管理プラットフォーム
+〈投資・大規模につき要相談〉)を追加し、presentations.mdに後者の簡易プレゼンを追記した。
+
+直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約2時間・24時間未満のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も
+新規の重大な問題発見ではなく既存design.mdの記載是正・新規アイデア追加にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)運営方針確認(2026-11-08 08:00 UTC記載)および謝礼方針・連絡可否の回答が
+引き続き未回答のため、得られた場合はその着手を最優先、(2)実LLM接続の承認後、
+rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)残り19ケースへの
+表示整形拡張は引き続き有用性確認後に判断、(4)本venture配下の残り33件(41件中、本フェーズで
+8件確認済み)の個別design.mdファイルの「次回候補」陳腐化棚卸しを次回以降も継続する、
+(5)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+優先的に選定する運用を継続)。
+- 最終更新: 2026-12-25 06:57 UTC(フェーズ470: 詳細は上記。cloud-functions-generation-
+  decision.md 3節の次回候補「tech-stack.md・hosting-platform-selection.mdへの反映余地が
+  残る」が、実際には両ファイルともフェーズ424より前の2026-09-25時点で反映済みだった陳腐化
+  記載であることを新規発見し是正。他7件の個別design.mdは陳腐化なしを確認。コード変更なし、
+  既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件、
+  presentations.mdに1件追加)

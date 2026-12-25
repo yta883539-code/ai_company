@@ -43,9 +43,16 @@ kura-pasha・line-reservation-ai)は、tech-stack.md・hosting-platform-selectio
   構造化ログ(`enqueue_failed_occurred`)に対するCloud Monitoringアラート設計が
   cloud-monitoring-alert-policy-design.md 7節として新規追加されており、現時点では
   「意図分類ログ向け」のアラート設計は依然未着手だが「Cloud Monitoringアラート設計
-  自体が未着手」という記載は陳腐化している(本フェーズ424で発見・是正)。tech-stack.md・
+  自体が未着手」という記載は陳腐化している(本フェーズ424で発見・是正)。~~tech-stack.md・
   hosting-platform-selection.mdのホスティング候補記載に本決定を将来反映する余地は
-  引き続き残る(次回候補)。
+  引き続き残る(次回候補)。~~
+  → [フェーズ470で発見・是正] 上記「反映する余地が残る」という次回候補自体が陳腐化記載
+  であった。本venture自身のtech-stack.md「想定コンポーネント2」(フェーズ253、2026-09-25
+  21:00 UTC)、およびline-reservation-aiのhosting-platform-selection.md(フェーズ続き271)
+  のいずれにも2nd gen確定の反映は既に完了済みであることを両ファイルを`grep`で再確認した。
+  両反映ともフェーズ424(2026-11-15以降)より前の2026-09-25時点で完了していたため、
+  フェーズ424がこの項目を未対応として次回候補に残したこと自体が誤り(陳腐化記載の
+  新規発生)であった。次回候補から除去する。
 
 ## 4. 残る保留事項
 
