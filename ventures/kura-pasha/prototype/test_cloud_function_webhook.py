@@ -79,6 +79,7 @@ from chatbot_intent_router import (
 from subscription_cancellation_notification import InMemoryLinePushClient, LinePushDeliveryError
 from usage_counter_workshop import (
     MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE,
+    MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_EXPIRED_NOTICE,
     MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE,
@@ -86,6 +87,7 @@ from usage_counter_workshop import (
     InMemoryUsageCounterStore,
     InMemoryUserProfileStore,
     InMemoryWorkshopStore,
+    PendingClosurePeriodRegistration,
     PendingContractorTransfer,
     UsageCheckResult,
 )
@@ -953,6 +955,185 @@ def test_process_memo_event_closure_period_registration_reconfirm_unclear_return
         result.reply_text
         == TEST_CASES["CPC3_closure_period_registration_reconfirm_unclear"]["closure_period_confirmation"]["body"],
     )
+
+
+# kura-pashaフェーズ423: closure-period-input-flow-design.md3節の確認応答受信後の
+# apply_closure_period_registration()/cancel_pending_closure_period_registration()
+# 呼び出し配線(is_closure_period_registration_confirmation_context()・
+# MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION・
+# _process_closure_period_registration_confirmation()を新設)の検証。上記の
+# test_process_memo_event_closure_period_registration_confirmed_returns_confirmation_body
+# 等はworkshop_store未指定(format_reply_text()のみの検証)だったため、3ストアを
+# 実際に渡してcontractor_transfer_confirmation系(916行目付近)と対称に検証する。
+def test_process_memo_event_wires_closure_period_registration_confirmation_confirmed_from_store():
+    """契約者本人がpending_closure_period_registration存在時に返信した場合、
+    is_closure_period_registration_confirmation_context()経由で(b2)の文脈が
+    LLM呼び出しへ注入され、status=closure_period_registration_confirmedなら
+    apply_closure_period_registration()でclosure_periodが実際に更新されることを
+    確認する(_process_contractor_transfer_confirmationと同型)。"""
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CPC_CONTRACTOR", "W_CPC")
+    workshops.set_plan("W_CPC", "standard")
+    workshops.set_members("W_CPC", "U_CPC_CONTRACTOR", ["U_CPC_CONTRACTOR"])
+    workshops.set_profile_collection_step("W_CPC", "completed")
+    workshops.set_pending_closure_period_registration(
+        "W_CPC",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["CPC1_closure_period_registration_confirmed"]])
+    result = process_memo_event(
+        _make_event("はい、お願いします", user_id="U_CPC_CONTRACTOR"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=FEB,
+    )
+
+    check(
+        "肯定応答時はclosure_period_confirmation.bodyを返す",
+        result.reply_text
+        == TEST_CASES["CPC1_closure_period_registration_confirmed"]["closure_period_confirmation"]["body"],
+    )
+    check(
+        "closure_period_registration_confirmation_sent=True",
+        result.closure_period_registration_confirmation_sent is True,
+    )
+    check(
+        "LLM呼び出しに(b2)の文脈(kindのみ)が注入される",
+        llm_call.calls[0][2] == {"kind": MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION},
+    )
+    check(
+        "closure_periodが実際に新しい期間で更新される",
+        workshops.get_closure_period("W_CPC") == ClosurePeriod(date(2026, 12, 29), date(2027, 1, 5)),
+    )
+    check(
+        "確定処理によりpending_closure_period_registrationは削除される",
+        workshops.get_pending_closure_period_registration("W_CPC") is None,
+    )
+    check(
+        "この経路ではprocess_generation_request()を経由しないためusage_counterは加算されない",
+        counters.get("W_CPC") is None,
+    )
+
+
+def test_process_memo_event_wires_closure_period_registration_confirmation_cancelled_from_store():
+    """status=closure_period_registration_cancelledの場合、cancel_pending_closure_
+    period_registration()でpending_closure_period_registrationのみ削除され、
+    closure_periodは更新されないことを確認する(design 3節)。"""
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CPC_CONTRACTOR2", "W_CPC2")
+    workshops.set_plan("W_CPC2", "standard")
+    workshops.set_members("W_CPC2", "U_CPC_CONTRACTOR2", ["U_CPC_CONTRACTOR2"])
+    workshops.set_profile_collection_step("W_CPC2", "completed")
+    workshops.set_closure_period("W_CPC2", ClosurePeriod(date(2026, 8, 10), date(2026, 8, 13)))
+    workshops.set_pending_closure_period_registration(
+        "W_CPC2",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["CPC2_closure_period_registration_cancelled"]])
+    result = process_memo_event(
+        _make_event("やっぱりキャンセルでお願いします", user_id="U_CPC_CONTRACTOR2"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=FEB,
+    )
+
+    check(
+        "否定応答時はclosure_period_confirmation.bodyを返す",
+        result.reply_text
+        == TEST_CASES["CPC2_closure_period_registration_cancelled"]["closure_period_confirmation"]["body"],
+    )
+    check(
+        "closure_period_registration_confirmation_sent=True",
+        result.closure_period_registration_confirmation_sent is True,
+    )
+    check(
+        "キャンセル時は既存closure_periodを更新しない",
+        workshops.get_closure_period("W_CPC2") == ClosurePeriod(date(2026, 8, 10), date(2026, 8, 13)),
+    )
+    check(
+        "キャンセル時もpending_closure_period_registrationは削除される",
+        workshops.get_pending_closure_period_registration("W_CPC2") is None,
+    )
+
+
+def test_process_memo_event_wires_closure_period_registration_confirmation_reconfirm_unclear_from_store():
+    """status=closure_period_registration_reconfirm_unclearの場合、
+    pending_closure_period_registrationを維持したまま何もしないことを確認する
+    (design 3節、本venture側はexpires_atを持たないため次回以降も判定対象)。"""
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CPC_CONTRACTOR3", "W_CPC3")
+    workshops.set_plan("W_CPC3", "standard")
+    workshops.set_members("W_CPC3", "U_CPC_CONTRACTOR3", ["U_CPC_CONTRACTOR3"])
+    workshops.set_profile_collection_step("W_CPC3", "completed")
+    workshops.set_pending_closure_period_registration(
+        "W_CPC3",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["CPC3_closure_period_registration_reconfirm_unclear"]])
+    result = process_memo_event(
+        _make_event("んー", user_id="U_CPC_CONTRACTOR3"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=FEB,
+    )
+
+    check(
+        "不明瞭応答時はclosure_period_confirmation.bodyを返す",
+        result.reply_text
+        == TEST_CASES["CPC3_closure_period_registration_reconfirm_unclear"]["closure_period_confirmation"]["body"],
+    )
+    check(
+        "closure_period_registration_confirmation_sent=True",
+        result.closure_period_registration_confirmation_sent is True,
+    )
+    check(
+        "不明瞭時はclosure_periodを更新しない(未設定のまま)",
+        workshops.get_closure_period("W_CPC3") is None,
+    )
+    check(
+        "不明瞭時はpending_closure_period_registrationを維持する",
+        workshops.get_pending_closure_period_registration("W_CPC3") is not None,
+    )
+
+
+def test_process_memo_event_does_not_trigger_closure_period_registration_confirmation_for_non_contractor_sender():
+    """is_closure_period_registration_confirmation_context()は送信者がcontractor_
+    user_idと一致しない場合Falseを返す(design 3節・5節)ため、契約者以外からの
+    メッセージでは(b2)は発火せず通常の生成フローに進むことを確認する(回帰確認)。"""
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CPC_OTHER", "W_CPC4")
+    workshops.set_plan("W_CPC4", "standard")
+    workshops.set_members("W_CPC4", "U_CPC_CONTRACTOR4", ["U_CPC_CONTRACTOR4", "U_CPC_OTHER"])
+    workshops.set_profile_collection_step("W_CPC4", "completed")
+    workshops.set_pending_closure_period_registration(
+        "W_CPC4",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_CPC_OTHER"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=FEB,
+    )
+
+    check(
+        "契約者以外からの返信では(b2)は発火せず通常生成が行われる",
+        result.reply_text is not None and "受注内容整理メモ" in result.reply_text,
+    )
+    check(
+        "closure_period_registration_confirmation_sent=False",
+        result.closure_period_registration_confirmation_sent is False,
+    )
+    check("通常生成経路ではLLM呼び出しにcontextが渡らない", llm_call.calls[0][2] is None)
 
 
 # ---------------------------------------------------------------------------
@@ -4529,6 +4710,10 @@ if __name__ == "__main__":
     test_process_memo_event_closure_period_registration_confirmed_returns_confirmation_body()
     test_process_memo_event_closure_period_registration_cancelled_returns_confirmation_body()
     test_process_memo_event_closure_period_registration_reconfirm_unclear_returns_confirmation_body()
+    test_process_memo_event_wires_closure_period_registration_confirmation_confirmed_from_store()
+    test_process_memo_event_wires_closure_period_registration_confirmation_cancelled_from_store()
+    test_process_memo_event_wires_closure_period_registration_confirmation_reconfirm_unclear_from_store()
+    test_process_memo_event_does_not_trigger_closure_period_registration_confirmation_for_non_contractor_sender()
     test_process_memo_event_checkout_intent_issues_real_checkout_session_when_connected()
     test_process_memo_event_checkout_intent_requires_linking_when_unlinked_with_client_connected()
     test_process_memo_event_checkout_intent_rejects_non_contractor()

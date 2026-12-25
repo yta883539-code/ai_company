@@ -4,6 +4,7 @@
 from datetime import date, datetime, timedelta
 
 from usage_counter_workshop import (
+    MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_EXPIRED_NOTICE,
     MESSAGE_CONTEXT_GENERATION_REQUEST,
@@ -30,6 +31,7 @@ from usage_counter_workshop import (
     check_and_increment_usage,
     ensure_member_is_active,
     get_contractor_transfer_expired_notice_context,
+    is_closure_period_registration_confirmation_context,
     is_contractor_transfer_confirmation_context,
     is_payment_suspended,
     is_trial_period_over,
@@ -1500,6 +1502,109 @@ def test_cancel_pending_closure_period_registration_clears_without_updating_clos
     )
 
 
+def test_is_closure_period_registration_confirmation_context_true_for_contractor_with_pending():
+    """closure-period-input-flow-design.md 3節・5節: 契約者本人かつ
+    pending_closure_period_registrationが存在する場合にTrueを返す
+    (is_contractor_transfer_confirmation_contextと同型だが、expires_atを
+    持たない設計のため期限内判定は行わない)。
+    """
+    _, workshops, _ = make_stores()
+    workshops.set_members("W80", "CONTRACTOR80", ["MEMBER80"])
+    workshops.set_pending_closure_period_registration(
+        "W80",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    check(
+        "契約者本人・pending存在時はTrue",
+        is_closure_period_registration_confirmation_context("CONTRACTOR80", "W80", workshops) is True,
+    )
+
+
+def test_is_closure_period_registration_confirmation_context_false_for_non_contractor():
+    _, workshops, _ = make_stores()
+    workshops.set_members("W81", "CONTRACTOR81", ["MEMBER81"])
+    workshops.set_pending_closure_period_registration(
+        "W81",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    check(
+        "契約者以外はFalse",
+        is_closure_period_registration_confirmation_context("MEMBER81", "W81", workshops) is False,
+    )
+
+
+def test_is_closure_period_registration_confirmation_context_false_when_no_pending():
+    _, workshops, _ = make_stores()
+    workshops.set_members("W82", "CONTRACTOR82", ["MEMBER82"])
+
+    check(
+        "pending_closure_period_registration未設定ならFalse",
+        is_closure_period_registration_confirmation_context("CONTRACTOR82", "W82", workshops) is False,
+    )
+
+
+def test_select_message_context_b2_closure_period_registration_confirmation_for_contractor():
+    """message-context-selection-design.md 1節に対応するフェーズ423追記の(b2)が、
+    契約者本人かつpending_closure_period_registration存在時に選ばれることを検証する。
+    """
+    profiles, workshops, counters = make_stores()
+    profiles.link("CONTRACTOR90", "W90")
+    workshops.set_plan("W90", "multi_craftsman")
+    workshops.set_members("W90", "CONTRACTOR90", ["MEMBER90"])
+    workshops.set_pending_closure_period_registration(
+        "W90",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    ctx = select_message_context("CONTRACTOR90", FEB, profiles, workshops, counters)
+    check(
+        "(b2)休業期間登録の確認待ち文脈が選ばれる",
+        ctx.kind == MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION,
+    )
+
+
+def test_select_message_context_b2_not_triggered_for_non_contractor_falls_through_to_d():
+    """(b2)は契約者本人限定であり、契約者以外からのメッセージは(d)通常の生成
+    リクエスト処理にフォールスルーする((b)契約者譲渡確認と同じ方針)ことを検証する。
+    """
+    profiles, workshops, counters = make_stores()
+    profiles.link("MEMBER91", "W91")
+    workshops.set_plan("W91", "multi_craftsman")
+    workshops.set_members("W91", "CONTRACTOR91", ["MEMBER91"])
+    workshops.set_pending_closure_period_registration(
+        "W91",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    ctx = select_message_context("MEMBER91", FEB, profiles, workshops, counters)
+    check("契約者以外は(d)通常の生成リクエストへフォールスルーする", ctx.kind == MESSAGE_CONTEXT_GENERATION_REQUEST)
+
+
+def test_select_message_context_b_wins_over_b2_when_both_pending():
+    """(b)契約者譲渡確認と(b2)休業期間登録確認が同時に成立しうる状態を人為的に作り、
+    実装順(select_message_context()内の判定順)に倣い(b)が優先されることを検証する
+    (いずれも契約者本人限定・先勝ちの排他分岐のため)。
+    """
+    profiles, workshops, counters = make_stores()
+    profiles.link("CONTRACTOR92", "W92")
+    workshops.set_plan("W92", "multi_craftsman")
+    workshops.set_members("W92", "CONTRACTOR92", ["MEMBER92"])
+    start_pending_contractor_transfer("W92", "MEMBER92", "弟子", FEB, workshops)
+    workshops.set_pending_closure_period_registration(
+        "W92",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    within_expiry = FEB + timedelta(hours=1)
+    ctx = select_message_context("CONTRACTOR92", within_expiry, profiles, workshops, counters)
+    check(
+        "両方成立時は(b)契約者譲渡確認が優先される",
+        ctx.kind == MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
+    )
+
+
 if __name__ == "__main__":
     test_single_craftsman_light_within_limit()
     test_multi_craftsman_shared_counter()
@@ -1586,6 +1691,12 @@ if __name__ == "__main__":
     test_pending_closure_period_registration_independent_per_workshop()
     test_apply_closure_period_registration_sets_closure_and_clears_pending()
     test_cancel_pending_closure_period_registration_clears_without_updating_closure()
+    test_is_closure_period_registration_confirmation_context_true_for_contractor_with_pending()
+    test_is_closure_period_registration_confirmation_context_false_for_non_contractor()
+    test_is_closure_period_registration_confirmation_context_false_when_no_pending()
+    test_select_message_context_b2_closure_period_registration_confirmation_for_contractor()
+    test_select_message_context_b2_not_triggered_for_non_contractor_falls_through_to_d()
+    test_select_message_context_b_wins_over_b2_when_both_pending()
     print(f"PASS={PASS} FAIL={FAIL}")
     if FAIL:
         raise SystemExit(1)

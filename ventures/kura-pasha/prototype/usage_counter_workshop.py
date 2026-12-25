@@ -1799,6 +1799,24 @@ def start_pending_closure_period_registration(
     return pending
 
 
+def is_closure_period_registration_confirmation_context(
+    user_id: str,
+    workshop_id: str,
+    workshop_store: WorkshopStoreProtocol,
+) -> bool:
+    """closure-period-input-flow-design.md 3節・5節: メッセージ送信者がcontractor_
+    user_idと一致し、かつpending_closure_period_registrationが存在する場合に限り
+    Trueを返す(is_contractor_transfer_confirmation_context()と同型の判定だが、
+    PendingClosurePeriodRegistrationはexpires_atを持たない設計〈同design.md5節、
+    期限切れ処理の要否検討自体を別課題として持ち越し〉のため、`now`引数・期限内判定は
+    行わない)。呼び出し側はTrueのときのみ「休業期間登録の確認待ち」という文脈を
+    プロンプトへ埋め込んだ上でLLMを呼び出す想定(同design.md2節の3パターン判定)。
+    """
+    if user_id != workshop_store.get_contractor_user_id(workshop_id):
+        return False
+    return workshop_store.get_pending_closure_period_registration(workshop_id) is not None
+
+
 def check_and_expire_pending_contractor_transfer(
     workshop_id: str,
     now: datetime,
@@ -1844,6 +1862,14 @@ MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION = "contractor_transfer_confirma
 MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE = "member_retention_notice"
 MESSAGE_CONTEXT_GENERATION_REQUEST = "generation_request"
 
+# closure-period-input-flow-design.md(フェーズ続き417)対応、フェーズ423追記。
+# message-context-selection-design.mdの4段階とは別に、本venture作成時点では存在しなかった
+# 休業期間登録の確認待ち文脈(MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATIONと同型)の
+# kind定数。select_message_context()では(b)契約者譲渡確認の直後・(c)残すメンバー連絡の
+# 直前に判定する(いずれも契約者本人限定・先勝ちの排他分岐のため、同時に成立しうる場合は
+# 実装順に倣い契約者譲渡確認を優先する)。
+MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION = "closure_period_registration_confirmation"
+
 # new-year-closure-notice-design.md フェーズ416追記: 上記4つのMessageContext.kindとは
 # 別レイヤー。(d) MESSAGE_CONTEXT_GENERATION_REQUEST経路の中で、is_within_closure_period()
 # がTrueの場合にのみ、LlmCallClient.generate()のcontext引数へ追加で注入する補助的な
@@ -1884,6 +1910,12 @@ def select_message_context(
         → contractor_transfer_expired_notice文脈を返す。
     (b) 送信者が契約者本人かつis_contractor_transfer_confirmation_contextが真
         → contractor_transfer_confirmation文脈を返す。
+    (b2) フェーズ423追記。送信者が契約者本人かつ
+        is_closure_period_registration_confirmation_contextが真
+        → closure_period_registration_confirmation文脈を返す((b)と同じく
+          契約者本人限定の確認待ち文脈だが、pending_contractor_transferと
+          pending_closure_period_registrationは別個のフィールドのため、両方が
+          同時に成立する場合は実装順に倣い(b)契約者譲渡確認を優先する)。
     (c) 送信者が契約者本人かつpending_member_reduction_effective_atが設定済み
         → member_retention_notice文脈を返す。
     (d) いずれにも該当しない
@@ -1907,6 +1939,12 @@ def select_message_context(
     if is_contractor_transfer_confirmation_context(user_id, workshop_id, now, workshop_store):
         return MessageContext(
             kind=MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
+            workshop_id=workshop_id,
+        )
+
+    if is_closure_period_registration_confirmation_context(user_id, workshop_id, workshop_store):
+        return MessageContext(
+            kind=MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION,
             workshop_id=workshop_id,
         )
 

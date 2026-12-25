@@ -3734,10 +3734,52 @@ webhook.pyのため)・run_all_tests.py 29ファイル全件・schema検証34件
   `apply_closure_period_registration`/`cancel_pending_closure_period_registration`の
   実配線)をcontractor_transfer側フェーズ109の実装を参考に新設する、(3)start_date/
   end_dateの形式不正時のフォールバック要否の検討、(4)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-25 15:57 UTC(フェーズ422: 詳細は上記。closure_period_registration_
-  selection分岐をcloud_function_webhook.pyへ新設し、start_pending_closure_period_
-  registration()(usage_counter_workshop.pyに新設)を実配線。pending_closure_period_
-  registration自体が本venture作成時から一度も書き込まれていなかった配線漏れを是正。
-  テスト1関数(check()3件)を新設・`__main__`リストにも追加。run_all_tests.py 29ファイル
-  全件パス・schema検証40件いずれもパス、回帰なし。確認文脈への遷移処理は次回候補として
-  未着手のまま残存。ideas.mdに新規アイデア2件追加)
+- フェーズ423(2026-12-25 22:57 UTC定例更新): フェーズ422「次回候補(2)」の確認文脈への
+  遷移処理に対応した。`usage_counter_workshop.py`へ`is_closure_period_registration_
+  confirmation_context()`(`is_contractor_transfer_confirmation_context()`と同型だが、
+  `PendingClosurePeriodRegistration`はexpires_atを持たない設計〈3節・5節〉のため`now`
+  引数・期限内判定は行わない)を新設し、`MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_
+  CONFIRMATION`定数を新設した上で`select_message_context()`に(b2)分岐として
+  (b)契約者譲渡確認の直後・(c)残すメンバー連絡の直前に挿入した(両者が同時に成立しうる
+  場合は実装順に倣い(b)を優先する排他方針、テストで検証)。
+
+  `cloud_function_webhook.py`へ`_process_contractor_transfer_confirmation()`と同型の
+  `_process_closure_period_registration_confirmation()`を新設し、
+  `process_memo_event()`のcontext.kind分岐へ組み込んだ(status=confirmedで
+  `apply_closure_period_registration()`、cancelledで`cancel_pending_closure_period_
+  registration()`、reconfirm_unclearでは何もしない)。`MemoProcessResult`へ
+  `closure_period_registration_confirmation_sent`フィールドを新設。これにより
+  本venture作成時から未着手だった休業期間登録フロー全体(selection検知→pending書き込み
+  →確認応答受信→apply/cancel確定処理)が、フェーズ421(contractor_transfer側の配線漏れ
+  是正)・フェーズ422(closure_period_registration側のpending書き込み配線漏れ是正)に
+  続き、本フェーズでようやく実際に到達可能になった。
+
+  テストは`test_usage_counter_workshop.py`に新規6関数(check()6件程度)、
+  `test_cloud_function_webhook.py`に新規4関数(confirmed/cancelled/reconfirm_
+  unclear/非契約者からの発火なし確認、合わせてcheck()十数件)を追加し、いずれも
+  `__main__`リストに登録した。既存テスト963件(変更なし)+新規16件・run_all_tests.py
+  29ファイル全件パス・schema検証40件(変更なし)いずれもパス、回帰なし。
+  closure-period-input-flow-design.md「6. 次回候補」も本フェーズでの対応状況に合わせて
+  更新した。実GCP/Firestore/LINE API接続、支払い・アカウント作成・外部公開・送信は
+  本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+  pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+  あわせてideas.mdに新規アイデア2件を追加した。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約18時間・
+  24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+  届いておらず、本時刻も新規の重大な問題発見ではなく既存design.mdが明示していた次回候補
+  への対応にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57
+  UTC以降〉で改めて行う)。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)llm-system-prompt-
+  draft.mdへkind=closure_period_registration_confirmation文脈注入時のプロンプト指示・
+  休業期間登録意図の検知基準・日付抽出ルール(年補完ルール含む)を反映する、
+  (3)closure-period-input-flow-design.md4節の上書き確認文言の具体的な文面確定、
+  (4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-25 22:57 UTC(フェーズ423: 詳細は上記。closure_period_registration
+  の確認応答検知(`is_closure_period_registration_confirmation_context`)・
+  `select_message_context()`(b2)分岐・`_process_closure_period_registration_
+  confirmation()`を新設し、確認応答受信後のapply/cancel確定処理を実配線。
+  テスト10関数を新設・`__main__`リストにも追加。run_all_tests.py 29ファイル全件パス・
+  schema検証40件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)

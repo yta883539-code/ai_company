@@ -142,6 +142,26 @@ transfer`(7節、map型フィールド、`craftsman_workshop/{workshop_id}`直�
   既存の配線漏れ)ため、design.md本来のスコープ(751行目・1052〜1056行目の2箇所への対称配線)
   を超えるとして今回は対応を見送った。contractor_transfer側のこの配線漏れの是正方針と
   あわせて別課題として次フェーズ以降に残す。
+  → contractor_transfer側の配線漏れはフェーズ420〜421で是正済み。closure_period_
+  registration側の`pending_closure_period_registration`書き込み(`start_pending_
+  closure_period_registration`呼び出し)自体の配線漏れはフェーズ422で新規発見・是正
+  済み(`set_pending_closure_period_registration`が本venture作成時から一度も呼び出され
+  ていなかった、contractor_transfer側より根本的な配線漏れ)。確認待ち文脈の検知
+  (`is_closure_period_registration_confirmation_context`、`is_contractor_transfer_
+  confirmation_context`相当だがexpires_atを持たない設計のため期限内判定は行わない)・
+  `select_message_context()`への(b2)分岐追加(`MESSAGE_CONTEXT_CLOSURE_PERIOD_
+  REGISTRATION_CONFIRMATION`、(b)契約者譲渡確認と(c)残すメンバー連絡の間に挿入し、
+  両者が同時に成立する場合は実装順により(b)を優先)・`process_memo_event()`への
+  `_process_closure_period_registration_confirmation()`(`_process_contractor_
+  transfer_confirmation`と同型)の組み込みは、フェーズ423で対応済み。これにより
+  本節(3節)が設計した2段階確認フロー全体(selection検知→pending書き込み→確認応答
+  受信→apply/cancel確定処理)が実際に到達可能になった。usage_counter_workshop.py・
+  test_usage_counter_workshop.py(新規6件)・cloud_function_webhook.py・
+  test_cloud_function_webhook.py(新規4件)を改訂。既存テスト963件+新規10件・
+  run_all_tests.py 29ファイル全件・schema検証40件いずれもパス(回帰なし)。
 - llm-system-prompt-draft.mdへ、休業期間登録意図の検知基準・日付抽出ルール
-  (5節が残した年補完ルールを含む)を反映する。
+  (5節が残した年補完ルールを含む)、および`kind=closure_period_registration_
+  confirmation`文脈注入時のプロンプト指示(フェーズ423で`context`辞書の組み立てのみ
+  先行実装、文言自体は未反映)を反映する。
 - 4節の上書き確認文言の具体的な文面確定。
+- 5節のpending状態の有効期限切れ処理の要否再検討(本フェーズ時点でも見送り継続)。

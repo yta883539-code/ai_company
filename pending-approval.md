@@ -1,5 +1,38 @@
 # 承認待ちアクション
 
+日時: 2026-12-25 22:57 UTC
+venture: kura-pasha(前進対象、フェーズ423)・ideas.md新規追加2件(小規模・自動起業可能
+1件「げーむデビューパシャっと」、投資・大規模1件、presentations.mdにも追記)・全venture
+共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) kura-pashaについて、フェーズ422「次回候補(2)」の確認文脈への遷移処理に対応した。
+`is_closure_period_registration_confirmation_context()`・`MESSAGE_CONTEXT_CLOSURE_
+PERIOD_REGISTRATION_CONFIRMATION`・`select_message_context()`(b2)分岐・
+`_process_closure_period_registration_confirmation()`を新設し、確認応答(「はい」「いいえ」
+等)受信後の`apply_closure_period_registration()`/`cancel_pending_closure_period_
+registration()`呼び出しを実配線した。これにより休業期間登録フロー全体(selection検知→
+pending書き込み→確認応答受信→確定処理)が本venture作成時以来初めて実際に到達可能になった。
+テスト16関数を新設(`test_usage_counter_workshop.py`6関数・`test_cloud_function_
+webhook.py`4関数、計check()十数件)。既存テスト963件(変更なし)・run_all_tests.py
+29ファイル全件・schema検証40件いずれもパス、回帰なし。closure-period-input-flow-
+design.md「6. 次回候補」・README.md・INDEX.mdも更新した。実GCP/Firestore/LINE API接続、
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+(2) ideas.mdに新規アイデア2件(クリスマス・お年玉で届いたゲーム機のオンライン対戦・
+ボイスチャットデビュー時のマナー・トラブル対処法解説&ペアレンタルコントロール設定案内
+生成「げーむデビューパシャっと」〈小規模・自動起業可能〉・その発展版であるゲーム機
+メーカー/通信キャリア/学校・PTA・教育委員会向けデジタル・シティズンシップ教育プラット
+フォーム〈投資・大規模につき要相談〉)を追加し、presentations.mdに後者の簡易プレゼンを
+追記した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(49日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-25 04:57 UTC)から約18時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本時刻も新規の重大な問題
+発見ではなく既存design.mdが明示していた次回候補への対応にとどまるため、再通知は見送る
+(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-25 21:57 UTC
 venture: oshien-pasha(前進対象、フェーズ237)・ideas.md新規追加2件(小規模・自動起業可能
 1件「せっていパシャっと」、投資・大規模1件、presentations.mdにも追記)・全venture共通の

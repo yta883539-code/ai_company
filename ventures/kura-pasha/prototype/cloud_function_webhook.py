@@ -57,6 +57,7 @@ from payment_failure_notification import PAYMENT_SUSPENDED_NOTICE
 from post_generation_checks import run_all_checks
 from usage_counter_workshop import (
     MESSAGE_CONTEXT_CLOSURE_PERIOD_ACTIVE,
+    MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION,
     MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_EXPIRED_NOTICE,
     MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE,
@@ -844,6 +845,7 @@ class MemoProcessResult:
     contractor_transfer_expired_notice_sent: bool = False  # True=(a)期限切れ案内の文脈注入経路で返信した(フェーズ108)
     contractor_transfer_confirmation_sent: bool = False  # True=(b)契約者交代・再確認応答検知の文脈注入経路で返信した(フェーズ109)
     member_retention_notice_sent: bool = False  # True=(c)「残すメンバー」連絡検知の文脈注入経路で返信した(フェーズ110)
+    closure_period_registration_confirmation_sent: bool = False  # True=(b2)休業期間登録の確認応答検知の文脈注入経路で返信した(フェーズ423)
     chatbot_intent: Optional[str] = None  # chatbot_intent_classifier接続時のみ設定。CHATBOT_INTENT_VALUESのいずれか
     profile_collection_reply_sent: bool = False  # True=プロフィール収集3問シーケンス(進行中)への応答として返信した(フェーズ続き318)
 
@@ -1074,6 +1076,93 @@ def _process_contractor_transfer_confirmation(
     return MemoProcessResult(
         handled=True, reply_sent=reply_sent, reply_text=reply_text if reply_sent else None,
         retried=retried, contractor_transfer_confirmation_sent=reply_sent,
+    )
+
+
+def _process_closure_period_registration_confirmation(
+    llm_call: LlmCallClient,
+    reply_client: ReplyClient,
+    reply_token: str,
+    memo_text: str,
+    *,
+    workshop_id: str,
+    workshop_store: WorkshopStoreProtocol,
+) -> MemoProcessResult:
+    """closure-period-input-flow-design.md 3節・フェーズ423で新規配線する処理。
+    _process_contractor_transfer_confirmation()と同型だが、
+    is_closure_period_registration_confirmation_context()が真の場合にのみ
+    process_memo_event()から呼び出される点、およびcandidate_user_id等を渡す
+    必要がない(休業期間登録は既存メンバーとの突き合わせを伴わない)点が異なる。
+    llm-system-prompt-draft.mdへのkind=closure_period_registration_confirmation
+    文脈注入指示の反映自体は本フェーズのスコープ外(design.md6節の残課題)とし、
+    contractor_transfer_confirmationと同じ`context`辞書の組み立て方のみ踏襲する。
+
+    closure-period-input-flow-design.md 3節の通り、LLMが返したstatusに応じて
+    アプリケーション側の状態更新を行う(LLMは文言生成のみを担い、更新処理自体には
+    関与しない):
+    - closure_period_registration_confirmed: apply_closure_period_registration()で
+      closure_periodを実際に更新する(pending_closure_period_registrationの削除も
+      同関数内で行う)。
+    - closure_period_registration_cancelled: cancel_pending_closure_period_
+      registration()でpending_closure_period_registrationのみ削除し、
+      closure_period自体は更新しない。
+    - closure_period_registration_reconfirm_unclear:
+      pending_closure_period_registrationを維持したまま何もしない
+      (_process_contractor_transfer_confirmation()のreconfirm_unclear分岐と同型。
+      本venture側はpending状態に期限を持たないため、次回メッセージでも引き続き
+      この3パターンの判定対象となる)。
+
+    LLM API失敗時・検証エラー時のフォールバックは(a)(b)・process_memo_event()本体の
+    (d)経路と同じ扱いとする。
+    """
+    context = {"kind": MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION}
+    try:
+        instance = _generate_with_api_retry(llm_call, memo_text, context=context)
+    except LlmApiError:
+        reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
+        return MemoProcessResult(
+            handled=True, reply_sent=reply_sent,
+            reply_text=API_FAILURE_FALLBACK_MESSAGE if reply_sent else None, api_failure=True,
+        )
+
+    errors = validate_llm_output(instance)
+    retried = False
+    if errors:
+        retried = True
+        try:
+            instance = _generate_with_api_retry(
+                llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors), context=context,
+            )
+        except LlmApiError:
+            reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
+            return MemoProcessResult(
+                handled=True, reply_sent=reply_sent,
+                reply_text=API_FAILURE_FALLBACK_MESSAGE if reply_sent else None,
+                retried=retried, api_failure=True,
+            )
+        errors = validate_llm_output(instance)
+
+    if errors:
+        reply_sent = _reply_with_retry(reply_client, reply_token, VALIDATION_FAILURE_FALLBACK_MESSAGE)
+        return MemoProcessResult(
+            handled=True, reply_sent=reply_sent,
+            reply_text=VALIDATION_FAILURE_FALLBACK_MESSAGE if reply_sent else None,
+            validation_errors=errors, retried=retried,
+        )
+
+    status = instance["status"]
+    if status == "closure_period_registration_confirmed":
+        apply_closure_period_registration(workshop_id, workshop_store)
+    elif status == "closure_period_registration_cancelled":
+        cancel_pending_closure_period_registration(workshop_id, workshop_store)
+    # closure_period_registration_reconfirm_unclearの場合はpending_closure_period_
+    # registrationを維持したまま何もしない(design 3節)。
+
+    reply_text = format_reply_text(instance)
+    reply_sent = _reply_with_retry(reply_client, reply_token, reply_text)
+    return MemoProcessResult(
+        handled=True, reply_sent=reply_sent, reply_text=reply_text if reply_sent else None,
+        retried=retried, closure_period_registration_confirmation_sent=reply_sent,
     )
 
 
@@ -1425,6 +1514,12 @@ def process_memo_event(
                 candidate_member_name=pending_transfer.candidate_member_name,
                 workshop_store=workshop_store,
             )
+        if context.kind == MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION:
+            return _process_closure_period_registration_confirmation(
+                llm_call, reply_client, reply_token, memo_text,
+                workshop_id=context.workshop_id,
+                workshop_store=workshop_store,
+            )
         if context.kind == MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE:
             return _process_member_retention_notice(
                 llm_call, reply_client, reply_token, memo_text,
@@ -1587,8 +1682,11 @@ def process_memo_event(
         # 注: 確認応答(「はい」「いいえ」等)受信後にapply_closure_period_registration()/
         # cancel_pending_closure_period_registration()を呼び出す確認文脈への遷移処理
         # (contractor_transfer側の_process_contractor_transfer_confirmation()・
-        # is_contractor_transfer_confirmation_context()に相当するもの)は本フェーズでは
-        # 未着手で、次フェーズ以降の課題として残す(README.md「次回候補」に記録)。
+        # is_contractor_transfer_confirmation_context()に相当するもの)は
+        # is_closure_period_registration_confirmation_context()・
+        # MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION・
+        # _process_closure_period_registration_confirmation()としてフェーズ423で配線済み
+        # (select_message_context()の(b2)分岐・本関数上部のcontext.kind分岐参照)。
         start_pending_closure_period_registration(
             first_generation_workshop_id,
             instance["closure_period_notice"]["start_date"],

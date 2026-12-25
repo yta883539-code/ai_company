@@ -282,6 +282,14 @@
   処理関数・文脈注入)はまだ存在せず、次フェーズ以降の課題として残る。テスト1関数
   (check()3件)を新設。既存テスト391件(変更なし)・run_all_tests.py 29ファイル全件・
   schema検証40件いずれもパス(回帰なし)。
+  → フェーズ423でこの残課題も是正: `is_closure_period_registration_confirmation_
+  context()`(expires_atを持たない設計のため期限判定なし)・`MESSAGE_CONTEXT_CLOSURE_
+  PERIOD_REGISTRATION_CONFIRMATION`・`select_message_context()`(b2)分岐・
+  `_process_closure_period_registration_confirmation()`を新設し、確認応答受信後の
+  `apply_closure_period_registration`/`cancel_pending_closure_period_registration`
+  呼び出しを実配線した。これにより本venture作成時から未着手だった休業期間登録フロー
+  全体が実際に到達可能になった。テスト10関数を新設。既存テスト963件+新規16件・
+  run_all_tests.py 29ファイル全件・schema検証40件いずれもパス(回帰なし)。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で
