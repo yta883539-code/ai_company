@@ -78,7 +78,10 @@ course-set-pasha/INDEX.md・line-reservation-ai/INDEX.mdと同型)。新しい�
 - owner-operation-self-service-faq.md(フェーズ327。契約者向けセルフサービスFAQ本文
   Q1〜Q7。他4venture共通のowner-faq-routing-design.md〈LINEコマンド方式〉・unfollow-
   billing-faq.mdは本ventureの入力チャネル〈汎用Webフォーム、LINE非依存〉に構造上
-  適用できないため未作成のまま。FAQ本文への導線実装は次回候補)
+  適用できないため未作成のまま。フェーズ329でQ6の記載不正確〈存在しない「メールアドレス
+  変更画面」への言及〉を是正)
+- faq-entry-point-design.md(フェーズ328。FAQ本文への導線を設定ページ経由の独立ページ
+  方式〈候補A〉で採用。faq.html新設・settings.htmlへのカード追加で実装済み)
 
 ## 顧客向け文面・法務・ビジュアル
 - landing-page-wireframe.md / landing-page-copy-draft.md / landing-page/

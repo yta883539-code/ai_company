@@ -8021,3 +8021,49 @@ presentations.mdに後者の簡易プレゼンを追記した。
   faq.html新規モックアップ、settings.htmlにFAQカード追加。文書・モックアップ追加のみ、
   コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
   アイデア2件、presentations.mdに1件追加)
+
+### フェーズ329(2026-12-25 07:57 UTC定例更新): owner-operation-self-service-faq.mdの記載不正確を是正(Q6「メールアドレス変更画面」という存在しない画面への言及、および既に実装済みの導線を未実装として残していた2件)
+
+7venture中、本日中(2026-12-25)の更新ローテーションで既に更新済みのcourse-set-pasha・
+aircon-pasha・line-reservation-ai・kura-pasha・event-komiguai-pashaを除外し、残る本venture
+(forklift-pasha。次回選定期限まで繰り下げ済みのoshien-pashaも除外対象)を選定した。
+フェーズ327「5. 次のステップ候補」・フェーズ328「次回候補」はいずれも承認待ち事項(実GCP/
+Stripeアカウント作成)またはメール送信運用開始後という未達成の前提条件に紐づいており着手
+できなかったため、owner-operation-self-service-faq.mdとその転記先faq.html(フェーズ328)・
+実装元のaccess-token-reissue-design.md・settings.html(フェーズ101・102)を突き合わせる
+横断点検を行い、以下2件の記載不正確を新規発見・是正した。
+
+(1) owner-operation-self-service-faq.md Q6が「アクセスURLはメールアドレス変更画面からの
+再発行操作」と記載していたが、access-token-reissue-design.md 2節・settings.html(フェーズ
+101・102)のとおり実際には独立した「メールアドレス変更画面」は存在せず、単一の「アクセス
+URLの再発行」セクション内の確認メッセージに同居する任意入力欄(新しいメールアドレスを
+入力する場合のみ)がメールアドレス変更を兼ねる設計である。faq.html(フェーズ328)のQ6は
+転記時に「設定ページの『アクセスURLを再発行する』操作」という実装に即した表現へ既に
+言い換えて記載しており、本体側(owner-operation-self-service-faq.md)とfaq.html側とで
+食い違いが生じていたため、本体側をfaq.htmlの表現に合わせて是正した。
+
+(2) owner-operation-self-service-faq.md「4. 未検証の仮説・残課題」および「5. 次のステップ
+候補」が、フェーズ327時点で未実装だった「本FAQへの導線」をそのまま未実装として記載し
+続けていたが、実際にはフェーズ328(faq-entry-point-design.md・faq.html新設・settings.html
+へのFAQカード追加)で既に実装済みだった。該当2箇所に「(解消済み・フェーズ328)」の注記を
+追加した。
+
+いずれも文書記載の是正のみでプロトタイプ側のPythonコード・faq.html/settings.html自体の
+変更は伴わない。既存テスト148件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+いずれもパス(回帰なし)であることを確認した。実GCP/Stripe接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していない
+ため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する。
+あわせてideas.mdに新規アイデア(正月を控えた寺院向け「除夜の鐘」近隣騒音苦情対応文案生成
+支援〈小規模・自動起業可能〉、他1件)を追加した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)実
+メール送信の運用開始後、onboarding-guide.md手順2のメール本文テンプレート設計に着手する際、
+本FAQへのリンク(候補B)を合わせて追加検討する、(3)残るoshien-pashaは次回選定期限
+(2027-02-28)まで繰り下げ済みのため、同venture側の同種FAQ導線横展開要否は選定再開時に
+改めて確認する。
+- 最終更新: 2026-12-25 07:57 UTC(フェーズ329: 詳細は上記。owner-operation-self-service-
+  faq.mdの記載不正確2件を是正。文書修正のみ、コード変更なし、既存テスト148件・schema検証
+  11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
