@@ -97,5 +97,19 @@ ad-hoc-closed-dates-support.md で実装済みの`closed_dates`(臨時休業日)
   フォーマル/カジュアルの絵文字数・感嘆符数検証・未知tone時のフォールバック・単日区間での
   動作を検証)、venture全体の既存テスト1229件+新規7件=1236件・schema検証28件いずれもパス
   (回帰なし)。)
+- (解消済み 2026-12-25 18:57 UTC、フェーズ続き506: `build_announcement_candidates()`
+  〈表示条件を満たす区間の抽出・翌営業日算出〉と`build_closed_range_announcement_message()`
+  〈文面生成〉を呼び出し側がそれぞれ個別に呼び出し、`ClosedDateRange`・`resume_date`の
+  ペアを自分で取り回す必要がある状態だったのを解消し、`build_announcement_drafts(
+  closed_dates, closed_weekdays=frozenset(), tone="standard", threshold_days=3)`として
+  両者を結合した。owner設定画面側は`closed_dates`・`closed_weekdays`とオーナーが選択した
+  toneを渡すだけで、表示条件を満たす区間ごとの文面テキスト一覧(開始日昇順)をそのまま
+  受け取れる。複数区間が条件を満たす場合は複数件の文面を返す。本関数もあくまで文面
+  テキストの生成のみを行い、実LINE API呼び出し・自動一斉送信は一切行わない(引き続き
+  コピー&ペースト運用、スコープ外)。テスト5件追加(結合動作・tone引き渡し・閾値未満の
+  除外・空集合・複数区間時の順序検証)、venture全体の既存テスト1236件+新規5件=1241件・
+  schema検証28件いずれもパス(回帰なし)。owner-settings-wireframe.mdの「[休業アナウンス
+  文面を生成]」ボタンの実際のUI実装〈ワイヤーフレームからの本実装〉自体は引き続き本格開発
+  フェーズ以降の課題として残る)。
 - 予約とれる君venture全体としての残る大きな課題は、引き続き実LLM/実LINE API/実Cloud
   Scheduler接続自体(オーナー承認待ち、pending-approval.md参照)のみ。

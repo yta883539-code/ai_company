@@ -15,6 +15,7 @@ from closed_date_range_announcement import (  # noqa: E402
     ClosedDateRange,
     NextBusinessDayNotFoundError,
     build_announcement_candidates,
+    build_announcement_drafts,
     build_closed_range_announcement_message,
     find_consecutive_closed_date_ranges,
     format_closed_range_label,
@@ -223,6 +224,61 @@ class BuildClosedRangeAnnouncementMessageTest(unittest.TestCase):
         single_day = ClosedDateRange(date(2026, 12, 25), date(2026, 12, 25))
         message = build_closed_range_announcement_message(single_day, date(2026, 12, 26))
         self.assertIn("12/25(金)〜12/25(金)", message)
+
+
+class BuildAnnouncementDraftsTest(unittest.TestCase):
+    def test_combines_candidates_and_message_generation(self):
+        closed = frozenset(
+            {
+                date(2026, 12, 29),
+                date(2026, 12, 30),
+                date(2026, 12, 31),
+                date(2027, 1, 1),
+                date(2027, 1, 2),
+                date(2027, 1, 3),
+            }
+        )
+        drafts = build_announcement_drafts(closed)
+        self.assertEqual(
+            drafts,
+            [
+                build_closed_range_announcement_message(
+                    ClosedDateRange(date(2026, 12, 29), date(2027, 1, 3)),
+                    date(2027, 1, 4),
+                )
+            ],
+        )
+
+    def test_passes_through_tone_argument(self):
+        closed = frozenset(
+            {date(2026, 12, 29), date(2026, 12, 30), date(2026, 12, 31)}
+        )
+        drafts = build_announcement_drafts(closed, tone="casual")
+        self.assertEqual(len(drafts), 1)
+        self.assertEqual(drafts[0].count("🎍"), 1)
+
+    def test_filters_out_ranges_below_threshold(self):
+        closed = frozenset({date(2026, 12, 25), date(2026, 12, 26)})
+        self.assertEqual(build_announcement_drafts(closed), [])
+
+    def test_empty_closed_dates_returns_empty_list(self):
+        self.assertEqual(build_announcement_drafts(frozenset()), [])
+
+    def test_multiple_qualifying_ranges_return_multiple_drafts_in_start_date_order(self):
+        closed = frozenset(
+            {
+                date(2026, 12, 29),
+                date(2026, 12, 30),
+                date(2026, 12, 31),
+                date(2027, 2, 10),
+                date(2027, 2, 11),
+                date(2027, 2, 12),
+            }
+        )
+        drafts = build_announcement_drafts(closed)
+        self.assertEqual(len(drafts), 2)
+        self.assertIn("12/29(火)〜12/31(木)", drafts[0])
+        self.assertIn("2/10(水)〜2/12(金)", drafts[1])
 
 
 if __name__ == "__main__":

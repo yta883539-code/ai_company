@@ -40,9 +40,10 @@
   SUSPENDED_NEW_BOOKING_MESSAGEの掲載漏れを発見・是正)
 - new-year-holiday-hours-announcement-design.md(年末年始の臨時休業アナウンス文面設計、
   店主からの一斉送信用、顧客への即時返信とは別カテゴリ。連続区間検出・翌営業日算出の
-  専用ロジック、および3トーン出し分けの文面生成本体〈`build_closed_range_announcement_
-  message()`〉はいずれもprototype/closed_date_range_announcement.pyとして実装済み
-  〈フェーズ続き505〉。実LINE API呼び出し・自動一斉送信の配線自体は引き続き未着手)
+  専用ロジック、3トーン出し分けの文面生成本体〈`build_closed_range_announcement_
+  message()`〉、および両者を結合した`build_announcement_drafts()`はいずれも
+  prototype/closed_date_range_announcement.pyとして実装済み〈フェーズ続き505・506〉。
+  実LINE API呼び出し・自動一斉送信の配線自体は引き続き未着手、MVPはコピー&ペースト運用)
 - multi-turn-scenario-harness-design.md / candidate-selection-multiturn-crosscheck.md
 - candidate-presentation-and-selection-design.md / candidate-selection-details-suspension-recheck-design.md
 - prompt-caching-design.md / precheck-strengthening.md / mandatory-two-step-order-enforcement-design.md

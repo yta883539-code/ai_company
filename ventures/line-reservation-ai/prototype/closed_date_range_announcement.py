@@ -180,3 +180,27 @@ def build_closed_range_announcement_message(
         休業期間=format_closed_range_label(closed_range),
         営業再開日=format_date_with_weekday(resume_date),
     )
+
+
+def build_announcement_drafts(
+    closed_dates: frozenset[date],
+    closed_weekdays: frozenset[int] = frozenset(),
+    tone: str = "standard",
+    threshold_days: int = ANNOUNCEMENT_THRESHOLD_DAYS,
+) -> list[str]:
+    """owner-settings-wireframe.mdの「[休業アナウンス文面を生成]」ボタンが実際に表示する
+    文面テキスト一覧を1回の呼び出しで得るための結合関数。`build_announcement_candidates()`
+    (表示条件を満たす区間の抽出・翌営業日算出)と`build_closed_range_announcement_message()`
+    (文面生成)はこれまで個別に呼び出す必要があったが、呼び出し側(owner設定画面)が
+    `ClosedDateRange`・`resume_date`のペアを自分で取り回す必要がないよう、本関数でまとめた。
+    表示条件を満たす区間が複数ある場合(例: 休業登録が年末年始と別の時期の2区間に分かれている
+    場合)は、区間の開始日昇順で複数件の文面を返す(`build_announcement_candidates()`の
+    並び順をそのまま踏襲)。表示条件を満たす区間が1つもない場合は空リストを返す。
+    あくまで文面テキストの生成のみを行い、実LINE API呼び出し・自動一斉送信は一切行わない
+    (design 5節のスコープ外事項を踏襲、MVPは店主によるコピー&ペースト運用のまま)。
+    """
+    candidates = build_announcement_candidates(closed_dates, closed_weekdays, threshold_days)
+    return [
+        build_closed_range_announcement_message(closed_range, resume_date, tone)
+        for closed_range, resume_date in candidates
+    ]

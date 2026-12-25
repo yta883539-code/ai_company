@@ -11796,3 +11796,39 @@ established済みの「24時間以上無回答が続く場合に再通知する�
 - 最終更新: 2026-12-25 11:57 UTC(フェーズ続き505: 詳細は上記。
   new-year-holiday-hours-announcement-design.mdの文面テンプレート本体実装。テスト7件追加、
   既存テスト1229件+新規7件=1236件・schema検証28件いずれもパス、回帰なし)
+
+## 2026-12-25 18:57 UTC追記(フェーズ続き506): closed_date_range_announcement.pyの区間抽出と文面生成を結合する`build_announcement_drafts()`を新設
+
+new-year-holiday-hours-announcement-design.md「残課題」で、`build_announcement_candidates()`
+(表示条件を満たす休業区間の抽出・翌営業日算出)と`build_closed_range_announcement_message()`
+(文面生成)が個別の関数のままで、呼び出し側(owner設定画面の「[休業アナウンス文面を生成]」
+ボタン)が`ClosedDateRange`・`resume_date`のペアを自分で取り回す必要がある状態だったのを
+解消した。`build_announcement_drafts(closed_dates, closed_weekdays=frozenset(),
+tone="standard", threshold_days=3)`を`prototype/closed_date_range_announcement.py`に新設し、
+両関数を結合して、`closed_dates`・`closed_weekdays`とオーナーが選択したtoneを渡すだけで、
+表示条件を満たす区間ごとの文面テキスト一覧(区間開始日の昇順)をそのまま受け取れるようにした。
+複数区間が条件を満たす場合(例: 年末年始とは別の時期にも3日以上の休業区間がある場合)は
+複数件の文面を返す。本関数もあくまで文面テキストの生成のみを行い、実LINE API呼び出し・
+自動一斉送信は一切行わない(引き続きコピー&ペースト運用、design 5節のスコープ外事項を踏襲)。
+
+テスト5件追加(test_closed_date_range_announcement.py: 結合動作の確認・tone引き渡しの確認・
+閾値未満の区間の除外・空集合での空リスト返却・複数区間時の順序検証)。既存テスト1236件+
+新規5件=1241件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証
+28件(`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)を確認した。
+owner-settings-wireframe.mdの当該ボタンの実際のUI実装(ワイヤーフレームからの本実装)自体は
+引き続き本格開発フェーズ以降の課題として残る。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約14時間のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ達して
+いない(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)ため、本時刻は
+再通知を見送る。実GCP/Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)実GCP/Firestoreプロジェクト
+自体の作成(オーナー承認待ち、持ち越し継続)、(3)他venture・アイデア領域の前進
+(引き続き優先)。
+- 最終更新: 2026-12-25 18:57 UTC(フェーズ続き506: 詳細は上記。
+  new-year-holiday-hours-announcement-design.mdの区間抽出・文面生成を結合する
+  `build_announcement_drafts()`新設。テスト5件追加、既存テスト1236件+新規5件=1241件・
+  schema検証28件いずれもパス、回帰なし)
