@@ -114,11 +114,22 @@ transfer`(7節、map型フィールド、`craftsman_workshop/{workshop_id}`直�
 
 ## 6. 次回候補
 
-- 本ドキュメント2節・3節の設計を`schema/output.schema.json`・
-  `prototype/usage_counter_workshop.py`(`pending_closure_period_registration`の
-  get/set/clear追加)・`prototype/firestore_workshop_adapter.py`へ実コード化する。
+- ~~本ドキュメント3節の設計を`prototype/usage_counter_workshop.py`
+  (`pending_closure_period_registration`のget/set/clear追加)・
+  `prototype/firestore_workshop_adapter.py`へ実コード化する。~~
+  → フェーズ419で対応済み。`PendingClosurePeriodRegistration`データクラス
+  (`start_date`/`end_date`のみ、3節の方針通り`expires_at`は持たない)・
+  `WorkshopStoreProtocol`への3メソッド(get/set/clear)・
+  `InMemoryWorkshopStore`実装・`FirestoreWorkshopStore`実装
+  (`pending_contractor_transfer`・`closure_period`と同型のmerge=True方針)を
+  いずれも追加し、両モジュールのテスト(各6件、計12件)を新設した。既存テスト385件・
+  run_all_tests.py 29ファイル全件(391件)・schema検証40件いずれもパス(回帰なし)。
+- 2節の設計(`schema/output.schema.json`への5状態追加)は未着手のまま残る
+  (`closure_period_notice`・`closure_period_confirmation`オブジェクト定義を含む)。
 - Webhookハンドラ(`cloud_function_webhook.py`)への分岐配線(751行目付近の
   contractor_transfer分岐、1052〜1056行目付近の確認結果処理と対称の位置に追加)。
+  2節のschema改訂後、かつ3節のpendingフィールド実コード化(本フェーズで完了)の後に
+  行う必要があるため、次は2節のschema改訂から着手する。
 - llm-system-prompt-draft.mdへ、休業期間登録意図の検知基準・日付抽出ルール
   (5節が残した年補完ルールを含む)を反映する。
 - 4節の上書き確認文言の具体的な文面確定。

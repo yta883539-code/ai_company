@@ -1,5 +1,33 @@
 # 承認待ちアクション
 
+日時: 2026-12-25 01:57 UTC
+venture: kura-pasha(前進対象、フェーズ419)・ideas.md新規追加1件(小規模・自動起業可能のみ、
+投資・大規模分類なし)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、本日最も更新が止まっていたline-reservation-ai(19:57 UTC)・kura-pasha
+(20:57 UTC)のうち、フェーズ418が残した次回候補(2)「closure-period-input-flow-design.md
+3節の状態保持設計(`pending_closure_period_registration`フィールド)の実コード化」が
+本venture固有の非承認依存(実GCP/Firestore接続を伴わない)候補として明確に残っていた
+kura-pashaを選定した。`PendingClosurePeriodRegistration`データクラス・
+`WorkshopStoreProtocol`への3メソッド(get/set/clear)を新設し、`InMemoryWorkshopStore`・
+`FirestoreWorkshopStore`(フェイク接続)の双方に実装、テスト8関数・メソッドを新設した。
+既存テスト385件+新規6件・run_all_tests.py 29ファイル全件(391件)・schema検証40件いずれも
+パス(回帰なし)。Webhookハンドラへの分岐配線は次フェーズ以降に持ち越し。実GCP/Firestore/
+LINE API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+(2) ideas.mdに新規アイデア1件(小規模スナック・雀荘・ゲームセンター等の新規開業者向け
+風俗営業許可申請書類下書き作成支援「ふうえいきょかパシャっと」〈小規模・自動起業可能〉)を
+追加した。投資・大規模分類の対となるアイデアは本時刻では生成しておらず、presentations.mdへの
+追記はない。
+理由: (1)(2)いずれも承認不要(状況記録のみ)。2026-11-08 08:00 UTC記載の運営方針確認
+(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実
+アカウント作成が未承認のまま最大のボトルネックとして残っている件)について、依然いずれの
+回答も確認できていない(48日目)。直近のオーナーへの直接プッシュ通知(aircon-pashaフェーズ
+504、2026-12-24 04:57 UTC)から約21時間・24時間未満のため、established済みの「24時間以上
+無回答が続く場合に再通知する」基準にまだ達しておらず、本時刻も新規の重大な問題発見ではなく
+既存設計の次回候補(フェーズ417・418)の実コード化にとどまるため、再通知は見送る(次回判断は
+24時間経過時点〈2026-12-25 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-25 00:57 UTC
 venture: course-set-pasha(前進対象、フェーズ469)・ideas.md新規追加2件(うち投資・大規模1件、
 presentations.mdにも追記)・全venture共通の運営方針確認

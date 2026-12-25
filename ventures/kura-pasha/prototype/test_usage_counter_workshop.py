@@ -16,6 +16,7 @@ from usage_counter_workshop import (
     InvalidSubscriptionStatusError,
     MemberRemovedError,
     PaymentSuspendedError,
+    PendingClosurePeriodRegistration,
     SubscriptionCanceledError,
     TrialPeriodOverError,
     UnknownPlanError,
@@ -1397,6 +1398,57 @@ def test_is_within_closure_period_boundaries_inclusive():
     check("終了日翌日はFalse", is_within_closure_period(closure, date(2027, 1, 6)) is False)
 
 
+def test_pending_closure_period_registration_set_get_clear_round_trips():
+    """closure-period-input-flow-design.md 3節: 休業期間登録の2段階確認の間に
+    保持する`pending_closure_period_registration`のset/get/clear往復確認
+    (pending_contractor_transferと同型のmap型フィールド)。"""
+    _, workshops, _ = make_stores()
+    check(
+        "未設定時はNone",
+        workshops.get_pending_closure_period_registration("W60") is None,
+    )
+
+    pending = PendingClosurePeriodRegistration(
+        start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)
+    )
+    workshops.set_pending_closure_period_registration("W60", pending)
+    stored = workshops.get_pending_closure_period_registration("W60")
+    check(
+        "set後はstart_dateが一致する",
+        stored is not None and stored.start_date == date(2026, 12, 29),
+    )
+    check(
+        "set後はend_dateが一致する",
+        stored is not None and stored.end_date == date(2027, 1, 5),
+    )
+
+    workshops.clear_pending_closure_period_registration("W60")
+    check(
+        "clear後はNoneに戻る",
+        workshops.get_pending_closure_period_registration("W60") is None,
+    )
+
+
+def test_pending_closure_period_registration_independent_per_workshop():
+    """複数workshop間でpending_closure_period_registrationが混線しないことを確認する。"""
+    _, workshops, _ = make_stores()
+    workshops.set_pending_closure_period_registration(
+        "W61",
+        PendingClosurePeriodRegistration(
+            start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)
+        ),
+    )
+    check(
+        "別workshopは影響を受けずNoneのまま",
+        workshops.get_pending_closure_period_registration("W62") is None,
+    )
+    workshops.clear_pending_closure_period_registration("W62")
+    check(
+        "未設定workshopへのclearはエラーにならず無害",
+        workshops.get_pending_closure_period_registration("W61") is not None,
+    )
+
+
 if __name__ == "__main__":
     test_single_craftsman_light_within_limit()
     test_multi_craftsman_shared_counter()
@@ -1479,6 +1531,8 @@ if __name__ == "__main__":
     test_closure_period_independent_per_workshop()
     test_is_within_closure_period_none_closure_is_false()
     test_is_within_closure_period_boundaries_inclusive()
+    test_pending_closure_period_registration_set_get_clear_round_trips()
+    test_pending_closure_period_registration_independent_per_workshop()
     print(f"PASS={PASS} FAIL={FAIL}")
     if FAIL:
         raise SystemExit(1)

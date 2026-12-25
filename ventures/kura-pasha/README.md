@@ -3485,3 +3485,54 @@ webhook.pyのため)・run_all_tests.py 29ファイル全件・schema検証34件
   へ対応する非null制約検証とフィクスチャ6件を追加。コード実配線は次フェーズ以降。既存テスト
   385件・run_all_tests.py 29ファイル全件・schema検証40件いずれもパス、回帰なし。ideas.mdに
   新規アイデア追加)
+
+- フェーズ419(2026-12-25 01:57 UTC定例更新): 7venture中、line-reservation-ai
+  (前回最終更新19:57 UTC、承認待ち事項のみで本venture固有の非承認依存候補が枯渇気味)・
+  kura-pasha(前回最終更新20:57 UTC)の2つが本日最も更新が止まっていたが、
+  フェーズ418が残した次回候補(2)「closure-period-input-flow-design.md3節の状態保持設計
+  (`pending_closure_period_registration`フィールド)を`usage_counter_workshop.py`・
+  `firestore_workshop_adapter.py`・Webhookハンドラへ実コード化する」が本venture固有の
+  非承認依存(実GCP/Firestore接続を伴わない、InMemory+フェイクFirestoreの範囲で完結する)
+  実装候補として明確に残っていたため、本時刻はkura-pashaを選定した。
+
+  closure-period-input-flow-design.md3節の設計通り、`PendingClosurePeriodRegistration`
+  データクラス(`start_date`/`end_date`のみ保持、`pending_contractor_transfer`と異なり
+  同3節・5節の方針で`expires_at`は持たない)を新設し、`WorkshopStoreProtocol`へ
+  `get_pending_closure_period_registration`/`set_pending_closure_period_registration`/
+  `clear_pending_closure_period_registration`の3メソッドを追加した。
+  `InMemoryWorkshopStore`に素朴なdict実装を、`FirestoreWorkshopStore`に
+  `pending_contractor_transfer`・`closure_period`と同型のmerge=True方針の実装を
+  それぞれ追加し、`test_usage_counter_workshop.py`にset/get/clear往復確認・workshop間
+  独立性確認の2関数、`test_firestore_workshop_adapter.py`にそれらへ無関係フィールド
+  非破壊確認を加えた6メソッドを新設した(計8テスト関数・メソッド)。design.md6節の次回候補のうち、
+  本フェーズで対応したのは`usage_counter_workshop.py`・`firestore_workshop_adapter.py`への
+  実コード化のみで、Webhookハンドラ(`cloud_function_webhook.py`)への分岐配線は
+  2節のschema改訂(フェーズ418で追加済みの5状態・2オブジェクト)と組み合わせて初めて
+  意味を持つため、次フェーズ以降の課題として残す(design.mdの次回候補欄に反映済み)。
+
+  既存テスト385件(`python3 -m unittest discover -s prototype -p "test_*.py"`)に本フェーズ
+  新設6件を加えた391件・run_all_tests.py 29ファイル全件(391件)・schema検証40件(変更なし)
+  いずれもパス(回帰なし)を確認した。実GCP/Firestore/LINE API接続、支払い・アカウント作成・
+  外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+  いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ
+  記録する。あわせてideas.mdに新規アイデア2件を追加した(詳細はpending-approval.md本時刻欄
+  参照)。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (48日目)。直近のオーナーへの直接プッシュ通知(aircon-pashaフェーズ504、
+  2026-12-24 04:57 UTC)から約21時間・24時間未満のため、established済みの「24時間以上
+  無回答が続く場合に再通知する」基準にまだ達しておらず、本時刻も新規の重大な問題発見では
+  なく既存設計(フェーズ417・418)の次回候補の実コード化にとどまるため、再通知は見送る
+  (次回判断は24時間経過時点〈2026-12-25 04:57 UTC以降〉で改めて行う)。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)closure-period-input-
+  flow-design.md2節のschema改訂(フェーズ418完了済み)・3節のpendingフィールド実コード化
+  (本フェーズ完了)を踏まえ、Webhookハンドラ(`cloud_function_webhook.py`)751行目付近の
+  contractor_transfer分岐・1052〜1056行目付近の確認結果処理と対称の位置への分岐配線に
+  着手する、(3)llm-system-prompt-draft.mdへの休業期間登録意図検知基準・日付抽出ルールの
+  反映、(4)4節の上書き確認文言の具体的な文面確定、(5)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-25 01:57 UTC(フェーズ419: 詳細は上記。closure-period-input-flow-
+  design.md3節の`pending_closure_period_registration`状態保持設計を
+  `usage_counter_workshop.py`・`firestore_workshop_adapter.py`へ実コード化、テスト12件新設。
+  既存テスト385件+新規6件・run_all_tests.py 29ファイル全件(391件)・schema検証40件いずれも
+  パス、回帰なし。Webhookハンドラへの配線は次フェーズ以降。ideas.mdに新規アイデア2件追加)

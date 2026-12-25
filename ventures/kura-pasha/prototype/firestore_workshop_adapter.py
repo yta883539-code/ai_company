@@ -36,6 +36,14 @@ owner_notified_at系・deletion系)に分けて設計したのと同じ方針で
 3メソッド、pending_contractor_transfer系グループ〈7節〉と同型)も実コード化し、本モジュール
 対象を全9グループとした。
 
+フェーズ419で、closure-period-input-flow-design.md(フェーズ続き417)3節として追加された
+**pending_closure_period_registration系グループ**(`pending_closure_period_registration`
+map型フィールド〈`start_date`/`end_date`〉の3メソッド、closure_period系グループ・
+pending_contractor_transfer系グループと同型だが`expires_at`を持たない点のみ異なる)も
+実コード化し、本モジュール対象を全10グループとした。Webhookハンドラ
+(`cloud_function_webhook.py`)への分岐配線・schema/output.schema.jsonへの5状態追加は
+同design.md6節の次回候補として引き続き持ち越す。
+
 フェーズ続き316で、craftsman-profile-collection-design.md(workshop-store-firestore-
 adapter-design.mdとは別の新しい設計文書)4節の残課題として追加された
 `profile_collection_step`・`contact_email`・`expected_usage_type`の3フィールドも、
@@ -54,6 +62,7 @@ from usage_counter_workshop import (
     SUBSCRIPTION_STATUSES,
     ClosurePeriod,
     InvalidSubscriptionStatusError,
+    PendingClosurePeriodRegistration,
     PendingContractorTransfer,
 )
 
@@ -674,3 +683,44 @@ class FirestoreWorkshopStore:
         # pending_contractor_transferと同じ方針(7節): InMemoryのpop()とFirestoreの
         # 明示的None書き込みは、get側が常に欠損をNone扱いする限り観測可能な挙動が一致する。
         self._doc_ref(workshop_id).set({"closure_period": None}, merge=True)
+
+    def get_pending_closure_period_registration(
+        self, workshop_id: str
+    ) -> Optional[PendingClosurePeriodRegistration]:
+        # closure-period-input-flow-design.md 3節・23節の統一方針: 一時的な接続エラーは
+        # 「未設定」側(None)に安全側合流させる(pending_contractor_transferと同じ方針、
+        # 7節)。
+        try:
+            snapshot = self._doc_ref(workshop_id).get()
+        except Exception:
+            return None
+        data = (snapshot.to_dict() or {}).get("pending_closure_period_registration")
+        if data is None:
+            return None
+        return PendingClosurePeriodRegistration(
+            start_date=data["start_date"],
+            end_date=data["end_date"],
+        )
+
+    def set_pending_closure_period_registration(
+        self, workshop_id: str, pending: PendingClosurePeriodRegistration
+    ) -> None:
+        # pending_contractor_transferと同じ方針(7節): mapフィールド全体を常に丸ごと
+        # 書き込む(部分更新は呼び出し元が常に新しいPendingClosurePeriodRegistration
+        # インスタンス全体を渡すため想定しない)。
+        self._doc_ref(workshop_id).set(
+            {
+                "pending_closure_period_registration": {
+                    "start_date": pending.start_date,
+                    "end_date": pending.end_date,
+                }
+            },
+            merge=True,
+        )
+
+    def clear_pending_closure_period_registration(self, workshop_id: str) -> None:
+        # pending_contractor_transferと同じ方針(7節): InMemoryのpop()とFirestoreの
+        # 明示的None書き込みは、get側が常に欠損をNone扱いする限り観測可能な挙動が一致する。
+        self._doc_ref(workshop_id).set(
+            {"pending_closure_period_registration": None}, merge=True
+        )

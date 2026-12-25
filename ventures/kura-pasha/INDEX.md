@@ -257,6 +257,16 @@
   追加(schema検証34件→40件)。`pending_closure_period_registration`の状態保持実装・
   `usage_counter_workshop.py`・`firestore_workshop_adapter.py`・Webhookハンドラへの実配線は
   引き続き次フェーズ以降の課題として残る。
+  → フェーズ419で`pending_closure_period_registration`の状態保持を実コード化した。
+  `PendingClosurePeriodRegistration`データクラス(`start_date`/`end_date`のみ、
+  design.md3節・5節の方針により`expires_at`は持たない)・`WorkshopStoreProtocol`への
+  get/set/clearの3メソッドを追加し、`InMemoryWorkshopStore`・`FirestoreWorkshopStore`
+  (merge=True方針、`pending_contractor_transfer`・`closure_period`と同型)の双方に
+  実装、テスト8関数・メソッド(`test_usage_counter_workshop.py`2件、
+  `test_firestore_workshop_adapter.py`6件)を新設した。既存テスト385件+新規6件・
+  run_all_tests.py 29ファイル全件(391件)・schema検証40件いずれもパス(回帰なし)。
+  Webhookハンドラ(`cloud_function_webhook.py`)への分岐配線は次フェーズ以降の課題として
+  残る。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

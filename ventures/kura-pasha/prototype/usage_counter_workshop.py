@@ -302,6 +302,19 @@ class ClosurePeriod:
     end_date: date
 
 
+@dataclass
+class PendingClosurePeriodRegistration:
+    """`craftsman_workshop/{workshop_id}.pending_closure_period_registration`の
+    机上表現。closure-period-input-flow-design.md 3節で確定した方針
+    (`pending_contractor_transfer`と同型のmap型フィールド)の実コード化だが、
+    同3節・5節の方針により有効期限(`expires_at`)は持たない
+    (期限切れ処理の要否検討自体を別課題として持ち越しているため)。
+    """
+
+    start_date: date
+    end_date: date
+
+
 def is_within_closure_period(closure: Optional[ClosurePeriod], today: date) -> bool:
     """`closure`が表す休業期間に`today`が含まれるか(開始日・終了日いずれも含む)を返す。
 
@@ -839,6 +852,28 @@ class WorkshopStoreProtocol(Protocol):
         """休業期間終了後、または職人が取り消し操作を行った場合の削除処理。"""
         ...
 
+    def get_pending_closure_period_registration(
+        self, workshop_id: str
+    ) -> Optional[PendingClosurePeriodRegistration]:
+        """closure-period-input-flow-design.md 3節: 休業期間登録の2段階確認の間、
+        抽出済みの開始日・終了日を保持する`pending_closure_period_registration`を
+        返す(未設定ならNone)。"""
+        ...
+
+    def set_pending_closure_period_registration(
+        self, workshop_id: str, pending: PendingClosurePeriodRegistration
+    ) -> None:
+        """`closure_period_registration_selection`検知時の書き込み処理
+        (pending_contractor_transferと同じく、呼び出し元は常に新しい
+        PendingClosurePeriodRegistrationインスタンス全体を渡す想定で、部分更新は
+        扱わない)。"""
+        ...
+
+    def clear_pending_closure_period_registration(self, workshop_id: str) -> None:
+        """確認応答(confirmed/cancelled)受信時に呼び出される削除処理
+        (reconfirm_unclearの場合は維持したまま呼び出さない、3節)。"""
+        ...
+
 
 class UsageCounterStoreProtocol(Protocol):
     """`usage_counter/{workshop_id}`(month・count)への読み書きを表す。"""
@@ -975,6 +1010,9 @@ class InMemoryWorkshopStore:
         self._deletion_confirmation_unreachable_at_by_workshop: dict[str, datetime] = {}
         self._deletion_confirmation_unreachable_reason_by_workshop: dict[str, str] = {}
         self._closure_period_by_workshop: dict[str, ClosurePeriod] = {}
+        self._pending_closure_period_registration_by_workshop: dict[
+            str, PendingClosurePeriodRegistration
+        ] = {}
 
     def set_plan(self, workshop_id: str, plan_id: str) -> None:
         self._plan_id_by_workshop[workshop_id] = plan_id
@@ -1237,6 +1275,19 @@ class InMemoryWorkshopStore:
 
     def clear_closure_period(self, workshop_id: str) -> None:
         self._closure_period_by_workshop.pop(workshop_id, None)
+
+    def get_pending_closure_period_registration(
+        self, workshop_id: str
+    ) -> Optional[PendingClosurePeriodRegistration]:
+        return self._pending_closure_period_registration_by_workshop.get(workshop_id)
+
+    def set_pending_closure_period_registration(
+        self, workshop_id: str, pending: PendingClosurePeriodRegistration
+    ) -> None:
+        self._pending_closure_period_registration_by_workshop[workshop_id] = pending
+
+    def clear_pending_closure_period_registration(self, workshop_id: str) -> None:
+        self._pending_closure_period_registration_by_workshop.pop(workshop_id, None)
 
 
 class InMemoryUsageCounterStore:
