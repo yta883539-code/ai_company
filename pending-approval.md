@@ -1,5 +1,40 @@
 # 承認待ちアクション
 
+日時: 2026-12-25 15:57 UTC
+venture: kura-pasha(前進対象、フェーズ422)・ideas.md新規追加2件(小規模・自動起業可能
+1件「おとそパシャっと」、投資・大規模1件、presentations.mdにも追記)・全venture共通の
+運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) kura-pashaについて、フェーズ421「次回候補(2)」のclosure_period_registration側
+確認フロー点検に着手し、`apply_closure_period_registration`/`cancel_pending_closure_
+period_registration`が未呼び出しという以前からの指摘に加え、それより手前の
+`set_pending_closure_period_registration()`自体が本venture作成時から一度も呼び出されて
+おらず、Webhookハンドラにも`closure_period_registration_selection`検知時の分岐が
+1つも存在しないという、より根本的な配線漏れを新規発見した(contractor_transfer側で
+フェーズ420に発見した配線漏れと同型だが、こちらは開始処理自体が未実装だった点で
+より深い漏れ)。`usage_counter_workshop.py`に`start_pending_closure_period_
+registration()`を新設し、`cloud_function_webhook.py`のprocess_memo_event()へ対応する
+elif分岐を追加してこれを実配線した。確認応答受信後の`apply_closure_period_
+registration`/`cancel_pending_closure_period_registration`呼び出し(確認文脈への
+遷移処理)自体は本フェーズでは未着手のまま次回候補として残した。テスト1関数
+(check()3件)を新設・`__main__`リストにも追加。`python3 -I prototype/run_all_tests.py`
+(29ファイル全件パス)・`python3 -I schema/validate_test_cases.py`(40件パス)いずれも
+再実行し、回帰なしであることを確認した。
+(2) ideas.mdに新規アイデア2件(お屠蘇の正しい頂き方・由来説明文生成「おとそパシャっと」
+〈小規模・自動起業可能〉・その発展版である酒蔵/酒類卸売/小売チェーン向けお屠蘇セット
+販促文面&文化継承コンテンツ配信プラットフォーム〈投資・大規模につき要相談〉)を追加し、
+presentations.mdに後者の簡易プレゼンを追記した。
+(3) 2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・
+Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま
+最大のボトルネックとして残っている件)について、依然いずれの回答も確認できていない
+(49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約11時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+届いておらず、本時刻も新規の重大な問題発見ではなく既存の配線漏れの是正・新規アイデア
+追加にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC
+以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
 日時: 2026-12-25 14:57 UTC
 venture: oshien-pasha(前進対象、フェーズ236)・ideas.md新規追加2件(小規模・自動起業可能
 1件「おとしがパシャっと」、投資・大規模1件、presentations.mdにも追記)・全venture共通の

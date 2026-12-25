@@ -1771,6 +1771,34 @@ def cancel_pending_closure_period_registration(
     workshop_store.clear_pending_closure_period_registration(workshop_id)
 
 
+def start_pending_closure_period_registration(
+    workshop_id: str,
+    start_date: str,
+    end_date: str,
+    workshop_store: WorkshopStoreProtocol,
+) -> PendingClosurePeriodRegistration:
+    """closure-period-input-flow-design.md 3節: status=
+    closure_period_registration_selectionの確認文言生成(closure_period_notice.body)と
+    同時に、アプリケーション側でpending_closure_period_registrationを書き込む
+    (start_pending_contractor_transfer()と同型)。フェーズ421で是正したcontractor_
+    transfer側とは異なり、closure_period_notice.start_date/end_dateはLLMが自由文から
+    一意に抽出済みのISO 8601(YYYY-MM-DD)文字列であり、contractor_transferのcandidate_
+    user_id解決(resolve_contractor_transfer_target、既存メンバーとの突き合わせ)に
+    相当する処理は不要なため、date.fromisoformat()でdate型へ変換して保持するのみとする。
+    schema/output.schema.jsonは現状start_date/end_dateの型をstring/nullとしか定義して
+    おらず、validate_cross_field_rules()も非null/null判定のみでYYYY-MM-DD形式自体は
+    検証していないため、LLMが形式不正な文字列を返した場合はdate.fromisoformat()が
+    ValueErrorを送出する(専用のフォールバックは本フェーズでは設けない、既知の未検証
+    事項としてREADME.mdに記録する)。
+    """
+    pending = PendingClosurePeriodRegistration(
+        start_date=date.fromisoformat(start_date),
+        end_date=date.fromisoformat(end_date),
+    )
+    workshop_store.set_pending_closure_period_registration(workshop_id, pending)
+    return pending
+
+
 def check_and_expire_pending_contractor_transfer(
     workshop_id: str,
     now: datetime,

@@ -3662,3 +3662,82 @@ webhook.pyのため)・run_all_tests.py 29ファイル全件・schema検証34件
   定数を新設。テスト2関数(check()7件)を新設・`__main__`リストにも追加。
   run_all_tests.py 29ファイル全件パス・schema検証40件いずれもパス、回帰なし。
   ideas.mdに新規アイデア2件追加)
+- フェーズ422(2026-12-25 15:57 UTC定例更新): フェーズ421「次回候補(2)」の
+  closure_period_registration側確認フロー点検に着手。`cloud_function_webhook.py`を
+  調査した結果、`apply_closure_period_registration`/`cancel_pending_closure_period_
+  registration`(フェーズ420新設・インポート済み)が未呼び出しという以前からの指摘に加え、
+  それより手前の段階でより根本的な配線漏れが残っていることを新規発見した。すなわち
+  `usage_counter_workshop.py`の`set_pending_closure_period_registration()`
+  (`pending_closure_period_registration`への書き込みメソッド)自体が、本venture作成時
+  から`InMemoryWorkshopStore`/`FirestoreWorkshopAdapter`の定義以外のどこからも一度も
+  呼び出されておらず、`process_memo_event()`のstatus別elif連鎖にも
+  `closure_period_registration_selection`に対応する分岐が1つも存在しなかった
+  (contractor_transfer側でフェーズ420に発見した「`start_pending_contractor_transfer`
+  未呼び出し」と同型だが、closure_period_registration側は開始処理自体が構造的に
+  一度も実装されていなかった点でより深い配線漏れだった)。これにより、職人が休業期間を
+  申告してもpendingが一切書き込まれず、`apply_closure_period_registration`/
+  `cancel_pending_closure_period_registration`が仮に呼び出し配線されたとしても
+  到達不能な状態が続いていた。
+
+  是正として、`usage_counter_workshop.py`に`start_pending_closure_period_registration()`
+  (`start_pending_contractor_transfer()`と同型)を新設した。closure_period_noticeの
+  start_date/end_date(LLMが自由文から抽出済みのISO 8601文字列)を`date.fromisoformat()`
+  でdate型に変換し`PendingClosurePeriodRegistration`を組み立てて`set_pending_closure_
+  period_registration()`へ渡す。contractor_transferのcandidate_user_id解決
+  (`resolve_contractor_transfer_target`、既存メンバーとの突き合わせ)に相当する処理は
+  不要(日付の自由記述には対応する既存メンバー一覧のような照合対象がない)。なお、
+  schema/output.schema.jsonはstart_date/end_dateの型をstring/nullとしか定義しておらず、
+  `validate_cross_field_rules()`も非null/null判定のみでYYYY-MM-DD形式自体は検証していない
+  ため、LLMが形式不正な文字列を返した場合は`date.fromisoformat()`がValueErrorを送出する
+  (専用のフォールバックは本フェーズでは設けず、次回候補として残す)。
+
+  `cloud_function_webhook.py`のprocess_memo_event()内、contractor_transfer_selection
+  分岐(フェーズ421新設)の直後に、status=`closure_period_registration_selection`かつ
+  `workshop_store`が渡されている場合に`start_pending_closure_period_registration()`を
+  呼び出す新規elif分岐を追加した(LLMのclosure_period_notice.bodyはそのまま返す、
+  contractor_transferと異なり「見つからない場合」の代替文言差し替えは不要)。
+
+  確認応答(「はい」「いいえ」等)受信後に`apply_closure_period_registration`/
+  `cancel_pending_closure_period_registration`を呼び出す確認文脈への遷移処理
+  (contractor_transfer側の`_process_contractor_transfer_confirmation()`・
+  `is_contractor_transfer_confirmation_context()`に相当するもの)は本フェーズでは
+  未着手のまま残した。今回の是正でpendingの書き込み自体は可能になったが、次回メッセージで
+  その確認文脈を検知してLLM呼び出しへ文脈注入する経路(contractor_transfer側がフェーズ109で
+  実装した経路に相当)がまだ存在しないため、`apply_closure_period_registration`/
+  `cancel_pending_closure_period_registration`は依然として呼び出されない状態が続いている
+  (次回候補(2)として残す)。
+
+  テストは`test_cloud_function_webhook.py`の既存
+  `test_process_memo_event_closure_period_registration_selection_returns_notice_body`
+  (フェーズ続き504でbodyのみ検証するため新設されていたもの)に加え、新規関数
+  `test_process_memo_event_closure_period_registration_selection_writes_pending_
+  registration`(pending_closure_period_registrationが書き込まれること・start_date/
+  end_dateがdate型に変換されていることを検証、check()3件)を新設し`__main__`リストにも
+  追加した(contractor_transfer側フェーズ421と同じ既知の落とし穴への対応)。
+  test_cloud_function_webhook.py単体のcheck()件数は547件→550件(新規3件)。
+  既存テスト391件(変更なし)・run_all_tests.py 29ファイル全件パス・schema検証40件
+  (変更なし)いずれもパス、回帰なし。実GCP/Firestore/LINE API接続、支払い・アカウント
+  作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは
+  発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続
+  状況のみ記録する。あわせてideas.mdに新規アイデア2件を追加した。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約11時間・
+  24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+  届いておらず、本時刻も新規の重大な問題発見(配線漏れの追加発見ではあるが、既存の
+  未承認ボトルネックの範囲内)ではないため、再通知は見送る(次回判断は24時間経過時点
+  〈2026-12-26 04:57 UTC以降〉で改めて行う)。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)本フェーズで未着手のまま
+  残した確認文脈への遷移処理(`is_closure_period_registration_confirmation_context()`
+  相当の文脈注入・`_process_closure_period_registration_confirmation()`相当の処理関数・
+  `apply_closure_period_registration`/`cancel_pending_closure_period_registration`の
+  実配線)をcontractor_transfer側フェーズ109の実装を参考に新設する、(3)start_date/
+  end_dateの形式不正時のフォールバック要否の検討、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-25 15:57 UTC(フェーズ422: 詳細は上記。closure_period_registration_
+  selection分岐をcloud_function_webhook.pyへ新設し、start_pending_closure_period_
+  registration()(usage_counter_workshop.pyに新設)を実配線。pending_closure_period_
+  registration自体が本venture作成時から一度も書き込まれていなかった配線漏れを是正。
+  テスト1関数(check()3件)を新設・`__main__`リストにも追加。run_all_tests.py 29ファイル
+  全件パス・schema検証40件いずれもパス、回帰なし。確認文脈への遷移処理は次回候補として
+  未着手のまま残存。ideas.mdに新規アイデア2件追加)

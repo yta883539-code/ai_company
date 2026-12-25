@@ -82,6 +82,7 @@ from usage_counter_workshop import (
     is_within_closure_period,
     resolve_contractor_transfer_target,
     select_message_context,
+    start_pending_closure_period_registration,
     start_pending_contractor_transfer,
 )
 from owner_faq_router import (  # noqa: E402
@@ -1565,6 +1566,36 @@ def process_memo_event(
             reply_text = format_reply_text(instance)
         else:
             reply_text = CONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICE
+        checkout_url = None
+    elif (
+        instance["status"] == "closure_period_registration_selection"
+        and workshop_store is not None
+    ):
+        # フェーズ421のREADME.md「次回候補(2)」で指摘した配線漏れの是正(kura-pasha
+        # フェーズ422)。closure-period-input-flow-design.md 3節の確定方針
+        # (`pending_contractor_transfer`と同型)にもかかわらず、本venture作成時から
+        # set_pending_closure_period_registration()を呼び出す経路がどこにも存在せず、
+        # apply_closure_period_registration()/cancel_pending_closure_period_registration()
+        # (いずれもフェーズ417で新設・インポート済みだが未呼び出し)が前提とする
+        # pending_closure_period_registrationが、休業期間登録フロー開始時点でそもそも
+        # 一度も書き込まれないまま構造的に到達不能だった(contractor_transfer側で
+        # フェーズ420〜421に発見・是正した配線漏れと同型)。closure_period_noticeの
+        # start_date/end_date(LLMがISO 8601文字列として抽出済み)でstart_pending_
+        # closure_period_registration()を呼び出し、pending_closure_period_registration
+        # を書き込む。
+        #
+        # 注: 確認応答(「はい」「いいえ」等)受信後にapply_closure_period_registration()/
+        # cancel_pending_closure_period_registration()を呼び出す確認文脈への遷移処理
+        # (contractor_transfer側の_process_contractor_transfer_confirmation()・
+        # is_contractor_transfer_confirmation_context()に相当するもの)は本フェーズでは
+        # 未着手で、次フェーズ以降の課題として残す(README.md「次回候補」に記録)。
+        start_pending_closure_period_registration(
+            first_generation_workshop_id,
+            instance["closure_period_notice"]["start_date"],
+            instance["closure_period_notice"]["end_date"],
+            workshop_store,
+        )
+        reply_text = format_reply_text(instance)
         checkout_url = None
     elif (
         instance["status"] in ("cancellation_intent", "downgrade_intent")

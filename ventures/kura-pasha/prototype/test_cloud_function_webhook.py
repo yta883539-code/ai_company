@@ -864,6 +864,44 @@ def test_process_memo_event_closure_period_registration_selection_returns_notice
     )
 
 
+def test_process_memo_event_closure_period_registration_selection_writes_pending_registration():
+    """kura-pashaフェーズ422で是正した配線漏れの検証。contractor_transfer側で
+    フェーズ420〜421に発見・是正した配線漏れ(start_pending_contractor_transferが
+    未呼び出しで確認フロー自体が到達不能だった)と同型のバグが、closure_period_
+    registration側ではset_pending_closure_period_registration()自体が本venture
+    作成時から一度も呼び出されていないという、より根本的な形で存在していたことの
+    回帰テスト。status=closure_period_registration_selectionかつworkshop_storeが
+    渡されている場合、closure_period_notice.start_date/end_dateでstart_pending_
+    closure_period_registration()を呼び出し、pending_closure_period_registration
+    (date型に変換済み)が書き込まれることを確認する。"""
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CP_CRAFTSMAN", "W_CP")
+    workshops.set_plan("W_CP", "standard")
+    workshops.set_members("W_CP", "U_CP_CRAFTSMAN", ["U_CP_CRAFTSMAN"])
+    workshops.set_profile_collection_step("W_CP", "completed")
+    workshops.set_trial_start_at("W_CP", FEB)
+    workshops.set_trial_generation_used("W_CP", True)
+    workshops.set_subscription_status("W_CP", "active")
+
+    reply_client = InMemoryReplyClient()
+    result = process_memo_event(
+        _make_event("年末年始は12/29〜1/5まで休業します", user_id="U_CP_CRAFTSMAN"),
+        _StubLlmCall([TEST_CASES["CP1_closure_period_registration_selection"]]), reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=FEB,
+    )
+    check(
+        "pending書き込み後もLLMのclosure_period_notice.bodyをそのまま返す",
+        result.reply_text == TEST_CASES["CP1_closure_period_registration_selection"]["closure_period_notice"]["body"],
+    )
+    pending = workshops.get_pending_closure_period_registration("W_CP")
+    check("pending_closure_period_registrationが新規に書き込まれる(フェーズ421までの配線漏れの是正)", pending is not None)
+    check(
+        "start_date/end_dateはclosure_period_notice.start_date/end_dateをdate型に変換した値",
+        pending is not None and pending.start_date == date(2026, 12, 29) and pending.end_date == date(2027, 1, 5),
+    )
+
+
 def test_process_memo_event_closure_period_registration_unclear_returns_notice_body():
     reply_client = InMemoryReplyClient()
     result = process_memo_event(
@@ -4486,6 +4524,7 @@ if __name__ == "__main__":
     test_process_memo_event_workshop_invite_request_returns_notice_body()
     test_process_memo_event_workshop_invite_request_unclear_returns_notice_body()
     test_process_memo_event_closure_period_registration_selection_returns_notice_body()
+    test_process_memo_event_closure_period_registration_selection_writes_pending_registration()
     test_process_memo_event_closure_period_registration_unclear_returns_notice_body()
     test_process_memo_event_closure_period_registration_confirmed_returns_confirmation_body()
     test_process_memo_event_closure_period_registration_cancelled_returns_confirmation_body()

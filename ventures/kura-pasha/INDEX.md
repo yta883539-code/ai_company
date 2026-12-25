@@ -267,6 +267,21 @@
   run_all_tests.py 29ファイル全件(391件)・schema検証40件いずれもパス(回帰なし)。
   Webhookハンドラ(`cloud_function_webhook.py`)への分岐配線は次フェーズ以降の課題として
   残る。
+  → フェーズ420で`format_reply_text()`への`closure_period_registration`系2分岐(応答文
+  組み立てのみ)を配線し、`apply_closure_period_registration`/`cancel_pending_closure_
+  period_registration`の2関数を新設したが、pendingを書き込む側(`closure_period_
+  registration_selection`検知時のWebhookハンドラ分岐)は未着手のまま残っていた。
+  フェーズ422でこの残課題を是正: `usage_counter_workshop.py`に`start_pending_closure_
+  period_registration()`(`start_pending_contractor_transfer`と同型)を新設し、
+  `cloud_function_webhook.py`のprocess_memo_event()内に`closure_period_registration_
+  selection`検知時の新規elif分岐を追加してこれを呼び出すようにした。これにより
+  `pending_closure_period_registration`が初めて実際に書き込まれるようになったが、
+  確認応答(「はい」「いいえ」)受信後に`apply_closure_period_registration`/
+  `cancel_pending_closure_period_registration`を呼び出す確認文脈への遷移処理
+  (contractor_transfer側の`_process_contractor_transfer_confirmation()`に相当する
+  処理関数・文脈注入)はまだ存在せず、次フェーズ以降の課題として残る。テスト1関数
+  (check()3件)を新設。既存テスト391件(変更なし)・run_all_tests.py 29ファイル全件・
+  schema検証40件いずれもパス(回帰なし)。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で
