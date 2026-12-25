@@ -11768,3 +11768,31 @@ established済みの「24時間以上無回答が続く場合に再通知する�
 - 最終更新: 2026-12-25 04:57 UTC(フェーズ続き504: 詳細は上記。
   cross-venture-readme-index-lag-check.mdの再点検、回帰なし。オーナーへの運営方針確認
   再通知〈49日目〉を実施)
+
+- フェーズ(続き505): new-year-holiday-hours-announcement-design.md「残課題」に残っていた
+  「文面テンプレート本体への組み込み」(フェーズ続き498時点で見送り中だった最後の未着手分)
+  に着手した。design 4節の文面案(standardトーン)をそのまま実コード化し、
+  message-tone-variants.mdの出し分けルールに沿ってカジュアル・フォーマルの2トーンも
+  新たに書き起こして、`build_closed_range_announcement_message(closed_range, resume_date,
+  tone="standard")`として`prototype/closed_date_range_announcement.py`に追加した
+  (`MESSAGE_TONES`・`_render_by_tone()`はdormant_mode_scheduler.py等と同じ命名・
+  フォールバック方式を踏襲)。文面テキストの生成のみを行い、実LINE API呼び出し・自動一斉
+  送信は一切行わない(呼び出し側の配線は引き続き本格開発フェーズ以降の課題)。テスト7件
+  追加(test_closed_date_range_announcement.py)。既存テスト1229件+新規7件=1236件
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証28件
+  (`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)。コード変更は
+  本モジュール・テストファイルのみ、既存の呼び出し元コードへの変更は行っていない。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約7時間のため、
+  established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)にまだ達して
+  いない(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)ため、本時刻は
+  再通知を見送る。実GCP/Firestore接続・支払い・アカウント作成・外部公開・送信は一切行って
+  いない。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)実GCP/Firestoreプロジェクト
+  自体の作成(オーナー承認待ち、持ち越し継続)、(3)他venture・アイデア領域の前進
+  (引き続き優先)。
+- 最終更新: 2026-12-25 11:57 UTC(フェーズ続き505: 詳細は上記。
+  new-year-holiday-hours-announcement-design.mdの文面テンプレート本体実装。テスト7件追加、
+  既存テスト1229件+新規7件=1236件・schema検証28件いずれもパス、回帰なし)

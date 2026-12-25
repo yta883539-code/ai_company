@@ -1,5 +1,39 @@
 # 承認待ちアクション
 
+日時: 2026-12-25 11:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き505)・ideas.md新規追加2件(小規模・
+自動起業可能1件「こしょうがつパシャっと」、投資・大規模1件、presentations.mdにも追記)・
+全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) line-reservation-aiについて、new-year-holiday-hours-announcement-design.mdの
+「残課題」に残っていた「文面テンプレート本体への組み込み」(フェーズ続き498時点で見送り
+中だった最後の未着手分)に着手した。design 4節の文面案(standardトーン)をそのまま実コード化
+し、message-tone-variants.mdの出し分けルールに沿ってカジュアル・フォーマルの2トーンも
+新たに書き起こして、`build_closed_range_announcement_message(closed_range, resume_date,
+tone="standard")`として`prototype/closed_date_range_announcement.py`に追加した
+(`MESSAGE_TONES`・`_render_by_tone()`はdormant_mode_scheduler.py等の既存通知系モジュールと
+同じ命名・フォールバック方式を踏襲)。本関数は文面テキストの生成のみを行い、実LINE API
+呼び出し・自動一斉送信は一切行わない(呼び出し側の配線は引き続き本格開発フェーズ以降の
+課題として残す)。テスト7件追加(test_closed_date_range_announcement.py)、venture全体の
+既存テスト1229件+新規7件=1236件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれもパス
+(回帰なし)を確認した。実GCP/Firestore/LINE API接続は本フェーズでも一切行っていない
+(机上・ローカルプロトタイプコードの変更のみ)。
+(2) ideas.mdに新規アイデア2件(小正月〈1月15日〉の小豆粥・餅花/繭玉飾りと「女正月」の
+労いを記録・共有する文案生成「こしょうがつパシャっと」〈小規模・自動起業可能〉・その発展版
+である全国自治体・観光協会・道の駅/温泉旅館組合向け小正月伝統行事デジタル周知・体験
+コンテンツ一元配信プラットフォーム〈投資・大規模につき要相談〉)を追加し、
+presentations.mdに後者の簡易プレゼンを追記した。
+(3) 2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(49日目)。直近の
+オーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約7時間・24時間未満のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も
+新規の重大な問題発見ではなく既存の設計残課題の解消・新規アイデア追加にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
 日時: 2026-12-25 09:57 UTC
 venture: kura-pasha(前進対象、フェーズ421)・ideas.md新規追加2件(小規模・自動起業可能1件
 「はつゆめパシャっと」、投資・大規模1件、presentations.mdにも追記)・全venture共通の

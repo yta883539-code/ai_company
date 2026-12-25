@@ -11,9 +11,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from closed_date_range_announcement import (  # noqa: E402
+    MESSAGE_TONES,
     ClosedDateRange,
     NextBusinessDayNotFoundError,
     build_announcement_candidates,
+    build_closed_range_announcement_message,
     find_consecutive_closed_date_ranges,
     format_closed_range_label,
     format_date_with_weekday,
@@ -162,6 +164,65 @@ class FormatClosedRangeLabelTest(unittest.TestCase):
     def test_single_day_range_still_uses_tilde_separator(self):
         closed_range = ClosedDateRange(date(2026, 12, 25), date(2026, 12, 25))
         self.assertEqual(format_closed_range_label(closed_range), "12/25(金)〜12/25(金)")
+
+
+class BuildClosedRangeAnnouncementMessageTest(unittest.TestCase):
+    def setUp(self):
+        self.closed_range = ClosedDateRange(date(2026, 12, 29), date(2027, 1, 3))
+        self.resume_date = date(2027, 1, 4)
+
+    def test_standard_tone_matches_design_doc_wording(self):
+        message = build_closed_range_announcement_message(self.closed_range, self.resume_date)
+        self.assertEqual(
+            message,
+            """当店: 【年末年始休業のお知らせ】
+    当店は12/29(火)〜1/3(日)の期間、休業とさせていただきます。
+    1/4(月)より通常通り営業・ご予約受付を再開いたします。
+    休業中にいただいたメッセージへの返信は1/4(月)以降となりますので、あらかじめご了承ください。
+    本年も大変お世話になりました。来年もどうぞよろしくお願いいたします。""",
+        )
+
+    def test_default_tone_is_standard(self):
+        self.assertEqual(
+            build_closed_range_announcement_message(self.closed_range, self.resume_date),
+            build_closed_range_announcement_message(
+                self.closed_range, self.resume_date, tone="standard"
+            ),
+        )
+
+    def test_formal_tone_has_no_emoji_and_no_exclamation_mark(self):
+        message = build_closed_range_announcement_message(
+            self.closed_range, self.resume_date, tone="formal"
+        )
+        self.assertNotIn("!", message)
+        self.assertIn("ご高配", message)
+        self.assertIn("12/29(火)〜1/3(日)", message)
+        self.assertIn("1/4(月)", message)
+
+    def test_casual_tone_allows_at_most_one_exclamation_mark_and_one_emoji(self):
+        message = build_closed_range_announcement_message(
+            self.closed_range, self.resume_date, tone="casual"
+        )
+        self.assertEqual(message.count("!"), 1)
+        self.assertEqual(message.count("🎍"), 1)
+        self.assertIn("12/29(火)〜1/3(日)", message)
+        self.assertIn("1/4(月)", message)
+
+    def test_unknown_tone_falls_back_to_standard(self):
+        self.assertEqual(
+            build_closed_range_announcement_message(
+                self.closed_range, self.resume_date, tone="unknown"
+            ),
+            build_closed_range_announcement_message(self.closed_range, self.resume_date),
+        )
+
+    def test_message_tones_constant_matches_other_notification_modules(self):
+        self.assertEqual(MESSAGE_TONES, ("formal", "standard", "casual"))
+
+    def test_single_day_range_still_renders(self):
+        single_day = ClosedDateRange(date(2026, 12, 25), date(2026, 12, 25))
+        message = build_closed_range_announcement_message(single_day, date(2026, 12, 26))
+        self.assertIn("12/25(金)〜12/25(金)", message)
 
 
 if __name__ == "__main__":

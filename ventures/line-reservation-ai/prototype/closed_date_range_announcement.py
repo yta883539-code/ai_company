@@ -128,3 +128,55 @@ def build_announcement_candidates(
         resume_date = next_business_day(closed_range.end, closed_weekdays, closed_dates)
         candidates.append((closed_range, resume_date))
     return candidates
+
+
+# message-tone-variants.mdの3トーン(formal/standard/casual)出し分けを適用する。
+# dormant_mode_scheduler.py・dunning_notification_scheduler.py等、他venture内の
+# 通知系モジュールと同じローカル複製方式(engine.pyへは依存しない)。
+MESSAGE_TONES = ("formal", "standard", "casual")
+
+
+def _render_by_tone(tone: str, variants: dict) -> str:
+    """未知のtone値はstandardにフォールバックする(他モジュールと同じ安全側の挙動)。"""
+    return variants.get(tone, variants["standard"])
+
+
+# new-year-holiday-hours-announcement-design.md 4節の文面案(standardトーンは
+# 同節の文言そのもの)。カジュアル・フォーマルは同ファイルの出し分け指針
+# (絵文字1〜2種類まで/「!」1つまで、フォーマルは絵文字・感嘆符なし+あいさつ文追加)を
+# 踏まえてmessage-tone-variants.md既存テンプレートと揃えた言い回しで書き起こした。
+_ANNOUNCEMENT_MESSAGE = {
+    "formal": """当店: 【年末年始休業のお知らせ】
+    平素より格別のご高配を賜り、誠にありがとうございます。
+    当店は{休業期間}の期間、休業とさせていただきます。
+    {営業再開日}より通常通り営業・ご予約受付を再開いたします。
+    休業中にいただいたメッセージへのご返信は{営業再開日}以降となりますので、あらかじめご了承くださいませ。
+    本年も大変お世話になりました。来年もどうぞよろしくお願い申し上げます。""",
+    "standard": """当店: 【年末年始休業のお知らせ】
+    当店は{休業期間}の期間、休業とさせていただきます。
+    {営業再開日}より通常通り営業・ご予約受付を再開いたします。
+    休業中にいただいたメッセージへの返信は{営業再開日}以降となりますので、あらかじめご了承ください。
+    本年も大変お世話になりました。来年もどうぞよろしくお願いいたします。""",
+    "casual": """当店: 【年末年始はおやすみします】🎍
+    {休業期間}はお休みをいただきます。
+    {営業再開日}から通常通り営業・予約受付を再開します。
+    お休み中にいただいたメッセージの返信は{営業再開日}以降になるので、ご了承くださいね。
+    今年もありがとうございました。よいお年をお迎えください!""",
+}
+
+
+def build_closed_range_announcement_message(
+    closed_range: ClosedDateRange, resume_date: date, tone: str = "standard"
+) -> str:
+    """design 4節の文面案を実装する。`closed_range`・`resume_date`は
+    `build_announcement_candidates()`の戻り値の要素をそのまま渡す想定(表示条件
+    〈3日以上連続〉を満たすかどうかの判定は呼び出し側が同関数で済ませている前提とし、
+    本関数では再判定しない)。あくまで文面テキストの生成のみを行い、LINE公式アカウント
+    マネージャーへの貼り付け・一斉送信自体は店主本人が行う(design 5節のスコープ外事項を
+    踏襲、本関数からの実LINE API呼び出しは一切行わない)。
+    """
+    template = _render_by_tone(tone, _ANNOUNCEMENT_MESSAGE)
+    return template.format(
+        休業期間=format_closed_range_label(closed_range),
+        営業再開日=format_date_with_weekday(resume_date),
+    )

@@ -82,5 +82,20 @@ ad-hoc-closed-dates-support.md で実装済みの`closed_dates`(臨時休業日)
   `prototype/closed_date_range_announcement.py`に追加した。「標準トーン」文面案(4節)の
   日付部分はこの2関数で整形する想定だが、文面テンプレート本体への組み込み・呼び出し側
   からの接続自体は引き続き見送ったまま)。
+- (解消済み 2026-12-25 11:57 UTC: 上記で見送っていた「文面テンプレート本体への組み込み」
+  自体を実装した。4節の文面案(standardトーン)をそのまま`_ANNOUNCEMENT_MESSAGE["standard"]`
+  として実コード化し、message-tone-variants.mdの出し分けルール(フォーマル: 絵文字・
+  「!」なし+あいさつ文追加、カジュアル: 絵文字1個・「!」1個まで)に沿ってカジュアル・
+  フォーマルの2トーンも新たに書き起こした上で、`build_closed_range_announcement_message
+  (closed_range, resume_date, tone="standard")`として`prototype/
+  closed_date_range_announcement.py`に追加した。`MESSAGE_TONES`・`_render_by_tone()`は
+  dormant_mode_scheduler.py等、他の通知系モジュールと同じ命名・フォールバック方式
+  (未知のtoneはstandardにフォールバック)を踏襲した。なお本関数は文面テキストの生成のみを
+  行い、実LINE API呼び出し・自動一斉送信は一切行わない(引き続きスコープ外、呼び出し側
+  〈owner-settings-wireframe.mdの「[休業アナウンス文面を生成]」ボタンからの実際の呼び出し
+  配線〉は本格開発フェーズ以降の課題として残る)。テスト7件追加(standard文面の厳密一致・
+  フォーマル/カジュアルの絵文字数・感嘆符数検証・未知tone時のフォールバック・単日区間での
+  動作を検証)、venture全体の既存テスト1229件+新規7件=1236件・schema検証28件いずれもパス
+  (回帰なし)。)
 - 予約とれる君venture全体としての残る大きな課題は、引き続き実LLM/実LINE API/実Cloud
   Scheduler接続自体(オーナー承認待ち、pending-approval.md参照)のみ。
