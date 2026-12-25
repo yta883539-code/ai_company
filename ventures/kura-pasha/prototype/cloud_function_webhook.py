@@ -80,7 +80,9 @@ from usage_counter_workshop import (
     cancel_pending_closure_period_registration,
     cancel_pending_contractor_transfer,
     is_within_closure_period,
+    resolve_contractor_transfer_target,
     select_message_context,
+    start_pending_contractor_transfer,
 )
 from owner_faq_router import (  # noqa: E402
     is_owner_faq_menu_trigger,
@@ -1534,6 +1536,37 @@ def process_memo_event(
         reply_text = resolution.message
         checkout_url = None
     elif (
+        instance["status"] == "contractor_transfer_selection"
+        and workshop_store is not None
+    ):
+        # フェーズ420で新規発見した配線漏れ(kura-pashaフェーズ421で是正)。
+        # contractor-transfer-design.md 3節・llm-system-prompt-draft.mdフェーズ107の
+        # 方針により、LLMはcontractor_transfer_notice.specified_member_nameへ受信
+        # メッセージ中の名指しをそのまま転記するのみで(member_user_idsとの突き合わせは
+        # 行わない)、実際に既存メンバーと一致するかの判定はアプリケーション側の責務
+        # (resolve_contractor_transfer_target)。一致した場合のみstart_pending_
+        # contractor_transfer()でpending_contractor_transferを書き込み、次回メッセージで
+        # is_contractor_transfer_confirmation_context()経由の確認文脈(b)へ遷移できる
+        # ようにする(この書き込み自体がフェーズ34〜109のいずれでも配線されておらず、
+        # 確認フロー全体が実質到達不能だった)。一致しない場合、LLMが生成した
+        # contractor_transfer_notice.body(「◯◯様を新しい契約者として設定します」)を
+        # そのまま返すと、存在しない・まだworkshopに参加していない相手でも手続きが
+        # 進むかのように誤解させるため、CT2フィクスチャ(contractor_transfer_unclear)と
+        # 同文のCONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICEへ差し替える。
+        specified_member_name = instance["contractor_transfer_notice"]["specified_member_name"]
+        candidate_user_id = resolve_contractor_transfer_target(
+            first_generation_workshop_id, specified_member_name, workshop_store,
+        )
+        if candidate_user_id is not None:
+            start_pending_contractor_transfer(
+                first_generation_workshop_id, candidate_user_id, specified_member_name,
+                now if now is not None else datetime.now(timezone.utc), workshop_store,
+            )
+            reply_text = format_reply_text(instance)
+        else:
+            reply_text = CONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICE
+        checkout_url = None
+    elif (
         instance["status"] in ("cancellation_intent", "downgrade_intent")
         and user_profile_store is not None
         and workshop_store is not None
@@ -2069,6 +2102,15 @@ def process_message_event_async(
 CONTRACTOR_ONLY_CHECKOUT_NOTICE = (
     "有料プランのお申し込みは、契約者(工房を最初に作成した方)のみ操作できます。"
     "お手数ですが、契約者の方から改めてお申し込みください。"
+)
+
+# contractor-transfer-design.md「3. 確定する設計」(名指しされた相手がmember_user_idsに
+# 含まれない場合、まだworkshopに参加していない第三者を指定した場合を含む)相当の文言。
+# CT2フィクスチャ(status=contractor_transfer_unclear)のbodyと同文(フェーズ421、
+# resolve_contractor_transfer_target()が一致を返さなかった場合にcontractor_transfer_
+# selectionのLLM本文を差し替えるために使う)。
+CONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICE = (
+    "先に招待コードでworkshopへ加わっていただいてから、改めて契約者交代のご連絡をください。"
 )
 
 # subscription-cancellation-flow-design.md「複数職人プラン固有の論点」の仮決め方針

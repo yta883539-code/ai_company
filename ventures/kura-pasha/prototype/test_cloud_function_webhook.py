@@ -18,6 +18,7 @@ from cloud_function_webhook import (
     CONTRACTOR_ONLY_CANCELLATION_NOTICE,
     CONTRACTOR_ONLY_CHECKOUT_NOTICE,
     CONTRACTOR_ONLY_INVITE_NOTICE,
+    CONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICE,
     DEFAULT_LINE_WEBHOOK_EVENT_ID_TTL_SECONDS,
     FIRST_GENERATION_NOTICE_MESSAGE,
     INVITE_ISSUANCE_MEMBER_LIMIT_REACHED_NOTICE,
@@ -1135,6 +1136,78 @@ def test_process_memo_event_contractor_transfer_expired_notice_returns_body():
         "contractor_transfer_expired_noticeはcontractor_transfer_expired_notice.bodyを返す",
         result.reply_text == TEST_CASES["CTE1_contractor_transfer_expired_notice"]["contractor_transfer_expired_notice"]["body"],
     )
+
+
+def test_process_memo_event_contractor_transfer_selection_writes_pending_transfer_when_member_matches():
+    """フェーズ420で発見した配線漏れ(start_pending_contractor_transferが未呼び出し)を
+    フェーズ421で是正したことの検証。status=contractor_transfer_selectionかつ
+    specified_member_nameが既存メンバーの表示名と一致する場合、
+    resolve_contractor_transfer_target()経由でcandidate_user_idを特定し、
+    start_pending_contractor_transfer()でpending_contractor_transferを書き込む
+    ことを確認する(これにより次回メッセージでis_contractor_transfer_confirmation_
+    context()経由の確認文脈(b)へ遷移できるようになる)。"""
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CT_CONTRACTOR", "W_CT")
+    workshops.set_plan("W_CT", "multi_craftsman")
+    workshops.set_members(
+        "W_CT", "U_CT_CONTRACTOR", ["U_CT_CONTRACTOR", "U_CANDIDATE"],
+        display_names={"U_CANDIDATE": "山田"},
+    )
+    workshops.set_profile_collection_step("W_CT", "completed")
+    workshops.set_trial_start_at("W_CT", FEB)
+    workshops.set_trial_generation_used("W_CT", True)
+    workshops.set_subscription_status("W_CT", "active")
+
+    reply_client = InMemoryReplyClient()
+    result = process_memo_event(
+        _make_event("契約者を山田さんに交代したいです", user_id="U_CT_CONTRACTOR"),
+        _StubLlmCall([TEST_CASES["CT1_contractor_transfer_selection"]]), reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=FEB,
+    )
+    check(
+        "一致する場合はLLMのcontractor_transfer_notice.bodyをそのまま返す",
+        result.reply_text == TEST_CASES["CT1_contractor_transfer_selection"]["contractor_transfer_notice"]["body"],
+    )
+    pending = workshops.get_pending_contractor_transfer("W_CT")
+    check("pending_contractor_transferが新規に書き込まれる(フェーズ420までの配線漏れの是正)", pending is not None)
+    check("pendingのcandidate_user_idはresolve_contractor_transfer_targetが返したuser_id", pending is not None and pending.candidate_user_id == "U_CANDIDATE")
+    check("pendingのcandidate_member_nameはLLMが転記したspecified_member_name", pending is not None and pending.candidate_member_name == "山田")
+    check("expires_atはrequested_at(=now)+既定expiry_hours", pending is not None and pending.expires_at > FEB)
+
+
+def test_process_memo_event_contractor_transfer_selection_rejects_when_member_not_found():
+    """specified_member_nameがworkshopの既存メンバーのいずれの表示名とも一致しない場合
+    (まだ参加していない第三者を指定した場合を含む)、LLMのcontractor_transfer_notice.body
+    (確定手続きが進むかのような文言)をそのまま返さず、CT2フィクスチャ
+    (contractor_transfer_unclear)と同文のCONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICEへ
+    差し替えること、およびpending_contractor_transferを書き込まないことを確認する。"""
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CT2_CONTRACTOR", "W_CT2")
+    workshops.set_plan("W_CT2", "multi_craftsman")
+    workshops.set_members(
+        "W_CT2", "U_CT2_CONTRACTOR", ["U_CT2_CONTRACTOR", "U_OTHER"],
+        display_names={"U_OTHER": "田中"},
+    )
+    workshops.set_profile_collection_step("W_CT2", "completed")
+    workshops.set_trial_start_at("W_CT2", FEB)
+    workshops.set_trial_generation_used("W_CT2", True)
+    workshops.set_subscription_status("W_CT2", "active")
+
+    reply_client = InMemoryReplyClient()
+    result = process_memo_event(
+        # CT1フィクスチャのspecified_member_nameは「山田」だが、本workshopのメンバー
+        # 表示名は「田中」のみのため一致しない。
+        _make_event("契約者を山田さんに交代したいです", user_id="U_CT2_CONTRACTOR"),
+        _StubLlmCall([TEST_CASES["CT1_contractor_transfer_selection"]]), reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=FEB,
+    )
+    check(
+        "一致しない場合はCONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICEへ差し替える",
+        result.reply_text == CONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICE,
+    )
+    check("一致しない場合はpending_contractor_transferを書き込まない", workshops.get_pending_contractor_transfer("W_CT2") is None)
 
 
 def test_process_memo_event_retries_once_on_validation_error_then_succeeds():
@@ -4429,6 +4502,8 @@ if __name__ == "__main__":
     test_process_memo_event_workshop_invite_request_rejects_when_member_limit_reached()
     test_process_memo_event_workshop_invite_request_unclear_does_not_issue_code_when_connected()
     test_process_memo_event_contractor_transfer_expired_notice_returns_body()
+    test_process_memo_event_contractor_transfer_selection_writes_pending_transfer_when_member_matches()
+    test_process_memo_event_contractor_transfer_selection_rejects_when_member_not_found()
     test_process_memo_event_retries_once_on_validation_error_then_succeeds()
     test_process_memo_event_falls_back_after_second_validation_error()
     test_process_memo_event_falls_back_after_llm_api_error_retried_once()

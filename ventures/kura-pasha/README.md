@@ -3595,3 +3595,70 @@ webhook.pyのため)・run_all_tests.py 29ファイル全件・schema検証34件
   新規7件・run_all_tests.py 29ファイル全件(398件)・schema検証40件いずれもパス、回帰なし。
   contractor_transfer側のpending書き込み配線漏れを新規発見〈是正は次フェーズ以降〉。
   ideas.mdに新規アイデア2件追加)
+- フェーズ421(2026-12-25 09:57 UTC定例更新): 7venture中、kura-pashaが本日(2026-12-25)
+  最も更新が止まっていた(前回最終更新03:57 UTC。oshien-pashaは2027-02-28までの命名権
+  再確認期限棚卸し済み〈フェーズ235〉のため本日の選定対象からは除く)ため、本時刻も
+  kura-pashaを選定し、フェーズ420次回候補(2)「contractor_transfer側の配線漏れ
+  (`start_pending_contractor_transfer`が未呼び出し)の是正要否の検討」に対応した。
+
+  調査の結果、`cloud_function_webhook.py`のprocess_memo_event()内、status別の
+  elif連鎖(checkout_intent分岐〈`resolve_checkout_intent()`〉・workshop_invite_request
+  分岐〈`resolve_workshop_invite_request()`〉と同じ構造)に、status=
+  `contractor_transfer_selection`に対応する分岐が1つも存在しないことを確認した。
+  contractor-transfer-design.md 3節・llm-system-prompt-draft.mdフェーズ107の方針
+  (LLMは`contractor_transfer_notice.specified_member_name`へ受信メッセージ中の名指しを
+  そのまま転記するのみで、`member_user_ids`との突き合わせは行わない。突き合わせは
+  アプリケーション側の責務)に従い、`resolve_contractor_transfer_target()`での照合→
+  一致時のみ`start_pending_contractor_transfer()`書き込み、という実装がフェーズ34
+  (status追加)〜フェーズ109(確認フロー実配線)のいずれでも行われておらず、
+  `pending_contractor_transfer`が実運用で書き込まれる経路が存在しなかった
+  (= `is_contractor_transfer_confirmation_context()`による確認文脈(b)への遷移自体が
+  常にFalseのまま到達不能だった)ことを特定した。
+
+  是正として、checkout_intent/workshop_invite_request分岐と同じ位置(1496〜1558行目
+  付近)に`contractor_transfer_selection`分岐を新設した。`resolve_contractor_transfer_
+  target(workshop_id, specified_member_name, workshop_store)`で既存メンバーとの照合を
+  行い、一致した場合のみ`start_pending_contractor_transfer()`でpendingを書き込み
+  LLMのcontractor_transfer_notice.bodyをそのまま返す。一致しない場合(まだworkshopに
+  参加していない第三者を指定した場合を含む)は、LLM本文をそのまま返すと手続きが進む
+  かのように誤解させるため、CT2フィクスチャ(contractor_transfer_unclear)と同文の
+  新設`CONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICE`へ差し替える。`resolve_contractor_
+  transfer_target`・`start_pending_contractor_transfer`の両関数・`CONTRACTOR_TRANSFER_
+  TARGET_NOT_FOUND_NOTICE`定数のいずれも既存のまま(新規関数は作らず、既存のusage_
+  counter_workshop.py関数をcloud_function_webhook.pyへ配線しただけ)。
+
+  テストはtest_cloud_function_webhook.pyに、(1)名指しが既存メンバーと一致する場合に
+  pending_contractor_transferが実際に書き込まれ、LLM本文がそのまま返ることを確認する
+  テスト、(2)名指しが一致しない場合にCONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICEへ
+  差し替わり、pendingが書き込まれないことを確認するテストの計2件を新設し、
+  `__main__`実行リストにも追加した(本venture側のテストファイルはmodule-level関数+
+  `if __name__ == "__main__"`形式のため、run_all_tests.py(ファイル単位の合否判定)には
+  影響しないが、`__main__`リストへの追加漏れがあるとテスト関数自体は一切実行されない
+  ままになる既知の落とし穴〈run_all_tests.py冒頭docstring参照〉のため、本フェーズで
+  明示的に確認した)。test_cloud_function_webhook.py単体のcheck()件数は540件→547件
+  (新規7件、うち1件目テストが5件・2件目テストが2件)。既存テスト391件+新規2関数・
+  run_all_tests.py 29ファイル全件パス・schema検証40件(変更なし)いずれもパス、回帰なし。
+  実GCP/Firestore/LINE API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも
+  一切行っていない。承認が必要な新規アクションは発生していないため、pending-approval.md
+  には全venture共通の運営方針確認の無回答継続状況のみ記録する。あわせてideas.mdに
+  新規アイデア2件を追加した。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約5時間・
+  24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+  届いておらず、本時刻も新規の重大な問題発見ではなく既存の配線漏れの是正・新規アイデア
+  追加にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC
+  以降〉で改めて行う)。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)フェーズ420で合わせて
+  発見した「contractor_transfer側の`start_pending_contractor_transfer`未呼び出し」とは
+  別に、同フェーズが見送った closure_period_registration側の確認フロー(`apply_closure_
+  period_registration`/`cancel_pending_closure_period_registration`の実配線・
+  `is_closure_period_registration_confirmation_context()`相当の文脈注入)も、本フェーズと
+  同型の配線漏れが残っていないか次フェーズで点検する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-25 09:57 UTC(フェーズ421: 詳細は上記。contractor_transfer_selection
+  分岐をcloud_function_webhook.pyへ新設し、resolve_contractor_transfer_target/
+  start_pending_contractor_transferを実配線。CONTRACTOR_TRANSFER_TARGET_NOT_FOUND_NOTICE
+  定数を新設。テスト2関数(check()7件)を新設・`__main__`リストにも追加。
+  run_all_tests.py 29ファイル全件パス・schema検証40件いずれもパス、回帰なし。
+  ideas.mdに新規アイデア2件追加)

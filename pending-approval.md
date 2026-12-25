@@ -1,5 +1,38 @@
 # 承認待ちアクション
 
+日時: 2026-12-25 09:57 UTC
+venture: kura-pasha(前進対象、フェーズ421)・ideas.md新規追加2件(小規模・自動起業可能1件
+「はつゆめパシャっと」、投資・大規模1件、presentations.mdにも追記)・全venture共通の
+運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) kura-pashaについて、フェーズ420が発見していたcontractor_transfer側の配線漏れ
+(`start_pending_contractor_transfer`が未呼び出しのため、契約者交代の確認フロー自体が
+実運用では到達不能だった)を是正した。`cloud_function_webhook.py`のstatus別elif連鎖に
+`contractor_transfer_selection`分岐を新設し、既存の`resolve_contractor_transfer_target`・
+`start_pending_contractor_transfer`(いずれも既存関数、新規実装ではなく配線のみ)を実際に
+呼び出すようにした。名指しされた相手が既存メンバーと一致しない場合は、LLM本文をそのまま
+返すと手続きが進むかのように誤解させるため、新設の`CONTRACTOR_TRANSFER_TARGET_NOT_FOUND_
+NOTICE`定数へ差し替える分岐も追加した。テスト2関数(check()計7件)を新設し、
+test_cloud_function_webhook.pyの`__main__`実行リストにも追加した(追加漏れがあると
+run_all_tests.pyのファイル単位合否判定では検出されずテスト自体が一切実行されないままに
+なる既知の落とし穴のため、本フェーズで実際に実行されることを個別に確認済み)。コード変更
+あり(cloud_function_webhook.py・test_cloud_function_webhook.py)、run_all_tests.py
+29ファイル全件パス・schema検証40件(変更なし)いずれもパス、回帰なし。実GCP/Firestore/
+LINE API接続は本フェーズでも一切行っていない(机上・ローカルプロトタイプコードの変更のみ)。
+(2) ideas.mdに新規アイデア2件(「初夢」の吉凶判断・日記&SNS投稿文案生成支援
+「はつゆめパシャっと」〈小規模・自動起業可能〉・その発展版である全国旅館・ホテルチェーン・
+神社/観光協会向けデジタル「初夢占い」おもてなしコンテンツ一元配信プラットフォーム
+〈投資・大規模につき要相談〉)を追加し、presentations.mdに後者の簡易プレゼンを追記した。
+(3) 2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(49日目)。直近の
+オーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約5時間・24時間未満のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も
+新規の重大な問題発見ではなく既存の配線漏れの是正・新規アイデア追加にとどまるため、再通知は
+見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。
+
 日時: 2026-12-25 08:57 UTC
 venture: event-komiguai-pasha(前進対象、フェーズ229)・ideas.md新規追加2件(小規模・自動起業
 可能1件「ななくさパシャっと」、投資・大規模1件、presentations.mdにも追記)・全venture共通の
