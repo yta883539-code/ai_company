@@ -6364,3 +6364,39 @@ draft.md側の仮決めが確定した時点で追って更新する(未解消�
   and-post-cancellation-access-design.mdを新規作成し、継続課金プランの猶予期間・解約後
   アクセス方針を机上整理した。コード変更なし、既存テスト252件・schema検証22件いずれも
   パス、回帰なし)
+
+- フェーズ231(2026-12-25 12:57 UTC): フェーズ230「次回候補」(3)に対応し、
+  organizer-account-data-retention-policy.mdを新規作成した。既存のdata-retention-
+  policy.md(フェーズ60)は単発利用(`one_time_draft`・`inquiry`、アカウント登録なし)
+  のみを対象としており、継続課金プラン(`organizer_account`、フェーズ229で新設)は
+  保存期間方針が未整理のまま残っていた。本フェーズでは(1)`organizer_account`・
+  `usage_counter`はStripeサブスクリプション状態(trialing/active/canceled、フェーズ230の
+  past_due→active統一・unpaid/incomplete_expired→canceled統一を踏襲)を基準に、解約から
+  1年保有後に削除候補化する方針(他5venture・本venture自身のinquiry保存期間と揃えた
+  暫定値)、(2)継続課金ユーザーの生成履歴(仮称`organizer_draft`、未実装)は`one_time_
+  draft`の24時間TTLを採用せず、`organizer_account`の保存期間方針と運命を共にする方針、
+  を確定した。これによりフェーズ230 2節が持ち越していた「閲覧専用アクセスの終了タイミングを
+  生成履歴の保存期間方針に揃える」という申し送りも解消した。本フェーズも机上設計のみで
+  コード変更は伴わない。既存テスト252件(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+  いずれもパス(回帰なし)であることを確認した。実Stripe/GCP/Firestore接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。あわせてideas.mdに新規アイデア2件
+  (おせち料理の余りリメイク・アレンジ文案生成「おせちのこりパシャっと」〈小規模・自動起業
+  可能〉、その発展版であるスーパー・百貨店・おせち製造販売事業者向け食品ロス削減キャンペーン
+  コンテンツ一元配信プラットフォーム〈投資・大規模につき要相談〉)を追加し、
+  presentations.mdに後者の簡易プレゼンを追記した。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+  (49日目)。直近のオーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約8時間・
+  24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+  届いておらず、本時刻も新規の重大な問題発見ではなく既存の持ち越し課題の解消・新規アイデア
+  追加にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC
+  以降〉で改めて行う)。
+
+  次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)`organizer_draft`自体の
+  フィールド設計・実コレクション化(継続課金プランの実装着手が確定した時点で改めて着手)、
+  (3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-25 12:57 UTC(フェーズ231: 詳細は上記。organizer-account-data-
+  retention-policy.mdを新規作成し、継続課金プラン〈organizer_account〉の保存期間方針を
+  確定。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。ideas.mdに
+  新規アイデア2件追加、presentations.mdに1件追加)

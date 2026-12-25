@@ -1,5 +1,35 @@
 # 承認待ちアクション
 
+日時: 2026-12-25 12:57 UTC
+venture: event-komiguai-pasha(前進対象、フェーズ231)・ideas.md新規追加2件(小規模・
+自動起業可能1件「おせちのこりパシャっと」、投資・大規模1件、presentations.mdにも追記)・
+全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) event-komiguai-pashaについて、subscription-payment-failed-and-post-cancellation-
+access-design.md(フェーズ230)3節が持ち越した「`organizer_account`向けのdata-retention-
+policy.md相当の文書」の欠落に対応し、organizer-account-data-retention-policy.mdを新規
+作成した。継続課金プラン(`organizer_account`)の`organizer_account`・`usage_counter`は
+解約から1年保有後に削除候補化する方針、継続課金ユーザーの生成履歴(仮称`organizer_draft`、
+未実装)は`organizer_account`の保存期間方針と運命を共にする方針を机上整理した。文書作成
+のみでコード変更は伴わない。既存テスト252件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)
+を再実行し、いずれもパス(回帰なし)であることを確認した。実Stripe/GCP/Firestore接続は
+本フェーズでも一切行っていない(机上文書の作成のみ)。
+(2) ideas.mdに新規アイデア2件(おせち料理の「余り」リメイク・アレンジレシピ&消費ペース
+管理文案生成「おせちのこりパシャっと」〈小規模・自動起業可能〉・その発展版であるスーパー・
+百貨店・おせち製造販売事業者向け食品ロス削減リメイクレシピ・キャンペーンコンテンツ一元
+配信プラットフォーム〈投資・大規模につき要相談〉)を追加し、presentations.mdに後者の簡易
+プレゼンを追記した。
+(3) 2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(49日目)。直近の
+オーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約8時間・24時間未満のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も
+新規の重大な問題発見ではなく既存の持ち越し課題の解消・新規アイデア追加にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
 日時: 2026-12-25 11:57 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き505)・ideas.md新規追加2件(小規模・
 自動起業可能1件「こしょうがつパシャっと」、投資・大規模1件、presentations.mdにも追記)・

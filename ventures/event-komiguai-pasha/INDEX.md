@@ -18,6 +18,10 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - subscription-payment-failed-and-post-cancellation-access-design.md(フェーズ230。
   上記フェーズ229の未確定事項2点〈`invoice.payment_failed`猶予期間・解約後`accessToken`
   アクセス〉への対応方針。oshien-pashaフェーズ99・フェーズ34の整理を準用。実装着手は未確定)
+- organizer-account-data-retention-policy.md(フェーズ231。継続課金プラン
+  〈`organizer_account`〉向けの保存期間・削除方針。既存のdata-retention-policy.md
+  〈フェーズ60、単発利用`one_time_draft`・`inquiry`のみ対象〉では未整理だった欠落を解消。
+  実装着手は未確定)
 
 ## LLM・出力品質
 - llm-system-prompt-draft.md / llm-api-cost-estimate.md
