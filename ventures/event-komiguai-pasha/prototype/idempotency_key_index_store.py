@@ -6,10 +6,19 @@ firestore_idempotency_key_index_adapter.pyに分けて実装する(他ventureの
 アダプタ分割と同じ方針)。
 
 design.md 3節の「存在しなければ作成、存在すれば失敗」という原子的操作を`reserve_or_get()`
-として表現する。呼び出し側(form_submission_intake.py・inquiry_form_intake.py相当、
-いずれも未結線)は、新規`draft_id`/`inquiry_id`をUUID4で生成した後に本メソッドを呼び、
-返り値が自分が渡した`document_id`と一致すれば新規作成成功、異なれば既存の
+として表現する。呼び出し側は、新規`draft_id`/`inquiry_id`をUUID4で生成した後に本メソッドを
+呼び、返り値が自分が渡した`document_id`と一致すれば新規作成成功、異なれば既存の
 `document_id`(先行リクエストが確保した値)を使う、という呼び出し契約になる。
+
+【フェーズ233是正】本docstringは本モジュール新設時(フェーズ67)時点のもので、当時は
+呼び出し側が「form_submission_intake.py・inquiry_form_intake.py相当、いずれも未結線」の
+ままだったが、現在は(1)`one_time_draft`側は`checkout_session_creation.
+create_checkout_session_for_event_memo()`(フェーズ107、`collection="one_time_draft"`)、
+(2)`inquiry`側は`inquiry_form_intake.handle_inquiry_form_submission()`(フェーズ107、
+`collection="inquiry"`)がそれぞれ`idempotency_store`引数(省略可)経由で`reserve_or_get()`を
+呼び出すよう結線済みである(`form_submission_intake.py`自体はイベントメモのLLM入力検証のみを
+担い、`idempotency_key_index`を呼び出す設計ではなかったため、当時の記載は呼び出し元モジュール名
+も誤りだった)。
 """
 
 from __future__ import annotations

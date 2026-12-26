@@ -6448,3 +6448,46 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   の3件を陳腐化点検し、いずれも問題なしと確認。コード変更なし、既存テスト252件・schema
   検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件
   追加)
+
+## フェーズ233(2026-12-26 02:57 UTC)
+
+フェーズ232「次回候補」(3)(他venture・アイデア領域の前進)を踏まえ、INDEX.md「冪等性・
+重複/衝突制御」節の3文書(idempotency-key-duplicate-detection-firestore-query-design.md・
+idempotency-key-write-conflict-control-design.md・draft-id-last4-collision-design.md)を
+対象に陳腐化点検を行った。設計内容自体(クエリ設計・専用インデックスコレクションによる
+原子的衝突検知・`draft_id`のUUID4確定)はいずれも実コードと整合しており問題なしだったが、
+`prototype/idempotency_key_index_store.py`冒頭のdocstringが、本モジュール新設時点
+(フェーズ67)の記述のまま「呼び出し側(form_submission_intake.py・inquiry_form_intake.py
+相当、いずれも未結線)」と記載され続けていたことを発見した。実際には(1)`one_time_draft`側
+は`checkout_session_creation.create_checkout_session_for_event_memo()`(フェーズ107、
+`form_submission_intake.py`ではない)、(2)`inquiry`側は`inquiry_form_intake.
+handle_inquiry_form_submission()`(フェーズ107)がそれぞれ`idempotency_store`引数(省略可)
+経由で`reserve_or_get()`を呼び出すよう結線済みであり、呼び出し元モジュール名・「未結線」
+という記載の両方が陳腐化していた。docstringを現状(結線済み・正しい呼び出し元モジュール名)
+に是正した。コード変更(振る舞いの変更)は伴わずdocstringのみの修正のため、既存テスト252件
+(`python3 -I -m unittest discover -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)を修正前後で再実行しいずれもパス(回帰なし)
+であることを確認した。実LLM/Stripe/GCP/Firestore接続、支払い・アカウント作成・外部公開・
+送信は一切行っていない。あわせてideas.mdに新規アイデア2件(入試直前期の受験生・家族の
+罹患時における追試験・再試験申請手続き一次整理&家族内感染対策&学習計画立て直し簡易プラン
+生成「ついしけんそなえパシャっと」〈小規模・自動起業可能〉・その発展版である学習塾・
+予備校チェーン/オンライン診療事業者向け連携プラットフォーム〈投資・大規模につき要相談〉)
+を追加し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(49日目)。直近の
+オーナーへの直接プッシュ通知(2026-12-25 04:57 UTC)から約22時間・24時間未満のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も
+新規の重大な問題発見ではなく既存docstringの陳腐化是正(コード変更なし)・新規アイデア
+追加にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC
+以降〉で改めて行う)。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)候補1・候補2の確定情報補完はWebSearchの範囲では手段的に
+行き詰まっているため探索頻度を下げたまま維持する、(3)INDEX.md記載の他文書の陳腐化点検を
+次回以降も継続する、(4)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-26 02:57 UTC(フェーズ233: 詳細は上記。idempotency_key_index_store.py
+  docstringの陳腐化〈呼び出し元モジュール名の誤り・「未結線」という記載の陳腐化〉を発見・
+  是正。コード変更(振る舞い変更)は伴わず、既存テスト252件・schema検証22件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追加)
