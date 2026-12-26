@@ -8184,3 +8184,50 @@ approval-contingency.md・candidate-longlist-draft.md)を確認する、(3)残�
 - 最終更新: 2026-12-26 07:57 UTC(フェーズ332: 詳細は上記。access-url-reissue-http-entry-
   point-design.mdの陳腐化した残課題記載1件を是正。文書修正のみ、コード変更なし、既存テスト
   148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
+
+### フェーズ333(2026-12-26 12:57 UTC定例更新): 個別design.mdファイルの陳腐化棚卸し(アルファベット順、2件目)
+
+フェーズ332次回候補(2)に従い、branch-outreach-individual-drafts.md・
+branch-outreach-priority-ranking.md・campaign-window-approval-contingency.md・
+candidate-longlist-draft.mdの4件を確認した。
+
+このうちcandidate-longlist-draft.md「未着手」記載は既にフェーズ285で「実在業者への
+接触・実ヒアリング実施(オーナー承認待ち)またはツール側のegressブロックに起因する
+正当な保留であり是正を要する陳腐化記載ではない」と確認済みであり、campaign-window-
+approval-contingency.md・branch-outreach-priority-ranking.mdの2件も最新の追記時点
+(それぞれフェーズ188・2026-12-18)で自己完結的に現状を反映しており陳腐化は見つから
+なかった。
+
+一方、branch-outreach-individual-drafts.md「次回候補」(フェーズ199最終更新)の
+(1)(Aランク4支部の問い合わせフォーム有無の追加確認)・(3)(提案パスC送付先の都道府県
+労働局部署名の追加調査)の2項目が陳腐化していることを発見した。(1)はbranch-outreach-
+priority-ranking.mdフェーズ68で「支部独自ドメインはWebFetch遮断・WebSearch非インデックス
+の両方に該当する可能性が高く、今後はこの2経路での追加調査は見送り」と既に結論済み、
+(3)は同ファイルフェーズ69で「本仮説の全国的な検証はWebSearchでは限界に達したと結論した」
+と既に結論済みであり、いずれも本venture内の別ファイル側で先に決着していたにもかかわらず、
+branch-outreach-individual-drafts.md側の「次回候補」記載は更新されず持ち越されたままに
+なっていた(フェーズ238・フェーズ332と同根の記録漏れパターン)。該当2項目に取り消し線付き
+の解消済み注記を追加して是正し、あわせて(2)(福岡県支部所在地不一致)についても
+branch-outreach-priority-ranking.mdの2026-12-18追記で「今後は本論点への新規WebSearch
+再試行は見送り、次回候補からも除外する」と既に結論済みであることを示す注記を追加した。
+
+文書記載の是正のみでプロトタイプ側のPythonコード・web-form-mockup配下のHTML自体の変更は
+伴わない。既存テスト148件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰
+なし)であることを確認した。実GCP/Stripe/メール送信接続、支払い・アカウント作成・外部公開・
+送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する。あわせて
+ideas.mdに新規アイデア2件を追加した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件(channel-
+partner-exploration.md以降、ファイル名アルファベット順で未確認のもの)を確認する、(3)残る
+oshien-pashaは次回選定期限(2027-02-28)まで繰り下げ済みのため、同venture側の同種棚卸し
+横展開要否は選定再開時に改めて確認する。
+- 最終更新: 2026-12-26 12:57 UTC(フェーズ333: 詳細は上記。branch-outreach-individual-
+  drafts.mdの陳腐化した「次回候補」記載2件〈問い合わせフォーム確認・労働局部署名調査、
+  いずれも別ファイル側で既に結論済み〉を是正し、福岡所在地項目にも除外済みの注記を追加。
+  文書修正のみ、コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。
+  ideas.mdに新規アイデア2件追加)
