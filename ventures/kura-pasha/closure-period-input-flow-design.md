@@ -90,10 +90,31 @@ transfer`(7節、map型フィールド、`craftsman_workshop/{workshop_id}`直�
 有無にかかわらず、新たな`closure_period_registration_selection`の確認が`confirmed`
 となった時点で`set_closure_period()`により**常に上書き**する方針とする
 (`pending_contractor_transfer`が既存の`contractor_user_id`を単純に上書きするのと
-同型)。確認文言下書き(2節)には、既存の`closure_period`が設定済みの場合のみ
-「現在登録済みの休業期間(〇〇〜〇〇)を、新しい期間(〇〇〜〇〇)に置き換えます。
-よろしいですか?」という上書き注記を含める分岐を設ける想定とする(具体的な文言は
-次フェーズで確定する)。
+同型)。
+
+**確定した文言方針(フェーズ424)**: `closure_period_notice.body`(2節で新設する
+フィールド)の内容は、既存の`closure_period`の有無で以下の2パターンに分岐する。
+
+- 既存の`closure_period`が未設定の場合:2節で既に確定済みの
+  「〇〇年〇〇月〇〇日から〇〇年〇〇月〇〇日まで休業期間として登録します。
+  よろしいですか?」をそのまま用いる。
+- 既存の`closure_period`が設定済みの場合:
+  「現在、〇〇年〇〇月〇〇日から〇〇年〇〇月〇〇日まで休業期間として登録されています。
+  新しい期間(〇〇年〇〇月〇〇日から〇〇年〇〇月〇〇日まで)に置き換えます。
+  よろしいですか?」とする(既存期間→新期間の順で明示し、職人が「上書きされる」こと
+  自体を見落とさないよう、既存期間を先に・新期間を後に置く語順で固定する)。
+
+この分岐を成立させるには、LLMが応答生成時点で現在の`closure_period`の値(設定済みか
+否か、設定済みなら開始日・終了日)を認識できる必要がある。`contractor_transfer_notice`
+が`member_user_ids`の既存メンバー一覧を入力コンテキストとして受け取っているのと同じ
+構造で、`closure_period`の現在値もLLM入力コンテキストに含める想定とするが、具体的な
+コンテキスト注入の文面・フィールド名は、5節に既に記載の通りllm-system-prompt-draft.md
+への反映時(年の補完ルール等、他の未着手事項とまとめて対応する)に確定する。
+本フェーズでは「上書き時に既存期間を明示する」という文言方針そのものの確定までとし、
+schema/output.schema.jsonへの`closure_period_notice.body`フィールド説明文(contractor_
+transfer_notice.bodyの説明文と同じ設計思想で、上記2パターンの生成基準を記述する)への
+反映、およびllm-system-prompt-draft.mdへのコンテキスト注入設計は、いずれも次フェーズ
+以降の実装時に行う。
 
 ## 5. 本ドキュメントのスコープ外(別課題として残す)
 
@@ -160,8 +181,13 @@ transfer`(7節、map型フィールド、`craftsman_workshop/{workshop_id}`直�
   test_cloud_function_webhook.py(新規4件)を改訂。既存テスト963件+新規10件・
   run_all_tests.py 29ファイル全件・schema検証40件いずれもパス(回帰なし)。
 - llm-system-prompt-draft.mdへ、休業期間登録意図の検知基準・日付抽出ルール
-  (5節が残した年補完ルールを含む)、および`kind=closure_period_registration_
+  (5節が残した年補完ルールを含む)、`kind=closure_period_registration_
   confirmation`文脈注入時のプロンプト指示(フェーズ423で`context`辞書の組み立てのみ
-  先行実装、文言自体は未反映)を反映する。
-- 4節の上書き確認文言の具体的な文面確定。
+  先行実装、文言自体は未反映)、および4節で本フェーズ(424)確定した上書き時の
+  既存`closure_period`値のコンテキスト注入設計を反映する。
+- ~~4節の上書き確認文言の具体的な文面確定。~~ → フェーズ424で対応済み(既存
+  `closure_period`の有無で分岐する2パターンの文言を確定、詳細は4節)。
+  schema/output.schema.jsonの`closure_period_notice.body`フィールド説明文への反映、
+  およびLLM入力コンテキストへの`closure_period`現在値注入の実配線は、直上の
+  llm-system-prompt-draft.md反映時にあわせて行う(次フェーズ以降の課題として残る)。
 - 5節のpending状態の有効期限切れ処理の要否再検討(本フェーズ時点でも見送り継続)。
