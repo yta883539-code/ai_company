@@ -11865,3 +11865,35 @@ established済みの「24時間以上無回答が続く場合に再通知する�
 - 最終更新: 2026-12-26 01:57 UTC(フェーズ続き507: 詳細は上記。launch-readiness-
   checklist.mdのテスト件数記載を1229件→1241件に棚卸し更新。コード変更なし、
   run_all_tests相当(unittest discover)再実行し1241件・schema検証28件いずれもパス確認)
+
+## 2026-12-26 08:57 UTC追記(フェーズ続き508): cross-venture-readme-index-lag-check.mdの定期再点検(7venture全て問題なし)
+
+cross-venture-readme-index-lag-check.mdの次回候補(4)「次回の再点検も概ね24〜48時間後を
+目安に行う」に対応した。前回点検(フェーズ続き504、2026-12-25 04:57 UTC)から約28時間が
+経過し目安の範囲内であったため、同じ観点(`git log -1 --format='%ad|%h' --date=format:
+'%Y-%m-%d %H:%M' -- ventures/<venture>/README.md`・INDEX.md同様)で7venture全てを
+再点検した。aircon-pasha・course-set-pasha・event-komiguai-pasha・forklift-pasha・
+oshien-pashaはいずれもREADME.mdの最終更新コミットがINDEX.mdより後、kura-pashaは両者
+同一コミット、本venture自身もREADME.mdが後であり、7venture全てで新規のギャップ
+(INDEX.mdだけ先行しREADME.mdフェーズログへの反映が抜ける事象)は見つからなかった
+(回帰なし)。前回点検時に約81時間フェーズ更新が止まっていたoshien-pashaも含め、直近
+28時間は7venture全てでローテーションに沿ったフェーズ更新が発生しており、現時点で更新が
+完全に止まっているventureはない。詳細な一覧表はcross-venture-readme-index-lag-check.md
+「結果(フェーズ続き508)」節参照。文書確認のみでコード変更は伴わない。既存テスト1241件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証28件
+(`python3 -I schema/validate_test_cases.py`)いずれもパス(回帰なし)を再確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(50日目)。直近のオーナーへの直接プッシュ通知(2026-12-26 04:57 UTC)から約4時間のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準(24時間)に全く届いて
+おらず、本時刻も新規の重大な問題発見ではなく定期的な機械的点検にとどまるため、再通知は
+見送る(次回判断は24時間経過時点〈2026-12-27 04:57 UTC以降〉で改めて行う)。実GCP/
+Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)実GCP/Firestoreプロジェクト
+自体の作成(オーナー承認待ち、持ち越し継続)、(3)他venture・アイデア領域の前進(引き続き
+優先。7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)、
+(4)cross-venture-readme-index-lag-check.mdの次回の再点検も概ね24〜48時間後を目安に行う
+(継続)。
+- 最終更新: 2026-12-26 08:57 UTC(フェーズ続き508: 詳細は上記。cross-venture-readme-
+  index-lag-check.mdの定期再点検、7venture全て問題なし・回帰なし)
