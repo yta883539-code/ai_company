@@ -4411,3 +4411,61 @@ rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替�
   陳腐化棚卸しを4件継続(launch-readiness-checklist.md他3件、累計21/40件)、新たな
   陳腐化は見つからず。コード変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。
   ideas.mdに新規アイデア2件、presentations.mdに1件追加)
+
+### フェーズ474(2026-12-26 15:57 UTC定例更新): 「次回候補」陳腐化棚卸しの継続(4件確認、陳腐化なし)
+
+7venture中、本時刻時点での各ventureの最終更新を確認したところ、course-set-pasha(本venture、
+06:57 UTC)が最も古く、本venture側にはフェーズ473次回候補(4)「個別design.mdファイルの
+『次回候補』陳腐化棚卸し継続」という承認非依存で着手可能な候補が明確に残っていたため、
+本時刻も本venture側の棚卸し継続を選定した。
+
+フェーズ473で確認済みの21件に続き、ファイル名のアルファベット順で次の4件(llm-api-cost-
+estimate.md・llm-quality-verification-plan.md・llm-quality-verification-results-
+template.md・llm-system-prompt-draft.md)を確認した(累計25件/40件)。
+
+llm-api-cost-estimate.mdは、末尾の「次回候補」記載(実LLM接続後のHaiku 5.5・Sonnet 5.5
+両方での厳守事項通過率比較検証)およびSonnet 5.5のAPI仕様差分に関する注記が、いずれも
+実LLM接続というオーナー承認待ちの既知のブロッカーを正確に反映しており、新たな陳腐化は
+見当たらなかった。llm-quality-verification-plan.mdは、過去の記載漏れ(フェーズ408時点の
+記載)がフェーズ420・454で既に訂正済み・解消済みの注記付きで残っており、末尾の次回候補
+(実LLM接続・記入自体)も既知のブロッカーと整合していた。llm-quality-verification-
+results-template.mdは記録表の列構成に関する記載が実装方針(llm-quality-verification-
+plan.md側の観点列をそのまま転記)と整合しており、新たな陳腐化は見当たらなかった。
+llm-system-prompt-draft.mdの末尾の次回候補(removal-only-notice-edge-case-review.mdの
+未検証事項・テストケース追加設計・他venture前進)も、その後の記載変更と矛盾しないことを
+確認した。4件とも新たな陳腐化は見つからなかった。
+
+本フェーズは文書の確認のみでコード変更は伴わない。回帰確認として`python3 -I -m
+unittest discover -s ventures/course-set-pasha/prototype -p "test_*.py"`(963件)・
+`python3 -I ventures/course-set-pasha/schema/validate_test_cases.py`(22件)を再実行し、
+いずれもパス(回帰なし)であることを確認した。実GCP/Stripe/LINEアカウント作成、支払い・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは本フェーズ
+では発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続
+状況のみ記録する。あわせてideas.mdに新規アイデア2件(スギ・ヒノキ花粉の飛散予測を踏まえた
+市販薬・対策グッズ準備チェックリスト生成「かふんじゅんびパシャっと」〈小規模・自動起業
+可能〉、その発展版の気象データ×ドラッグストアPOSデータ統合 花粉症対策商品需要予測・自動
+発注提案SaaS「はなもりくんPro」〈投資・大規模につき要相談〉)を追加し、presentations.mdに
+後者の簡易プレゼンを追記した。ideas.md内を「花粉症」「花粉」「スギ花粉」「飛散予測」
+「ドラッグストア.*花粉」で検索し、いずれも初出であることを確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(50日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-26 04:57 UTC)から約11時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も新規の重大な問題
+発見ではなく既存design.mdファイルの陳腐化棚卸し(問題なし)・新規アイデア追加にとどまる
+ため、再通知は見送る(次回判断は24時間経過時点〈2026-12-27 04:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+次回候補: (1)運営方針確認(2026-11-08 08:00 UTC記載)および謝礼方針・連絡可否の回答が
+引き続き未回答のため、得られた場合はその着手を最優先、(2)実LLM接続の承認後、
+rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)残り19ケースへの
+表示整形拡張は引き続き有用性確認後に判断、(4)本venture配下の残り15件(40件中、本フェーズ
+まで累計25件確認済み)の個別design.mdファイルの「次回候補」陳腐化棚卸しを次回以降も継続
+する、(5)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+優先的に選定する運用を継続)。
+- 最終更新: 2026-12-26 15:57 UTC(フェーズ474: 詳細は上記。個別design.mdファイルの「次回候補」
+  陳腐化棚卸しを4件継続(llm-api-cost-estimate.md他3件、累計25/40件)、新たな陳腐化は
+  見つからず。コード変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。
+  ideas.mdに新規アイデア2件、presentations.mdに1件追加)
