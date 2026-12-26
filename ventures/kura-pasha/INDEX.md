@@ -288,8 +288,11 @@
   `_process_closure_period_registration_confirmation()`を新設し、確認応答受信後の
   `apply_closure_period_registration`/`cancel_pending_closure_period_registration`
   呼び出しを実配線した。これにより本venture作成時から未着手だった休業期間登録フロー
-  全体が実際に到達可能になった。テスト10関数を新設。既存テスト963件+新規16件・
-  run_all_tests.py 29ファイル全件・schema検証40件いずれもパス(回帰なし)。
+  全体が実際に到達可能になった。テスト10関数(usage_counter_workshop側6・
+  cloud_function_webhook側4)を新設。run_all_tests.py 29ファイル全件・schema検証40件
+  いずれもパス(回帰なし)。
+  ※フェーズ423記載の「既存テスト963件」は誤記(フェーズ425で発見・是正。詳細は
+  README.mdフェーズ425参照。discover集計の正しい値は391件のまま変更なし)。
   → フェーズ424で4節「次回候補」最後の項目だった上書き確認文言を確定した。既存
   `closure_period`が未設定/設定済みの2パターンで`closure_period_notice.body`の
   生成基準を文書化(設定済みの場合は既存期間→新期間の順で明示)。LLM入力コンテキストへの
