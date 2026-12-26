@@ -14,6 +14,7 @@ from initial_registration_handler import (
     main as initial_registration_main,
     receive_initial_registration_request,
     render_initial_registration_email_body,
+    render_initial_registration_error_message,
 )
 from trial_management import InMemoryFleetOperatorStore
 
@@ -193,6 +194,23 @@ def main():
         "https://example.com/f/tok_new" in body,
         True,
     ))
+
+    # --- render_initial_registration_error_message(): register.html記載文言との一致 ---
+    results.append(_check(
+        "missing_emailの表示文言はregister.html記載のとおり",
+        render_initial_registration_error_message("missing_email"),
+        "メールアドレスを入力してください。",
+    ))
+    results.append(_check(
+        "invalid_emailの表示文言はregister.html記載のとおり",
+        render_initial_registration_error_message("invalid_email"),
+        "メールアドレスの形式が正しくないようです。ご確認のうえ、もう一度入力してください。",
+    ))
+    try:
+        render_initial_registration_error_message("unknown_error")
+        results.append(_check("未対応のエラーコードはValueErrorを送出する", "送出されず", "ValueError"))
+    except ValueError:
+        results.append(_check("未対応のエラーコードはValueErrorを送出する", True, True))
 
     # --- main(): runtime_dependencies省略時もget_initial_registration_runtime_
     # dependencies()の既定値(検証用InMemory実装)が使われ、例外なく動作する ---

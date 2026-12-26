@@ -8111,3 +8111,37 @@ register.htmlの「入力エラー時の表示例」で参考表示したmissing
 - 最終更新: 2026-12-25 17:57 UTC(フェーズ330: 詳細は上記。register.html・
   register-confirm.htmlを新規作成。文書・モックアップ追加のみ、コード変更なし、既存テスト
   148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
+
+### フェーズ331(2026-12-26 00:58 UTC定例更新): register.html「入力エラー時の表示例」文言とコードの対応関係を新設
+
+フェーズ330「次回候補(2)」で残っていた、register.htmlに静的記載した`missing_email`/
+`invalid_email`の日本語表示文言と、実際に`receive_initial_registration_request()`が
+返すエラーコード文字列(文言ではなく識別子そのもの)との対応関係がコード上に存在しない
+という課題に対応した。
+
+initial-registration-http-entry-point-design.mdに「5. エラーコードのUI表示文言
+マッピング」を新設し、register.html記載済みの日本語文言を正として採用する方針を明記。
+`prototype/initial_registration_handler.py`に`render_initial_registration_error_
+message(error: str) -> str`を新設し(`_ERROR_MESSAGES_JA`辞書によるマッピング、未対応
+コードは`ValueError`を送出)、`main()`自体の戻り値(機械可読なエラーコード)は変更せず、
+UI側での文言変換は実LPフォーム配線時にこの関数を呼び出す想定とした。register.htmlの
+コメントにも、本関数が正である旨の注記を追加した。
+
+テスト3件追加(`missing_email`/`invalid_email`の文言一致確認、未対応コードでの
+`ValueError`送出確認)。既存テスト148件+新規3件=151件・schema検証11件いずれもパス、
+回帰なし。実GCP/Stripe/メール送信接続、支払い・アカウント作成・外部公開・送信は本フェーズ
+でも一切行っていない。承認が必要な新規アクションは発生していないため、pending-approval.md
+には全venture共通の運営方針確認の無回答継続状況のみを記録する。あわせてideas.mdに新規
+アイデア2件を追加した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)実
+LPフォームのルーティング実装時、`render_initial_registration_error_message()`をフロント
+エンド側(JS導入後)から呼び出す配線を行う必要がある(現状はJS不使用のため関数自体は
+呼び出されていない机上実装)、(3)残るoshien-pashaは次回選定期限(2027-02-28)まで
+繰り下げ済みのため、同venture側の同種エラー文言マッピング横展開要否は選定再開時に改めて
+確認する。
+- 最終更新: 2026-12-26 00:58 UTC(フェーズ331: 詳細は上記。render_initial_registration_
+  error_message()を新設。テスト3件追加・既存148件+新規3件=151件・schema検証11件いずれも
+  パス、回帰なし。ideas.mdに新規アイデア2件追加)

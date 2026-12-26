@@ -22,7 +22,11 @@
   - エラー表示(missing_email/invalid_email)はJS不使用のため動的な出し分けができず、
     本ページ下部に「入力エラー時の表示例」として静的に並記するに留める(daily.htmlの
     異常あり/なし切替のようなCSSのみの状態切替は、未入力・不正入力という2種のエラー文言を
-    同時に見せる本画面の用途には馴染まないため採用しなかった)。
+    同時に見せる本画面の用途には馴染まないため採用しなかった)。本ページに記載の文言は
+    フェーズ331でコード側(initial_registration_handler.render_initial_registration_
+    error_message())に正として取り込み済み(initial-registration-http-entry-point-
+    design.md 5節)。実LPフォーム配線時はコード側の関数を正とし、本ページの記載と
+    齟齬が生じないよう同期する。
   - 送信後の遷移先は register-confirm.html(「メールをご確認ください」案内、
     initial-registration-http-entry-point-design.md 3節の割り切りを反映)。実際の遷移も
     JS不使用のため<a>リンクで模擬する。

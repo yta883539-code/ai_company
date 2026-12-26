@@ -102,6 +102,27 @@ def receive_initial_registration_request(
     )
 
 
+_ERROR_MESSAGES_JA = {
+    "missing_email": "メールアドレスを入力してください。",
+    "invalid_email": "メールアドレスの形式が正しくないようです。ご確認のうえ、もう一度入力してください。",
+}
+
+
+def render_initial_registration_error_message(error: str) -> str:
+    """`receive_initial_registration_request()`が返すエラーコード文字列を、
+    web-form-mockup/register.html「入力エラー時の表示例」に記載済みの日本語文言へ変換する
+    (initial-registration-http-entry-point-design.md 5節、フェーズ331)。
+
+    `main()`のレスポンス本文(機械可読なエラーコード)はそのままとし、UI側で表示する際に
+    本関数を呼び出す想定(実LPフォーム配線時に使用。`main()`内部からは呼び出さない)。
+    未知のエラーコードは黙って握りつぶさず`ValueError`を送出する。
+    """
+
+    if error not in _ERROR_MESSAGES_JA:
+        raise ValueError(f"未対応のエラーコードです: {error!r}")
+    return _ERROR_MESSAGES_JA[error]
+
+
 def render_initial_registration_email_body(result: InitialRegistrationResult) -> str:
     """access_url_reissue_handler.render_reissue_email_body()と対になる、初回登録完了後に
     送るメール本文の組み立て(実送信自体は既存の承認待ち事項の範囲内で未着手のまま)。"""

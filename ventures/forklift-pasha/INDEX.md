@@ -97,6 +97,9 @@ course-set-pasha/INDEX.md・line-reservation-ai/INDEX.mdと同型)。新しい�
 - visual-asset-procurement-cost-review.md / year-round-proposal-wording-design.md
 - web-form-mockup/register.html・register-confirm.html(フェーズ330。手順1「初回登録
   〈メールアドレス入力〉」画面と送信完了「メールをご確認ください」画面のモックアップ)
+- `render_initial_registration_error_message()`(prototype/initial_registration_
+  handler.py、フェーズ331。register.html記載のエラー表示文言とエラーコードの対応関係を
+  コード化)
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウントの作成が未承認で止まっており
