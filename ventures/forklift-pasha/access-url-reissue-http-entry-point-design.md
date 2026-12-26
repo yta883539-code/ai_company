@@ -110,5 +110,7 @@ settings.html側(JS不使用のモックアップ)は、送信後の画面遷移
 - 実際のWebフォームのルーティング実装(`/f/{accessToken}`というパスをどのCloud
   Functions/Hostingで受けるか)自体は、本venture全体の稼働に必須の前提である実Firestore
   接続・実ドメイン確定と同じ、オーナー承認待ち事項の範囲内のため未着手のまま残す。
-- `receive_reissue_request()`・`main(request)`自体のコード実装は次回以降に行う(本フェーズは
-  設計のみ)。
+- (解消済み・フェーズ238〈2026-11-15 07:00 UTC〉: `receive_reissue_request()`は本フェーズ
+  〈136〉時点で既に机上実装済みであり、`main(request)`ラッパーも`access_url_reissue_
+  handler.py`にフェーズ238で追加実装された〈`get_reissue_runtime_dependencies()`含む〉。
+  本記述はフェーズ332時点まで未更新のまま残っていたため、本フェーズで是正した。)

@@ -8145,3 +8145,42 @@ LPフォームのルーティング実装時、`render_initial_registration_erro
 - 最終更新: 2026-12-26 00:58 UTC(フェーズ331: 詳細は上記。render_initial_registration_
   error_message()を新設。テスト3件追加・既存148件+新規3件=151件・schema検証11件いずれも
   パス、回帰なし。ideas.mdに新規アイデア2件追加)
+
+### フェーズ332(2026-12-26 07:57 UTC定例更新): 個別design.mdファイルの陳腐化棚卸し(アルファベット順、1件目)
+
+承認待ち事項(実GCP/Stripe/メール送信接続)に紐づかない候補として、course-set-pasha・
+kura-pashaで先行している「個別design.mdファイルの『残課題』『次回候補』記載が実装の進捗に
+対して陳腐化していないかのアルファベット順棚卸し」を本ventureでも開始した。1件目として
+access-token-reissue-design.md・access-token-store-firestore-adapter-design.md・
+access-url-reissue-http-entry-point-design.md・billing-budget-cap-safeguard-design.mdの
+4件を確認した。
+
+このうち前3件は既に残課題が解消済み(前2件は解消済み注記あり、billing-budget-cap-
+safeguard-design.mdは残る唯一の課題が「実GCPプロジェクト作成後」に明示的に持ち越されており
+陳腐化なし)だったが、access-url-reissue-http-entry-point-design.md「残課題」2点目
+(`receive_reissue_request()`・`main(request)`のコード実装を「次回以降に行う」とする記載)
+が陳腐化していることを発見した。README.mdフェーズ238で`main(request)`ラッパーが
+`prototype/access_url_reissue_handler.py`に実装済みであるにもかかわらず(フェーズ239の
+deployment-runbook.md是正と同根の記録漏れ)、本ファイル自体は未更新のまま残っていた。
+該当箇所に「(解消済み・フェーズ238)」の注記を追加して是正した。
+
+文書記載の是正のみでプロトタイプ側のPythonコード・web-form-mockup配下のHTML自体の変更は
+伴わない。既存テスト148件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰
+なし)であることを確認した。実GCP/Stripe/メール送信接続、支払い・アカウント作成・外部公開・
+送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する。あわせて
+ideas.mdに新規アイデア2件(入試併願校の入学金「延納・放棄」判断シミュレーター「すべりどめ
+パシャっと」〈小規模・自動起業可能〉、他1件)を追加した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件(branch-
+outreach-individual-drafts.md・branch-outreach-priority-ranking.md・campaign-window-
+approval-contingency.md・candidate-longlist-draft.md)を確認する、(3)残るoshien-pashaは
+次回選定期限(2027-02-28)まで繰り下げ済みのため、同venture側の同種棚卸し横展開要否は選定
+再開時に改めて確認する。
+- 最終更新: 2026-12-26 07:57 UTC(フェーズ332: 詳細は上記。access-url-reissue-http-entry-
+  point-design.mdの陳腐化した残課題記載1件を是正。文書修正のみ、コード変更なし、既存テスト
+  148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
