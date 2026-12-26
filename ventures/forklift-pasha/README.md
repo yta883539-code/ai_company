@@ -8231,3 +8231,67 @@ oshien-pashaは次回選定期限(2027-02-28)まで繰り下げ済みのため�
   いずれも別ファイル側で既に結論済み〉を是正し、福岡所在地項目にも除外済みの注記を追加。
   文書修正のみ、コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。
   ideas.mdに新規アイデア2件追加)
+
+### フェーズ334(2026-12-26 20:57 UTC定例更新): 個別design.mdファイルの陳腐化棚卸し(アルファベット順、3件目)
+
+フェーズ333次回候補(2)に従い、channel-partner-exploration.md・checkout-runtime-
+dependency-failure-applicant-message-design.md・checkout-session-cloud-function-entry-
+point-design.md・checkout-session-completed-event-order-guard-design.mdの4件を確認した。
+
+channel-partner-exploration.mdの各フェーズ追記(フェーズ23〜86)に残る「次回候補」のうち、
+最も新しいフェーズ49時点の「(1)kenkakyo-proposal-draft.mdの提案パスA・Bの送付先候補
+リストに、本フェーズで確定候補に格上げした三重・広島・青森・岩手・宮城・秋田・山形・
+福島・茨城・栃木の各支部の所在地・連絡先情報を反映する」について、kenkakyo-
+proposal-draft.md側を実際に確認したところ、該当する全支部の所在地・連絡先・フェーズ番号が
+既に反映済み(21〜34行目、フェーズ49追記336〜353行目等)であることを確認した。
+channel-partner-exploration.md自体は各フェーズの追記が時系列の調査ログとして自己完結して
+おり、最終のフェーズ86で論点(地方支部の研修会開催時期)が低優先度のまま次回候補から
+正式に除外されているため、現状の記載に是正を要する陳腐化は見つからなかった。
+
+checkout-runtime-dependency-failure-applicant-message-design.mdの「4. 残課題」3点
+(HTML文面の実コード化・実問い合わせ窓口の確定・CSSの共通化方針)は、いずれも実GCP/
+Firestore接続後の結合実装待ちという既知のブロッカーに正しく紐づいており(3点目は
+error-page-css-commonality-design.md〈フェーズ195〉で既に方針確定済みである旨も明記
+されている)、陳腐化は見つからなかった。
+
+checkout-session-cloud-function-entry-point-design.mdの「5. 残課題」3点についても、
+1点目(実Stripe Checkout Session API呼び出し)・3点目(実デプロイ・実ドメイン確定)は
+いずれも実Stripe/GCP接続というオーナー承認待ちの既知のブロッカーに正しく紐づいており、
+2点目(plan-selection.htmlのボタン配線)は「→フェーズ143 plan-selection-submission-
+wiring-design.mdで設計済み」という矢印注記で既に解決済みである旨が明示されているため、
+陳腐化は見つからなかった。
+
+checkout-session-completed-event-order-guard-design.mdの「次回候補」2点のうち、(1)
+`customer.subscription.deleted`・`customer.subscription.created`への同種ガードの横展開は
+フェーズ214(subscription-lifecycle-event-order-guard-design.md)で既に実装済みであり
+一見陳腐化のように見えたが、本ファイル自体がフェーズ287(README.md該当箇所)で「各
+venture側の実装待ちという正当な保留であり是正を要する陳腐化ではない」と既に確認済みで
+あることを再確認した((2)event-komiguai-pasha・oshien-pashaの同種ガード有無の確認も
+同様にフェーズ222でoshien-pasha側を検証済み・event-komiguai-pashaは実装待ちのまま
+継続監視中であり、いずれも陳腐化ではなく正当な保留)。
+
+4件とも是正を要する陳腐化記載は見つからなかった(文書修正・コード変更いずれも伴わない
+確認のみのフェーズ)。既存テスト148件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、
+いずれもパス(回帰なし)であることを確認した。実GCP/Stripe/メール送信接続、支払い・
+アカウント作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは
+発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況の
+みを記録する。あわせてideas.mdに新規アイデア2件(帰省中の実家での正月準備役割分担支援
+「ぶんたんパシャっと」〈小規模・自動起業可能〉、他1件)を追加し、presentations.mdにも
+投資版を追記した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件(ci-setup.md・
+cloud-monitoring-alert-policy-design.md・content-generation-time-estimate.md・
+customer-interview-design.md)を確認する、(3)残るoshien-pashaは次回選定期限
+(2027-02-28)まで繰り下げ済みのため、同venture側の同種棚卸し横展開要否は選定再開時に
+改めて確認する。
+- 最終更新: 2026-12-26 20:57 UTC(フェーズ334: 詳細は上記。個別design.mdファイル4件
+  〈channel-partner-exploration.md・checkout-runtime-dependency-failure-applicant-
+  message-design.md・checkout-session-cloud-function-entry-point-design.md・
+  checkout-session-completed-event-order-guard-design.md〉の陳腐化棚卸しを実施、
+  いずれも是正を要する陳腐化は見つからず。文書修正・コード変更なし、既存テスト148件・
+  schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.md
+  にも投資版を追記)
