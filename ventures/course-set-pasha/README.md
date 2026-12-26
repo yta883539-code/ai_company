@@ -4323,15 +4323,52 @@ GCPプロジェクト作成待ちという現状のブロッカーを正確に�
 (次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/
 Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
 
+- フェーズ472(2026-12-26 00:57 UTC定例更新): フェーズ471の次回候補(4)を受け、個別design.md
+  ファイルの「次回候補」陳腐化棚卸しをファイル名のアルファベット順で継続し、次の4件
+  (firestore-provider-adapter-design.md・firestore-runtime-dependency-failure-form-
+  submission-response-design.md・firestore-security-rules-draft.md・firestore-security-
+  rules-emulator-verification.md)を確認した(累計17件/40件)。
+
+  このうちfirestore-provider-adapter-design.mdは、29節(フェーズ441)で23.4節の次回候補
+  「トライアル再開時の扱い」の検討を既に解消済みであり、以降の記載変更も無いため新たな
+  陳腐化は見当たらなかった。残り3件(firestore-runtime-dependency-failure-form-submission-
+  response-design.md・firestore-security-rules-draft.md・firestore-security-rules-
+  emulator-verification.md)についても、いずれも同じくフェーズ441(2026-12-08)時点の
+  INDEX.md「インフラ・運用」節の棚卸しで既に確認済みであり、その後の記載変更も無く、残って
+  いる「次回候補」はいずれも実Firestore/実GCPプロジェクト承認待ちという既知のブロッカーを
+  正確に反映したものであることを再確認した。新たな陳腐化は見つからなかった。
+
+  本フェーズは文書の確認のみでコード変更は伴わない。回帰確認として`python3 -I -m
+  unittest discover -s ventures/course-set-pasha/prototype -p "test_*.py"`(963件)・
+  `python3 -I ventures/course-set-pasha/schema/validate_test_cases.py`(22件)を再実行し、
+  いずれもパス(回帰なし)であることを確認した。実GCP/Stripe/LINEアカウント作成、支払い・
+  外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは本フェーズ
+  では発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続
+  状況のみ記録する。あわせてideas.mdに新規アイデア2件(松の内明けの正月飾りをどんど焼きに
+  出す前の持ち込み可否チェックリスト・最寄り開催情報検索案内生成「どんど焼きパシャっと」
+  〈小規模・自動起業可能〉、その発展版の神社本庁/地域神社/自治体・観光協会向けどんど焼き
+  開催情報・持ち込みルール統一案内プラットフォーム〈投資・大規模につき要相談〉)を追加し、
+  presentations.mdに後者の簡易プレゼンを追記した。ideas.md内を「どんど焼きパシャっと」
+  「正月飾り.*何が燃やせる」「燃やせる.*正月飾り」で検索し、いずれも初出であることを確認した。
+
+  2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+  アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+  残っている件)について、依然いずれの回答も確認できていない(50日目)。直近のオーナーへの
+  直接プッシュ通知(2026-12-25 04:57 UTC)から約20時間・24時間未満のため、established済みの
+  「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も新規の重大な問題
+  発見ではなく既存design.mdファイルの陳腐化棚卸し(問題なし)・新規アイデア追加にとどまる
+  ため、再通知は見送る(次回判断は24時間経過時点〈2026-12-26 04:57 UTC以降〉で改めて行う)。
+  実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+  一切行っていない。
+
 次回候補: (1)運営方針確認(2026-11-08 08:00 UTC記載)および謝礼方針・連絡可否の回答が
 引き続き未回答のため、得られた場合はその着手を最優先、(2)実LLM接続の承認後、
 rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)残り19ケースへの
-表示整形拡張は引き続き有用性確認後に判断、(4)本venture配下の残り28件(41件中、本フェーズまで
-累計13件確認済み)の個別design.mdファイルの「次回候補」陳腐化棚卸しを次回以降も継続する、
+表示整形拡張は引き続き有用性確認後に判断、(4)本venture配下の残り23件(40件中、本フェーズまで
+累計17件確認済み)の個別design.mdファイルの「次回候補」陳腐化棚卸しを次回以降も継続する、
 (5)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
 優先的に選定する運用を継続)。
-- 最終更新: 2026-12-25 16:57 UTC(フェーズ471: 詳細は上記。deletion-candidate-query-
-  consolidation-decision.mdの「firestore-composite-index-plan.md未新設」という次回候補が
-  フェーズ301〈2026-10-17〉時点で既に解消済みだった陳腐化記載を新規発見し是正。他4件は
-  陳腐化なしを確認。コード変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。
+- 最終更新: 2026-12-26 00:57 UTC(フェーズ472: 詳細は上記。個別design.mdファイルの「次回候補」
+  陳腐化棚卸しを4件継続(firestore-provider-adapter-design.md他3件、累計17/40件)、新たな
+  陳腐化は見つからず。コード変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。
   ideas.mdに新規アイデア2件、presentations.mdに1件追加)
