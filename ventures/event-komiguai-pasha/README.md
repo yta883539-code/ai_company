@@ -6491,3 +6491,51 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   docstringの陳腐化〈呼び出し元モジュール名の誤り・「未結線」という記載の陳腐化〉を発見・
   是正。コード変更(振る舞い変更)は伴わず、既存テスト252件・schema検証22件いずれもパス、
   回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追加)
+
+## フェーズ234(2026-12-26 09:57 UTC)
+
+フェーズ233「次回候補」(3)(INDEX.md記載の他文書の陳腐化点検を継続)に対応し、
+「インフラ・運用」節のcustom-domain-vs-default-url-decision.md(フェーズ50・167)と
+vendor-breach-key-rotation-runbook.md(フェーズ48)の2件を点検した。
+
+custom-domain-vs-default-url-decision.mdは、フェーズ167是正後の内容(4つのCloud Run
+functions構成を前提とした1節の前提整理、3-1節の4ホスト名問題への対応方針、6節の実
+デプロイ時残課題)が現状のlanding-page/result.htmlの実装(問い合わせフォームへのリンクは
+依然`href="#"`・`aria-disabled="true"`の非活性リンクのまま、7箇所のCTAリンク全てで
+確認)と整合しており、陳腐化は見つからなかった。
+
+vendor-breach-key-rotation-runbook.mdの保有キー一覧(Stripe・LLM APIプロバイダ・GCP
+サービスアカウント鍵の3種)についても、GCP行が参照する`prototype/form_submission_
+intake.py`が実際にprototype/配下に存在し、モジュールdocstringで「Webフォームから届く
+単発イベントメモをLLM呼び出し前に受け付ける処理の骨格」を担う独立モジュールであることを
+確認した。これはフェーズ233で発見したidempotency_key_index_store.py側の呼び出し元誤
+記載(`form_submission_intake.py`相当とする記載が誤り)とは別個の、実在する正しいモジュール
+を指しているため、本runbookの記載自体に問題はないことを確認した。両文書とも陳腐化なし
+(問題なし)。
+
+本フェーズは点検のみでコード変更は伴わない。既存テスト252件(`python3 -I -m unittest
+discover -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)
+をいずれも再実行しパス(回帰なし)であることを確認した。実LLM/Stripe/GCP/Firestore接続、
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答
+継続状況のみを記録する。あわせてideas.mdに新規アイデア2件(お年玉付き年賀はがき当選番号
+照合チェッカー「としだまパシャっと」〈小規模・自動起業可能〉・その発展版である年賀はがき
+撮影OCR自動読取×公式当選番号自動連携プラットフォーム〈投資・大規模につき要相談〉)を
+追加し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(50日目)。直近の
+オーナーへの直接プッシュ通知(2026-12-26 04:57 UTC)から約5時間・24時間未満のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も
+新規の重大な問題発見ではなく既存文書の陳腐化点検(問題なし)・新規アイデア追加にとどまる
+ため、再通知は見送る(次回判断は24時間経過時点〈2026-12-27 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)候補1・候補2の確定情報補完はWebSearchの範囲では手段的に
+行き詰まっているため探索頻度を下げたまま維持する、(3)INDEX.md記載の他文書の陳腐化点検を
+次回以降も継続する、(4)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-26 09:57 UTC(フェーズ234: 詳細は上記。custom-domain-vs-default-url-
+  decision.md・vendor-breach-key-rotation-runbook.mdの2件を陳腐化点検し、いずれも問題
+  なしと確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。
+  ideas.mdに新規アイデア2件追加、presentations.mdに1件追加)
