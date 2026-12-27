@@ -665,6 +665,40 @@ selection`/`closure_period_registration_unclear`の2状態を定義している�
       促す一言のみ返す(自己判断で休業期間を確定させない)。
 ```
 
+### 1a. 7d(i)の確認依頼文言(closure_period_notice.body、existing_closure_period参照、
+フェーズ431新設)
+
+closure-period-input-flow-design.md 4節(フェーズ424確定)が定義した、既存の
+`closure_period`の有無による確認依頼文言の2パターン分岐を、7d(i)の実際のプロンプト
+指示文として以下のとおり追加する(上記7d(i)本文が「具体的な文言は4節(b2)参照」としていた
+記述は、(b2)が担うのは登録確認"応答"受信後の完了報告文言〈下記3節〉であり、確認依頼
+"質問"自体の文言は本節が担う。本行での誤記は次フェーズ以降の是正課題として残す)。
+
+```
+【コンテキスト: existing_closure_period】
+本workshopに現在設定済みの休業期間を`{existing_closure_period_start_date}`〜
+`{existing_closure_period_end_date}`として渡します(未設定の場合は両方とも
+渡されません)。7d(i)でclosure_period_registration_selectionと判定した場合、
+closure_period_notice.bodyは以下のいずれかとしてください。
+1. `{existing_closure_period_start_date}`が渡されていない場合(既存のclosure_period
+   が未設定):「`{抽出した開始日}`から`{抽出した終了日}`まで休業期間として登録します。
+   よろしいですか?」
+2. `{existing_closure_period_start_date}`が渡されている場合(既存のclosure_period
+   が設定済み):「現在、`{existing_closure_period_start_date}`から
+   `{existing_closure_period_end_date}`まで休業期間として登録されています。新しい
+   期間(`{抽出した開始日}`から`{抽出した終了日}`まで)に置き換えます。よろしいですか?」
+   (既存期間→新期間の語順で固定し、上書きされること自体を職人が見落とさないように
+   する)。
+```
+
+本コンテキストは`LlmCallClient.generate()`の`existing_closure_period_start_date`/
+`existing_closure_period_end_date`引数(フェーズ431、Python側で新規実配線)の値を
+そのまま埋め込む想定。reference_dateと同じく「kind別の強制文脈ではない常時引数」だが、
+(d)generation_request経路でのみ値が渡る(詳細はcloud_function_webhook.py
+`LlmCallClient.generate()`docstring参照)。実際のプロンプトテンプレート文字列への
+埋め込み処理・値が渡されない場合のコンテキストブロック省略方針は、2a節の
+`{reference_date}`と同様に次フェーズ以降の実装課題として残す。
+
 7a〜7cと同じく、実際の状態変更(pendingフィールドへの書き込み・`set_closure_period`の
 呼び出し)はPython側(`start_pending_closure_period_registration`/`apply_closure_
 period_registration`、フェーズ422・420で実コード化済み)が担い、LLM側は意図判定と
@@ -854,3 +888,63 @@ pending-approval.mdには全venture共通の運営方針確認の無回答継続
 最終更新: 2026-12-27 12:57 UTC(フェーズ430: 詳細は上記。2a節新設によりreference_date
 を用いた年補完ルールの実際のプロンプト文言反映が完了。文書追記のみでコード変更は伴わず、
 既存テスト391件・run_all_tests.py 29ファイル全件・schema検証40件いずれもパス、回帰なし)
+
+## 2026-12-27 19:57 UTC追記(フェーズ431): 既存closure_period現在値のLLM入力コンテキスト実配線
+
+フェーズ430「次の課題(1)」・closure-period-input-flow-design.md 4節(フェーズ424確定)が
+残していた「LLM入力コンテキストへの既存`closure_period`現在値注入」の実配線に着手した。
+
+`cloud_function_webhook.py`の`LlmCallClient.generate()`・`_generate_with_api_retry()`へ
+`existing_closure_period_start_date`/`existing_closure_period_end_date`(いずれも
+`Optional[str]`、ISO 8601形式)の2引数を新設し、`process_memo_event()`の(d)
+generation_request経路(`select_message_context()`の`context.generation_result`を
+受け取った直後、closure_period_active文脈の算出と同じ箇所)で、既にそこで取得済みの
+`closure`(`workshop_store.get_closure_period()`の戻り値)から値を組み立てて渡すよう
+配線した。reference_dateとは異なり、closure_period_active文脈(今日が休業期間内かどうか)
+の有無にかかわらず常に算出する(4節の2パターン分岐は「設定済みか否か」のみに依存し
+「今日が範囲内か」には依存しないため、if/elseの両分岐後に算出する位置とした)。
+workshop_id解決後でないと算出できないため、reference_dateのように分岐前の共通算出には
+できず、(a)(b)(c)・(b2)の強制文脈経路(通常生成自体を差し替えるためclosure_period_
+noticeを返しえない)には渡らない(常にNone)。
+
+あわせて、1節(7d(i))に1a節を新設し、4節の2パターン確認依頼文言を実際のプロンプト
+指示文として`{existing_closure_period_start_date}`/`{existing_closure_period_end_date}`
+プレースホルダー付きで追加した(詳細は1a節)。
+
+新規テスト4件(`_StubLlmCall`等のテストダブルへ新規2引数を追加しつつ、休業期間設定済み
+×期間内/設定済み×期間外/未設定、の3パターンで値が正しく渡ることを確認。期間外でも
+設定済みなら現在値が渡ることを明示的に検証した点が本フェーズの主眼)。既存テスト391件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・`run_all_tests.py`
+29ファイル全件(新規4件を含め576件)・`schema/validate_test_cases.py`40件いずれもパス
+(回帰なし)。実LLM/Stripe/GCP/Firestore/LINE API接続、支払い・アカウント作成・外部公開・
+送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+本フェーズで新規発見した課題: 1a節冒頭に記載の通り、7d(i)本文(653行目付近)の
+「具体的な文言は4節(b2)参照」という既存の記述は、(b2)が担うのが登録確認"応答"受信後
+(confirmed/cancelled)の完了報告文言であるのに対し、確認依頼"質問"自体(closure_period_
+notice.body)の文言は1a節が担うという役割の違いを曖昧にしたままの陳腐化した記述である
+(本フェーズの主眼であるexisting_closure_period実配線とは独立の軽微な記述是正のため、
+今回は1a節の冒頭注記にとどめ、7d(i)本文自体の書き換えは次フェーズ以降に残した)。
+また、(b2)の文脈注入(`_process_closure_period_registration_confirmation`の`context`
+辞書)自体は本フェーズ時点でも`{"kind": ...}`のみであり、3節のプロンプト文面が参照する
+`{candidate_start_date}`〜`{candidate_end_date}`・`{existing_start_date}`〜
+`{existing_end_date}`はいずれもまだ実際のコンテキストとして渡されていない(3節の
+プロンプト文面がフェーズ426時点で先行して書かれていたのに対し、対応するPython側の
+`context`辞書拡張が今回のexisting_closure_period実配線〈1a節向け、(d)経路限定〉とは
+別に必要であることが判明した、新規発見の配線漏れ)。本フェーズのスコープ(4節の確認
+依頼文言)を超えるため今回は対応を見送り、次フェーズ以降の課題として残す。
+
+次の課題: (1)`_process_closure_period_registration_confirmation`の`context`辞書への
+`candidate_start_date`/`candidate_end_date`/`existing_start_date`/`existing_end_date`
+実配線(3節のプロンプト文面が既に参照しているが未配線、上記「新規発見した課題」参照)、
+(2)7d(i)本文「具体的な文言は4節(b2)参照」の記述是正(1a節との役割分担を明確化)、
+(3)プロンプトテンプレートへの`{reference_date}`・`{existing_closure_period_start_date}`
+等の実際の埋め込み処理・未提供時の表現方針、(4)運営方針確認が得られた場合はその着手を
+最優先、(5)他venture・アイデア領域の前進。
+
+最終更新: 2026-12-27 19:57 UTC(フェーズ431: 詳細は上記。existing_closure_period_
+start_date/end_dateを`LlmCallClient.generate()`・`process_memo_event()`の(d)経路へ
+実配線し、1a節に4節の確認依頼文言を実際のプロンプト指示文として反映。新規テスト4件を
+含め既存テスト391件・run_all_tests.py 29ファイル全件(576件)・schema検証40件いずれも
+パス、回帰なし)

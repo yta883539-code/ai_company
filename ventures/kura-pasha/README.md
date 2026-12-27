@@ -4073,3 +4073,63 @@ flow-design.md「次の課題」記載)、(3)プロンプトテンプレート�
   に2a節を新設し、reference_dateを用いた年補完ルールの実際のプロンプト文言反映が
   完了。文書追記のみ、コード変更なし、既存テスト391件・run_all_tests.py 29ファイル
   全件・schema検証40件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
+
+## フェーズ431(2026-12-27 19:57 UTC定例更新)
+
+フェーズ430「次の課題(1)」・closure-period-input-flow-design.md 4節(フェーズ424確定)が
+残していた、LLM入力コンテキストへの既存`closure_period`現在値注入の実配線に着手した。
+
+`cloud_function_webhook.py`の`LlmCallClient.generate()`・`_generate_with_api_retry()`へ
+`existing_closure_period_start_date`/`existing_closure_period_end_date`
+(いずれも`Optional[str]`、ISO 8601形式)を新設し、`process_memo_event()`の(d)
+generation_request経路(closure_period_active文脈の算出と同じ箇所、workshop_id解決後)
+で、既に取得済みの`closure`(`workshop_store.get_closure_period()`)から値を組み立てて
+渡すよう配線した。reference_dateと異なりworkshop_id解決後でないと算出できないため、
+(a)(b)(c)・(b2)の強制文脈経路(通常生成自体を差し替えるためclosure_period_noticeを
+返しえない)には渡らない(常にNone)。closure_period_active文脈の有無(今日が休業期間内
+かどうか)とは独立に、closure_period自体が設定済みであれば常に渡す(4節の確認依頼文言
+2パターン分岐は「設定済みか否か」のみに依存するため)。あわせて、llm-system-prompt-
+draft.mdに1a節を新設し、4節の確認依頼文言2パターンを実際のプロンプト指示文として反映した。
+
+本フェーズで、test_cloud_function_webhook.pyの`if __name__`呼び出しブロックに、本フェーズ
+まで一度も実行されていなかった既存テスト3件(フェーズ416で新設したclosure_period_active
+文脈注入関連のテスト)の呼び出し漏れを新規発見・是正した。本スクリプトは`unittest.
+TestCase`ベースではなく、この呼び出しブロックに列挙した関数のみを実行する素朴な方式のため、
+呼び出し漏れがあってもエラーにならず、フェーズ416以降「既存テストN件いずれもパス」と
+記録され続けていた(テスト自体は実行すれば正しくパスする内容だったため、コード側の
+回帰ではなく、テスト実行漏れという別種の欠落だった)。
+
+新規発見の別課題として、(b2)確認応答検知(`_process_closure_period_registration_
+confirmation`)側の`context`辞書は本フェーズ時点でも`{"kind": ...}`のみであり、
+llm-system-prompt-draft.md 3節のプロンプト文面が既に参照している
+`{candidate_start_date}`〜`{candidate_end_date}`・`{existing_start_date}`〜
+`{existing_end_date}`はいずれもまだ実際のコンテキストとして渡されていないことが判明した。
+本フェーズのスコープ(4節の確認依頼"質問"文言)を超えるため今回は対応を見送り、次フェーズ
+以降の課題として残す。
+
+新規テスト2件(休業期間設定済み×期間内/設定済み×期間外の2パターンで値が正しく渡ることを
+検証。期間外でも設定済みなら現在値が渡ることを明示的に確認した点が主眼)+呼び出し漏れ
+是正3件を含め、既存テスト391件(`discover`)・`run_all_tests.py`29ファイル全件(585件)・
+`schema/validate_test_cases.py`40件いずれもパス(回帰なし)。実LLM/Stripe/GCP/Firestore/
+LINE API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも一切行っていない。
+承認が必要な新規アクションは発生していないため、pending-approval.mdには全venture共通の
+運営方針確認の無回答継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(51日目)。直近のオーナーへの直接プッシュ通知(2026-12-27 18:57 UTC)から約1時間のため
+再通知基準(24時間以上無回答)には遠く届いておらず、再通知は見送る(次回判断は24時間経過
+時点〈2026-12-28 18:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE API接続、
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)(b2)確認応答検知側の
+`context`辞書への`candidate_start_date`等の実配線(本フェーズで新規発見、上記参照)、
+(3)7d(i)本文「具体的な文言は4節(b2)参照」の記述是正、(4)プロンプトテンプレートへの
+`{reference_date}`・`{existing_closure_period_start_date}`等の実際の埋め込み処理、
+(5)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+優先的に選定する運用を継続。oshien-pashaは2027-02-28まで選定優先度を下げたまま維持)。
+- 最終更新: 2026-12-27 19:57 UTC(フェーズ431: 詳細は上記。existing_closure_period_
+  start_date/end_dateを`LlmCallClient.generate()`・process_memo_event()の(d)経路へ
+  実配線し、llm-system-prompt-draft.md 1a節に4節の確認依頼文言を反映。あわせて
+  test_cloud_function_webhook.pyの既存テスト3件の呼び出し漏れを新規発見・是正。
+  新規テスト2件+是正3件を含め既存テスト391件・run_all_tests.py 29ファイル全件
+  (585件)・schema検証40件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)

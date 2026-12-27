@@ -474,6 +474,8 @@ class LlmCallClient(Protocol):
         retry_context: Optional[str] = None,
         context: Optional[dict] = None,
         reference_date: Optional[str] = None,
+        existing_closure_period_start_date: Optional[str] = None,
+        existing_closure_period_end_date: Optional[str] = None,
     ) -> dict:
         """schema/output.schema.jsonに準拠した構造化出力(dict)を返す想定。
 
@@ -503,6 +505,23 @@ class LlmCallClient(Protocol):
         残す(本protocol・スタブ実装は値をそのまま保持するだけ)。`event["timestamp"]`
         が欠落・不正な場合はNoneとなり、年補完の判定材料なしの既存動作にフォールバック
         する(安全側、既存呼び出し元の挙動は変更しない)。
+
+        existing_closure_period_start_date・existing_closure_period_end_dateが渡された
+        場合(フェーズ431、新設。closure-period-input-flow-design.md 4節・フェーズ424で
+        確定した上書き確認文言の2パターン分岐を実際に成立させるためのコンテキスト)、
+        当該workshopに現在設定済みの`closure_period`(contractor_transfer_notice.
+        candidate_member_nameと同じ発想で、statusがclosure_period_registration_
+        selectionのときのclosure_period_notice.body生成にのみ使う想定の補助情報)の
+        開始日・終了日をISO 8601("YYYY-MM-DD")文字列で表す。`closure_period`が
+        未設定の場合は両方ともNone。reference_dateと同じ「kind別の強制文脈ではない
+        常時引数」だが、reference_dateと異なりworkshop_id解決後でないと算出できない
+        ため(d)経路(process_generation_request経路)でのみ渡り、(a)(b)(c)・(b2)の
+        強制文脈経路(通常生成自体を差し替えるため、そもそもclosure_period_noticeを
+        返しえない)では常にNoneのまま渡される。実LLM接続後、既存値がNoneかどうかで
+        4節の2パターン(未設定時はそのまま登録確認/設定済み時は既存期間→新期間の
+        語順で上書きを明示)をシステムプロンプトへ反映する契約とする(本protocol・
+        スタブ実装は値をそのまま保持するだけで、具体的なプロンプト文面への反映自体は
+        次フェーズ以降の課題として残す)。
         """
         ...
 
@@ -926,6 +945,8 @@ def _generate_with_api_retry(
     retry_context: Optional[str] = None,
     context: Optional[dict] = None,
     reference_date: Optional[str] = None,
+    existing_closure_period_start_date: Optional[str] = None,
+    existing_closure_period_end_date: Optional[str] = None,
 ) -> dict:
     """LLM API呼び出し自体の失敗(LlmApiError)に対し、即時1回のみリトライする。
     2回とも失敗した場合はLlmApiErrorをそのまま呼び出し元へ伝播させる。
@@ -934,14 +955,21 @@ def _generate_with_api_retry(
     新設)。再生成時(retry_context指定時)も同じcontextを渡し続ける(強制文脈は検証
     エラーの有無に関わらず維持される)。reference_dateも同様にgenerate()のreference_
     date引数へそのまま転送する(フェーズ428、新設。再生成時も同じ値を渡し続ける)。
+    existing_closure_period_start_date・existing_closure_period_end_dateも同様に
+    generate()の同名引数へそのまま転送する(フェーズ431、新設。再生成時も同じ値を
+    渡し続ける)。
     """
     try:
         return llm_call.generate(
             memo_text, retry_context=retry_context, context=context, reference_date=reference_date,
+            existing_closure_period_start_date=existing_closure_period_start_date,
+            existing_closure_period_end_date=existing_closure_period_end_date,
         )
     except LlmApiError:
         return llm_call.generate(
             memo_text, retry_context=retry_context, context=context, reference_date=reference_date,
+            existing_closure_period_start_date=existing_closure_period_start_date,
+            existing_closure_period_end_date=existing_closure_period_end_date,
         )
 
 
@@ -1447,6 +1475,18 @@ def process_memo_event(
         常時引数)。新規の外部API接続は不要(LINE Webhookイベントが元々持つ
         フィールドのみを用いる)。`timestamp`欠落時はNoneとなり、reference_date未導入
         時と同じ既存動作にフォールバックする。
+    11. (フェーズ431、新設。closure-period-input-flow-design.md 4節・フェーズ424方針)
+        (d)generation_request経路(8.で`context.generation_result`を受け取った直後、
+        closure_period_active文脈の算出と同じ箇所)でのみ、`workshop_store.
+        get_closure_period()`の戻り値から`existing_closure_period_start_date`/
+        `existing_closure_period_end_date`(いずれもISO 8601文字列、未設定ならNone)を
+        算出し、`llm_call.generate()`へ常時引数として渡す。10.のreference_dateと異なり
+        workshop_id解決後でないと算出できないため分岐前の共通算出はできず、
+        (a)(b)(c)・(b2)の強制文脈経路(通常生成自体を差し替えるためclosure_period_
+        noticeを返しえない)には渡らない(常にNone)。closure_period_active文脈の
+        有無(今日が休業期間内かどうか)とは独立に、closure_period自体が設定済みで
+        あれば常に渡す(4節の確認依頼文言2パターン分岐は「設定済みか否か」のみに
+        依存するため)。
     """
     message = event.get("message", {})
     if message.get("type") != "text":
@@ -1628,12 +1668,27 @@ def process_memo_event(
             }
         else:
             generation_context = None
+
+        # closure-period-input-flow-design.md 4節(フェーズ424確定)・フェーズ431で
+        # 実配線する既存closure_period現在値のLLM入力コンテキスト注入。上記の
+        # closure_period_active文脈(今日が休業期間内かどうか)とは独立に、
+        # closure_period_registration_selection検知時のclosure_period_notice.body
+        # 2パターン分岐(4節)にLLMが現在値を使えるよう、(d)経路でのみ常に算出する
+        # (reference_dateと異なりworkshop_id解決後でないと算出できないため、
+        # 分岐前ではなくこの(d)ブロック内で算出する。(a)(b)(c)・(b2)は通常生成自体を
+        # 差し替える強制文脈のためclosure_period_noticeを返しえず、この値は不要)。
+        existing_closure_period_start_date = closure.start_date.isoformat() if closure else None
+        existing_closure_period_end_date = closure.end_date.isoformat() if closure else None
     else:
         generation_context = None
+        existing_closure_period_start_date = None
+        existing_closure_period_end_date = None
 
     try:
         instance = _generate_with_api_retry(
             llm_call, memo_text, context=generation_context, reference_date=reference_date,
+            existing_closure_period_start_date=existing_closure_period_start_date,
+            existing_closure_period_end_date=existing_closure_period_end_date,
         )
     except LlmApiError:
         reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
@@ -1651,6 +1706,8 @@ def process_memo_event(
             instance = _generate_with_api_retry(
                 llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors),
                 context=generation_context, reference_date=reference_date,
+                existing_closure_period_start_date=existing_closure_period_start_date,
+                existing_closure_period_end_date=existing_closure_period_end_date,
             )
         except LlmApiError:
             reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)

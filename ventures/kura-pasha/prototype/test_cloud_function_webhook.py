@@ -583,8 +583,14 @@ class _StubLlmCall:
         self._instances = list(instances)
         self.calls = []
 
-    def generate(self, memo_text, retry_context=None, context=None, reference_date=None):
-        self.calls.append((memo_text, retry_context, context, reference_date))
+    def generate(
+        self, memo_text, retry_context=None, context=None, reference_date=None,
+        existing_closure_period_start_date=None, existing_closure_period_end_date=None,
+    ):
+        self.calls.append((
+            memo_text, retry_context, context, reference_date,
+            existing_closure_period_start_date, existing_closure_period_end_date,
+        ))
         if len(self._instances) > 1:
             return self._instances.pop(0)
         return self._instances[0]
@@ -594,7 +600,10 @@ class _AlwaysFailingLlmCall:
     def __init__(self):
         self.calls = 0
 
-    def generate(self, memo_text, retry_context=None, context=None, reference_date=None):
+    def generate(
+        self, memo_text, retry_context=None, context=None, reference_date=None,
+        existing_closure_period_start_date=None, existing_closure_period_end_date=None,
+    ):
         self.calls += 1
         raise LlmApiError("stub failure")
 
@@ -607,7 +616,10 @@ class _FlakyOnceLlmCall:
         self._instance = instance
         self.calls = 0
 
-    def generate(self, memo_text, retry_context=None, context=None, reference_date=None):
+    def generate(
+        self, memo_text, retry_context=None, context=None, reference_date=None,
+        existing_closure_period_start_date=None, existing_closure_period_end_date=None,
+    ):
         self.calls += 1
         if self.calls == 1:
             raise LlmApiError("stub failure")
@@ -1755,6 +1767,81 @@ def test_process_memo_event_omits_closure_context_when_closure_period_not_set():
     )
     check("closure_period未設定時も通常どおり生成できる", result.reply_sent is True)
     check("closure_period未設定時はcontextを渡さない", llm_call.calls[0][2] is None)
+    check(
+        "closure_period未設定時はexisting_closure_period_*もNone(フェーズ431)",
+        llm_call.calls[0][4] is None and llm_call.calls[0][5] is None,
+    )
+
+
+# ---------------------------------------------------------------------------
+# closure-period-input-flow-design.md 4節(フェーズ424確定)・フェーズ431:
+# (d)generation_request経路への既存closure_period現在値のLLM入力コンテキスト注入
+# (closure_period_active文脈〈今日が休業期間内か〉とは独立な、常時算出される補助値)
+# ---------------------------------------------------------------------------
+
+def test_process_memo_event_passes_existing_closure_period_when_within_period():
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_EXISTING_CLOSURE", "W_EXISTING_CLOSURE")
+    workshops.set_plan("W_EXISTING_CLOSURE", "standard")
+    workshops.set_members("W_EXISTING_CLOSURE", "U_EXISTING_CLOSURE", ["U_EXISTING_CLOSURE"])
+    workshops.set_profile_collection_step("W_EXISTING_CLOSURE", "completed")
+    workshops.set_trial_start_at("W_EXISTING_CLOSURE", FEB)
+    workshops.set_trial_generation_used("W_EXISTING_CLOSURE", True)
+    workshops.set_subscription_status("W_EXISTING_CLOSURE", "active")
+    workshops.set_closure_period(
+        "W_EXISTING_CLOSURE", ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_EXISTING_CLOSURE"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=datetime(2027, 1, 1, 9, 0, 0),
+    )
+    check("休業期間中でも通常どおり生成できる", result.reply_sent is True)
+    check(
+        "休業期間中はexisting_closure_period_start_dateに現在値が渡る",
+        llm_call.calls[0][4] == "2026-12-29",
+    )
+    check(
+        "休業期間中はexisting_closure_period_end_dateに現在値が渡る",
+        llm_call.calls[0][5] == "2027-01-05",
+    )
+
+
+def test_process_memo_event_passes_existing_closure_period_when_outside_period():
+    # closure_period_active文脈(今日が範囲内か)とは独立に、今日が範囲外でも
+    # 既存closure_period自体が設定済みであれば現在値を渡すことを確認する
+    # (closure_period_notice.bodyの4節2パターン分岐は「設定済みか否か」のみに
+    # 依存し、「今日が範囲内か」には依存しないため)。
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_EXISTING_CLOSURE_OUT", "W_EXISTING_CLOSURE_OUT")
+    workshops.set_plan("W_EXISTING_CLOSURE_OUT", "standard")
+    workshops.set_members("W_EXISTING_CLOSURE_OUT", "U_EXISTING_CLOSURE_OUT", ["U_EXISTING_CLOSURE_OUT"])
+    workshops.set_profile_collection_step("W_EXISTING_CLOSURE_OUT", "completed")
+    workshops.set_trial_start_at("W_EXISTING_CLOSURE_OUT", FEB)
+    workshops.set_trial_generation_used("W_EXISTING_CLOSURE_OUT", True)
+    workshops.set_subscription_status("W_EXISTING_CLOSURE_OUT", "active")
+    workshops.set_closure_period(
+        "W_EXISTING_CLOSURE_OUT", ClosurePeriod(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5))
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    result = process_memo_event(
+        _make_event("新規、ブリティッシュ、牛革", user_id="U_EXISTING_CLOSURE_OUT"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=datetime(2027, 1, 10, 9, 0, 0),
+    )
+    check("休業期間の範囲外でも通常どおり生成できる", result.reply_sent is True)
+    check("休業期間の範囲外ではclosure_period_active文脈は渡らない(既存動作)", llm_call.calls[0][2] is None)
+    check(
+        "休業期間の範囲外でも既存closure_periodの現在値は渡る(設定済みのため)",
+        llm_call.calls[0][4] == "2026-12-29" and llm_call.calls[0][5] == "2027-01-05",
+    )
 
 
 def test_process_memo_event_blocks_with_payment_suspended_notice_after_grace_period():
@@ -4789,6 +4876,16 @@ if __name__ == "__main__":
     test_process_memo_event_wires_closure_period_registration_confirmation_cancelled_from_store()
     test_process_memo_event_wires_closure_period_registration_confirmation_reconfirm_unclear_from_store()
     test_process_memo_event_does_not_trigger_closure_period_registration_confirmation_for_non_contractor_sender()
+    # フェーズ431で新規発見: 以下5件はいずれも定義済みだったが本`if __name__`ブロックへの
+    # 呼び出し追加が漏れており、これまで一度も実行されないまま「既存テストN件いずれも
+    # パス」と記録され続けていた(本スクリプトは`unittest.TestCase`ベースではなく、
+    # ここに列挙した関数のみを実行する素朴な方式のため、呼び出し漏れがあっても
+    # SyntaxError等では検出されない)。
+    test_process_memo_event_injects_closure_period_active_context_when_within_period()
+    test_process_memo_event_omits_closure_context_outside_closure_period()
+    test_process_memo_event_omits_closure_context_when_closure_period_not_set()
+    test_process_memo_event_passes_existing_closure_period_when_within_period()
+    test_process_memo_event_passes_existing_closure_period_when_outside_period()
     test_process_memo_event_checkout_intent_issues_real_checkout_session_when_connected()
     test_process_memo_event_checkout_intent_requires_linking_when_unlinked_with_client_connected()
     test_process_memo_event_checkout_intent_rejects_non_contractor()

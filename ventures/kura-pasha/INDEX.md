@@ -328,6 +328,20 @@
   LLM入力コンテキストへの既存`closure_period`現在値注入のみ。文書修正のみ、
   コード変更なし。既存テスト391件・run_all_tests.py 29ファイル全件・schema検証40件
   いずれもパス(回帰なし)。
+  → フェーズ431で既存`closure_period`現在値のLLM入力コンテキストへの実配線を実施した。
+  `LlmCallClient.generate()`へ`existing_closure_period_start_date`/
+  `existing_closure_period_end_date`を新設し、(d)generation_request経路でのみ
+  `workshop_store.get_closure_period()`の戻り値から算出して常時渡すよう配線、
+  llm-system-prompt-draft.md 1a節へ4節の確認依頼文言2パターンを実際のプロンプト
+  指示文として反映した。あわせて、test_cloud_function_webhook.pyの`if __name__`
+  呼び出しブロックに本フェーズまで一度も実行されていなかった既存テスト3件
+  (closure_period_active文脈注入関連)の呼び出し漏れを新規発見・是正した(`unittest.
+  TestCase`ベースではなく明示的な関数呼び出し列挙方式のため、呼び出し漏れがあっても
+  検出されずに「既存テストいずれもパス」と記録され続けていた)。新規発見の別課題として、
+  (b2)確認応答検知側の`context`辞書(`candidate_start_date`等)がまだ未配線のまま
+  残っていることが判明し、次フェーズ以降の課題とした。新規テスト2件(+呼び出し漏れ
+  是正3件)を含め既存テスト391件・run_all_tests.py 29ファイル全件(585件)・
+  schema検証40件いずれもパス(回帰なし)。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

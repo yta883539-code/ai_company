@@ -189,6 +189,16 @@ transfer_notice.bodyの説明文と同じ設計思想で、上記2パターン�
   `closure_period`の有無で分岐する2パターンの文言を確定、詳細は4節)。
   ~~schema/output.schema.jsonの`closure_period_notice.body`フィールド説明文への反映~~
   → フェーズ429で対応済み(4節確定の2パターン分岐基準をフィールド説明文に反映)。
-  LLM入力コンテキストへの`closure_period`現在値注入の実配線・プロンプト文言反映は、
-  直上のllm-system-prompt-draft.md反映時にあわせて行う(次フェーズ以降の課題として残る)。
+  ~~LLM入力コンテキストへの`closure_period`現在値注入の実配線・プロンプト文言反映~~ →
+  フェーズ431で対応済み。`LlmCallClient.generate()`へ`existing_closure_period_
+  start_date`/`existing_closure_period_end_date`を新設し、(d)generation_request経路
+  (workshop_id解決後)でのみ`workshop_store.get_closure_period()`の戻り値から算出して
+  常時渡すよう配線し、llm-system-prompt-draft.md 1a節へ本4節の確認依頼文言2パターンを
+  実際のプロンプト指示文として反映した。ただし、(b2)確認応答検知
+  (`_process_closure_period_registration_confirmation`)側の`context`辞書は本フェーズ
+  時点でも`{"kind": ...}`のみであり、llm-system-prompt-draft.md 3節のプロンプト文面が
+  既に参照している`{candidate_start_date}`〜`{candidate_end_date}`・
+  `{existing_start_date}`〜`{existing_end_date}`はいずれもまだ実際のコンテキストとして
+  渡されていない(フェーズ431で新規発見、別課題として次フェーズ以降に残す。詳細は
+  llm-system-prompt-draft.mdフェーズ431追記参照)。
 - 5節のpending状態の有効期限切れ処理の要否再検討(本フェーズ時点でも見送り継続)。
