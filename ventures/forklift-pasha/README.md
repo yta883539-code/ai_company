@@ -8343,3 +8343,52 @@ consolidation-decision.md・deletion-candidate-unreachable-reason-design.md)を�
   estimate.md・customer-interview-design.md〉の陳腐化棚卸しを実施、いずれも是正を要する
   陳腐化は見つからず。文書修正・コード変更なし、既存テスト148件・schema検証11件いずれも
   パス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdにも投資版を追記)
+
+### フェーズ336(2026-12-27 09:57 UTC定例更新): 個別design.mdファイルの陳腐化棚卸し(アルファベット順、5件目)
+
+フェーズ335次回候補(2)に従い、data-retention-policy.md・deletion-candidate-design.md・
+deletion-candidate-query-consolidation-decision.md・deletion-candidate-unreachable-
+reason-design.mdの4件を確認した。
+
+data-retention-policy.md「今後の課題」3点は、1点目が既に(解消済み・フェーズ205)の注記
+付きで記録済み、2点目(メール送信経路の実装)・3点目(実Firestore接続・削除実行バッチの
+Cloud Scheduler化)はいずれも実GCP/Stripe/メール送信接続というオーナー承認待ちの既知の
+ブロッカーに正しく紐づいており、陳腐化は見つからなかった。deletion-candidate-design.md
+「次回候補」1点目(firestore-data-model.mdへの`canceledAt`等3フィールド追記)は「本フェーズで
+実施」と記載されており、実際にfirestore-data-model.mdを確認したところ`canceledAt`・
+`deletionConfirmationSentAt`・`deletionConfirmationUnreachableAt`・
+`deletionConfirmationUnreachableReason`(フェーズ157で追加)のいずれも反映済みであることを
+確認した(陳腐化なし)。同ファイル末尾の「次回候補(残り1件)」も文書内で既に
+「追加の設計判断は不要とクローズする」と明記済みであり、持ち越しの体裁を取っていない。
+deletion-candidate-query-consolidation-decision.mdの「残る課題」2点は、1点目が実Firestore
+接続待ちの既知のブロッカー、2点目は取り消し線付きで解消済み(2026-12-04フェーズ288)と
+既に記録されており陳腐化は見つからなかった。deletion-candidate-unreachable-reason-
+design.mdの「次回候補」2点も、承認待ち事項への紐づけ・他venture前進という定型記載のみで
+陳腐化の対象になる具体的な記載はなかった。
+
+4件とも是正を要する陳腐化記載は見つからなかった(文書確認のみ、文書修正・コード変更いずれも
+伴わない)。既存テスト148件(`python3 -I prototype/run_all_tests.py`、29ファイル)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/メール送信接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを
+記録する。あわせてideas.mdに新規アイデア2件(第77回NHK紅白歌合戦〈2026年12月31日放送、
+12月25日曲順発表済み〉の公表済み曲順をもとに推しの出演時間帯を逆算し大晦日の恒例行事
+タイムスケジュールを生成する「こうはくみのがさないパシャっと」〈小規模・自動起業可能〉、
+その投資版の放送局・広告代理店向けSNS反応リアルタイム分析・タイアップ企画提案プラット
+フォーム〈投資・大規模につき要相談〉)を追加し、presentations.mdにも投資版を追記した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件(deletion-
+confirmation-sent-unreachable-firestore-adapter-design.md・deployment-runbook.md・
+error-page-css-commonality-design.md・faq-entry-point-design.md)を確認する、(3)残る
+oshien-pashaは次回選定期限(2027-02-28)まで繰り下げ済みのため、同venture側の同種棚卸し
+横展開要否は選定再開時に改めて確認する。
+- 最終更新: 2026-12-27 09:57 UTC(フェーズ336: 詳細は上記。個別design.mdファイル4件
+  〈data-retention-policy.md・deletion-candidate-design.md・deletion-candidate-query-
+  consolidation-decision.md・deletion-candidate-unreachable-reason-design.md〉の陳腐化
+  棚卸しを実施、いずれも是正を要する陳腐化は見つからず。文書確認のみ、コード変更なし、
+  既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、
+  presentations.mdにも投資版を追記)
