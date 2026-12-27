@@ -11968,6 +11968,38 @@ discover -s prototype -p "test_*.py"`(1241件)・`python3 -I schema/validate_tes
 (4)launch-readiness-checklist.mdとpending-approval.mdの記載整合性の定期棚卸しも概ね
 1〜2か月後を目安に継続、(5)cross-venture-readme-index-lag-check.mdの次回の再点検も
 概ね24〜48時間後を目安に行う(継続)。
-- 最終更新: 2026-12-26 23:57 UTC(フェーズ続き510: 詳細は上記。launch-readiness-
+- 最終更新(旧): 2026-12-26 23:57 UTC(フェーズ続き510: 詳細は上記。launch-readiness-
   checklist.mdの「現状」節テスト件数〈1241件・schema検証28件〉と承認待ち事項1〜4の記載を
   定期棚卸し、いずれも齟齬なし。回帰なし)
+
+## 2026-12-27 06:57 UTC追記(フェーズ続き511): INDEX.md索引の記載漏れ機械点検(漏れなし)、既存テスト1241件・schema検証28件再確認(回帰なし)
+
+7venture中、本日(2026-12-27)にgit更新済みのcourse-set-pasha(05:57 UTC)・kura-pasha
+(04:57 UTC)・oshien-pasha・forklift-pasha・aircon-pasha・event-komiguai-pashaを除外し、
+残る本venture(前回最終更新フェーズ続き510・2026-12-26 23:57 UTC、約7時間)を選定した。
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1241件)・`python3 -I
+schema/validate_test_cases.py`(28件)をいずれも再実行し、差分なしであることを確認した。
+加えて、cross-venture-readme-index-lag-check.mdの次回候補(3)「README.mdフェーズログと
+INDEX.mdの内容そのものが整合しているか個別に確認する」を踏まえ、本venture配下の個別
+design.mdファイル(README.md・INDEX.md自身を除く全ファイル)がINDEX.mdの索引本文中に
+いずれも言及されているかをシェルで機械的に突合したところ、記載漏れは見つからなかった
+(是正不要)。ドキュメント確認のみでコード変更は伴わない。実GCP/Firestore/LINE/Stripe
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+アクションは今回発生していないためpending-approval.mdへの新規承認依頼はなし。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(50日目)。直近のオーナーへの直接プッシュ通知は2026-12-26 18:57 UTCに実施済みで、
+本時刻(2026-12-27 06:57 UTC)はそこから約12時間のため、established済みの「24時間以上
+無回答が続く場合に再通知する」基準(24時間)に達しておらず、かつ本時刻も新規の重大な
+問題発見ではなく既存の定期棚卸し(差分なし確認)にとどまるため、再通知は見送る(次回判断は
+24時間経過時点〈2026-12-27 18:57 UTC以降〉で改めて行う)。実GCP/Firestore/LINE/Stripe
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)実GCP/Firestoreプロジェクト
+自体の作成(オーナー承認待ち、持ち越し継続)、(3)他venture・アイデア領域の前進(引き続き
+優先。7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)、
+(4)launch-readiness-checklist.mdとpending-approval.mdの記載整合性の定期棚卸しも概ね
+1〜2か月後を目安に継続、(5)cross-venture-readme-index-lag-check.mdの次回の再点検も
+概ね24〜48時間後を目安に行う(継続)。
+- 最終更新: 2026-12-27 06:57 UTC(フェーズ続き511: 詳細は上記。INDEX.md索引の記載漏れ
+  機械点検〈漏れなし〉、既存テスト1241件・schema検証28件再確認。回帰なし)
