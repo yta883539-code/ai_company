@@ -8392,3 +8392,52 @@ oshien-pashaは次回選定期限(2027-02-28)まで繰り下げ済みのため�
   棚卸しを実施、いずれも是正を要する陳腐化は見つからず。文書確認のみ、コード変更なし、
   既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、
   presentations.mdにも投資版を追記)
+
+### フェーズ337(2026-12-27 18:57 UTC定例更新): 個別design.mdファイルの陳腐化棚卸し(アルファベット順、6件目)
+
+フェーズ336次回候補(2)に従い、deletion-confirmation-sent-unreachable-firestore-adapter-
+design.md・deployment-runbook.md・error-page-css-commonality-design.md・faq-entry-
+point-design.mdの4件を確認した。
+
+deletion-confirmation-sent-unreachable-firestore-adapter-design.md「4. 未検証・残課題」
+2点は、いずれも実`google-cloud-firestore`接続というオーナー承認待ちの既知のブロッカーに
+正しく紐づいており、陳腐化は見つからなかった。deployment-runbook.mdは最終更新時点
+(フェーズ293)の記載内容を確認したところ、Pub/Subトリガー用`main(cloud_event)`エント
+リポイントが2nd gen CloudEvent形式で既に実コード化済みである旨・残る未着手事項が
+`RealBillingAccountProvider`相当の実装(実GCPプロジェクト作成後の課題)のみである旨が
+正しく記載されており、陳腐化は見つからなかった。error-page-css-commonality-design.md
+「4. 残課題」3点は、1点目・2点目が実Firestore導入・実デプロイ確定後の結合実装待ちという
+既知のブロッカーに正しく紐づいており、3点目(他venture〈aircon-pasha・course-set-pasha・
+event-komiguai-pasha・kura-pasha・line-reservation-ai〉への横展開候補)は各venture側の
+判断に委ねる旨が明記されたままの設計上の性質であり、いずれも陳腐化の対象にならなかった。
+faq-entry-point-design.md「5. 未検証の仮説・残課題」「6. 次のステップ候補」も、実メール
+送信の運用開始(オーナー承認待ち)・実運用データの蓄積待ちという既知のブロッカーに正しく
+紐づいており、Q1〜Q7の構成(owner-operation-self-service-faq.md)の最新状態も正しく反映
+されていることを確認した。
+
+4件とも是正を要する陳腐化記載は見つからなかった(文書確認のみ、文書修正・コード変更いずれも
+伴わない)。既存テスト148件(`python3 -I prototype/run_all_tests.py`、29ファイル)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/メール送信接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを
+記録する。あわせてideas.mdに新規アイデア2件(2027年の成人の日〈1月11日〉に振袖・袴で
+参加する新成人向けに当日の気温・天候予報に応じた防寒小物選びを一次整理する「せいじんしき
+さむさパシャっと」〈小規模・自動起業可能〉、その投資版の振袖レンタル事業者・写真館向け
+天候連動撮影スケジュール最適化プラットフォーム〈投資・大規模につき要相談〉)を追加し、
+presentations.mdにも投資版を追記した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件(firestore-
+composite-index-plan.md・firestore-data-model.md・firestore-security-rules-draft.md・
+firestore-security-rules-emulator-verification.md)を確認する、(3)残るoshien-pashaは
+次回選定期限(2027-02-28)まで繰り下げ済みのため、同venture側の同種棚卸し横展開要否は
+選定再開時に改めて確認する。
+- 最終更新: 2026-12-27 18:57 UTC(フェーズ337: 詳細は上記。個別design.mdファイル4件
+  〈deletion-confirmation-sent-unreachable-firestore-adapter-design.md・deployment-
+  runbook.md・error-page-css-commonality-design.md・faq-entry-point-design.md〉の陳腐化
+  棚卸しを実施、いずれも是正を要する陳腐化は見つからず。文書確認のみ、コード変更なし、
+  既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、
+  presentations.mdにも投資版を追記)
