@@ -4642,3 +4642,56 @@ rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替�
   owner-faq-routing-design.mdの全角入力横展開状況の記載1件の陳腐化を発見・是正。コード変更
   なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件、
   presentations.mdに1件追加)
+
+### フェーズ478(2026-12-27 20:57 UTC定例更新): 「次回候補」陳腐化棚卸しの完了(残り3件確認、40/40件達成)
+
+7venture中、本時刻時点での各ventureの最終更新を確認したところ本venture(フェーズ477・
+2026-12-27 13:57 UTC)が最も古く、フェーズ477次回候補(4)「個別design.mdファイルの
+『次回候補』陳腐化棚卸しを継続(残り3件)」という承認非依存で着手可能な候補が明確に
+残っていたため、本時刻も本venture側の棚卸し継続を選定した。
+
+フェーズ477で確認済みの37件に続き、ファイル名のアルファベット順で残りの3件(payment-
+failure-dunning-design.md・payment-failure-event-order-guard-design.md・payment-
+failure-reminder-scheduler-design.md)を確認し、40件/40件の全件確認を完了した。
+
+payment-failure-dunning-design.mdの「今後の課題」は、フェーズ127・129で解消済みの
+`LIFF_URL_PLACEHOLDER`誤用が取り消し線+追記済みの形で正確に記録されており、残る
+`payment_failure_reminder_scheduler.py`関連の課題もフェーズ120で解消済みである旨が
+正しく反映されていた。payment-failure-event-order-guard-design.mdはスコープ外節で
+`subscription_canceled_at`系との非対象を明記し、テスト節もtest_stripe_webhook.pyの
+実装(5件)と一致していることをgrepで確認した。payment-failure-reminder-scheduler-design.md
+の「今後の課題」も、フェーズ128で解消済みの2件(能動通知未実装・Portal Link未決着)が
+取り消し線+追記済みで正確に記録されており、残る実Cloud Scheduler構築・実LINE Push API
+接続という課題は実GCP/LINE公式アカウント作成というオーナー承認待ちの既知のブロッカーに
+正しく紐づいていた。3件とも是正を要する陳腐化は見つからなかった。
+
+本フェーズは文書の確認のみでコード変更は伴わない。回帰確認として`python3 -I -m unittest
+discover -s ventures/course-set-pasha/prototype -p "test_*.py"`(963件)・`python3 -I
+ventures/course-set-pasha/schema/validate_test_cases.py`(22件)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/LINEアカウント作成、支払い・外部公開・送信は
+本フェーズでも一切行っていない。承認が必要な新規アクションは本フェーズでは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(51日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-27 18:57 UTC)から約2時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準に届いておらず、本時刻も新規の重大な問題
+発見ではなく既存design.mdファイルの棚卸し完了(問題なし)・新規アイデア追加にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-28 18:57 UTC以降〉で改めて行う)。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
+次回候補: (1)運営方針確認(2026-11-08 08:00 UTC記載)および謝礼方針・連絡可否の回答が
+引き続き未回答のため、得られた場合はその着手を最優先、(2)実LLM接続の承認後、
+rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)残り19ケースへの
+表示整形拡張は引き続き有用性確認後に判断、(4)個別design.mdファイルの「次回候補」陳腐化
+棚卸しは本フェーズで40件/40件の1巡目を完了したため、次回以降は他venture(line-
+reservation-ai・kura-pasha・aircon-pasha等)で実施済みの横展開(NFKC正規化等)が本venture側
+にも波及すべき更新を見落としていないかという視点での2巡目、または他venture・アイデア
+領域の前進を優先する、(5)他venture・アイデア領域の前進(7venture中、最終更新が最も古い
+ventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-27 20:57 UTC(フェーズ478: 詳細は上記。個別design.mdファイルの「次回候補」
+  陳腐化棚卸しの残り3件(payment-failure-dunning-design.md他2件)を確認し40件/40件の全件
+  確認を完了、新たな陳腐化は見つからず。コード変更なし、既存テスト963件・schema検証22件
+  いずれもパス、回帰なし。ideas.mdに新規アイデア2件、presentations.mdに1件追加)
