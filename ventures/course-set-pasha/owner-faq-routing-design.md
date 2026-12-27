@@ -122,3 +122,11 @@ line-reservation-ai・kura-pasha・aircon-pashaのowner_faq_router.pyを確認�
 本対応は本venture(`prototype/owner_faq_router.py`)のみに適用した。line-reservation-ai・
 kura-pasha・aircon-pashaの同等実装への横展開は、cross-venture展開パターン(フェーズ216
 〜220で繰り返し行われてきた形)に倣い各ventureの次回ローテーション時の課題として残す。
+
+(解消済み・2026-12-27 13:57 UTC定例更新〈フェーズ477〉: 上記「各ventureの次回ローテーション
+時の課題として残す」の横展開状況を、line-reservation-ai・kura-pasha・aircon-pashaそれぞれの
+`prototype/owner_faq_router.py`を直接grepして確認したところ、3venture全てに`_normalize_
+command_text()`による`unicodedata.normalize("NFKC", ...)`正規化が既に実装済みであることを
+確認した。正確な横展開完了フェーズ・日時はリポジトリ履歴から特定できなかったが、現状のコードは
+3venture全てで本ventureと同等の全角入力対応が完了しており、本節の記載は陳腐化していたため
+是正する。残課題なし。)
