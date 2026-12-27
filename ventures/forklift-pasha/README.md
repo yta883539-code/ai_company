@@ -8295,3 +8295,51 @@ customer-interview-design.md)を確認する、(3)残るoshien-pashaは次回選
   いずれも是正を要する陳腐化は見つからず。文書修正・コード変更なし、既存テスト148件・
   schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.md
   にも投資版を追記)
+
+### フェーズ335(2026-12-27 02:57 UTC定例更新): 個別design.mdファイルの陳腐化棚卸し(アルファベット順、4件目)
+
+フェーズ334次回候補(2)に従い、ci-setup.md・cloud-monitoring-alert-policy-design.md・
+content-generation-time-estimate.md・customer-interview-design.mdの4件を確認した。
+
+ci-setup.mdの「今後の課題」2点は、1点目(実LLM接続後の結合テスト追加検討)が既知の
+オーナー承認待ちブロッカーに正しく紐づいており、2点目(test_*.py動的収集のため今後の
+ファイル追加時もワークフロー側更新は不要)はそもそも「今後も発生しない」という設計上の
+性質の記載であり陳腐化の対象にならない。cloud-monitoring-alert-policy-design.mdは
+フェーズ265(kura-pasha)の横展開を本ventureに適用した文書で、「次回候補」として
+挙げていた本ファイル自体の新規作成(5.3節)が同フェーズ内で既に完了しており持ち越しは
+ない。content-generation-time-estimate.mdの「残課題」2点は、1点目が既にフェーズ285で
+棚卸し済みの取り消し線付き記載(customer-interview-design.mdの該当質問を特定済み)、
+2点目(点検種別ごとの実測値収集による精度向上)が実インタビュー実施というオーナー承認待ち
+ブロッカーに正しく紐づいており、いずれも陳腐化は見つからなかった。
+
+customer-interview-design.mdについては、「残課題」「次回候補」の各記載(interview-
+rehearsal-script.mdへの質問追加分反映、実際の候補への初回コンタクト等)もいずれも
+実ヒアリング実施自体がオーナー承認待ちという既知のブロッカーに正しく紐づいており、
+フェーズ266時点の質問追加〈C-2節、全14問〉の記載も最新の状態を正しく反映していることを
+確認した。
+
+4件とも是正を要する陳腐化記載は見つからなかった(文書修正・コード変更いずれも伴わない
+確認のみのフェーズ)。既存テスト148件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`相当を包含する`python3 -I prototype/run_all_tests.py`、29ファイル)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/メール送信接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを
+記録する。あわせてideas.mdに新規アイデア2件(2027年の厄年判定支援「やくどしチェック
+パシャっと」〈小規模・自動起業可能〉、その投資版の神社・寺院向け祈祷予約・混雑分散
+プラットフォーム〈投資・大規模につき要相談〉)を追加し、presentations.mdにも投資版を
+追記した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件(data-
+retention-policy.md・deletion-candidate-design.md・deletion-candidate-query-
+consolidation-decision.md・deletion-candidate-unreachable-reason-design.md)を確認する、
+(3)残るoshien-pashaは次回選定期限(2027-02-28)まで繰り下げ済みのため、同venture側の
+同種棚卸し横展開要否は選定再開時に改めて確認する。
+- 最終更新: 2026-12-27 02:57 UTC(フェーズ335: 詳細は上記。個別design.mdファイル4件
+  〈ci-setup.md・cloud-monitoring-alert-policy-design.md・content-generation-time-
+  estimate.md・customer-interview-design.md〉の陳腐化棚卸しを実施、いずれも是正を要する
+  陳腐化は見つからず。文書修正・コード変更なし、既存テスト148件・schema検証11件いずれも
+  パス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdにも投資版を追記)
