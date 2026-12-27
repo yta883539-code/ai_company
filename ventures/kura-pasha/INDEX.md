@@ -314,6 +314,15 @@
   値を用いた年補完ルールの実際のプロンプト文言反映・schema反映は引き続き次フェーズ
   以降の課題として残る。テスト5件新設。既存テスト391件・run_all_tests.py 29ファイル
   全件(572件)・schema検証40件いずれもパス(回帰なし)。
+  → フェーズ429でschema/output.schema.jsonの`closure_period_notice.body`フィールド
+  説明文への反映を実施した。closure-period-input-flow-design.md4節(フェーズ424)で
+  確定済みの、既存`closure_period`の有無による確認文言の2パターン分岐基準(未設定時は
+  そのまま登録確認、設定済み時は既存期間→新期間の語順で上書きを明示)をフィールド
+  説明文に追記し、design.md4節・llm-system-prompt-draft.mdの「次の課題」リストの
+  該当項目をクローズした。LLM入力コンテキストへの既存`closure_period`現在値注入の
+  実配線、およびreference_dateを用いた年補完ルールの実際のプロンプト文言反映は引き続き
+  次フェーズ以降の課題として残る。文書修正のみ、コード変更なし。既存テスト391件・
+  run_all_tests.py 29ファイル全件(572件)・schema検証40件いずれもパス(回帰なし)。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

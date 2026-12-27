@@ -187,7 +187,8 @@ transfer_notice.bodyの説明文と同じ設計思想で、上記2パターン�
   既存`closure_period`値のコンテキスト注入設計を反映する。
 - ~~4節の上書き確認文言の具体的な文面確定。~~ → フェーズ424で対応済み(既存
   `closure_period`の有無で分岐する2パターンの文言を確定、詳細は4節)。
-  schema/output.schema.jsonの`closure_period_notice.body`フィールド説明文への反映、
-  およびLLM入力コンテキストへの`closure_period`現在値注入の実配線は、直上の
-  llm-system-prompt-draft.md反映時にあわせて行う(次フェーズ以降の課題として残る)。
+  ~~schema/output.schema.jsonの`closure_period_notice.body`フィールド説明文への反映~~
+  → フェーズ429で対応済み(4節確定の2パターン分岐基準をフィールド説明文に反映)。
+  LLM入力コンテキストへの`closure_period`現在値注入の実配線・プロンプト文言反映は、
+  直上のllm-system-prompt-draft.md反映時にあわせて行う(次フェーズ以降の課題として残る)。
 - 5節のpending状態の有効期限切れ処理の要否再検討(本フェーズ時点でも見送り継続)。

@@ -762,11 +762,15 @@ closure-period-input-flow-design.md 4節が確認文言(selection検知直後、
 アクション(支払い・アカウント作成・外部公開・送信等)は今回発生していないため
 pending-approval.mdへの追記なし。
 
-次の課題: (1)`reference_date`コンテキストの実配線(`LlmCallClient.generate()`への
-引数追加、`process_memo_event()`からの受信タイムスタンプ渡し込み)、(2)schema/output.
-schema.jsonの`closure_period_notice.body`フィールド説明文への反映(closure-period-
-input-flow-design.md 4節・本フェーズ3節の2パターンの生成基準を記述)、(3)(a)(b)(c)節
-前文の「厳守事項1〜9・7a〜7c」記述を「7a〜7d」に更新、(4)他venture・アイデア領域の前進。
+次の課題: ~~(1)`reference_date`コンテキストの実配線~~ → フェーズ428で対応済み
+(`_reference_date_from_event()`新設・全生成呼び出し経路への配線)。
+~~(2)schema/output.schema.jsonの`closure_period_notice.body`フィールド説明文への
+反映~~ → フェーズ429で対応済み(既存`closure_period`有無による2パターン分岐基準を
+反映)。~~(3)(a)(b)(c)節前文の「厳守事項1〜9・7a〜7c」記述を「7a〜7d」に更新~~ →
+フェーズ427で対応済み(計3箇所)。残る課題: LLM入力コンテキストへの既存
+`closure_period`現在値注入(実配線・プロンプト文言反映、2節の年補完ルール適用に
+`reference_date`を実際に用いるプロンプト文言反映も含む)、(4)他venture・アイデア
+領域の前進。
 
 最終更新: 2026-12-26 14:57 UTC(フェーズ426: 休業期間登録意図検知を厳守事項7dとして新設、
 開始日・終了日の年補完ルールとそれに伴う`reference_date`コンテキスト新設方針を確定、
