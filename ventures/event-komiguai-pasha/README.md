@@ -6701,3 +6701,56 @@ Stripeアカウント・LINE公式アカウント等の実アカウント作成�
   deployment-runbook.mdの2件を陳腐化点検し、いずれも是正を要する陳腐化は見つからなかった。
   コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。ideas.mdに
   新規アイデア2件追加、presentations.mdに1件追加)
+
+## フェーズ238(2026-12-27 15:57 UTC)
+
+フェーズ237「次回候補」(3)(INDEX.md「事業・市場・候補者開拓」節への対象拡大)に対応し、
+subscription-plan-future-design.md(フェーズ229)・subscription-payment-failed-and-post-
+cancellation-access-design.md(フェーズ230)・market-research.md(フェーズ1)・
+competitor-comparison.md(フェーズ11)・customer-interview-design.md・
+interview-rehearsal-script.mdの計6件を陳腐化点検した。
+
+このうちsubscription-plan-future-design.md(フェーズ229)4節の継続課金Webhookハンドラ
+分岐表と6節「未確定事項・次回候補」に、フェーズ230(翌日作成)で既に確定した2点
+(`invoice.payment_failed`時はStripeのスマートリトライに委ね`active`扱いを維持する方針・
+解約後`accessToken`は閲覧専用アクセスを時限なしで許可する方針)が、未確定のまま取り残されて
+いる陳腐化を発見した。4節の表の該当2行をフェーズ230の確定内容に更新し、6節の該当2項目を
+「フェーズ230で解消済み」と明記のうえ、フェーズ230自身が新たに残した次回候補
+(`organizer_account`向けdata-retention-policy.md相当文書の未作成)を6節に転記する形で
+是正した。market-research.md・competitor-comparison.md(competitor-comparison.mdが参照する
+pricing-plan.mdの「単発利用500円/回」記載との整合を確認)・customer-interview-design.md・
+interview-rehearsal-script.mdの4件は、いずれも是正を要する陳腐化は見つからなかった。
+
+文書修正のみでコード変更は伴わず、既存テスト252件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を
+いずれも再実行しパス(回帰なし)であることを確認した。実LLM/Stripe/GCP/Firestore接続、
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していないため、pending-approval.mdには全venture共通の運営方針確認の状況のみを
+記録する。あわせてideas.mdに新規アイデア2件(2027年4月の飲食料品消費税率引き下げ期間中に
+原材料高等を理由とした正当な値上げを「便乗値上げ」と誤解されないよう説明するPOP・SNS告知文
+生成「ねあげのりゆうパシャっと」〈小規模・自動起業可能〉・その発展版である商工会議所・業界
+団体向け値上げ理由エビデンス集計プラットフォーム〈投資・大規模につき要相談〉)を追加し、
+presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(50日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-26 18:57 UTCに実施済みで、本時刻(2026-12-27
+15:57 UTC)はそこから約21時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準(24時間)にまだ達しておらず、本時刻も新規の重大な問題発見ではなく
+既存設計文書間の陳腐化是正1件・新規アイデア追加にとどまるため、再通知は見送る(次回判断は
+24時間経過時点〈2026-12-27 18:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)候補1・候補2の確定情報補完はWebSearchの範囲では手段的に
+行き詰まっているため探索頻度を下げたまま維持する、(3)INDEX.md「事業・市場・候補者開拓」節の
+残り(candidate-longlist-draft.md・subscription-plan-future-design.mdを除く残り、
+organizer-account-data-retention-policy.md等)の陳腐化点検を次回以降も継続する、(4)フェーズ
+230が残した次回候補(`organizer_account`向けdata-retention-policy.md相当文書の新規作成)は
+継続課金プラン自体が未着手のため優先度を上げず保留する、(5)他venture・アイデア領域の前進を
+引き続き優先する。
+- 最終更新: 2026-12-27 15:57 UTC(フェーズ238: 詳細は上記。subscription-plan-future-
+  design.mdの2箇所の陳腐化〈フェーズ230で解消済みの2項目が未確定のまま残存〉を発見・是正。
+  他5件は陳腐化点検のみで是正なし。コード変更なし、既存テスト252件・schema検証22件いずれも
+  パス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追加)

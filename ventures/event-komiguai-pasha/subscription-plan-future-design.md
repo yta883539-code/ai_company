@@ -64,8 +64,8 @@ tech-stack.md(フェーズ7)が候補として残していた「メールアド�
 |---|---|
 | `checkout.session.completed`(`mode: "subscription"`) | 3.の`accessToken`発行・メール送信、`plan_id`・`subscription_status`を`trialing`に設定 |
 | `customer.subscription.updated` | `subscription_status`・`current_period_end`を最新化。プラン変更(ライト⇔スタンダード)時は`plan_id`も更新 |
-| `customer.subscription.deleted` | `subscription_status`を`canceled`に設定。`accessToken`自体は即時失効させず、oshien-pashaフェーズ34の整理に倣い「過去の生成結果の閲覧目的」での猶予期間アクセスを許すか次回検討課題とする |
-| `invoice.payment_failed` | `subscription_status`を`past_due`に設定。失敗時のサービス継続可否(即時停止か猶予期間を設けるか)は未確定(次回検討課題、oshien-pashaのsubscription-updated-past-due-grace-period-reconsideration.mdの既存整理を参照して本venture向けに再検討する想定) |
+| `customer.subscription.deleted` | `subscription_status`を`canceled`に設定。`accessToken`自体は即時失効させず、過去生成結果の閲覧専用アクセスを時限なしで許可する(フェーズ230・subscription-payment-failed-and-post-cancellation-access-design.mdで確定済み) |
+| `invoice.payment_failed` | `subscription_status`は`active`のまま維持する(Stripe側スマートリトライに委ね、自前の猶予期間管理は持たない。フェーズ230で確定済み。`past_due`扱いは廃止) |
 
 既存の`stripe-event-idempotency-design.md`(冪等性キー設計)・
 `stripe-webhook-signature-verification-design.md`(署名検証)は継続課金イベントにもそのまま
@@ -81,8 +81,11 @@ tech-stack.md(フェーズ7)が候補として残していた「メールアド�
 
 ## 6. 未確定事項・次回候補
 
-- `invoice.payment_failed`時の猶予期間の有無(上記4.参照)。
-- 解約後の`accessToken`アクセスの扱い(上記4.参照)。
+- [フェーズ230で解消済み] `invoice.payment_failed`時の猶予期間の有無・解約後の`accessToken`
+  アクセスの扱いは、subscription-payment-failed-and-post-cancellation-access-design.md
+  (フェーズ230)で確定済み(上記4.の表も本フェーズで反映した)。
+- 同フェーズ230が新たに残した次回候補として、`organizer_account`向けのdata-retention-policy.md
+  相当の文書(継続課金ユーザーの生成履歴・`customer_email`の保存期間)が未作成のまま残っている。
 - legal-notices-draft.md・faq-draft.md Q6への反映は、本設計自体がまだ机上段階であり
   実装着手が確定していないため見送る(継続課金プラン自体の実装着手が決まった時点で改めて
   反映する)。
