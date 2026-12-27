@@ -302,13 +302,21 @@ def test_format_limit_approaching_notice_trial_guards_monthly_limit_le_one():
 # process_memo_event()(フェーズ63)
 # ---------------------------------------------------------------------------
 
-def _make_event(text: str, *, reply_token: str = "reply-token-1", user_id: str = "U123") -> dict:
-    return {
+def _make_event(
+    text: str, *, reply_token: str = "reply-token-1", user_id: str = "U123",
+    timestamp=None,
+) -> dict:
+    event = {
         "type": "message",
         "message": {"type": "text", "text": text},
         "replyToken": reply_token,
         "source": {"userId": user_id},
     }
+    # フェーズ428: timestamp省略時は従来通りキー自体を持たない(既存呼び出し元の
+    # 挙動・reference_date=None既定動作を変えないための後方互換)。
+    if timestamp is not None:
+        event["timestamp"] = timestamp
+    return event
 
 
 def _make_follow_event(*, reply_token: str = "reply-token-follow", user_id: str = "U123") -> dict:
@@ -317,6 +325,68 @@ def _make_follow_event(*, reply_token: str = "reply-token-follow", user_id: str 
         "replyToken": reply_token,
         "source": {"userId": user_id},
     }
+
+
+# ---------------------------------------------------------------------------
+# _reference_date_from_event() / process_memo_event()へのreference_date配線(フェーズ428、
+# closure-period-input-flow-design.md 5節・フェーズ426方針)
+# ---------------------------------------------------------------------------
+
+def test_reference_date_from_event_converts_line_timestamp_to_utc_date():
+    from cloud_function_webhook import _reference_date_from_event
+
+    # LINE Messaging APIのtimestampはUnixエポック"ミリ秒"。2026-03-01 12:00:00 UTC。
+    millis = int(datetime(2026, 3, 1, 12, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    check(
+        "ミリ秒タイムスタンプをUTC日付のISO 8601文字列へ変換する",
+        _reference_date_from_event({"timestamp": millis}) == "2026-03-01",
+    )
+
+
+def test_reference_date_from_event_returns_none_when_timestamp_missing():
+    from cloud_function_webhook import _reference_date_from_event
+
+    check(
+        "timestampキーが欠落している場合はNone(既存event辞書との後方互換)",
+        _reference_date_from_event({}) is None,
+    )
+
+
+def test_reference_date_from_event_returns_none_for_non_numeric_timestamp():
+    from cloud_function_webhook import _reference_date_from_event
+
+    check(
+        "timestampが数値でない場合はNone(安全側フォールバック)",
+        _reference_date_from_event({"timestamp": "not-a-number"}) is None,
+    )
+
+
+def test_process_memo_event_passes_reference_date_derived_from_event_timestamp_to_llm_call():
+    # (d)通常生成経路(3ストア未接続、最も単純な既存テストと同じ形)でも、
+    # event["timestamp"]から算出したreference_dateがLlmCallClient.generate()へ
+    # 常時引数として渡ることを検証する(_StubLlmCall.calls[*][3])。
+    millis = int(datetime(2026, 12, 25, 3, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    reply_client = InMemoryReplyClient()
+    process_memo_event(_make_event("新規、ブリティッシュ、牛革", timestamp=millis), llm_call, reply_client)
+
+    check(
+        "event['timestamp']から算出したreference_dateがgenerate()へ渡る",
+        llm_call.calls[0][3] == "2026-12-25",
+    )
+
+
+def test_process_memo_event_passes_none_reference_date_when_event_has_no_timestamp():
+    # timestamp未設定の既存event辞書(他の大半のテストと同じ形)では、reference_date=Noneが
+    # 渡る(reference_date導入前と同じ既存動作、回帰なし)。
+    llm_call = _StubLlmCall([TEST_CASES["G1_new_basic"]])
+    reply_client = InMemoryReplyClient()
+    process_memo_event(_make_event("新規、ブリティッシュ、牛革"), llm_call, reply_client)
+
+    check(
+        "timestamp未設定時はreference_date=Noneがgenerate()へ渡る",
+        llm_call.calls[0][3] is None,
+    )
 
 
 def test_format_follow_welcome_message_embeds_linking_code():
@@ -513,8 +583,8 @@ class _StubLlmCall:
         self._instances = list(instances)
         self.calls = []
 
-    def generate(self, memo_text, retry_context=None, context=None):
-        self.calls.append((memo_text, retry_context, context))
+    def generate(self, memo_text, retry_context=None, context=None, reference_date=None):
+        self.calls.append((memo_text, retry_context, context, reference_date))
         if len(self._instances) > 1:
             return self._instances.pop(0)
         return self._instances[0]
@@ -524,7 +594,7 @@ class _AlwaysFailingLlmCall:
     def __init__(self):
         self.calls = 0
 
-    def generate(self, memo_text, retry_context=None, context=None):
+    def generate(self, memo_text, retry_context=None, context=None, reference_date=None):
         self.calls += 1
         raise LlmApiError("stub failure")
 
@@ -537,7 +607,7 @@ class _FlakyOnceLlmCall:
         self._instance = instance
         self.calls = 0
 
-    def generate(self, memo_text, retry_context=None, context=None):
+    def generate(self, memo_text, retry_context=None, context=None, reference_date=None):
         self.calls += 1
         if self.calls == 1:
             raise LlmApiError("stub failure")
@@ -4669,6 +4739,11 @@ if __name__ == "__main__":
     test_format_limit_approaching_notice_trial_on_overage()
     test_format_limit_approaching_notice_trial_returns_none_before_threshold()
     test_format_limit_approaching_notice_trial_guards_monthly_limit_le_one()
+    test_reference_date_from_event_converts_line_timestamp_to_utc_date()
+    test_reference_date_from_event_returns_none_when_timestamp_missing()
+    test_reference_date_from_event_returns_none_for_non_numeric_timestamp()
+    test_process_memo_event_passes_reference_date_derived_from_event_timestamp_to_llm_call()
+    test_process_memo_event_passes_none_reference_date_when_event_has_no_timestamp()
     test_format_follow_welcome_message_embeds_linking_code()
     test_format_follow_welcome_message_mentions_faq_trigger_keyword()
     test_process_follow_event_ignores_non_follow_event()

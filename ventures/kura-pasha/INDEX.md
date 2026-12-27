@@ -306,6 +306,14 @@
   schema反映・`reference_date`の実配線・(a)(b)(c)節前文の「7a〜7c」→「7a〜7d」更新は
   次フェーズ以降の課題として残る。文書修正のみ、コード変更なし。既存テスト391件・
   run_all_tests.py 29ファイル全件・schema検証40件いずれもパス(回帰なし)。
+  → フェーズ427で(a)(b)(c)節前文の「7a〜7c」→「7a〜7d」更新(計3箇所)を実施した。
+  → フェーズ428で`reference_date`の実配線を実施した。`_reference_date_from_event()`
+  (LINE Webhookの`event["timestamp"]`をUTC日付のISO 8601文字列へ変換)を新設し、
+  `LlmCallClient.generate()`・4つの文脈別ヘルパー・`process_memo_event()`本体の
+  全呼び出し経路へ「生成呼び出し共通コンテキスト」として配線した。`reference_date`の
+  値を用いた年補完ルールの実際のプロンプト文言反映・schema反映は引き続き次フェーズ
+  以降の課題として残る。テスト5件新設。既存テスト391件・run_all_tests.py 29ファイル
+  全件(572件)・schema検証40件いずれもパス(回帰なし)。
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

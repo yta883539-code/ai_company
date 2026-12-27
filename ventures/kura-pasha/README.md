@@ -3957,3 +3957,69 @@ notice.body`フィールド説明文への反映(closure-period-input-flow-desig
   「厳守事項1〜9・7a〜7c」表記を「7a〜7d」に更新〈計3箇所〉。文書(プロンプト文面)
   修正のみでコード変更なし。既存テスト391件・run_all_tests.py 29ファイル全件・schema
   検証40件いずれもパス、回帰なし)
+
+## フェーズ428(2026-12-27 04:57 UTC定例更新)
+
+フェーズ427「次回候補(2)」として残していた`reference_date`コンテキストの実配線
+(closure-period-input-flow-design.md 5節・フェーズ426方針)に着手した。
+
+具体的には、`prototype/cloud_function_webhook.py`に以下を実装した:
+
+1. 新規ヘルパー`_reference_date_from_event(event)`を追加。LINE Messaging APIの
+   Webhookイベントが元々持つ`event["timestamp"]`(メッセージ受信時刻のUnixエポック
+   ミリ秒)を、UTC日付のISO 8601文字列("YYYY-MM-DD")へ変換する。新規の外部API接続は
+   不要(フェーズ426で方針確定した通り、LINE Webhookイベントが元々持つフィールドの
+   みを用いる)。`timestamp`キーが欠落・非数値の場合はNoneを返す(安全側フォール
+   バック、`reference_date`未導入時と同じ既存動作に帰着する)。本venture内の他の時刻
+   処理(`now`引数既定値`datetime.now(timezone.utc)`等)と同じUTC基準で統一した
+   (JSTとの日付境界のズレは本フェーズのスコープ外、closure-period-input-flow-
+   design.md 5節に倣い次回候補として持ち越す)。
+2. `LlmCallClient.generate()`Protocolに`reference_date: Optional[str] = None`を
+   新設引数として追加し、docstringに用途(年を明示しない休業期間表記の年補完判定への
+   利用想定、(a)〜(d)いずれの呼び出し経路でも常に同じ値が渡る「生成呼び出し共通
+   コンテキスト」である点)を記載した。
+3. `_generate_with_api_retry()`・4つの文脈別ヘルパー(`_process_contractor_
+   transfer_expired_notice`・`_process_contractor_transfer_confirmation`・
+   `_process_closure_period_registration_confirmation`・`_process_member_
+   retention_notice`)に`reference_date`引数を追加し、いずれも`None`既定値かつ
+   そのまま`generate()`へ転送するだけの配線とした。
+4. `process_memo_event()`本体で、`message.type != "text"`判定の直後(分岐に入る前)
+   に`_reference_date_from_event(event)`を一度だけ呼び出し、(a)(b)(c)(b2)・(d)の
+   全呼び出し経路へ同じ値を渡すよう配線した。
+
+テストは`prototype/test_cloud_function_webhook.py`に5件新設した(
+`_reference_date_from_event()`の単体テスト3件〈ミリ秒タイムスタンプの変換・
+timestampキー欠落時None・非数値timestamp時None〉、`process_memo_event()`からの
+配線検証2件〈timestampありでISO日付文字列がgenerate()へ渡る・timestampなしで
+Noneが渡る〉)。既存の`_StubLlmCall`等3スタブクラスは`calls`タプルの末尾に
+`reference_date`を追加しただけで、既存テストが参照する`calls[*][2]`(context)の
+インデックスは変えていない(回帰なし)。
+
+`reference_date`の値自体をプロンプト文面(年補完ルールの実際の判定指示)へ反映する
+作業、および(a)(b)(c)節前文の年補完ルール記述自体は、フェーズ426が既に明記した
+通り次フェーズ以降の課題として引き続き残す(本フェーズはコード側の配線のみ)。
+
+既存テスト391件(`python3 -m unittest discover -s prototype -p "test_*.py"`)・
+`python3 prototype/run_all_tests.py`29ファイル全件(572件、新設5件含む)・
+`python3 schema/validate_test_cases.py`40件いずれもパス(回帰なし)。実GCP/
+Firestore/LINE API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(50日目)。直近のオーナーへの直接プッシュ通知(2026-12-26 18:57 UTC)から約10時間・
+24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+届いておらず、本時刻も新規の重大な問題発見ではなく既存design.mdが残していた
+次回候補への対応にとどまるため、再通知は見送る(次回判断は24時間経過時点
+〈2026-12-27 18:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)`reference_date`を
+用いた年補完ルールの実際のプロンプト文言をllm-system-prompt-draft.mdへ反映する、
+(3)schema/output.schema.jsonの`closure_period_notice.body`フィールド説明文への
+反映(closure-period-input-flow-design.md 4節・フェーズ426 3節の2パターンの
+生成基準を記述)、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-27 04:57 UTC(フェーズ428: 詳細は上記。`reference_date`
+  (LINE Webhookイベントのtimestampから算出したUTC日付)を`LlmCallClient.
+  generate()`・4つの文脈別ヘルパー・`process_memo_event()`本体の全呼び出し経路へ
+  実配線。新規テスト5件を含め既存テスト391件〈discover〉・run_all_tests.py
+  29ファイル全件(572件)・schema検証40件いずれもパス、回帰なし)

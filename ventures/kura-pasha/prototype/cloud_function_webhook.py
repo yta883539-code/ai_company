@@ -473,6 +473,7 @@ class LlmCallClient(Protocol):
         memo_text: str,
         retry_context: Optional[str] = None,
         context: Optional[dict] = None,
+        reference_date: Optional[str] = None,
     ) -> dict:
         """schema/output.schema.jsonに準拠した構造化出力(dict)を返す想定。
 
@@ -489,6 +490,19 @@ class LlmCallClient(Protocol):
         プロンプトへ追加する契約とする(本protocol・スタブ実装は文脈をそのまま保持する
         だけで、実際のプロンプト組み立ては実LLM接続時の課題として残す)。Noneの場合は
         (d)通常の生成リクエスト文脈のまま呼び出す(既存呼び出し元の挙動は変更しない)。
+
+        reference_dateが渡された場合(フェーズ428、新設。closure-period-input-flow-
+        design.md 5節・フェーズ426で方針確定した「生成呼び出し共通コンテキスト」)、
+        `event["timestamp"]`(LINE Webhookイベントが元々持つメッセージ受信時刻)をUTC
+        日付化したISO 8601文字列("YYYY-MM-DD")を表す。contextとは異なりkind別の強制
+        文脈ではなく、(a)〜(d)いずれの呼び出し経路でも常に同じ値が渡る(process_memo_
+        event()が一度だけ算出し全呼び出しへ転送する)。実LLM接続後、「12/29〜1/5」の
+        ような年を明示しない休業期間表記の年補完判定(日付が過去方向に逆転する場合は
+        年またぎと解釈する、closure-period-input-flow-design.md 5節)にこの値を用いる
+        想定とするが、具体的なプロンプト文面への反映自体は次フェーズ以降の課題として
+        残す(本protocol・スタブ実装は値をそのまま保持するだけ)。`event["timestamp"]`
+        が欠落・不正な場合はNoneとなり、年補完の判定材料なしの既存動作にフォールバック
+        する(安全側、既存呼び出し元の挙動は変更しない)。
         """
         ...
 
@@ -883,23 +897,52 @@ def _classify_chatbot_intent_with_retry(
         return None
 
 
+def _reference_date_from_event(event: dict) -> Optional[str]:
+    """`event["timestamp"]`(LINE Messaging APIのWebhookイベントが持つ、メッセージ受信
+    時刻のUnixエポックミリ秒)をUTC日付のISO 8601文字列("YYYY-MM-DD")へ変換する
+    (フェーズ428、closure-period-input-flow-design.md 5節・フェーズ426方針)。
+
+    本venture内の他の時刻処理(`process_memo_event()`の`now`引数既定値
+    `datetime.now(timezone.utc)`、`resolved_today`等)と同じUTC基準で統一する。
+    JSTとの日付境界のズレ(UTC深夜15:00〜23:59台に受信したメッセージはJSTでは既に
+    翌日)は本フェーズのスコープ外とし、closure-period-input-flow-design.md 5節に
+    倣い次回候補として持ち越す。
+
+    `timestamp`キーが欠落・非数値、または変換不能な値の場合はNoneを返す(フォール
+    バック。呼び出し元はreference_date未導入時と同じ挙動になる)。
+    """
+    timestamp = event.get("timestamp")
+    if not isinstance(timestamp, (int, float)) or isinstance(timestamp, bool):
+        return None
+    try:
+        return datetime.fromtimestamp(timestamp / 1000, tz=timezone.utc).date().isoformat()
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
 def _generate_with_api_retry(
     llm_call: LlmCallClient,
     memo_text: str,
     retry_context: Optional[str] = None,
     context: Optional[dict] = None,
+    reference_date: Optional[str] = None,
 ) -> dict:
     """LLM API呼び出し自体の失敗(LlmApiError)に対し、即時1回のみリトライする。
     2回とも失敗した場合はLlmApiErrorをそのまま呼び出し元へ伝播させる。
 
     contextはLlmCallClient.generate()のcontext引数へそのまま転送する(フェーズ108、
     新設)。再生成時(retry_context指定時)も同じcontextを渡し続ける(強制文脈は検証
-    エラーの有無に関わらず維持される)。
+    エラーの有無に関わらず維持される)。reference_dateも同様にgenerate()のreference_
+    date引数へそのまま転送する(フェーズ428、新設。再生成時も同じ値を渡し続ける)。
     """
     try:
-        return llm_call.generate(memo_text, retry_context=retry_context, context=context)
+        return llm_call.generate(
+            memo_text, retry_context=retry_context, context=context, reference_date=reference_date,
+        )
     except LlmApiError:
-        return llm_call.generate(memo_text, retry_context=retry_context, context=context)
+        return llm_call.generate(
+            memo_text, retry_context=retry_context, context=context, reference_date=reference_date,
+        )
 
 
 def _reply_with_retry(
@@ -932,6 +975,7 @@ def _process_contractor_transfer_expired_notice(
     memo_text: str,
     *,
     candidate_member_name: str,
+    reference_date: Optional[str] = None,
 ) -> MemoProcessResult:
     """message-context-selection-design.md 1節(a)・6節が指摘していた配線漏れのうち
     (a)分をフェーズ108で実配線する処理。process_memo_event()から、
@@ -953,7 +997,9 @@ def _process_contractor_transfer_expired_notice(
         "candidate_member_name": candidate_member_name,
     }
     try:
-        instance = _generate_with_api_retry(llm_call, memo_text, context=context)
+        instance = _generate_with_api_retry(
+            llm_call, memo_text, context=context, reference_date=reference_date,
+        )
     except LlmApiError:
         reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
         return MemoProcessResult(
@@ -968,6 +1014,7 @@ def _process_contractor_transfer_expired_notice(
         try:
             instance = _generate_with_api_retry(
                 llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors), context=context,
+                reference_date=reference_date,
             )
         except LlmApiError:
             reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
@@ -1004,6 +1051,7 @@ def _process_contractor_transfer_confirmation(
     candidate_user_id: str,
     candidate_member_name: str,
     workshop_store: WorkshopStoreProtocol,
+    reference_date: Optional[str] = None,
 ) -> MemoProcessResult:
     """message-context-selection-design.md 1節(b)・6節が指摘していた配線漏れのうち
     (b)分をフェーズ109で実配線する処理。process_memo_event()から、
@@ -1030,7 +1078,9 @@ def _process_contractor_transfer_confirmation(
         "candidate_member_name": candidate_member_name,
     }
     try:
-        instance = _generate_with_api_retry(llm_call, memo_text, context=context)
+        instance = _generate_with_api_retry(
+            llm_call, memo_text, context=context, reference_date=reference_date,
+        )
     except LlmApiError:
         reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
         return MemoProcessResult(
@@ -1045,6 +1095,7 @@ def _process_contractor_transfer_confirmation(
         try:
             instance = _generate_with_api_retry(
                 llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors), context=context,
+                reference_date=reference_date,
             )
         except LlmApiError:
             reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
@@ -1087,6 +1138,7 @@ def _process_closure_period_registration_confirmation(
     *,
     workshop_id: str,
     workshop_store: WorkshopStoreProtocol,
+    reference_date: Optional[str] = None,
 ) -> MemoProcessResult:
     """closure-period-input-flow-design.md 3節・フェーズ423で新規配線する処理。
     _process_contractor_transfer_confirmation()と同型だが、
@@ -1117,7 +1169,9 @@ def _process_closure_period_registration_confirmation(
     """
     context = {"kind": MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION}
     try:
-        instance = _generate_with_api_retry(llm_call, memo_text, context=context)
+        instance = _generate_with_api_retry(
+            llm_call, memo_text, context=context, reference_date=reference_date,
+        )
     except LlmApiError:
         reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
         return MemoProcessResult(
@@ -1132,6 +1186,7 @@ def _process_closure_period_registration_confirmation(
         try:
             instance = _generate_with_api_retry(
                 llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors), context=context,
+                reference_date=reference_date,
             )
         except LlmApiError:
             reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
@@ -1174,6 +1229,7 @@ def _process_member_retention_notice(
     *,
     workshop_id: str,
     workshop_store: WorkshopStoreProtocol,
+    reference_date: Optional[str] = None,
 ) -> MemoProcessResult:
     """message-context-selection-design.md 1節(c)・6節が指摘していた配線漏れのうち
     (c)分をフェーズ110で実配線する処理。process_memo_event()から、(a)(b)いずれも
@@ -1200,7 +1256,9 @@ def _process_member_retention_notice(
     """
     context = {"kind": MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE}
     try:
-        instance = _generate_with_api_retry(llm_call, memo_text, context=context)
+        instance = _generate_with_api_retry(
+            llm_call, memo_text, context=context, reference_date=reference_date,
+        )
     except LlmApiError:
         reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
         return MemoProcessResult(
@@ -1215,6 +1273,7 @@ def _process_member_retention_notice(
         try:
             instance = _generate_with_api_retry(
                 llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors), context=context,
+                reference_date=reference_date,
             )
         except LlmApiError:
             reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
@@ -1380,6 +1439,14 @@ def process_memo_event(
        本フラグは`_reply_with_retry`の戻り値`reply_sent`が`True`だった場合にのみ
        `workshop_store.set_first_generation_notice_sent()`を呼び出す(LINE API呼び出し
        自体が失敗した場合まで「案内送信済み」として記録してしまわないための意図的な差)。
+    10. (フェーズ428、新設。closure-period-input-flow-design.md 5節・フェーズ426方針)
+        1.の`message.type != "text"`判定の直後、分岐に入る前の時点で`_reference_date_
+        from_event(event)`により`reference_date`(`event["timestamp"]`のUTC日付化、
+        ISO 8601文字列)を一度だけ算出し、(a)(b)(c)(b2)・(d)いずれの`llm_call.
+        generate()`呼び出し経路にも共通コンテキストとして渡す(`context`辞書とは別の
+        常時引数)。新規の外部API接続は不要(LINE Webhookイベントが元々持つ
+        フィールドのみを用いる)。`timestamp`欠落時はNoneとなり、reference_date未導入
+        時と同じ既存動作にフォールバックする。
     """
     message = event.get("message", {})
     if message.get("type") != "text":
@@ -1388,6 +1455,11 @@ def process_memo_event(
     reply_token = event["replyToken"]
     memo_text = message["text"]
     user_id = event.get("source", {}).get("userId")
+
+    # フェーズ428(reference_dateの実配線、closure-period-input-flow-design.md 5節・
+    # フェーズ426方針): (a)〜(d)いずれの呼び出し経路でも共通して使う値のため、分岐に
+    # 入る前のこの時点で一度だけ算出する。
+    reference_date = _reference_date_from_event(event)
 
     if user_profile_store is not None and workshop_store is not None and user_id:
         profile_collection_workshop_id = user_profile_store.get_workshop_id(user_id)
@@ -1504,6 +1576,7 @@ def process_memo_event(
             return _process_contractor_transfer_expired_notice(
                 llm_call, reply_client, reply_token, memo_text,
                 candidate_member_name=context.expired_transfer.candidate_member_name,
+                reference_date=reference_date,
             )
         if context.kind == MESSAGE_CONTEXT_CONTRACTOR_TRANSFER_CONFIRMATION:
             pending_transfer = workshop_store.get_pending_contractor_transfer(context.workshop_id)
@@ -1513,18 +1586,21 @@ def process_memo_event(
                 candidate_user_id=pending_transfer.candidate_user_id,
                 candidate_member_name=pending_transfer.candidate_member_name,
                 workshop_store=workshop_store,
+                reference_date=reference_date,
             )
         if context.kind == MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION:
             return _process_closure_period_registration_confirmation(
                 llm_call, reply_client, reply_token, memo_text,
                 workshop_id=context.workshop_id,
                 workshop_store=workshop_store,
+                reference_date=reference_date,
             )
         if context.kind == MESSAGE_CONTEXT_MEMBER_RETENTION_NOTICE:
             return _process_member_retention_notice(
                 llm_call, reply_client, reply_token, memo_text,
                 workshop_id=context.workshop_id,
                 workshop_store=workshop_store,
+                reference_date=reference_date,
             )
 
         generation_result = context.generation_result
@@ -1556,7 +1632,9 @@ def process_memo_event(
         generation_context = None
 
     try:
-        instance = _generate_with_api_retry(llm_call, memo_text, context=generation_context)
+        instance = _generate_with_api_retry(
+            llm_call, memo_text, context=generation_context, reference_date=reference_date,
+        )
     except LlmApiError:
         reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
         return MemoProcessResult(
@@ -1572,7 +1650,7 @@ def process_memo_event(
         try:
             instance = _generate_with_api_retry(
                 llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors),
-                context=generation_context,
+                context=generation_context, reference_date=reference_date,
             )
         except LlmApiError:
             reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
