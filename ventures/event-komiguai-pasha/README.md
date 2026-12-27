@@ -6590,3 +6590,65 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   設計済み〉と矛盾したまま陳腐化していたのを発見・是正。firebase.json・firestore.rulesは
   陳腐化なしと確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰
   なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追加)
+
+## フェーズ236(2026-12-27 00:57 UTC)
+
+フェーズ235「次回候補」(3)(INDEX.md記載の他文書〈コード・スキーマ・テストのディレクトリ
+以外〉の陳腐化点検を継続)に対応し、「インフラ・運用」節のdata-retention-policy.md
+(フェーズ60・61・73・146)・ci-setup.md(フェーズ165)・cloud-monitoring-alert-policy-
+design.md(フェーズ62・63・123)・billing-budget-cap-safeguard-design.mdの4件を点検した。
+
+data-retention-policy.mdは、`idempotency_key_index`削除漏れチェックリスト(6節)の実装
+状況チェックボックス3件がいずれも実装済み([x])のままフェーズ182〜184の記録と整合して
+おり、`resolved_at`命名の整合(フェーズ61・146)についても陳腐化は見つからなかった。
+
+ci-setup.mdは、「実施内容」1節でフェーズ165時点(2026-12-04)のテスト件数(206件・20
+ファイル)を日付付きの時点記録として明記しており、現在の実測値(252件・23ファイル、
+本フェーズで`python3 -I -m unittest discover -s prototype -p "test_*.py"`により再確認)
+とは増分があるが、いずれも「〇〇時点」の形で明記された過去のスナップショットであり、
+現在の状態を誤って記述しているわけではないため、是正を要する陳腐化ではないと判断した。
+
+cloud-monitoring-alert-policy-design.mdは、1節で確定済みの対象関数4つ
+(`submit_event_form`・`handle_stripe_webhook`・`get_result_page`・`submit_inquiry`)が
+runtime-dependency-switching-design.md(フェーズ63)の記載と一致しており、3節の未確定
+事項(`service_name`等の具体的なラベル値は実GCPプロジェクト作成後に確定)も現状のまま
+正当な保留であることを確認した。
+
+billing-budget-cap-safeguard-design.mdは、本文が記載する環境変数名
+(`EVENT_KOMIGUAI_PASHA_BILLING_API_ENABLED`・`EVENT_KOMIGUAI_PASHA_GCP_PROJECT_NAME`)・
+`expected_budget_display_name`の既定値(`event-komiguai-pasha-budget`)・Pub/Subトリガー
+エントリポイント`main(cloud_event, ...)`について、prototype/budget_cap_auto_disable.py
+を実際にgrepして一致を確認し、いずれも陳腐化は見つからなかった。
+
+本フェーズは4件とも点検のみで文書修正・コード変更いずれも伴わない。既存テスト252件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)をいずれも再実行しパス(回帰なし)である
+ことを確認した。実LLM/Stripe/GCP/Firestore接続、支払い・アカウント作成・外部公開・送信は
+一切行っていない。承認が必要な新規アクションは今回発生していないため、pending-approval.md
+には全venture共通の運営方針確認の状況のみを記録する。あわせてideas.mdに新規アイデア2件
+(日本KFCの外部データ分析サービスへの不正アクセス公表〈2026年12月23日、最大約1,745万人分の
+アプリ会員情報・KFCカード番号/PIN等が対象〉を受けた影響一次診断&注意喚起文面生成
+「けんちぇっくパシャっと」〈小規模・自動起業可能〉・その発展版である外食・小売チェーン向け
+SaaS委託先横断の不正アクセス検知・影響範囲算定プラットフォーム〈投資・大規模につき要相談〉)
+を追加し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(50日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-26 18:57 UTCに実施済みで、本時刻(2026-12-27
+00:57 UTC)はそこから約6時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準(24時間)に達しておらず、本時刻も新規の重大な問題発見ではなく既存文書の
+陳腐化点検(問題なし)・新規アイデア追加にとどまるため、再通知は見送る(次回判断は
+24時間経過時点〈2026-12-27 18:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)承認待ち事項(launch-readiness-checklist.md記載の1〜3)がオーナーから承認
+された場合はその着手を最優先、(2)候補1・候補2の確定情報補完はWebSearchの範囲では手段的に
+行き詰まっているため探索頻度を下げたまま維持する、(3)INDEX.md記載の他文書(コード・
+スキーマ・テストのディレクトリ以外)の陳腐化点検を次回以降も継続する(本フェーズで未点検の
+ものを優先)、(4)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-27 00:57 UTC(フェーズ236: 詳細は上記。data-retention-policy.md・
+  ci-setup.md・cloud-monitoring-alert-policy-design.md・billing-budget-cap-safeguard-
+  design.mdの4件を陳腐化点検し、いずれも是正を要する陳腐化は見つからなかった。コード変更
+  なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件
+  追加、presentations.mdに1件追加)

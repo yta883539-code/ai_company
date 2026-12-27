@@ -1,5 +1,35 @@
 # 承認待ちアクション
 
+日時: 2026-12-27 00:57 UTC
+venture: event-komiguai-pasha(前進対象、フェーズ236)・ideas.md新規追加2件(うち1件は
+投資・大規模、presentations.mdにも追記)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、git上の最終更新が最も古かったevent-komiguai-pasha(前回更新17:57 UTC)を
+選定した。フェーズ235「次回候補」(3)に対応し、INDEX.md「インフラ・運用」節のdata-
+retention-policy.md・ci-setup.md・cloud-monitoring-alert-policy-design.md・billing-
+budget-cap-safeguard-design.mdの4件を陳腐化点検し、いずれも是正を要する陳腐化は見つから
+なかった(ci-setup.mdのテスト件数記載は日付付きの時点記録であり現状と矛盾しないことを
+確認、billing-budget-cap-safeguard-design.mdは実コード〈prototype/budget_cap_auto_
+disable.py〉との一致をgrepで確認)。文書確認のみ、コード変更なし。既存テスト252件・
+schema検証22件いずれもパス、回帰なし。実LLM/Stripe/GCP/Firestore API接続、支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+(2) ideas.mdに新規アイデア2件(日本KFCの外部データ分析サービスへの不正アクセス公表
+〈2026年12月23日、最大約1,745万人分のアプリ会員情報・KFCカード番号/PIN等が対象〉を
+受けた影響一次診断&注意喚起文面生成「けんちぇっくパシャっと」〈小規模・自動起業可能〉、
+その発展版である外食・小売チェーン向けSaaS委託先横断の不正アクセス検知・影響範囲算定
+プラットフォーム〈投資・大規模につき要相談〉)を追加した。ideas.md内を「ケンタッキー」
+「KFC」「KFCカード」「日本KFC」でそれぞれ検索し、いずれも初出であることを確認した。
+後者はpresentations.mdにも簡易プレゼンを追記した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(本時刻時点で50日目)。
+直近の直接プッシュ通知は2026-12-26 18:57 UTC実行分の記録によれば同時刻に実施されており、
+本時刻(2026-12-27 00:57 UTC)はそこから約6時間しか経過しておらず、established済みの
+「24時間以上無回答で再通知」基準に遠く及ばないため、本時刻では新たな通知は行わず、次回
+以降established基準に従って判断する。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-26 23:57 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き510)・ideas.md新規追加2件(うち1件は
 投資・大規模、presentations.mdにも追記)・全venture共通の運営方針確認
