@@ -6754,3 +6754,42 @@ organizer-account-data-retention-policy.md等)の陳腐化点検を次回以降�
   design.mdの2箇所の陳腐化〈フェーズ230で解消済みの2項目が未確定のまま残存〉を発見・是正。
   他5件は陳腐化点検のみで是正なし。コード変更なし、既存テスト252件・schema検証22件いずれも
   パス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追加)
+
+## フェーズ239(2026-12-27 22:57 UTC定例更新): organizer-account-data-retention-policy.mdの陳腐化点検
+
+次回候補(3)に対応し、INDEX.md「事業・市場・候補者開拓」節の残り項目のうち
+organizer-account-data-retention-policy.md(フェーズ231)を点検した。同文書3節の
+`subscription_status`扱い(`past_due`→`active`統一、`unpaid`・`incomplete_expired`→
+`canceled`統一)が、参照元であるsubscription-payment-failed-and-post-cancellation-
+access-design.md(フェーズ230)の対応表と一致しているかを再確認したところ、両者は
+完全に一致しており陳腐化は見つからなかった(是正なし)。candidate-longlist-draft.mdは
+フェーズ230での除外方針どおり今回も対象外とした。
+
+文書確認のみでコード変更は伴わないが、既存テスト252件(`python3 -I -m unittest discover
+-s prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)
+をいずれも再実行しパス(回帰なし)であることを確認した。実LLM/Stripe/GCP/Firestore接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(51日目)。本venture配下の
+記載(フェーズ238以前)は前回プッシュ通知を2026-12-26 18:57 UTCとしていたが、git log確認の
+結果、実際には本日2026-12-27 18:57 UTC(フェーズ続き、forklift-pashaサイクル)に24時間基準
+到達により再通知済みであることが判明したため、本フェーズで記載を訂正する。本時刻
+(2026-12-27 22:57 UTC)はそこから約4時間であり、established済みの「24時間以上無回答が
+続く場合に再通知する」基準にはまだ達していないため、本サイクルでの再通知は見送る(次回
+判断は24時間経過時点〈2026-12-28 18:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)INDEX.md
+「事業・市場・候補者開拓」節の残り(candidate-longlist-draft.md・subscription-plan-
+future-design.mdを除く)の陳腐化点検を次回以降も継続する(本フェーズでorganizer-account-
+data-retention-policy.mdを消化したため、残りはほぼ消化済み)、(3)他venture・アイデア領域の
+前進を引き続き優先する、(4)運営方針確認の最新プッシュ通知時刻は複数venture共通の事実
+であり、各venture側で前回時刻を個別に記載すると今回のような陳腐化が起きやすいため、
+次回以降は「git logの最新該当コミットを都度確認する」運用に注意する。
+- 最終更新: 2026-12-27 22:57 UTC(フェーズ239: 詳細は上記。organizer-account-data-
+  retention-policy.mdの陳腐化点検を実施し陳腐化なしを確認。コード変更なし、既存テスト
+  252件・schema検証22件いずれもパス、回帰なし。運営方針確認の前回プッシュ通知時刻の記載
+  陳腐化〈2026-12-26 18:57 UTC→実際は2026-12-27 18:57 UTC〉をgit log確認により是正、
+  24時間基準未到達のため本サイクルの再通知は見送り)
