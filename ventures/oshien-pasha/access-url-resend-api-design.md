@@ -115,3 +115,16 @@ pending-approval.mdへの新規追記は不要(既存の承認待ち事項の範
 最終更新: 2026-10-31 22:00 UTC(フェーズ42: アクセスURL再送フローの処理本体
 `handle_resend_request()`・`StripeSubscriptionLookupProtocol`を設計し、
 prototype/access_url_resend_handler.pyとしてコード化した)
+
+---
+
+追記(フェーズ245、2026-12-28 09:57 UTC、design.md陳腐化棚卸しの一環): 上記5節1点目
+「HTTPエントリポイント(`receive_resend_request()`相当...)のコード化は次回以降とする」
+という記載は、その直後のフェーズ43(access-url-resend-http-entry-point-design.md)で
+`receive_resend_request()`が設計・コード化され、さらにフェーズ197でCloud Functionsの
+実エントリポイント`main(request)`まで`prototype/access_url_resend_handler.py`に実装済み
+となっており、現在は陳腐化している(是正済みの追記として残し、本文自体はフェーズ42時点の
+検討記録としてそのまま保持する)。`grep`で`prototype/access_url_resend_handler.py`を確認し、
+`handle_resend_request`・`receive_resend_request`・`main`の3関数がいずれも実装済みである
+ことを確認した。5節2点目(実Stripe接続・実メール送信)・3点目(emailフィールド更新要否)は
+本追記時点でも未着手・未検討のまま残っており、これら2点についての申し送りは陳腐化していない。

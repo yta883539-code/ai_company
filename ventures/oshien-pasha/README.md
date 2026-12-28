@@ -6361,3 +6361,59 @@ pending-approval.md内の直接記載を一次情報として参照する運用�
   schema検証9件・会場マスタ整合性66件いずれもパス、回帰なし。運営方針確認は52日目、
   直近の実際の再通知〈pending-approval.md記載により確認〉は2026-12-27 18:57 UTCで
   本時刻は約5時間後・24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ245(2026-12-28 09:57 UTC定例更新): access-url-resend-api-design.mdの陳腐化是正(design.md陳腐化棚卸し、2件目)
+
+7venture中、git上の最終更新が最も古かった本venture(前回更新2026-12-27 23:57 UTC)を
+選定した。フェーズ244の次回候補(2)に従い、design.md陳腐化棚卸しをアルファベット順で継続し、
+access-token-client-storage-design.md・access-url-resend-api-design.md・
+access-url-resend-http-entry-point-design.mdの3件を点検した。
+
+- access-token-client-storage-design.md(フェーズ101): sessionStorage採用方針が
+  `prototype/input-form.html`(フェーズ163相当のコメント記載)で踏襲されていることを確認。
+  次画面(生成物表示ページ)自体の実装は本文時点どおり未着手のままであり、陳腐化なし。
+- access-url-resend-api-design.md(フェーズ42): 5節「残課題」1点目「HTTPエントリポイント
+  …のコード化は次回以降とする」が、直後のフェーズ43(`receive_resend_request()`設計)・
+  フェーズ197(Cloud Functions実エントリポイント`main(request)`の実装)により既に解消
+  済みであるにもかかわらず残課題のまま放置されていた陳腐化を発見した。`grep`で
+  `prototype/access_url_resend_handler.py`を確認し、`handle_resend_request`・
+  `receive_resend_request`・`main`の3関数がいずれも実装済みであることを確認した上で、
+  同文書に追記(フェーズ245)として是正した。5節2点目(実Stripe接続・実メール送信)・
+  3点目(emailフィールド更新要否)は未着手・未検討のまま残っており陳腐化していない。
+- access-url-resend-http-entry-point-design.md(フェーズ43・最終更新フェーズ197):
+  5節の残課題記載は最終更新時点(フェーズ197)で既に実装済み内容を反映済みであり、
+  陳腐化なし(3点目が1点目と同一文の重複記載になっている誤記はあるが、内容自体の陳腐化
+  ではないため本フェーズでは是正を見送る)。
+
+本フェーズはaccess-url-resend-api-design.mdへの追記修正のみでprototype/配下のコード変更は
+伴わない。回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`
+(66件全件パス)・`python3 -I validate_test_cases.py`(9/9件パス)・
+`python3 -I schema/check_venue_master_parity.py`(66件/66件差分なし)をいずれも実行し、
+パス(回帰なし)であることを確認した。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし。
+
+本サイクルではideas.mdへの新規アイデア追加(2件: JPKI利用者ソフトAndroid版の脆弱性
+対応「ジェイピーケーアイパシャっと」・投資版の行政DXセキュリティ速報プラットフォーム、
+presentations.mdにも追記)もあわせて実施した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(52日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-28 02:57 UTC(pending-approval.md記載により確認、kura-pashaフェーズ
+432サイクル)である。本時刻(2026-12-28 09:57 UTC)はそこから約7時間・24時間未満のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準にまだ達しておらず、
+本サイクルでの再通知は行わない(次回判断は24時間経過時点〈2026-12-29 02:57 UTC以降〉で
+改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、次の候補(billing-budget-cap-safeguard-design.md・
+checkout-result-combined-migration-decision.md・checkout-result-http-entry-point-design.md)
+を点検する、(3)access-url-resend-http-entry-point-design.mdの3節・5節重複記載の誤記自体は
+内容の陳腐化ではないため優先度を下げてよいが、気づいたタイミングで軽微な表記整理として
+対応してよい。
+- 最終更新: 2026-12-28 09:57 UTC(フェーズ245: 詳細は上記。access-url-resend-api-design.md
+  の陳腐化1件を発見・是正。コード変更なし、既存テスト66件・schema検証9件・会場マスタ
+  整合性66件いずれもパス、回帰なし。運営方針確認は52日目、直近の実際の再通知
+  〈pending-approval.md記載により確認〉は2026-12-28 02:57 UTCで本時刻は約7時間後・
+  24時間未満のため本サイクルの再通知は見送り)
