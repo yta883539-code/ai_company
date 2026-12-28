@@ -4155,3 +4155,36 @@ oshien-pashaは2027-02-28まで選定優先度を下げたまま維持)。
   実配線。新規テスト2件を含め既存テスト393件・run_all_tests.py 29ファイル全件
   (587件)・schema検証40件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加。
   運営方針確認の無回答が再通知基準を超過したため直接通知を送付)
+
+フェーズ433: フェーズ432の「次の課題」(2)に着手し、llm-system-prompt-draft.md 1節
+7d(i)本文(653行目付近)が残していた「具体的な文言は4節(b2)参照」という陳腐化した
+参照先記述を是正した。(b2)が担うのは登録確認"応答"受信後(confirmed/cancelled)の
+完了報告文言であるのに対し、確認依頼"質問"自体(closure_period_notice.body)の文言は
+1a節が担うという役割分担に沿って「具体的な文言は1a節参照」に書き換え、1a節冒頭に
+あった同事象の是正待ちメモ(フェーズ431で新規発見・記録)も「フェーズ433で是正済み」に
+更新した。文書修正のみでコード変更は伴わない。既存テスト393件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・run_all_tests.py
+29ファイル全件(587件)・schema/validate_test_cases.py 40件いずれも独立実行で再検証し
+パス(回帰なし)。実LLM/Stripe/GCP/Firestore/LINE API接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ
+記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(52日目)。直近のオーナーへの直接プッシュ通知は2026-12-28 02:57 UTCに実施済みであり、
+本フェーズ時点でそこから約6時間しか経過していないため、再通知基準(24時間以上無回答)
+には到達していない。本フェーズでは再通知を見送り、pending-approval.mdへの状況記録のみ
+にとどめる。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)`_process_closure_
+period_registration_confirmation`の`context`辞書への`candidate_start_date`/
+`candidate_end_date`/`existing_start_date`/`existing_end_date`実配線(3節のプロンプト
+文面が既に参照しているが未配線、フェーズ431で新規発見した配線漏れ)、(3)プロンプト
+テンプレートへの`{reference_date}`・`{existing_closure_period_start_date}`等の実際の
+埋め込み処理・未提供時の表現方針、(4)他venture・アイデア領域の前進(7venture中、
+最終更新が最も古いventureを次回以降も優先的に選定する運用を継続。oshien-pashaは
+2027-02-28まで選定優先度を下げたまま維持)。
+- 最終更新: 2026-12-28 08:57 UTC(フェーズ433: 詳細は上記。llm-system-prompt-draft.md
+  1節7d(i)の陳腐化した参照先記述〈「4節(b2)参照」→「1a節参照」〉を是正。文書修正のみ、
+  コード変更なし。既存テスト393件・run_all_tests.py 29ファイル全件(587件)・schema検証
+  40件いずれもパス、回帰なし)
