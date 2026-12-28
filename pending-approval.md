@@ -22,6 +22,25 @@ grepで確認した結果、いずれも標準的な`unittest.TestCase`+`unittes
 事案である点を踏まえ、「前回対応したから安心」という誤解リスクを課題として明記した。
 presentations.mdへの追記は見送った(単一ベンダー・単一脆弱性対応で独立した大規模投資
 論点としての新規性に乏しいため)。
+(3) 本フェーズ開始時、`git status`がHEAD detached状態であることを検知した(過去に繰り返し
+発生している既知の事象、本リポジトリの運用上の既知事項)。今回は単なるdetached HEADに
+とどまらず、ローカルのdetached HEAD(00250a5、2026-12-28 17:02 UTCコミット)がorigin/main
+(e7f0b80、2026-12-27 03:00:57 UTC時点)よりコミット38件分進んでおり、直近約38時間分の
+毎時更新(2026-12-27 04:57 UTC〜2026-12-28 16:57 UTC、course-set-pasha・kura-pasha・
+line-reservation-ai・aircon-pasha・event-komiguai-pasha・forklift-pasha・oshien-pasha
+各venture前進分およびideas.md/presentations.md追記分を含む)がGitHub側に全く反映されて
+いなかったことが判明した。`git branch -f main HEAD`でローカルmainブランチを現在のHEADに
+合わせたうえで`git checkout main`・`git push -u origin main`を実行したところ、該当38件
+(+本フェーズの新規コミット1件、計39件)はネットワーク・認証エラーなく一括で正常にpush
+できた(`00250a5..e55078e main -> main`)。`git fetch origin`後に`git rev-parse HEAD`と
+`git rev-parse origin/main`が一致することを確認し、データ損失なく復旧済みである。
+原因(なぜ過去38時間分のpushが実行されていなかったか、あるいは実行されても反映されて
+いなかったか)は本フェーズの調査範囲では特定できていない。過去のpending-approval.md記録
+(detached HEAD再発カウントの記載多数)から、本リポジトリの実行環境でHEAD detachedが
+頻発すること自体は既知だが、detached状態下での`git push`が(ブランチではなくコミットを
+指すため)実質的に失敗し得ること、かつその失敗が各時間のコミットメッセージ上は検知・
+記録されてこなかった可能性がある。次回以降、commit後に必ず`git rev-parse HEAD`と
+`git rev-parse origin/main`の一致を明示的に確認する運用に切り替えることを推奨する。
 理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
 2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
 アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
