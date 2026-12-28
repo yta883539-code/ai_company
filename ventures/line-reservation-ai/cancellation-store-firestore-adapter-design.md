@@ -185,12 +185,15 @@ class FirestoreStoreCancellationStateStore:
    `test_stripe_webhook_entry_point.py`の`GetStripeWebhookRuntimeDependenciesFirestoreSwitchTest`
    (フラグ未設定時・設定時それぞれ)を更新した。既存テスト1180件(新規追加なし、既存アサーション
    の更新のみ)がいずれもパス、`schema/validate_test_cases.py`28件もパス(回帰なし)。
-3. 2.まで完了したため、`dunning_store`・`subscription_store`・`cancellation_store`の
-   3ストアがいずれも同一の`stores/{storeId}`ドキュメントへ書き込む状態になった。
-   subscription-store-firestore-adapter-design.md 4節5.と同じ「複数Stripeイベントが
-   ほぼ同時に届いた場合の書き込み競合」の課題がcancellation_store分も加わる点は、次回以降の
-   確認課題として持ち越す。
-   firestore-transaction-design.mdの既存方針で対応可能か要確認(既存の次回候補と統合)。
+3. [2026-12-19 04:57 UTC対応済み] 2.まで完了したため、`dunning_store`・`subscription_store`・
+   `cancellation_store`の3ストアがいずれも同一の`stores/{storeId}`ドキュメントへ書き込む
+   状態になった。subscription-store-firestore-adapter-design.md 4節5.と同じ「複数Stripe
+   イベントがほぼ同時に届いた場合の書き込み競合」の課題がcancellation_store分も加わる点は、
+   concurrent-webhook-store-document-write-race-design.mdとして設計・再現テスト化され
+   (フェーズ続き473)、フェーズ続き474で本ストアを含む3アダプタに`self._last_read`との
+   差分比較に基づく部分更新(`.update()`)化を実装し、再現テストを「lost updateが解消される」
+   内容に書き換えて解消済み。firestore-transaction-design.mdのトランザクション方式ではなく
+   diffベースの部分更新方式を採用した(詳細は同design.md 7節参照)。
 4. 2.2節の`blocked_but_billing_owner_notified_at`共有に伴い、`cancellation_store`経由の
    `set_cancellation_state()`と`store_profile_store`側の
    `set_blocked_but_billing_owner_notified_at()`/`clear_blocked_but_billing_owner_notified_at()`

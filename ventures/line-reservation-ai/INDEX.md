@@ -270,3 +270,16 @@
   (是正不要)。既存テスト1241件・schema検証28件いずれもパス(回帰なし)。
   次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
   (2)他venture・アイデア領域の前進。
+- (是正済み 2026-12-28 11:57 UTC、フェーズ続き515): aircon-pasha等で実績のある「design.md
+  末尾『次回候補』節の陳腐化棚卸し」を本venture自身のファイルから継続し、
+  cancellation-store-firestore-adapter-design.md 5節の項目3(複数ストアの書き込み競合
+  確認を「次回以降の確認課題として持ち越す」としていた記載)が、実際にはフェーズ続き473
+  (concurrent-webhook-store-document-write-race-design.md新規作成)・フェーズ続き474
+  (3アダプタへのdiffベース部分更新実装)で既に解消済みだったにもかかわらず[対応済み]
+  マーカーが付いていなかった陳腐化記載を発見・是正した。文書修正のみでコード変更は
+  伴わず、既存テスト1241件・schema検証28件を独立実行で再検証しいずれもパス(回帰なし)。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)同design.md項目4(blocked_but_billing_owner_notified_at共有に伴う書き込み競合確認)
+  が、フェーズ続き493の「store_profile_store/store_settings_storeは単一フィールドのみ
+  merge=True書き込みのため構造的にlost updateが発生しない」という確認で実質的に解消
+  済みと言えるかの再確認、(3)他venture・アイデア領域の前進。

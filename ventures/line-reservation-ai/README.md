@@ -12101,3 +12101,54 @@ Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越�
 - 最終更新: 2026-12-28 04:57 UTC(フェーズ続き514: 詳細は上記。既存テスト1241件・schema
   検証28件再確認・prototype配下の孤立モジュール監査〈初適用、結線漏れなし〉。回帰なし。
   承認待ち事項は変化なし)
+
+## 2026-12-28 11:57 UTC追記(フェーズ続き515: cancellation-store-firestore-adapter-design.md
+5節の陳腐化記載を発見・是正)
+
+7venture中、最終更新が最も古かった本venture(前回最終更新フェーズ続き514・2026-12-28
+04:57 UTC)を本時刻も選定した。フェーズ続き433で開始した「本venture配下で『次回候補』を
+含むファイル(当時30件)の陳腐化棚卸し」を継続し、未確認だった
+cancellation-store-firestore-adapter-design.mdを点検した。
+
+5節「残課題・次回候補」の項目3(「`dunning_store`・`subscription_store`・
+`cancellation_store`の3ストアが同一`stores/{storeId}`ドキュメントへ書き込む状態になった
+ため、複数Stripeイベントがほぼ同時に届いた場合の書き込み競合確認を次回以降の課題として
+持ち越す」、firestore-transaction-design.mdのトランザクション方式で対応可能か要確認、と
+記載)を、README.mdのフェーズ続き473・474と突き合わせたところ、実際にはフェーズ続き473で
+この競合課題がconcurrent-webhook-store-document-write-race-design.mdとして設計・再現
+テスト化され、フェーズ続き474で`cancellation_store`を含む3アダプタに`self._last_read`との
+差分比較に基づく部分更新(`.update()`)方式を実装し、再現テストを「lost updateが解消
+される」内容に書き換えて既に解消済みであることを確認した(firestore-transaction-design.md
+のトランザクション方式ではなくdiffベースの部分更新方式を採用)。項目1・2には既に
+[対応済み]マーカーが付いていたが項目3には付いておらず、解消済みの課題が未解消であるかの
+ように読める陳腐化記載であったため、[2026-12-19 04:57 UTC対応済み]マーカーと解消内容の
+説明を追記して是正した。文書修正のみでコード変更は伴わず、既存テスト
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1241件・schema検証
+(`python3 -I schema/validate_test_cases.py`)28件を独立実行で再検証し、いずれもパス
+(回帰なし)を確認した。
+
+実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、本フェーズでも実LLM/LINE/
+Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+あわせてideas.mdに新規アイデア1件(Google Chrome FileAPIのuse-after-free脆弱性
+〈CVE-2026-155242、CVSSv3.1基本値9.6、2026年12月17日公開修正版159.0.8154.112〉対応、
+社内複数台PC一括バージョンチェック&更新手順案内生成「クロームさんどぼっくすパシャっと」、
+小規模・自動起業可能。既出の脆弱性情報横断プラットフォーム系投資アイデアと概念重複する
+ため投資版併記・presentations.mdへの追記は見送り)を追加した。2026-11-08 08:00 UTC記載の
+運営方針確認(7venture共通)への無回答は本時刻時点で継続中(52日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-28 02:57 UTCに実施済みで、本時刻からは約9時間のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、かつ
+本サイクルも新規の重大な問題発見ではなくdesign.md陳腐化記載の訂正にとどまるため、
+再通知は見送る(次回判断は24時間経過時点〈2026-12-29 02:57 UTC以降〉で改めて行う)。
+承認が必要な新規アクションは発生していないためpending-approval.mdには状況記録のみ
+追記する。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)同design.md項目4(`blocked_but_billing_owner_notified_at`共有に伴う`cancellation_store`
+・`store_profile_store`間の書き込み競合確認)が、フェーズ続き493の確認結果(store_profile
+_store/store_settings_storeは単一フィールドのみ`merge=True`書き込みのため構造的にlost
+updateが発生しない)で実質的に解消済みと言えるかの再確認、(3)本venture配下の残り
+「次回候補」含有ファイルの陳腐化棚卸しの継続、(4)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-28 11:57 UTC(フェーズ続き515: 詳細は上記。
+  cancellation-store-firestore-adapter-design.md 5節項目3の陳腐化記載を発見・是正
+  〈文書修正のみ、コード変更なし〉。既存テスト1241件・schema検証28件再確認、回帰なし。
+  ideas.mdに新規アイデア1件追加)
