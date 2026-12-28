@@ -6309,3 +6309,55 @@ walk_minutes_note等の表記差が生じていないか都度確認する(全�
   ないため再通知は見送る(次回判断は2026-12-27 18:57 UTC以降)。実LLM/Stripe/GCP/Firestore/
   LINE API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な
   新規アクションなし)
+
+## フェーズ244(2026-12-27 23:57 UTC定例更新): access-mode-alternative-to-walk-minutes-note-design.mdの陳腐化是正(design.md陳腐化棚卸し、1件目)
+
+7venture中、git上の最終更新が最も古かった本venture(前回更新2026-12-27 16:57 UTC)を選定
+した。他venture(aircon-pasha・course-set-pasha・forklift-pasha等)が継続している
+個別design.mdファイルのアルファベット順陳腐化棚卸しを本venture側でも開始し、1件目として
+access-mode-alternative-to-walk-minutes-note-design.md(フェーズ157)を点検した。
+
+同文書「適用範囲・次フェーズへの申し送り」1点目「高知県立県民体育館は、本フェーズでは
+会場マスタに未追加のまま据え置く」という記載が、その後フェーズ159(2026-11-24 01:00 UTC)で
+実際に`access_mode: "car_or_bus"`として会場マスタに追加済みとなっており、陳腐化していることを
+発見した。venue-master-draft.md94行目・schema/venue-master.json(`canonical_name: "高知県立
+県民体育館"`)で追加済みであることを確認した上で、同文書に追記(フェーズ244)として是正した。
+あわせて、本フェーズで示した`access_mode`の枠組みがヤマダグリーンドーム前橋(フェーズ164)・
+水戸市体育館(フェーズ165)・シーガイアコンベンションセンター(フェーズ184)にも同型で適用され
+定着している旨も記録した。一方、同文書3点目(宮崎県体育館・宮崎市総合体育館への適用検討)は
+schema/venue-master.jsonに両施設の`canonical_name`登録が確認できず、現時点でも未解決のまま
+であり陳腐化していないことを確認した(是正不要)。
+
+本フェーズは文書の追記修正のみでschema/venue-master.json・prototype/配下のコード変更は
+伴わない。回帰確認として`python3 -I -m unittest discover -s prototype -p "test_*.py"`
+(66件全件パス)・`python3 -I validate_test_cases.py`(9/9件パス)・
+`python3 -I schema/check_venue_master_parity.py`(66件/66件差分なし)をいずれも実行し、
+パス(回帰なし)であることを確認した。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(52日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-27 18:57 UTC(forklift-pashaフェーズ337サイクル)である。本フェーズ
+着手時点では一時的にpending-approval.md内の当該記載を見落とし、前々回(2026-12-26 18:57 UTC)
+の通知のみを最終確認時刻と誤認して「基準超過・再通知が必要」と判断しかけたが、
+pending-approval.md自体を精査した結果、「2026-12-27 18:57 UTCにオーナーへ再度プッシュ通知を
+送付した」という直接の記載が実在することを確認した(event-komiguai-pashaフェーズ239の
+「git log確認」という表現はコミット履歴のみに基づく不正確な裏付けだったが、結論自体は
+pending-approval.mdの直接記載により正しいことが確認できた)。本時刻(2026-12-27 23:57 UTC)は
+そこから約5時間・24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知
+する」基準にまだ達しておらず、本サイクルでの再通知は行わない(次回判断は24時間経過時点
+〈2026-12-28 18:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、次の候補(access-token-client-storage-design.md・
+access-url-resend-api-design.md・access-url-resend-http-entry-point-design.md)を点検する、
+(3)運営方針確認の最終通知時刻の確認は、各venture側のREADME.md記載やgit logではなく
+pending-approval.md内の直接記載を一次情報として参照する運用を徹底する(event-komiguai-pasha
+フェーズ239の申し送り(4)と同趣旨)。
+- 最終更新: 2026-12-27 23:57 UTC(フェーズ244: 詳細は上記。access-mode-alternative-to-
+  walk-minutes-note-design.mdの陳腐化1件を発見・是正。コード変更なし、既存テスト66件・
+  schema検証9件・会場マスタ整合性66件いずれもパス、回帰なし。運営方針確認は52日目、
+  直近の実際の再通知〈pending-approval.md記載により確認〉は2026-12-27 18:57 UTCで
+  本時刻は約5時間後・24時間未満のため本サイクルの再通知は見送り)
