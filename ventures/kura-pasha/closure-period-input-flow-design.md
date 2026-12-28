@@ -194,11 +194,18 @@ transfer_notice.bodyの説明文と同じ設計思想で、上記2パターン�
   start_date`/`existing_closure_period_end_date`を新設し、(d)generation_request経路
   (workshop_id解決後)でのみ`workshop_store.get_closure_period()`の戻り値から算出して
   常時渡すよう配線し、llm-system-prompt-draft.md 1a節へ本4節の確認依頼文言2パターンを
-  実際のプロンプト指示文として反映した。ただし、(b2)確認応答検知
+  実際のプロンプト指示文として反映した。~~(b2)確認応答検知
   (`_process_closure_period_registration_confirmation`)側の`context`辞書は本フェーズ
   時点でも`{"kind": ...}`のみであり、llm-system-prompt-draft.md 3節のプロンプト文面が
   既に参照している`{candidate_start_date}`〜`{candidate_end_date}`・
   `{existing_start_date}`〜`{existing_end_date}`はいずれもまだ実際のコンテキストとして
-  渡されていない(フェーズ431で新規発見、別課題として次フェーズ以降に残す。詳細は
-  llm-system-prompt-draft.mdフェーズ431追記参照)。
+  渡されていない(フェーズ431で新規発見、別課題として次フェーズ以降に残す)。~~ →
+  フェーズ432で対応済み。`context`辞書自体は`{"kind": ...}`のまま変えず、
+  `LlmCallClient.generate()`に`candidate_start_date`/`candidate_end_date`/
+  `existing_start_date`/`existing_end_date`を新設し、`_process_closure_period_
+  registration_confirmation()`内で`workshop_store.get_pending_closure_period_
+  registration()`(candidate値、常に非None)・`get_closure_period()`(existing値、
+  未設定ならNone)から算出して常時渡すよう配線した。プロンプトテンプレート本文への
+  実際の埋め込み処理(1a節と同様の反映)は、既存値がNoneかどうかで3節が元々
+  想定していた分岐文言を確定させる必要があり、引き続き次フェーズ以降の課題として残す。
 - 5節のpending状態の有効期限切れ処理の要否再検討(本フェーズ時点でも見送り継続)。

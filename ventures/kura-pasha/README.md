@@ -4121,15 +4121,37 @@ LINE API接続、支払い・アカウント作成・外部公開・送信は本
 時点〈2026-12-28 18:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE API接続、
 支払い・アカウント作成・外部公開・送信は一切行っていない。
 
-次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)(b2)確認応答検知側の
-`context`辞書への`candidate_start_date`等の実配線(本フェーズで新規発見、上記参照)、
-(3)7d(i)本文「具体的な文言は4節(b2)参照」の記述是正、(4)プロンプトテンプレートへの
-`{reference_date}`・`{existing_closure_period_start_date}`等の実際の埋め込み処理、
-(5)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
-優先的に選定する運用を継続。oshien-pashaは2027-02-28まで選定優先度を下げたまま維持)。
-- 最終更新: 2026-12-27 19:57 UTC(フェーズ431: 詳細は上記。existing_closure_period_
-  start_date/end_dateを`LlmCallClient.generate()`・process_memo_event()の(d)経路へ
-  実配線し、llm-system-prompt-draft.md 1a節に4節の確認依頼文言を反映。あわせて
-  test_cloud_function_webhook.pyの既存テスト3件の呼び出し漏れを新規発見・是正。
-  新規テスト2件+是正3件を含め既存テスト391件・run_all_tests.py 29ファイル全件
-  (585件)・schema検証40件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加)
+フェーズ432: フェーズ431で新規発見した次回候補(2)に着手し、(b2)確認応答検知
+(`_process_closure_period_registration_confirmation`)側に`candidate_start_date`・
+`candidate_end_date`・`existing_start_date`・`existing_end_date`を新設して実配線した。
+`context`辞書自体は`{"kind": ...}`のまま変更せず、`LlmCallClient.generate()`・
+`_generate_with_api_retry()`に4引数を追加し、本関数内で`workshop_store.get_pending_
+closure_period_registration()`(candidate値、常に非None)・`get_closure_period()`
+(existing値、未設定ならNone)から算出して常時渡すようにした。closure-period-input-
+flow-design.md 6節の該当残課題をクローズ済みに更新。プロンプトテンプレート本文への
+実際の埋め込み(1a節と同様の反映)は、3節が元々想定していた分岐文言の確定が必要なため
+次フェーズ以降の課題として残す。新規テスト2件(候補値が常時渡ることの確認、既存期間
+設定済み時にexisting_start_date/existing_end_dateへ現在値が渡ることの確認)を追加し、
+既存テスト391件→393件(`discover`)・run_all_tests.py 29ファイル全件(587件)・
+schema検証40件いずれもパス、回帰なし。実LLM/Stripe/GCP/Firestore/LINE API接続、
+支払い・アカウント作成・外部公開・送信は本フェーズでも一切行っていない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(52日目)。直近のオーナーへの直接プッシュ通知(2026-12-26 18:57 UTC)から既に24時間を
+大幅に超過しており(約32時間)、前々回フェーズ(2026-12-28 01:57 UTC記載分)の
+「約23時間・24時間未満」という記載は経過時間の計算誤りだったことが本フェーズで判明した
+(実際には2026-12-27 18:57 UTC時点で既に24時間基準に到達していた)。再通知基準
+(24時間以上無回答)に到達・超過しているため、本フェーズでオーナーへの直接通知
+(プッシュ通知)を送付する。実LLM/Stripe/GCP/Firestore/LINE API接続、支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)7d(i)本文「具体的な文言は
+4節(b2)参照」の記述是正、(3)プロンプトテンプレートへの`{candidate_start_date}`等の
+実際の埋め込み処理(3節の分岐文言確定が前提)、(4)他venture・アイデア領域の前進
+(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続。
+oshien-pashaは2027-02-28まで選定優先度を下げたまま維持)。
+- 最終更新: 2026-12-28 02:57 UTC(フェーズ432: 詳細は上記。candidate_start_date/
+  candidate_end_date/existing_start_date/existing_end_dateを(b2)確認応答検知経路へ
+  実配線。新規テスト2件を含め既存テスト393件・run_all_tests.py 29ファイル全件
+  (587件)・schema検証40件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加。
+  運営方針確認の無回答が再通知基準を超過したため直接通知を送付)

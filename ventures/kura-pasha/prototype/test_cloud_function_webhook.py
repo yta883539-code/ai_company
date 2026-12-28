@@ -586,10 +586,14 @@ class _StubLlmCall:
     def generate(
         self, memo_text, retry_context=None, context=None, reference_date=None,
         existing_closure_period_start_date=None, existing_closure_period_end_date=None,
+        candidate_start_date=None, candidate_end_date=None,
+        existing_start_date=None, existing_end_date=None,
     ):
         self.calls.append((
             memo_text, retry_context, context, reference_date,
             existing_closure_period_start_date, existing_closure_period_end_date,
+            candidate_start_date, candidate_end_date,
+            existing_start_date, existing_end_date,
         ))
         if len(self._instances) > 1:
             return self._instances.pop(0)
@@ -603,6 +607,8 @@ class _AlwaysFailingLlmCall:
     def generate(
         self, memo_text, retry_context=None, context=None, reference_date=None,
         existing_closure_period_start_date=None, existing_closure_period_end_date=None,
+        candidate_start_date=None, candidate_end_date=None,
+        existing_start_date=None, existing_end_date=None,
     ):
         self.calls += 1
         raise LlmApiError("stub failure")
@@ -619,6 +625,8 @@ class _FlakyOnceLlmCall:
     def generate(
         self, memo_text, retry_context=None, context=None, reference_date=None,
         existing_closure_period_start_date=None, existing_closure_period_end_date=None,
+        candidate_start_date=None, candidate_end_date=None,
+        existing_start_date=None, existing_end_date=None,
     ):
         self.calls += 1
         if self.calls == 1:
@@ -1096,6 +1104,51 @@ def test_process_memo_event_wires_closure_period_registration_confirmation_confi
     check(
         "この経路ではprocess_generation_request()を経由しないためusage_counterは加算されない",
         counters.get("W_CPC") is None,
+    )
+    check(
+        "(b2)経路のLLM呼び出しにcandidate_start_date/candidate_end_dateが"
+        "pending_closure_period_registrationの値で渡る(フェーズ432)",
+        llm_call.calls[0][6] == "2026-12-29" and llm_call.calls[0][7] == "2027-01-05",
+    )
+    check(
+        "closure_period未設定時はexisting_start_date/existing_end_dateがNoneで渡る(フェーズ432)",
+        llm_call.calls[0][8] is None and llm_call.calls[0][9] is None,
+    )
+
+
+def test_process_memo_event_wires_closure_period_registration_confirmation_candidate_and_existing_dates_when_set():
+    """フェーズ432で新規配線したcandidate_start_date・candidate_end_date・
+    existing_start_date・existing_end_dateのうち、closure_periodが既に設定済みの
+    workshopでは既存期間の値がexisting_start_date/existing_end_dateとしてLLM呼び
+    出しへ渡ることを確認する(confirmed_from_storeテストはclosure_period未設定の
+    ケースのみを検証していたため、設定済みケースを別テストとして補う)。"""
+    profiles, workshops, counters = _make_stores()
+    profiles.link("U_CPC_CONTRACTOR5", "W_CPC5")
+    workshops.set_plan("W_CPC5", "standard")
+    workshops.set_members("W_CPC5", "U_CPC_CONTRACTOR5", ["U_CPC_CONTRACTOR5"])
+    workshops.set_profile_collection_step("W_CPC5", "completed")
+    workshops.set_closure_period("W_CPC5", ClosurePeriod(date(2026, 8, 10), date(2026, 8, 13)))
+    workshops.set_pending_closure_period_registration(
+        "W_CPC5",
+        PendingClosurePeriodRegistration(start_date=date(2026, 12, 29), end_date=date(2027, 1, 5)),
+    )
+
+    reply_client = InMemoryReplyClient()
+    llm_call = _StubLlmCall([TEST_CASES["CPC1_closure_period_registration_confirmed"]])
+    process_memo_event(
+        _make_event("はい、お願いします", user_id="U_CPC_CONTRACTOR5"),
+        llm_call, reply_client,
+        user_profile_store=profiles, workshop_store=workshops, usage_counter_store=counters,
+        now=FEB,
+    )
+
+    check(
+        "candidate_start_date/candidate_end_dateはpending値のまま渡る(既存期間の有無と無関係)",
+        llm_call.calls[0][6] == "2026-12-29" and llm_call.calls[0][7] == "2027-01-05",
+    )
+    check(
+        "closure_period設定済み時はexisting_start_date/existing_end_dateに現在値が渡る(フェーズ432)",
+        llm_call.calls[0][8] == "2026-08-10" and llm_call.calls[0][9] == "2026-08-13",
     )
 
 

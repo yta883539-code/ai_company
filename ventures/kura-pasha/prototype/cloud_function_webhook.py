@@ -476,6 +476,10 @@ class LlmCallClient(Protocol):
         reference_date: Optional[str] = None,
         existing_closure_period_start_date: Optional[str] = None,
         existing_closure_period_end_date: Optional[str] = None,
+        candidate_start_date: Optional[str] = None,
+        candidate_end_date: Optional[str] = None,
+        existing_start_date: Optional[str] = None,
+        existing_end_date: Optional[str] = None,
     ) -> dict:
         """schema/output.schema.jsonに準拠した構造化出力(dict)を返す想定。
 
@@ -522,6 +526,21 @@ class LlmCallClient(Protocol):
         語順で上書きを明示)をシステムプロンプトへ反映する契約とする(本protocol・
         スタブ実装は値をそのまま保持するだけで、具体的なプロンプト文面への反映自体は
         次フェーズ以降の課題として残す)。
+
+        candidate_start_date・candidate_end_date・existing_start_date・
+        existing_end_dateが渡された場合(フェーズ432、新設。README.md「次回候補(2)」
+        で残っていた、_process_closure_period_registration_confirmation()
+        (kind=closure_period_registration_confirmation、(b2)経路)側のcontext辞書
+        への実配線)、llm-system-prompt-draft.md 3節のプロンプト文面が既に参照して
+        いる`{candidate_start_date}`〜`{candidate_end_date}`(pending_closure_
+        period_registrationの開始日・終了日)、`{existing_start_date}`〜
+        `{existing_end_date}`(確認待ち時点でのclosure_periodの開始日・終了日、
+        未設定ならいずれもNone)を表す。existing_closure_period_start_date/
+        existing_closure_period_end_date(通常生成経路・kind=closure_period_
+        registration_selection向け)とは別名の引数とする(本関数が(b2)経路専用で
+        常にcandidate値を伴う点が異なるため、同名引数の使い回しは避けた)。本
+        protocol・スタブ実装は値をそのまま保持するだけで、具体的なプロンプト文面への
+        反映自体は次フェーズ以降の課題として残す。
         """
         ...
 
@@ -947,6 +966,10 @@ def _generate_with_api_retry(
     reference_date: Optional[str] = None,
     existing_closure_period_start_date: Optional[str] = None,
     existing_closure_period_end_date: Optional[str] = None,
+    candidate_start_date: Optional[str] = None,
+    candidate_end_date: Optional[str] = None,
+    existing_start_date: Optional[str] = None,
+    existing_end_date: Optional[str] = None,
 ) -> dict:
     """LLM API呼び出し自体の失敗(LlmApiError)に対し、即時1回のみリトライする。
     2回とも失敗した場合はLlmApiErrorをそのまま呼び出し元へ伝播させる。
@@ -957,19 +980,25 @@ def _generate_with_api_retry(
     date引数へそのまま転送する(フェーズ428、新設。再生成時も同じ値を渡し続ける)。
     existing_closure_period_start_date・existing_closure_period_end_dateも同様に
     generate()の同名引数へそのまま転送する(フェーズ431、新設。再生成時も同じ値を
-    渡し続ける)。
+    渡し続ける)。candidate_start_date・candidate_end_date・existing_start_date・
+    existing_end_dateも同様にgenerate()の同名引数へそのまま転送する(フェーズ432、
+    新設。再生成時も同じ値を渡し続ける)。
     """
     try:
         return llm_call.generate(
             memo_text, retry_context=retry_context, context=context, reference_date=reference_date,
             existing_closure_period_start_date=existing_closure_period_start_date,
             existing_closure_period_end_date=existing_closure_period_end_date,
+            candidate_start_date=candidate_start_date, candidate_end_date=candidate_end_date,
+            existing_start_date=existing_start_date, existing_end_date=existing_end_date,
         )
     except LlmApiError:
         return llm_call.generate(
             memo_text, retry_context=retry_context, context=context, reference_date=reference_date,
             existing_closure_period_start_date=existing_closure_period_start_date,
             existing_closure_period_end_date=existing_closure_period_end_date,
+            candidate_start_date=candidate_start_date, candidate_end_date=candidate_end_date,
+            existing_start_date=existing_start_date, existing_end_date=existing_end_date,
         )
 
 
@@ -1177,6 +1206,16 @@ def _process_closure_period_registration_confirmation(
     文脈注入指示の反映自体は本フェーズのスコープ外(design.md6節の残課題)とし、
     contractor_transfer_confirmationと同じ`context`辞書の組み立て方のみ踏襲する。
 
+    フェーズ432で、llm-system-prompt-draft.md 3節のプロンプト文面が既に参照して
+    いる`{candidate_start_date}`〜`{candidate_end_date}`・`{existing_start_date}`
+    〜`{existing_end_date}`を、`_generate_with_api_retry()`の同名引数として実際に
+    渡すよう配線した(フェーズ431時点ではcontext辞書への反映のみでこれら4値は
+    未配線だった、README.md「次回候補(2)」参照)。candidate値は本関数が常に
+    pending_closure_period_registration存在時のみ呼ばれるため必ず非None、
+    existing値はclosure_period未設定ならいずれもNoneとなる。プロンプトテンプレート
+    自体への具体的な埋め込み処理は引き続き次フェーズ以降の課題として残す
+    (LlmCallClient.generate()のdocstring参照)。
+
     closure-period-input-flow-design.md 3節の通り、LLMが返したstatusに応じて
     アプリケーション側の状態更新を行う(LLMは文言生成のみを担い、更新処理自体には
     関与しない):
@@ -1196,9 +1235,17 @@ def _process_closure_period_registration_confirmation(
     (d)経路と同じ扱いとする。
     """
     context = {"kind": MESSAGE_CONTEXT_CLOSURE_PERIOD_REGISTRATION_CONFIRMATION}
+    pending = workshop_store.get_pending_closure_period_registration(workshop_id)
+    candidate_start_date = pending.start_date.isoformat() if pending else None
+    candidate_end_date = pending.end_date.isoformat() if pending else None
+    existing = workshop_store.get_closure_period(workshop_id)
+    existing_start_date = existing.start_date.isoformat() if existing else None
+    existing_end_date = existing.end_date.isoformat() if existing else None
     try:
         instance = _generate_with_api_retry(
             llm_call, memo_text, context=context, reference_date=reference_date,
+            candidate_start_date=candidate_start_date, candidate_end_date=candidate_end_date,
+            existing_start_date=existing_start_date, existing_end_date=existing_end_date,
         )
     except LlmApiError:
         reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
@@ -1215,6 +1262,8 @@ def _process_closure_period_registration_confirmation(
             instance = _generate_with_api_retry(
                 llm_call, memo_text, retry_context=_summarize_errors_for_retry(errors), context=context,
                 reference_date=reference_date,
+                candidate_start_date=candidate_start_date, candidate_end_date=candidate_end_date,
+                existing_start_date=existing_start_date, existing_end_date=existing_end_date,
             )
         except LlmApiError:
             reply_sent = _reply_with_retry(reply_client, reply_token, API_FAILURE_FALLBACK_MESSAGE)
