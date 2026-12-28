@@ -56,7 +56,10 @@ JS不使用のままではサーバーが選択結果を知る前にレンダリ
 クライアント側の分岐が不要でJS不使用方針と無理なく両立する、という理由から、
 実用上十分な近似として採用する。
 
-## 4. 必要な変更(次回候補として持ち越し、本フェーズでは未実装)
+## 4. 必要な変更([解消済み・フェーズ270〜 daily区分は実装済み。本項の見出しは
+「次回候補として持ち越し、本フェーズでは未実装」のままだったが、フェーズ341の
+陳腐化棚卸しで1〜3がdaily区分について既に実装・テスト済みであることを確認した。
+詳細は5節1点目参照)
 
 1. `FleetOperatorStoreProtocol`(prototype/trial_management.py)への
    `get_last_inspector_name(internal_id)` / `set_last_inspector_name(internal_id, value)`

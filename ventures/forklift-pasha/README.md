@@ -8602,3 +8602,56 @@ design.md・interview-candidate-selection-criteria.md・interview-rehearsal-scri
   陳腐化棚卸しを実施、いずれも是正を要する陳腐化は見つからず。文書確認のみ、コード変更
   なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア
   1件追加〈presentations.mdへの追記なし〉)
+
+### フェーズ341(2026-12-28 21:57 UTC定例更新): design.md陳腐化棚卸しの継続(次の4件、1件に陳腐化を発見・是正)
+
+フェーズ340次回候補(2)に沿い、ファイル名アルファベット順の陳腐化棚卸しを継続し、次の4件
+(initial-registration-http-entry-point-design.md・inspector-name-date-prefill-design.md・
+interview-candidate-selection-criteria.md・interview-rehearsal-script.md)を点検した。
+
+- initial-registration-http-entry-point-design.md(フェーズ318・331): 5節「実装時に
+  どちらの文言を正とするかが未決のまま残っていた」という記述について、実際にフェーズ331で
+  `render_initial_registration_error_message()`新設により解消済みであり、本文もその解消
+  経緯を明記していた(陳腐化なし)。
+- **inspector-name-date-prefill-design.md(フェーズ261・270): 陳腐化を発見**。4節の見出し
+  「必要な変更(次回候補として持ち越し、本フェーズでは未実装)」が、5節1点目で既にフェーズ
+  270として解消済みと記録されている内容(daily区分について`get_last_inspector_name`/
+  `set_last_inspector_name`〈trial_management.py・firestore_fleet_operator_adapter.py
+  両方〉・GET時動的レンダリング〈`render_daily_form_for_get()`〉がいずれも実装・テスト
+  済みであること)と矛盾したまま「未実装」の表記が残っていた。`grep`でprototype/
+  trial_management.py・form_submission_flow.py・firestore_fleet_operator_adapter.pyの
+  実コードを確認し、4節1〜3の内容が実際にdaily区分について実装済みであることを確認した
+  上で、4節見出しに解消済みである旨・5節参照を追記して是正した(4節の項目1〜4自体の文面は
+  履歴として残し、見出しのみ更新。monthly/annual区分は引き続き別ファイル側の既知の残課題)。
+- interview-candidate-selection-criteria.md(フェーズ13)・interview-rehearsal-script.md
+  (フェーズ88・267): いずれも「実在候補確保後に差分調整を追記する」「実コンタクトは承認
+  待ち」という未完了の旨を記載しているのみで、その後の関連ファイル(channel-partner-
+  exploration.md等)の記述と照合しても矛盾は見つからなかった(陳腐化なし)。
+
+4件中1件(inspector-name-date-prefill-design.md)で表記の陳腐化を発見し是正した(ドキュメント
+のみの修正、設計判断・コードの変更は伴わない)。既存テスト148件(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)・schema検証11件(`python3 -I schema/
+validate_test_cases.py`)をいずれも独立実行で再検証し、いずれもパス(回帰なし)を確認した。
+実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションは発生していないため、pending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない。直近のオーナーへの直接プッシュ
+通知は2026-12-28 02:57 UTCに実施済みであり、本時刻(2026-12-28 21:57 UTC)はそこから約19
+時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準にまだ達して
+おらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-29 02:57 UTC
+以降〉で改めて行う)。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件
+(isolated-module-wiring-audit.md・kenkakyo-proposal-draft.md・landing-page-copy-draft.md・
+landing-page-wireframe.md)を点検する、(3)他venture・アイデア領域の前進(7venture中、
+最終更新が最も古いventureを次回以降も優先的に選定する運用を継続。oshien-pashaは
+2027-02-28まで選定優先度を下げたまま維持)。
+- 最終更新: 2026-12-28 21:57 UTC(フェーズ341: 詳細は上記。design.mdファイル4件の陳腐化
+  棚卸しを実施し、inspector-name-date-prefill-design.md 4節見出しの陳腐化〈daily区分は
+  フェーズ270で実装済みにもかかわらず「未実装」と表記されたままだった〉を発見・是正。
+  既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加
+  〈presentations.mdへの追記なし〉)
