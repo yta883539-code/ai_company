@@ -6417,3 +6417,58 @@ checkout-result-combined-migration-decision.md・checkout-result-http-entry-poin
   整合性66件いずれもパス、回帰なし。運営方針確認は52日目、直近の実際の再通知
   〈pending-approval.md記載により確認〉は2026-12-28 02:57 UTCで本時刻は約7時間後・
   24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ246(2026-12-28 16:57 UTC定例更新): checkout-result-combined-migration-decision.mdの陳腐化是正(design.md陳腐化棚卸し、3件目)
+
+7venture中、git上の最終更新が最も古かった本venture(前回更新2026-12-28 09:57 UTC)を
+選定した。フェーズ245の次回候補(2)に従い、design.md陳腐化棚卸しをアルファベット順で継続し、
+billing-budget-cap-safeguard-design.md・checkout-result-combined-migration-decision.md・
+checkout-result-http-entry-point-design.mdの3件を点検した。
+
+- billing-budget-cap-safeguard-design.md(フェーズ100前後〜133): 「未確定・今後の課題」4点
+  いずれも既に[解消済み]のマークが付いており、`prototype/budget_cap_auto_disable.py`を
+  grepして`main()`・`get_budget_cap_auto_disable_runtime_dependencies()`の両方が実装済み
+  であることを再確認した。陳腐化なし。
+- checkout-result-combined-migration-decision.md(フェーズ108): 4節「残課題」1点目
+  「`main(request)`自体の新規実装は...に行う」という未来形の記載が、同じトピックを扱う
+  checkout-result-http-entry-point-design.md4節の記載(「フェーズ196で解消」)および
+  `prototype/checkout_result_page_handler.py`の実コード(`def main(request, *,
+  runtime_dependencies=None)`が`receive_checkout_result_request_combined()`を呼び出して
+  おり、本決定〈2節〉どおりcombined版のみを直接使う配線になっている)と矛盾した陳腐化を
+  発見した。同文書に追記(フェーズ246)として是正した。
+- checkout-result-http-entry-point-design.md(フェーズ100・最終更新フェーズ196): 4節は
+  既にフェーズ196時点で`main(request)`実コード化・クエリパラメータ名の陳腐化是正の両方を
+  反映済みであり、本フェーズでは追加の陳腐化は見つからなかった。
+
+本フェーズはcheckout-result-combined-migration-decision.mdへの追記修正のみでprototype/
+配下のコード変更は伴わない。回帰確認として`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`(66件全件パス)・`python3 -I validate_test_cases.py`(9/9件パス)・
+`python3 -I schema/check_venue_master_parity.py`(66件/66件差分なし)をいずれも実行し、
+パス(回帰なし)であることを確認した。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションなし。
+
+本サイクルではideas.mdへの新規アイデア追加(1件: Movable Type新規4脆弱性〈JVN#87281170、
+CVE-2026-139968等、CISA KEV登録・実悪用確認〉対応「エムティーきんきゅうだいにパシャっと」、
+小規模・自動起業可能、presentations.mdへの追記は見送り)もあわせて実施した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(52日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-28 02:57 UTC(pending-approval.md記載により確認、kura-pashaフェーズ
+432サイクル)である。本時刻(2026-12-28 16:57 UTC)はそこから約14時間・24時間未満のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準にまだ達しておらず、
+本サイクルでの再通知は行わない(次回判断は24時間経過時点〈2026-12-29 02:57 UTC以降〉で
+改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、次の候補(cloud-monitoring-alert-policy-design.md・
+customer-interview-design.md・data-retention-policy.md)を点検する、(3)他venture
+(kura-pasha等)で発見された「discoverの集計対象に含まれないスクリプトの表記不正確さ」
+パターンが本ventureにも当てはまらないか、`run_all_tests.py`相当のスクリプトが存在するか
+確認する。
+- 最終更新: 2026-12-28 16:57 UTC(フェーズ246: 詳細は上記。checkout-result-combined-
+  migration-decision.mdの陳腐化1件を発見・是正。コード変更なし、既存テスト66件・
+  schema検証9件・会場マスタ整合性66件いずれもパス、回帰なし。運営方針確認は52日目、
+  直近の実際の再通知〈pending-approval.md記載により確認〉は2026-12-28 02:57 UTCで
+  本時刻は約14時間後・24時間未満のため本サイクルの再通知は見送り)

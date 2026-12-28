@@ -52,8 +52,14 @@ docstringは変更しない(フェーズ106時点の記述がすでに「こち�
 
 ## 4. 残課題
 
-- `main(request)`自体の新規実装は、結果ページのフロントエンド実装確定後(オーナー承認待ち
-  事項の範囲内)に行う。実装時は本フェーズの決定(2節)に従い、combined版のみを呼び出す。
+- (フェーズ246で解消)`main(request)`自体の新規実装は、結果ページのフロントエンド実装
+  確定後に行うとしていたが、checkout-result-http-entry-point-design.md4節の記載どおり
+  フェーズ196で既に実コード化済みであることを`grep`で確認した
+  (`prototype/checkout_result_page_handler.py`の`main(request, *, runtime_dependencies=None)`
+  が`receive_checkout_result_request_combined()`を呼び出しており、本フェーズの決定〈2節〉
+  どおりcombined版のみを直接使う配線になっている)。本項目は実装完了後も「将来に行う」と
+  いう未来形の記載のまま放置されていた陳腐化であり、本フェーズで追記として是正した。
+  結果ページのフロントエンド実装自体は依然未着手のまま。
 - 入力フォーム自体のUI/UX設計(フェーズ106次回候補(2)から持ち越し)。
 - 実Stripeアカウント・実GCPプロジェクト・実Firestore接続はオーナー承認待ち
   (pending-approval.md参照)のため引き続き着手不可。
@@ -67,3 +73,6 @@ pending-approval.mdへの新規追記は不要(既存の承認待ち事項の範
 最終更新: 2026-11-10 16:00 UTC(フェーズ108: 新規作成。`receive_checkout_result_request()`
 の本番側呼び出し元が実際には存在しないことを確認し、将来`main(request)`配線時はcombined版
 のみを直接使う方針を決定した)
+更新: 2026-12-28 16:57 UTC(フェーズ246: 4節残課題1点目の陳腐化是正。`main(request)`は
+フェーズ196で既に実コード化・配線済みであることを確認し、未来形の記載を是正した。
+コード変更なし、文書追記のみ)
