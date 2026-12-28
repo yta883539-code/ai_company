@@ -8548,3 +8548,57 @@ oshien-pashaは次回選定期限(2027-02-28)まで繰り下げ済みのため�
   要する陳腐化は見つからず。文書確認のみ、コード変更なし、既存テスト148件・schema検証
   11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加(presentations.mdへの
   追記なし)
+
+### フェーズ340(2026-12-28 14:57 UTC定例更新): design.md陳腐化棚卸しの継続(次の4件、いずれも是正不要)
+
+フェーズ339次回候補(2)に沿い、ファイル名アルファベット順の陳腐化棚卸しを継続し、次の4件
+(full-scan-to-indexed-query-threshold-decision.md・hero-image-overlay-placement-
+design.md・hero-visual-concept-draft.md・hero-visual-free-asset-candidates.md)を点検した。
+
+- full-scan-to-indexed-query-threshold-decision.md(フェーズ166): 本文中で
+  「firestore-composite-index-plan.mdの『残る課題』(57〜58行目)を解消済みとして反映する」
+  としている点について、firestore-composite-index-plan.md側を確認したところ、実際に
+  2026-10-17 19:00 UTC・フェーズ166として該当項目が「解消済み」と記録されており、
+  両ファイルの記述は整合していた(陳腐化なし)。
+- hero-image-overlay-placement-design.md(フェーズ111): 本文中で「landing-page-
+  wireframe.mdの『未確定・今後の課題』に本フェーズの結論を反映する(別途編集)」として
+  いる点について、landing-page-wireframe.md側を確認したところ、実際にフェーズ111追記
+  (オーバーレイ相対配置方針)・フェーズ112追記(index.htmlへの実装)が反映済みであり、
+  整合していた(陳腐化なし)。
+- hero-visual-concept-draft.md(フェーズ106)・hero-visual-free-asset-candidates.md
+  (フェーズ109): いずれも「次回候補」として画像調達方法の棚卸し・候補の絞り込み・
+  オーナーへの提示を挙げているが、調達方法の棚卸しと候補3への絞り込み自体はフェーズ
+  108〜110で完了済みである一方、「オーナーへの実ファイル提示・最終確認」はフェーズ111の
+  記述(pexels.comへのWebFetchがegressにより遮断され、本エージェント単独では実ファイル
+  確認ができないため、次回以降はオーナー提示後に確定する運用に切り替えた)のとおり現時点
+  でも未完了であることを確認した。両ファイルの記述自体が「未完了」である旨を否定しておらず、
+  現状の記述と実態の間に是正を要する食い違いは見つからなかった(陳腐化なし)。
+
+4件とも是正を要する陳腐化は見つからなかった。文書確認のみでコード変更は伴わない。既存
+テスト148件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証
+11件(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、いずれも
+パス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(52日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-28 02:57 UTCに実施済みであり、本時刻(2026-12-28 14:57 UTC)は
+そこから約12時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準
+にまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-29
+02:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件
+(initial-registration-http-entry-point-design.md・inspector-name-date-prefill-
+design.md・interview-candidate-selection-criteria.md・interview-rehearsal-script.md)
+を点検する、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを
+次回以降も優先的に選定する運用を継続。oshien-pashaは2027-02-28まで選定優先度を下げたまま
+維持)。
+- 最終更新: 2026-12-28 14:57 UTC(フェーズ340: 詳細は上記。design.mdファイル4件
+  〈full-scan-to-indexed-query-threshold-decision.md・hero-image-overlay-placement-
+  design.md・hero-visual-concept-draft.md・hero-visual-free-asset-candidates.md〉の
+  陳腐化棚卸しを実施、いずれも是正を要する陳腐化は見つからず。文書確認のみ、コード変更
+  なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア
+  1件追加〈presentations.mdへの追記なし〉)
