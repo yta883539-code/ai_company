@@ -6879,3 +6879,36 @@ session-success-cancel-url-design.md)、および「冪等性・重複/衝突制
   点検し、いずれも陳腐化なしを確認。コード変更なし、既存テスト252件・schema検証22件
   いずれもパス、回帰なし。運営方針確認は52日目無回答、前回プッシュ通知〈2026-12-28
   02:57 UTC〉から約10時間のため24時間基準未到達、再通知は見送り)
+
+フェーズ242(2026-12-28 18:57 UTC): フェーズ241の「次回候補」で持ち越した残り5文書
+(one-time-checkout-no-account-design.md・checkout-session-success-cancel-url-
+design.md・idempotency-key-duplicate-detection-firestore-query-design.md・
+idempotency-key-write-conflict-control-design.md・draft-id-last4-collision-
+design.md)の陳腐化点検を実施した。prototype/checkout_session_creation.py・
+stripe_webhook.pyを突き合わせ、(1)`draft_id_last4`・`client_reference_id`・
+`customer_email`の扱い、(2)`success_url`(`{base_url}/result/{draft_id}`)・
+`cancel_url`(`{base_url}/`)の構築方式、(3)冪等性キーの重複検知・書き込み競合制御
+方式(専用インデックスコレクション方式)、(4)`draft_id`末尾4文字衝突時の照合手順、
+のいずれも設計文書記載どおりに実コード化済みであり是正を要する陳腐化記載は見つから
+なかった。これでINDEX.md「決済・Stripe」節・「冪等性・重複/衝突制御」節の全文書の
+点検が完了した。文書確認のみでコード変更は伴わず、既存テスト252件・schema検証22件を
+再実行しいずれもパス(回帰なし)を確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトル
+ネックとして残っている件)について、本時刻時点で53日目も無回答が続いている。直近の
+オーナーへの直接プッシュ通知は2026-12-28 02:57 UTCに実施済みであり、本時刻
+(2026-12-28 18:57 UTC)はそこから約16時間のため、established済みの「24時間以上
+無回答が続く場合に再通知する」基準にまだ達していない。本サイクルでは再通知を見送り、
+pending-approval.mdへの状況記録のみにとどめる(次回判断は24時間経過時点〈2026-12-29
+02:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)
+INDEX.md未点検の他節(事業・市場・候補者開拓、申込フォーム・UI・LP等)の陳腐化点検を
+順次継続する、(3)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-28 18:57 UTC(フェーズ242: 詳細は上記。決済・Stripe関連design.md群
+  の残り2文書・冪等性/重複制御関連3文書、計5文書の実装との整合性を点検し、いずれも
+  陳腐化なしを確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、
+  回帰なし。運営方針確認は53日目無回答、前回プッシュ通知〈2026-12-28 02:57 UTC〉から
+  約16時間のため24時間基準未到達、再通知は見送り)
