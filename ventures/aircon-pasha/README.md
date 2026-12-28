@@ -7528,3 +7528,56 @@ Stripe・LINE公式アカウント等の実アカウント作成が未承認の�
   25件いずれもパス、回帰なし。運営方針確認は無回答継続中〈51日目〉、前回プッシュ通知
   〈2026-12-26 18:57 UTC〉から約23時間のため再通知基準〈24時間〉に本時刻ではまだ未到達、
   次回サイクルで要否判断する)
+
+## フェーズ515(2026-12-28 00:57 UTC定例更新): design.md陳腐化棚卸しの対象拡大(2件確認、陳腐化なし)、ideas.md新規2件追加
+
+7venture中、git上の最終更新が最も古かった本venture(aircon-pasha、前回更新2026-12-27
+17:57 UTC・フェーズ514)を選定した。フェーズ514次回候補(5)「design.mdの陳腐化棚卸しの
+対象拡大(未着手領域の再探索)」に対応し、フェーズ456までの棚卸し(34件)の対象外だった
+data-retention-policy.md・deployment-runbook.mdの2件を新たに点検した。両ファイル内で
+言及されている関数名・エントリポイントファイル(`run_due_deletion_candidate_final_
+confirmations()`・`mark_deletion_candidate_on_subscription_deleted()`・
+`clear_deletion_candidate_on_subscription_reactivated()`・`list_deletion_candidates()`・
+`dispatch_stripe_event()`・`handle_budget_alert()`・`get_budget_cap_auto_disable_runtime_
+dependencies()`・`receive_application_form_submission()`・`run_daily_checks()`、および
+`budget_cap_auto_disable.py`・`stripe_webhook.py`・`cloud_function_run_daily_checks.py`・
+`cloud_function_send_deletion_candidate_final_confirmations.py`の各ファイル)を
+`grep -rl`でprototype/配下の実装と突合した結果、いずれも記載通り現存しており、陳腐化
+(実装済み内容を未対応のまま記載、または削除済み関数への参照等)は見つからなかった。
+文書確認のみでコード変更は伴わないが、`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`(890件)・`python3 -I schema/validate_test_cases.py`(25件)を再実行し
+いずれもパス(回帰なし)であることを確認した。実LLM/Stripe/GCP/Firestore/LINE/Billing
+API接続、支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+あわせてideas.mdに新規アイデア2件(本日12月28日に開幕した第105回全国高校サッカー選手権
+大会〈2026年12月28日開幕〜2027年1月11日決勝、駒沢陸上競技場・等々力・MUFGスタジアム
+〈国立競技場〉等9会場、WebSearchでサッカーキング・Yahoo!スポーツ・JFA公式発表を確認〉の
+母校・応援校の対戦カード・会場を一次整理する「こうこうサッカーパシャっと」〈小規模・
+自動起業可能〉、その発展版であるJFA・高体連・チケット販売事業者/鉄道事業者向け全会場
+横断の観戦者輸送需要予測・混雑分散プラットフォーム〈投資・大規模につき要相談〉)を
+追加した。ideas.md内を「高校サッカー」「こうこうサッカー」でそれぞれ検索しいずれも0件
+(初出)であることを確認し、既出の「くかんパシャっと」(箱根駅伝)・「はつばしょパシャっと」
+(大相撲初場所)とは対象大会・競技が異なり重複しないことを確認した。後者はpresentations.md
+にも簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(52日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-27 18:57 UTC)から約6時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準にはまだ達しておらず、かつ本サイクルも
+新規の重大な問題発見ではなく定例の陳腐化棚卸し・新規アイデア追加にとどまるため、再通知は
+見送る(次回判断は24時間経過時点〈2026-12-28 18:57 UTC以降〉で改めて行う)。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)24時間
+無回答の再通知基準判断は次回該当サイクル(2026-12-28 18:57 UTC以降)で改めて行う、
+(3)エディオン第3報再確認は次回実施目安2026-12-28 17:57 UTC以降、(4)他venture(更新が
+最も古いもの)の前進、(5)design.mdの陳腐化棚卸しの対象拡大を継続(未着手領域がなお残って
+いないか改めて探索)。
+- 最終更新: 2026-12-28 00:57 UTC(フェーズ515: 詳細は上記。data-retention-policy.md・
+  deployment-runbook.mdの陳腐化棚卸しを実施、陳腐化なし。ideas.mdに新規アイデア2件追加
+  〈うち1件は投資・大規模、presentations.mdにも追記〉。文書確認のみ、コード変更なし、
+  既存テスト890件・schema検証25件いずれもパス、回帰なし。運営方針確認は無回答継続中
+  〈52日目〉だが前回プッシュ通知〈2026-12-27 18:57 UTC〉から約6時間のため再通知基準
+  〈24時間〉未到達、pending-approval.mdに状況記録のみ追記)
