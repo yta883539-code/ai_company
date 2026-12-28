@@ -4188,3 +4188,55 @@ period_registration_confirmation`の`context`辞書への`candidate_start_date`/
   1節7d(i)の陳腐化した参照先記述〈「4節(b2)参照」→「1a節参照」〉を是正。文書修正のみ、
   コード変更なし。既存テスト393件・run_all_tests.py 29ファイル全件(587件)・schema検証
   40件いずれもパス、回帰なし)
+
+## フェーズ434(2026-12-28 15:57 UTC定例更新)
+
+フェーズ433の次回候補(2)を調査する過程で、`test_cloud_function_webhook.py`に
+フェーズ431と同種の「呼び出し漏れ」(本スクリプトは`unittest.TestCase`ベースではなく
+`if __name__ == "__main__":`ブロックの明示的な関数呼び出し列挙方式のため、呼び出しが
+漏れていてもエラーにならず「既存テストN件いずれもパス」と記録され続ける構造的リスクが
+ある)を新規発見した。フェーズ432で新設した
+`test_process_memo_event_wires_closure_period_registration_confirmation_candidate_and_existing_dates_when_set()`
+(closure_period設定済み時にexisting_start_date/existing_end_dateへ現在値が渡ることを
+検証するテスト)が定義済みのまま`if __name__`ブロックへの呼び出し追加が漏れており、
+新設以来(フェーズ432〜433の2フェーズ分)一度も実行されずに「既存テスト393件」
+「run_all_tests.py 587件いずれもパス」と記録され続けていた。該当の1行を追加して是正し、
+実行した結果、本テストが含む2件のcheck()はいずれも実際にパスすることを確認した
+(`python3 test_cloud_function_webhook.py`単体実行でPASSが587→589に増加。コード側に
+実際の回帰は無かった)。
+
+あわせて、`python3 -I -m unittest discover -s prototype -p "test_*.py"`は本フェーズ
+時点でも391件のまま変化しないことを確認した。本スクリプトは`unittest.TestCase`を
+一つも定義していないため、ここに追加された関数は`unittest discover`の集計対象に
+そもそも含まれない。過去のREADME.md・llm-system-prompt-draft.md記載(フェーズ432等)の
+「既存テスト391件→393件(discover)」という表現は、実際には`discover`ではなく
+`run_all_tests.py`集計値(587件)またはテスト関数の新規追加数を指しており、
+「discover」という参照先の表記自体が不正確だった可能性が高い。過去の各該当箇所への
+遡及的な表記修正は本フェーズのスコープ外とし、次フェーズ以降の課題として残す
+(金額的・機能的な実害は無く、表記の正確性のみの問題のため優先度は低い)。
+
+是正は`if __name__`ブロックへの1行追加のみでテストコード・プロダクションコードいずれも
+変更していない。既存テスト391件(`discover`)・`run_all_tests.py`29ファイル全件
+(589件、是正により587→589)・`schema/validate_test_cases.py`40件いずれもパス
+(589件化した点を除き回帰なし)を確認した。実LLM/Stripe/GCP/Firestore/LINE API接続、
+支払い・アカウント作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な
+新規アクションは発生していないため、pending-approval.mdには全venture共通の運営方針
+確認の無回答継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(52日目)。直近のオーナーへの直接プッシュ通知は2026-12-28 02:57 UTCに実施済みであり、
+本フェーズ時点でそこから約13時間しか経過していないため、再通知基準(24時間以上無回答)
+には到達していない。本フェーズでは再通知を見送り、pending-approval.mdへの状況記録のみ
+にとどめる。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)過去のREADME.md・
+llm-system-prompt-draft.md記載の「discover」テスト件数表記の不正確さの遡及的な是正
+(本フェーズで発見、優先度低)、(3)プロンプトテンプレートへの`{reference_date}`・
+`{existing_closure_period_start_date}`・`{candidate_start_date}`等の実際の埋め込み
+処理・未提供時の表現方針(実LLM接続時の課題として従来から持ち越し)、(4)他venture・
+アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する
+運用を継続。oshien-pashaは2027-02-28まで選定優先度を下げたまま維持)。
+- 最終更新: 2026-12-28 15:57 UTC(フェーズ434: 詳細は上記。`test_cloud_function_webhook.py`
+  の`if __name__`ブロックに、フェーズ432新設テスト1件の呼び出し漏れを新規発見・是正。
+  テストコードの1行追加のみでコード変更は伴わず、既存テスト391件(discover)・
+  run_all_tests.py 29ファイル全件(589件)・schema検証40件いずれもパス)

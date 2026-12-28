@@ -1,5 +1,41 @@
 # 承認待ちアクション
 
+日時: 2026-12-28 15:57 UTC
+venture: kura-pasha(前進対象、フェーズ434)・ideas.md新規追加1件(小規模・自動起業可能、
+presentations.mdへの追記なし)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、git上の最終更新が最も古かったkura-pasha(前回更新2026-12-28 02:57 UTC)を
+選定し、`test_cloud_function_webhook.py`の`if __name__`呼び出しブロックに、フェーズ432で
+新設したテスト1件(`test_process_memo_event_wires_closure_period_registration_
+confirmation_candidate_and_existing_dates_when_set`)の呼び出し漏れ(フェーズ431と同種、
+本スクリプトがunittest.TestCaseベースではなく明示的関数呼び出し列挙方式のため検出され
+ずに残っていた)を新規発見・是正した。該当テストの実行結果を確認したところ2件の
+check()はいずれもパスし、コード側の回帰は無かった。あわせて、過去のREADME.md・
+llm-system-prompt-draft.md記載の「既存テスト391件→393件(discover)」という表現が、
+本スクリプトがunittest discoverの集計対象に一つも含まれないことと矛盾しており、実際には
+discoverではなくrun_all_tests.py集計値を指していた可能性が高いという表記の不正確さを
+新規発見した(次フェーズ以降の課題として記録、実害なし)。文書修正は伴わずテストコード
+1行追加のみ。既存テスト391件(discover)・run_all_tests.py 29ファイル全件(589件、
+是正により587→589)・schema検証40件いずれもパス(回帰なし)を確認した。実LLM/Stripe/
+GCP/Firestore/LINE API接続、支払い・アカウント作成・外部公開・送信は一切行っていない。
+(2) ideas.mdに新規アイデア1件(Claude CodeのWindows版設定読み込み経路の脆弱性
+〈CVE-2026-35603、CWE-426 Untrusted Search Path〉を踏まえたAIコーディングツール導入
+企業向け設定ディレクトリ権限監査「せっていしんらいパシャっと」、小規模・自動起業可能)を
+追加した。ideas.md内を「CVE-2026-35603」「managed-settings.json」「Untrusted Search
+Path」で検索しいずれも0件(初出)であることを確認した。日本市場向け制度変更・リコール系
+「パシャっと」群が既に高度に飽和しているため、意図的に開発者向け・グローバル対象のAI
+コーディングツールセキュリティ診断レーンを選定し、presentations.mdへの追記は見送った
+(大規模投資を要する論点ではないため)。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、依然いずれの回答も確認できていない(52日目)。直近のオーナーへの
+直接プッシュ通知(2026-12-28 02:57 UTC)から約13時間であり、established済みの「24時間
+以上無回答が続く場合に再通知する」基準にはまだ達していないため、本サイクルでの再通知は
+見送る(次回判断は24時間経過時点〈2026-12-29 02:57 UTC以降〉で改めて行う)。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。
+
 日時: 2026-12-28 14:57 UTC
 venture: forklift-pasha(前進対象、フェーズ340)・ideas.md新規追加1件(小規模・自動起業
 可能、presentations.mdへの追記なし)・全venture共通の運営方針確認
