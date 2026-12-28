@@ -48,9 +48,10 @@ deny-all + 末尾`document=**`のcatch-all)が設計通りに機能すること�
 経由のアクセス(本venture全体のテストスイート)には変更を加えていない。
 firestore-security-rules-draft.md 1節の記載通りAdmin SDKはセキュリティルールをバイパス
 するため、本ルールはAdmin SDK経由の既存処理に影響しない。今回あらためて
-`python3 prototype/run_all_tests.py`(全21ファイル)・`python3 schema/
-validate_test_cases.py`(11件)を実行し、いずれも変更なしでパスすることを確認した
-(回帰なし)。
+`python3 prototype/run_all_tests.py`(全29ファイル。本検証時点〈フェーズ174〉では21
+ファイルだったが、その後のテスト追加により増加。フェーズ338の陳腐化棚卸しで件数表記の
+陳腐化を発見し是正)・`python3 schema/validate_test_cases.py`(11件)を実行し、いずれも
+変更なしでパスすることを確認した(回帰なし)。
 
 ## 5. 残課題
 
@@ -63,3 +64,9 @@ validate_test_cases.py`(11件)を実行し、いずれも変更なしでパス�
   できる想定(deploy自体は実行していない)。
 - line-reservation-aiフェーズ続き332からの横展開でkura-pasha・course-set-pasha・
   aircon-pashaの3venture分は未実施のまま(各venture側の次回候補として申し送る)。
+
+最終更新: 2026-12-28 01:57 UTC(フェーズ338: 個別design.mdファイルの陳腐化棚卸し
+〈アルファベット順、7件目〉で、本検証時点〈フェーズ174〉のテストファイル数「全21
+ファイル」がその後の追加で29ファイルに増えていたにもかかわらず未更新のまま残っていた
+陳腐化を発見・是正した〈firestore-security-rules-draft.md 3節にも同様の訂正を反映〉。
+コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。)

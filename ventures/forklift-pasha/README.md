@@ -8441,3 +8441,53 @@ firestore-security-rules-emulator-verification.md)を確認する、(3)残るosh
   棚卸しを実施、いずれも是正を要する陳腐化は見つからず。文書確認のみ、コード変更なし、
   既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、
   presentations.mdにも投資版を追記)
+
+### フェーズ338(2026-12-28 01:57 UTC定例更新): 個別design.mdファイルの陳腐化棚卸し(アルファベット順、7件目)
+
+フェーズ337次回候補(2)に従い、firestore-composite-index-plan.md・firestore-data-model.md・
+firestore-security-rules-draft.md・firestore-security-rules-emulator-verification.mdの
+4件を確認した。
+
+firestore-composite-index-plan.mdが参照する関数(`register_vehicle_from_inspection_memo()`・
+`select_due_trial_end_emails()`・`cloud_function_send_deletion_confirmations.main()`)は
+いずれもprototype配下に現存することをgrepで確認し、`firestore.indexes.json`の生成状況も
+記載通りであることを確認した。firestore-data-model.mdは、実装側
+(`prototype/firestore_fleet_operator_adapter.py`)が書き込むフィールド名を全数grepし、
+文書の`fleet_operator`フィールド一覧(26フィールド)と突合した結果、追加の記載漏れは
+見つからなかった。firestore-security-rules-draft.mdが列挙する対象コレクション(`fleet_
+operator`・`vehicle`・`usage_counter`)もfirestore-data-model.mdの最新のコレクション
+構成と一致しており陳腐化なし。
+
+一方、firestore-security-rules-draft.md 3節・firestore-security-rules-emulator-
+verification.md 4節の両方に「既存テスト(prototype配下、全21ファイル)」という記載が
+残っていたが、`python3 -I prototype/run_all_tests.py`を実行したところ現在は29ファイル・
+29件成功であり、フェーズ174(両文書の検証時点)から後続フェーズでのテスト追加により
+21→29ファイルへ増えていたにもかかわらず、両文書の件数表記が据え置かれたままになって
+いた陳腐化を発見した。両ファイルを「全29ファイル」に是正し、emulator-verification.md側
+には是正の経緯を1文追記した。文書修正のみでコード変更は伴わず、既存テスト148件
+(`python3 -I prototype/run_all_tests.py`、29ファイル)・schema検証11件(`python3 -I
+schema/validate_test_cases.py`)を再実行し、いずれもパス(回帰なし)であることを確認した。
+実GCP/Stripe/メール送信接続、支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションは発生していないため、pending-approval.md
+には全venture共通の運営方針確認の無回答継続状況のみを記録する。あわせてideas.mdに新規
+アイデア2件(2027年度予算案〈2026年12月25日閣議決定、防衛費は前年度比48%増〉・防衛生産
+基盤強化法に基づく防衛産業基盤強化策を踏まえ、防衛分野と無縁だった町工場・中小製造業が
+自社技術の防衛調達への転用可能性を一次診断する「ぼうえいさんにゅうパシャっと」〈小規模・
+自動起業可能〉、その投資版の防衛装備庁・プライム企業向け中小製造業マッチングプラット
+フォーム〈投資・大規模につき要相談〉)を追加し、presentations.mdにも投資版を追記した。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件(first-daily-
+generation-confirmation-notice-design.md・fleet-operator-store-firestore-adapter-
+design.md・fleet-operator-store-upgraded-canceled-firestore-adapter-design.md・
+free-stock-asset-search.md)を確認する、(3)残るoshien-pashaは次回選定期限(2027-02-28)
+まで繰り下げ済みのため、同venture側の同種棚卸し横展開要否は選定再開時に改めて確認する。
+- 最終更新: 2026-12-28 01:57 UTC(フェーズ338: 詳細は上記。個別design.mdファイル4件
+  〈firestore-composite-index-plan.md・firestore-data-model.md・firestore-security-
+  rules-draft.md・firestore-security-rules-emulator-verification.md〉の陳腐化棚卸しを
+  実施、後者2件でテストファイル数「全21ファイル」が実際は29ファイルに増えていた記載
+  漏れを発見・是正。文書修正のみ、コード変更なし、既存テスト148件・schema検証11件
+  いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdにも投資版を
+  追記)
