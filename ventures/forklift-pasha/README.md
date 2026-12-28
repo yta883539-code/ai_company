@@ -8491,3 +8491,60 @@ free-stock-asset-search.md)を確認する、(3)残るoshien-pashaは次回選�
   漏れを発見・是正。文書修正のみ、コード変更なし、既存テスト148件・schema検証11件
   いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdにも投資版を
   追記)
+
+### フェーズ339(2026-12-28 07:57 UTC定例更新): 個別design.mdファイルの陳腐化棚卸し(アルファベット順、8件目)
+
+フェーズ338次回候補(2)に従い、first-daily-generation-confirmation-notice-design.md・
+fleet-operator-store-firestore-adapter-design.md・fleet-operator-store-upgraded-
+canceled-firestore-adapter-design.md・free-stock-asset-search.mdの4件を確認した。
+
+first-daily-generation-confirmation-notice-design.md(フェーズ226〜229)は、確認案内の
+判定基準(`internal_id`単位・daily区分かつ初回の`status="generated"`のみ)・永続化方針
+(`firstDailyGenerationNoticeSent`、trial_management.pyの`get_first_daily_generation_
+notice_sent`/`set_first_daily_generation_notice_sent`)がいずれも現行コードと一致して
+おり陳腐化は見つからなかった。fleet-operator-store-firestore-adapter-design.md(フェーズ
+160、基盤グループ9メソッド)は、`FleetOperatorStoreProtocol`(`prototype/trial_
+management.py`)に`get_email`/`set_email`・`get_plan_id`/`set_plan_id`・`get_stripe_
+customer_id`/`set_stripe_customer_id`/`get_internal_id_by_stripe_customer_id`・
+`get_trial_start_at`/`set_trial_start_at`の9メソッドが記載通り現存することをgrepで
+確認し陳腐化なし。fleet-operator-store-upgraded-canceled-firestore-adapter-design.md
+(フェーズ162、解約/昇格グループ)は、フェーズ183・184の追記で`upgraded_at`・
+`canceled_at`・`all_internal_ids`・削除候補系3メソッドがいずれも実コード化済みである旨
+が既に反映されており陳腐化なし。free-stock-asset-search.md(フェーズ108)は、無料
+ストック素材(Pexels等)がアカウント作成不要でダウンロード可能という結論、および
+「フォークリフト+作業者」単体の無料素材は調達可能性が高いが「+スマートフォン操作」
+まで一体の無料素材は確証が得られなかったという調査結果が、本フェーズ時点でも覆す新情報
+は見当たらず陳腐化なし。同ファイル3節の「今後の方針の選択肢」(簡略化方針〈選択肢1〉を
+仮採用するかオーナーに確認するか)は、支払い・アカウント作成を伴わない範囲の調査継続判断
+であるため、本フェーズでは判断を保留したまま次回候補に残す(オーナー確認が望ましいため、
+仮採用の確定は行わない)。
+
+4件とも是正を要する陳腐化記載は見つからなかった(文書確認のみ、文書修正・コード変更いずれも
+伴わない)。既存テスト148件(`python3 -I prototype/run_all_tests.py`、29ファイル)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)を再実行し、いずれもパス
+(回帰なし)であることを確認した。実GCP/Stripe/メール送信接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを
+記録する。あわせてideas.mdに新規アイデア1件(くもん出版の絵本「おしゃべりペンでおけいこ!
+くもんのえいごよみきかせえほん」〈2026年11月24日自主回収発表、製本時の掛け針先端とみられる
+長さ約7mmの金属片混入、販売期間2022年7月〜2026年11月〉の対象該当性一次診断&回収申込
+準備メモ生成「えほんパシャっと」、小規模・自動起業可能)を追加した。対象が乳幼児〜低年齢
+児童向け絵本という誤飲・怪我リスクを伴う製品のため、他「パシャっと」系venture群とは
+対象リスクの性質が異なる点を明記したが、対象が特定書籍1点・特定ロットに限定され裾野が
+狭いため投資版の併記・presentations.mdへの追記は見送った。
+
+次回候補: (1)承認待ち事項(実GCP/Stripe/LINEアカウント作成〈本venture自体はLINE非依存の
+ためLINEアカウント作成は不要〉、建荷協・労働局への問い合わせ連絡)がオーナーから承認された
+場合は、proposal-path-priority-ranking.mdのランキングに従った着手を最優先とする、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の4件(full-scan-
+to-indexed-query-threshold-decision.md・hero-image-overlay-placement-design.md・
+hero-visual-concept-draft.md・hero-visual-free-asset-candidates.md)を確認する、(3)残る
+oshien-pashaは次回選定期限(2027-02-28)まで繰り下げ済みのため、同venture側の同種棚卸し
+横展開要否は選定再開時に改めて確認する。
+- 最終更新: 2026-12-28 07:57 UTC(フェーズ339: 詳細は上記。個別design.mdファイル4件
+  〈first-daily-generation-confirmation-notice-design.md・fleet-operator-store-
+  firestore-adapter-design.md・fleet-operator-store-upgraded-canceled-firestore-
+  adapter-design.md・free-stock-asset-search.md〉の陳腐化棚卸しを実施、いずれも是正を
+  要する陳腐化は見つからず。文書確認のみ、コード変更なし、既存テスト148件・schema検証
+  11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加(presentations.mdへの
+  追記なし)
