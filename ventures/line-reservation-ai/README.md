@@ -12151,4 +12151,52 @@ updateが発生しない)で実質的に解消済みと言えるかの再確認�
 - 最終更新: 2026-12-28 11:57 UTC(フェーズ続き515: 詳細は上記。
   cancellation-store-firestore-adapter-design.md 5節項目3の陳腐化記載を発見・是正
   〈文書修正のみ、コード変更なし〉。既存テスト1241件・schema検証28件再確認、回帰なし。
+
+## 2026-12-28 19:57 UTC追記(フェーズ続き516: cancellation-store-firestore-adapter-design.md
+5節項目4のblocked_but_billing_owner_notified_at書き込み競合確認)
+
+7venture中、最終更新が最も古かった本venture(前回最終更新フェーズ続き515・2026-12-28
+11:57 UTC)を本時刻も選定した。フェーズ続き515の次回候補(2)に対応し、
+cancellation-store-firestore-adapter-design.md 5節項目4(`cancellation_store`経由の
+`set_cancellation_state()`と`store_profile_store`側の`set_blocked_but_billing_owner_
+notified_at()`/`clear_blocked_but_billing_owner_notified_at()`が異なる呼び出し経路から
+同一フィールドへほぼ同時に書き込む可能性)を再確認した。
+
+`cloud_function_subscription_cancelled_webhook.py` 482-484行目を確認し、解約確定時の
+処理(`handle_subscription_cancelled`相当)がメモリ上で`state.blocked_but_billing_owner_
+notified_at = None`をクリアすることを特定した。この変更は後続の`set_cancellation_state()`
+呼び出しで永続化されるため、本フィールドは`cancellation_store`・`store_profile_store`の
+両経路から実際に書き込まれ得ることを確認した上で、以下2点から追加対応は不要と判断した。
+(i) concurrent-webhook-store-document-write-race-design.md 9節(フェーズ続き493)で確認
+済みのとおり、`store_profile_store`側の`set/clear_blocked_but_billing_owner_notified_at()`
+は単一フィールドのみ`merge=True`で書き込む設計であり、他フィールドには触れない。
+(ii) 同design.md 4節・7節(フェーズ続き473・474)で`cancellation_store`側も「実際に変更した
+フィールドのみ`.update()`で書き込む」diffベースの部分更新方式に是正済みであり、こちらも
+変更していない他フィールドを古い値で上書きすることはない。両経路とも本design.md 3節が
+問題としたlost update(無関係フィールドの巻き戻り)の経路は既に解消済みであり、残るのは
+同一フィールドへの通常のlast-write-wins挙動(他フィールドの消失は伴わない)のみのため、
+項目4は是正不要と判断し、design.md本文に確認結果を追記した。
+
+文書修正のみでコード変更は伴わず、既存テスト(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)1241件・schema検証(`python3 -I schema/validate_test_cases.py`)
+28件を独立実行で再検証し、いずれもパス(回帰なし)を確認した。これでcancellation-store-
+firestore-adapter-design.md 5節の次回候補のうち、実アカウント作成待ち(項目1・2新規分は
+解消)を除く項目はいずれも解消・クローズ済みとなった。
+
+実GCPプロジェクト自体は依然未作成(オーナー承認待ち)のため、本フェーズでも実LLM/LINE/
+Stripe/GCP/Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(53日目)。直近のオーナーへの直接プッシュ通知は2026-12-28 02:57 UTCに実施済みで、
+本時刻からは約17時間のため、established済みの「24時間以上無回答が続く場合に再通知する」
+基準に達しておらず、かつ本サイクルも新規の重大な問題発見ではなくdesign.md記載課題の
+解消にとどまるため、再通知は見送る(次回判断は24時間経過時点〈2026-12-29 02:57 UTC
+以降〉で改めて行う)。承認が必要な新規アクションは発生していないためpending-approval.md
+には状況記録のみ追記する。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-28 19:57 UTC(フェーズ続き516: 詳細は上記。
+  cancellation-store-firestore-adapter-design.md 5節項目4の書き込み競合確認を実施し
+  是正不要と判断〈文書修正のみ、コード変更なし〉。既存テスト1241件・schema検証28件
+  再確認、回帰なし。
   ideas.mdに新規アイデア1件追加)

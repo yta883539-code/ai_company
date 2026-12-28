@@ -283,3 +283,19 @@
   が、フェーズ続き493の「store_profile_store/store_settings_storeは単一フィールドのみ
   merge=True書き込みのため構造的にlost updateが発生しない」という確認で実質的に解消
   済みと言えるかの再確認、(3)他venture・アイデア領域の前進。
+- (確認・是正不要 2026-12-28 19:57 UTC、フェーズ続き516): 上記次回候補(2)に対応し、
+  cancellation-store-firestore-adapter-design.md 5節項目4(`cancellation_store`経由の
+  `set_cancellation_state()`と`store_profile_store`側の`set/clear_blocked_but_billing_
+  owner_notified_at()`が同一フィールドへほぼ同時に書き込む可能性)を再確認した。
+  `cloud_function_subscription_cancelled_webhook.py` 482-484行目で解約確定時に本フィールド
+  をメモリ上クリアすることを特定した上で、(i)フェーズ続き493で確認済みの`store_profile_
+  store`側が単一フィールドのみ`merge=True`で書き込む設計であること、(ii)フェーズ続き473・
+  474で`cancellation_store`側も実際に変更したフィールドのみ`.update()`する diffベースの
+  部分更新方式に是正済みであることの2点から、両経路とも無関係フィールドを巻き戻す経路は
+  既に解消済みであり、残るのは同一フィールドへの通常のlast-write-wins挙動のみ(他フィールド
+  消失なし)と判断し、項目4を是正不要としてdesign.md本文に確認結果を追記した。文書修正のみ
+  でコード変更は伴わず、既存テスト1241件・schema検証28件を独立実行で再検証しいずれも
+  パス(回帰なし)。これで同design.md 5節の次回候補(1)実アカウント作成待ちを除く項目は
+  いずれも解消・クローズ済みとなった。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進。

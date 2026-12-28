@@ -194,11 +194,28 @@ class FirestoreStoreCancellationStateStore:
    差分比較に基づく部分更新(`.update()`)化を実装し、再現テストを「lost updateが解消される」
    内容に書き換えて解消済み。firestore-transaction-design.mdのトランザクション方式ではなく
    diffベースの部分更新方式を採用した(詳細は同design.md 7節参照)。
-4. 2.2節の`blocked_but_billing_owner_notified_at`共有に伴い、`cancellation_store`経由の
+4. [2026-12-28 19:57 UTC確認・是正不要、フェーズ続き516] 2.2節の
+   `blocked_but_billing_owner_notified_at`共有に伴い、`cancellation_store`経由の
    `set_cancellation_state()`と`store_profile_store`側の
    `set_blocked_but_billing_owner_notified_at()`/`clear_blocked_but_billing_owner_notified_at()`
    が異なる呼び出し経路から同一フィールドへほぼ同時に書き込む可能性がある点の整合性確認
-   (3.の書き込み競合課題と同種、実Firestore接続後にまとめて検証する)。
+   (3.の書き込み競合課題と同種、実Firestore接続後にまとめて検証する、としていた課題)。
+   `cloud_function_subscription_cancelled_webhook.py` 482-484行目(`handle_subscription_
+   cancelled`相当)が解約確定時に`state.blocked_but_billing_owner_notified_at = None`を
+   メモリ上でクリアすることを確認し、この変更後の`set_cancellation_state()`呼び出しが
+   実際に本フィールドを書き込み得ることを特定した。一方、concurrent-webhook-store-
+   document-write-race-design.md 9節(フェーズ続き493)の確認により`store_profile_store`
+   側の`set_blocked_but_billing_owner_notified_at()`/`clear_blocked_but_billing_owner_
+   notified_at()`は単一フィールドのみを`merge=True`で書き込む設計であり、また同design.md
+   4節・7節(フェーズ続き473・474)で`cancellation_store`側も「実際に変更したフィールドのみ
+   `.update()`で書き込む」diffベースの部分更新方式に是正済みであることを踏まえると、両経路
+   とも本フィールド以外の無関係フィールドを巻き戻すことはない(3.で問題としたlost update、
+   すなわち「今回読んだだけで変更していない他フィールドを古い値で上書きする」経路は両方とも
+   既に解消済み)。残るのは「同一フィールドへの最後勝ち(last-write-wins)」という通常の
+   Firestore単一フィールド書き込みのセマンティクスのみであり、これは他フィールドの消失を
+   招かないため、本design.mdが対象とするlost update問題としては是正不要と判断した。
+   検証はコード読解のみで、プロダクションコードの変更は行っていない。既存テスト1241件・
+   schema検証28件を独立実行で再検証しいずれもパス(回帰なし)。
 5. firestore-data-model.mdの`stores/{storeId}`スキーマ一覧は、subscription-store-
    firestore-adapter-design.md 4節7.で指摘済みのとおり実スキーマより古いままであり、
    本設計が新規定義する`periodEndDate`・`lastSubscriptionUpdatedEventTime`も未反映となる。
