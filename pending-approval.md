@@ -1,5 +1,35 @@
 # 承認待ちアクション
 
+日時: 2026-12-28 12:57 UTC
+venture: event-komiguai-pasha(前進対象、フェーズ241)・ideas.md新規追加1件(小規模・
+自動起業可能、presentations.mdへの追記なし)・全venture共通の運営方針確認
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、git上の最終更新が最も古かったevent-komiguai-pashaを選定し、INDEX.md
+「決済・Stripe」節のうち長期間(フェーズ12〜14、2026-10-19時点)更新が止まっていた
+ttl-expiry-result-delivery-refund-design.md・result-page-ttl-access-design.mdを中心に、
+決済・Stripe関連design.md群(ttl-expiry-result-delivery-refund-design.md・stripe-
+webhook-signature-verification-design.md・stripe-checkout-session-params-design.md)
+の実装(prototype/generation_retry_and_refund.py・stripe_webhook.py・checkout_
+session_creation.py)との記述整合性を点検した。いずれも是正を要する陳腐化は見つから
+なかった(文書確認のみでコード変更は伴わない)。既存テスト252件・schema検証22件を
+独立実行で再検証し、いずれもパス(回帰なし)。
+(2) ideas.mdに新規アイデア1件を追加した(ジャガー・ランドローバー・ジャパン「レンジ
+ローバースポーツ」〈型式7AA-L12449A、2026年12月22日国土交通省届出、リアサブフレーム
+亀裂、対象136台〉対応の対象該当性一次診断&ディーラー予約準備メモ生成「レンジローバー
+パシャっと」、小規模・自動起業可能)。ideas.md内を「レンジローバー」「ジャガー・
+ランドローバー」「サブフレーム」「7AA-L12449A」でそれぞれ検索しいずれも0件(初出)で
+あることを確認した。対象台数が136台と極めて少なく高級車セグメントという限定的な層の
+ため、投資版併記・presentations.mdへの追記は見送った。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、依然いずれの回答も確認できていない(52日目)。直近のオーナー
+への直接プッシュ通知(2026-12-28 02:57 UTC)から約10時間であり、established済みの「24時間
+以上無回答が続く場合に再通知する」基準(あと約14時間)にはまだ達していないため、本時刻
+では再通知を見送る(次回判断は24時間経過時点〈2026-12-29 02:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
 日時: 2026-12-28 11:57 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き515)・ideas.md新規追加1件(小規模・
 自動起業可能、presentations.mdへの追記なし)・全venture共通の運営方針確認

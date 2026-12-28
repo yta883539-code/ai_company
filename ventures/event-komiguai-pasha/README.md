@@ -6832,3 +6832,50 @@ INDEX.md記載の他ドキュメント陳腐化点検か、他ventureで実績�
   既存テスト252件・schema検証22件いずれもパス、回帰なし。運営方針確認は52日目無回答、
   前回プッシュ通知〈2026-12-28 02:57 UTC〉から約3時間のため24時間基準未到達、再通知は
   見送り)
+
+## フェーズ241(2026-12-28 12:57 UTC定例更新): 決済・Stripe関連design.md群の陳腐化点検
+
+7venture中、git上の最終更新が最も古かった本venture(前回更新フェーズ240・2026-12-28
+05:57 UTC、約7時間)が再度選定された。フェーズ240次回候補(2)に対応し、INDEX.md
+「決済・Stripe」節の5文書のうち、長期間(フェーズ12〜14、2026-10-19時点)最終更新が
+止まっていたttl-expiry-result-delivery-refund-design.md・result-page-ttl-access-
+design.mdを中心に、決済・Stripe関連design.md群全体の実装との記述整合性を点検した。
+
+具体的には、(1)ttl-expiry-result-delivery-refund-design.md 3-2節「生成処理が決済完了後に
+失敗した場合、最大2回まで自動リトライし、2回失敗した場合に全額自動返金する」という記述が、
+prototype/generation_retry_and_refund.pyのMAX_ATTEMPTS=3(初回呼び出し1回+リトライ2回の
+計3回試行、同ファイル冒頭コメントで既に「design 3-2節の表現と一致」と明記済み)と改めて
+一致することをコード上で再確認した(フェーズ178で一度確認済みの内容の再検証、新たな陳腐化
+なし)。(2)stripe-webhook-signature-verification-design.md(フェーズ99)の署名検証方式
+(ヘッダ`t=...,v1=...`の解析→`hmac.compare_digest()`による署名一致判定→`tolerance_
+seconds`既定300秒のタイムスタンプ許容範囲チェック)が、prototype/stripe_webhook.pyの
+`verify_stripe_signature()`実装と完全に一致することを確認した(陳腐化なし)。
+(3)stripe-checkout-session-params-design.mdの「実Stripe SDK呼び出しコードは未実装のまま、
+Protocol定義とスタブ実装のみに留める」という残課題欄の記載が、現在のprototype/
+checkout_session_creation.pyの実装状況(実際に`import stripe`を伴う実クライアント実装は
+依然存在しない)と一致していることを確認した(陳腐化なし)。いずれも是正を要する記載は
+見つからなかった。
+
+文書確認のみでコード変更は伴わない。既存テスト252件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)
+をいずれも再実行しパス(回帰なし)を確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトル
+ネックとして残っている件)について、本時刻時点で52日目も無回答が続いている。直近の
+オーナーへの直接プッシュ通知は2026-12-28 02:57 UTCに実施済みであり、本時刻(2026-12-28
+12:57 UTC)はそこから約10時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準にまだ達していない。本サイクルでは再通知を見送り、pending-approval.md
+への状況記録のみにとどめる。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)INDEX.md
+「決済・Stripe」節の残り2文書(one-time-checkout-no-account-design.md・checkout-
+session-success-cancel-url-design.md)、および「冪等性・重複/衝突制御」節(3文書)の
+陳腐化点検を次回以降も継続する、(3)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-28 12:57 UTC(フェーズ241: 詳細は上記。決済・Stripe関連design.md群
+  〈ttl-expiry-result-delivery-refund-design.md・stripe-webhook-signature-
+  verification-design.md・stripe-checkout-session-params-design.md〉の実装との整合性を
+  点検し、いずれも陳腐化なしを確認。コード変更なし、既存テスト252件・schema検証22件
+  いずれもパス、回帰なし。運営方針確認は52日目無回答、前回プッシュ通知〈2026-12-28
+  02:57 UTC〉から約10時間のため24時間基準未到達、再通知は見送り)
