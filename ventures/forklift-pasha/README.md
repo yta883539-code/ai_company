@@ -8696,3 +8696,52 @@ design.mdファイルの陳腐化棚卸しをファイル名アルファベッ�
   〈フェーズ324〉の陳腐化棚卸しを実施、是正を要する陳腐化は見つからず。文書確認のみ、
   コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
   アイデア2件追加〈presentations.mdへの追記なし〉)
+
+### フェーズ343(2026-12-29 12:57 UTC定例更新): 残り3件の陳腐化棚卸し、landing-page-wireframe.mdで1件発見・是正
+
+フェーズ342次回候補(2)に沿い、ファイル名アルファベット順の陳腐化棚卸しを継続し、残る3件
+(kenkakyo-proposal-draft.md・landing-page-copy-draft.md・landing-page-wireframe.md)を
+点検した。これで本venture全design.mdファイルの初回一巡を完了した。
+
+- kenkakyo-proposal-draft.md(フェーズ306・320): 末尾の時系列追記ログ(フェーズ320時点で
+  自己是正済み)を確認したところ、現時点でも新たな乖離は見つからなかった(陳腐化なし)。
+- landing-page-copy-draft.md(フェーズ103・104): FAQ文言とllm-system-prompt-draft.mdの
+  厳守事項との対応関係、およびlanding-page/index.htmlへの反映状況を再確認したが、記載通り
+  反映済みであり陳腐化は見つからなかった。
+- **landing-page-wireframe.md(フェーズ58): 陳腐化を発見**。末尾の「次回候補(1)daily/
+  monthly/annual3パターンのビフォーアフターモックアップのHTML/CSS実装ドラフト作成」が、
+  実際には本ファイル作成の翌フェーズであるフェーズ59(landing-page/index.html新規作成、
+  tab-daily/tab-monthly/tab-annualのradio+labelタブとbefore-afterブロック一式)で既に
+  着手・反映済みであるにもかかわらず、その後の追記(フェーズ111・112)でも「未着手」のまま
+  更新されずに残っていた。index.htmlの実装内容をgrepで確認した上で、同ファイル該当箇所に
+  是正済みである旨の注記を追加した(実画像そのものの制作は引き続き未着手である旨は維持)。
+
+3件中1件(landing-page-wireframe.md)で陳腐化を発見・是正した(ドキュメントのみの修正、
+設計判断・コードの変更は伴わない)。既存テスト148件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)・schema検証11件(`python3 -I schema/validate_test_cases.py`)を
+いずれも独立実行で再検証し、いずれもパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore
+API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも一切行っていない。承認が
+必要な新規アクションは発生していないため、pending-approval.mdには全venture共通の運営方針
+確認の無回答継続状況のみを記録する。あわせてideas.mdに新規アイデア2件を追加した(詳細は
+ideas.md参照、presentations.mdへの追記はなし)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(54日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-29 12:57 UTC)は
+そこから約8時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-30 04:57 UTC
+以降〉で改めて行う)。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+ファイルのアルファベット順棚卸しが一巡したため、次回以降は先頭(access-token-reissue-
+design.md)から二巡目に入るか、他venture側の横展開(フェーズ342で判明したkura-pasha・
+course-set-pasha・line-reservation-ai各INDEX.md同型ファイルとの整合確認)を優先するかを
+次回選定時に判断する、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古い
+ventureを次回以降も優先的に選定する運用を継続。oshien-pashaは2027-02-28まで選定優先度を
+下げたまま維持)。
+- 最終更新: 2026-12-29 12:57 UTC(フェーズ343: 詳細は上記。design.mdファイル3件の陳腐化
+  棚卸しを実施し、landing-page-wireframe.mdの「次回候補」欄の陳腐化〈フェーズ59で着手
+  済みの内容が「未着手」のまま残っていた〉を発見・是正。これで全design.mdファイルの初回
+  一巡が完了。既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
+  アイデア2件追加〈presentations.mdへの追記なし〉)
