@@ -12293,3 +12293,41 @@ forklift-pasha・kura-pasha・oshien-pasha)にも同型の訂正を行うこと�
   API接続(オーナー承認待ち)が前提のものに収斂しており、本サイクルで追加着手できる
   設計タスクは見当たらなかった。文書修正・コード変更は伴わない。実LLM/Stripe/GCP/
   Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+- フェーズ続き520(2026-12-29 16:57 UTC): 7venture中、最終更新が最も古かった本venture
+  (前回実質更新フェーズ続き519・2026-12-29 09:57 UTC)を選定し前進対象とした。
+  フェーズ続き519が「追加着手できる設計タスクが見当たらない」としていた点を受け、
+  今回は個別の「次回候補」記載内容そのものの陳腐化(他venture群で実績のある棚卸し手法)
+  をsubscription-store-firestore-adapter-design.mdに適用したところ、4節「残課題・
+  次回候補」の項目1・3・4・5が、cancellation-store-firestore-adapter-design.md・
+  concurrent-webhook-store-document-write-race-design.md・実コード
+  (`prototype/stripe_webhook_entry_point.py`の`get_stripe_webhook_runtime_
+  dependencies()`532-568行目・229行目・361行目以降)でいずれも既に対応済み
+  (フェーズ続き469・471・472・473・474)だったにもかかわらず「未着手」のまま
+  記載されていた陳腐化を発見・是正した。項目6(`subscription_store`の
+  `set_subscription_state()`と`store_profile_store`経由の`sync_plan_on_
+  subscription_event()`が同一`stores/{storeId}.plan`フィールドへ異なる呼び出し
+  経路〈`checkout.session.completed`分岐 vs `customer.subscription.updated`分岐〉
+  から書き込む点の整合性確認)も、両経路とも`merge=True`の単一フィールド更新で
+  他フィールドを巻き戻さない設計であることをコードで確認し、フェーズ続き493・516で
+  他ストア間の同種ケースについて確認済みの「last-write-wins・データ消失なし」という
+  結論が同様に当てはまるため是正不要としてクローズした。文書修正のみでコード変更は
+  伴わず、既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)
+  1241件・schema検証(`python3 -I schema/validate_test_cases.py`)28件を独立実行で
+  再検証し、いずれもパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore/LINE API
+  接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+  2026-11-08 08:00 UTC起点の運営方針確認(7venture共通、実GCPプロジェクト・
+  Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認の
+  ボトルネック)への無回答は本時刻時点で継続中。直近のオーナーへの直接プッシュ
+  通知からの経過時間は24時間未満であり(ideas.mdの同時刻分追記・pending-approval.md
+  参照)、かつ本サイクルも新規の重大な問題発見ではなくdesign.md記載課題の棚卸し・
+  解消にとどまるため、再通知は見送る。承認が必要な新規アクションは発生していない
+  ためpending-approval.mdには状況記録のみ追記する。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し
+  継続)、(2)同様の「次回候補」記載陳腐化棚卸しを本venture配下の他のdesign.md
+  (firestore-transaction-design.md・dunning-store-firestore-adapter-design.md等)
+  にも継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-29 16:57 UTC(フェーズ続き520: 詳細は上記。
+  subscription-store-firestore-adapter-design.md 4節の項目1・3・4・5の陳腐化
+  〈既に対応済みを未着手のまま記載〉を発見・是正、項目6を是正不要としてクローズ
+  〈文書修正のみ、コード変更なし〉。既存テスト1241件・schema検証28件再確認、回帰なし。
+  ideas.mdに新規アイデア2件追加)

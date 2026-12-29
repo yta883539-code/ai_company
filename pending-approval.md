@@ -1,5 +1,47 @@
 # 承認待ちアクション
 
+日時: 2026-12-29 16:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き520)・ideas.md新規追加2件(いずれも小規模・自動起業可能)・presentations.md追記なし・全venture共通の運営方針確認・新規承認依頼ではない
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、最終更新が最も古かったline-reservation-ai(前回更新2026-12-29 09:57 UTC・
+フェーズ続き519)を選定した。フェーズ続き519が「追加着手できる設計タスクが見当たらない」
+としていた点を受け、他venture群(aircon-pasha・course-set-pasha・forklift-pasha等)で
+実績のある「design.md末尾『次回候補・残課題』節の陳腐化棚卸し」を本venture自身の
+subscription-store-firestore-adapter-design.mdに初めて適用した。4節の項目1
+(cancellation_storeアダプタ設計)・項目3(subscription_storeの結線)・項目4
+(cancellation_storeの結線)・項目5(3ストア書き込み競合の確認)が、いずれも
+cancellation-store-firestore-adapter-design.md・concurrent-webhook-store-document-
+write-race-design.md・実コード(`prototype/stripe_webhook_entry_point.py`の
+`get_stripe_webhook_runtime_dependencies()`)で既に対応済み(フェーズ続き469・
+471・472・473・474)だったにもかかわらず「未着手」のまま記載されていた陳腐化を
+コードで裏付けを取った上で発見・是正した。項目6(subscription_store/store_profile_
+store間のplanフィールド二重書き込みの整合性)も、両者の呼び出し元イベント種別が
+`checkout.session.completed`分岐と`customer.subscription.updated`分岐で排他的であり、
+いずれも`merge=True`の単一フィールド更新のため他フィールドを巻き戻さないことを確認し、
+フェーズ続き493・516で確立済みの「last-write-wins・データ消失なし」という結論が
+同様に当てはまるため是正不要としてクローズした。文書修正のみでコード変更は伴わず、
+既存テスト1241件・schema検証28件を独立実行で再検証しいずれもパス、回帰なし。
+実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+(2) ideas.mdに新規アイデア2件(いずれも小規模・自動起業可能)を追加した。(a)カシオ計算機
+(業務委託先の米Yotpo〈レビュー投稿ツール提供元〉への不正アクセスにより日米英の通販
+サイト顧客情報135万867件が漏えいの可能性、2026年12月22日公表)対応一次診断
+「カシオのぞかれパシャっと」。(b)東北電気保安協会(東北6県・新潟県の家庭用漏電調査等の
+顧客情報最大600万件、保安管理業務受託先事業者情報約5万件が漏えいの可能性、同23日公表)
+対応一次診断「でんきほあんのぞかれパシャっと」。いずれもWebSearchで複数報道を確認した
+上で、ideas.md内の関連語句(「カシオ」「Yotpo」「レビュー投稿ツール」/「東北電気保安協会」
+「漏電調査」「東北電力ネットワーク.*漏えい」)でいずれも0件(初出)であることを確認した。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない。直近のオーナーへの直接プッシュ通知は
+2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-29 16:57 UTC)はそこから約12
+時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず
+(次回判断は2026-12-30 04:57 UTC以降)、本サイクルも新規の重大な問題発見ではなく既存
+design.md記載課題の棚卸し・新規アイデア追加にとどまるため、再通知は見送る。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
 日時: 2026-12-29 15:57 UTC
 venture: course-set-pasha(前進対象、フェーズ484)・ideas.md新規追加2件(小規模・自動起業可能1件、投資・大規模につき要相談1件)・presentations.md新規追記1件・全venture共通の運営方針確認・新規承認依頼ではない
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

@@ -129,26 +129,54 @@ class FirestoreStoreSubscriptionStateStore:
 
 ## 4. 残課題・次回候補
 
-1. `cancellation_store`(`StoreCancellationStateStoreProtocol`)のFirestoreアダプタ設計
+1. ~~`cancellation_store`(`StoreCancellationStateStoreProtocol`)のFirestoreアダプタ設計
    (`subscription_store`とはフィールド構成が異なる別クラスである点に注意、
-   subscription-deleted-event-routing-design.md 3節)。
+   subscription-deleted-event-routing-design.md 3節)。~~
+   → cancellation-store-firestore-adapter-design.mdとして新規作成・実コード化
+   (`prototype/firestore_store_cancellation_state_adapter.py`)・結線
+   (`get_stripe_webhook_runtime_dependencies()`の`cancellation_store`引数)まで完了済み
+   (フェーズ続き471・472)。本項目は2026-12-29 16:57 UTC(フェーズ続き520)の棚卸しで
+   陳腐化(既に対応済みを未着手のまま記載)と判明し訂正。
 2. ~~本ドキュメント3節のコード例(`FirestoreStoreSubscriptionStateStore`)自体の実コード化
    (`prototype/firestore_store_subscription_state_adapter.py`新規作成)・テスト追加。~~
    → フェーズ続き462で実施済み(下記フェーズログ参照)。
-3. 2.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線
+3. ~~2.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線
    (`subscription_store`引数)。まだ未着手(本クラスは現時点でどこからも呼び出されない、
-   孤立モジュール)。
-4. 1.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線
-   (`cancellation_store`引数)。
-5. 全箇所の実コード化・結線完了後、dunning_store・subscription_store・cancellation_store
+   孤立モジュール)。~~
+   → `prototype/stripe_webhook_entry_point.py`の`get_stripe_webhook_runtime_dependencies()`
+   (532-568行目)で`subscription_store`引数への結線が完了していることをコードで確認した
+   (フェーズ続き469)。本項目は2026-12-29 16:57 UTC(フェーズ続き520)の棚卸しで陳腐化
+   (既に対応済みを未着手のまま記載)と判明し訂正。
+4. ~~1.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線
+   (`cancellation_store`引数)。~~
+   → 同関数(229行目引数・361行目以降の呼び出し箇所)で`cancellation_store`引数への結線が
+   完了していることをコードで確認した(フェーズ続き472)。1.と同時に訂正。
+5. ~~全箇所の実コード化・結線完了後、dunning_store・subscription_store・cancellation_store
    の3ストアがいずれも同一の`stores/{storeId}`ドキュメントへ書き込むため、
    Stripe Webhookの複数イベント種別がほぼ同時に届いた場合の書き込み競合(読み取り→更新の
    非アトミック性)が残課題として残る。firestore-transaction-design.mdの既存方針で
-   対応可能か要確認。
-6. 3節末尾で触れた、`set_subscription_state()`の`plan`書き込みと
+   対応可能か要確認。~~
+   → concurrent-webhook-store-document-write-race-design.md(フェーズ続き473)で調査・
+   設計し、3アダプタをdiffベースの部分更新(`.update()`、実際に変更したフィールドのみ
+   書き込み)方式に是正済み(フェーズ続き474)。lost update(無関係フィールドの巻き戻り)
+   は解消済み。本項目も同じ棚卸しで陳腐化と判明し訂正。
+6. `set_subscription_state()`の`plan`書き込みと
    `subscription_plan_sync.sync_plan_on_subscription_event()`の`set_plan()`書き込みが
    同一フィールドに対して異なる呼び出し経路から行われる点の整合性確認(両者が同時に
    結線された場合に後勝ちで不整合が生じないか)。
+   → 2026-12-29 16:57 UTC(フェーズ続き520)に再確認した。`set_subscription_state()`は
+   `checkout.session.completed`分岐でのみ呼ばれ(`stripe_webhook_entry_point.py`
+   297-314行目)、`sync_plan_on_subscription_event()`は`customer.subscription.updated`
+   分岐でのみ呼ばれる(同400-427行目)。両者とも書き込み先は`firestore_store_profile_
+   store.py`/本ドキュメント3節のアダプタがいずれも`stores/{storeId}`の`plan`フィールドへ
+   `merge=True`の単一フィールド更新を行う設計であり(他フィールドを巻き戻す経路はない)、
+   フェーズ続き493・516で他ストア間の同種ケースについて確認済みの「残るのは同一フィールド
+   への通常のlast-write-wins挙動のみ(他フィールド消失は伴わない)」という結論がそのまま
+   当てはまる。両イベントは異なるStripeイベント種別(サブスクリプション作成直後の
+   checkout.session.completedと、その後の内容変更を示すcustomer.subscription.updated)で
+   あり、いずれも配信時点でのStripe側の最新のplan値を書き込むため、後勝ちになっても
+   直近の正しい値に収束する(データ不整合には当たらない)。よって追加の実装対応は不要と
+   判断し、是正不要としてクローズする。
 7. (フェーズ続き462で新たに判明)firestore-data-model.mdの`stores/{storeId}`スキーマ
    一覧には、本設計が参照する`ownerUserId`・`plan`・`nextBillingDate`・
    `lastSubscriptionEventTime`を含む複数フィールド(dunning_store側の`plan`・
@@ -177,3 +205,15 @@ class FirestoreStoreSubscriptionStateStore:
 実スキーマと乖離している点を新たに発見し次回候補7.として記録した。実LLM/Stripe/GCP/
 Firestore API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が
 必要な新規アクションなし)。
+最終更新: 2026-12-29 16:57 UTC(フェーズ続き520: 4節「残課題・次回候補」の棚卸しを実施。
+項目1・3・4・5が、cancellation-store-firestore-adapter-design.md・
+concurrent-webhook-store-document-write-race-design.md・stripe_webhook_entry_point.py
+の実コードでいずれも既に対応済み〈フェーズ続き469・471・472・473・474〉だったにも
+かかわらず未着手のまま記載されていた陳腐化を発見・是正した。項目6
+〈subscription_store/store_profile_store間のplanフィールド二重書き込みの整合性〉も
+コード上の呼び出し経路〈checkout.session.completed分岐 vs customer.subscription.updated
+分岐〉を再確認し、他ストアで確認済みの「last-write-wins・データ消失なし」という
+結論が同様に当てはまるため是正不要としてクローズした。文書修正のみでコード変更は
+伴わず、既存テスト〈`python3 -I -m unittest discover -s prototype -p "test_*.py"`〉
+1241件を独立実行で再確認し、いずれもパス〈回帰なし〉。実LLM/Stripe/GCP/Firestore/
+LINE API接続・支払い・アカウント作成・外部公開・送信は一切行っていない)。
