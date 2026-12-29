@@ -96,6 +96,8 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 - deployment-runbook.md / launch-readiness-checklist.md / ci-setup.md
 - schema/ (output.schema.json, validate_test_cases.py) / prototype/ (InMemoryスタブ実装・テスト)
 - emulator-test/
+- index-content-consistency-check.md(フェーズ482。INDEX.md⇔実ファイル一覧の整合性点検。
+  是正対象なし)
 
 ## 顧客向け文面・法務
 - landing-page/ / landing-page-copy-draft.md / landing-page-wireframe.md
