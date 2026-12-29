@@ -4860,13 +4860,68 @@ schema/validate_test_cases.py`(22件)を独立実行で再検証し、いずれ�
 〈2026-12-30 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API
 接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
 
+## フェーズ484(2026-12-29 15:57 UTC)
+
+フェーズ483次回候補(3)「design.mdファイルの『次回候補』陳腐化棚卸し2巡目を他の横展開
+パターンについても継続(trial-end関連・payment-failure関連等)」に沿い、7venture中
+最終更新が最も古かった本venture(前回更新2026-12-29 08:57 UTC・フェーズ483)を今回も
+選定した。
+
+- trial-end関連4文書(trial-end-scheduler-design.md・trial-start-anchor-decision.md・
+  trial-end-notification-design.md相当の実装先・trial-end-condition-a-implementation-
+  design.md)を横断点検した。trial-start-anchor-decision.md・trial-end-scheduler-
+  design.mdはいずれも5節「今後の課題」内の各項目がフェーズ100〜147時点で既に「解消済み」
+  と明記済みであり、記載内容が指す関数(`select_due_trial_end_notifications()`・
+  `build_trial_user_states()`・`set_trial_end_notified_at()`/`get_trial_end_notified_at()`)
+  が`prototype/trial_end_scheduler.py`・`prototype/firestore_usage_counter_adapter.py`に
+  現存すること、`_is_generation_paused()`が`prototype/cloud_function_webhook.py`に現存する
+  ことをgrepで独立に再確認し、陳腐化なしと判断した。
+- payment-failure関連4文書(payment-failure-dunning-design.md・payment-failure-event-
+  order-guard-design.md・payment-failure-reminder-scheduler-design.md・payment-failure-
+  state-clear-on-subscription-deleted-design.md)を横断点検した。各文書が参照する関数群
+  (`_is_stale_payment_failure_event`/`_is_stale_subscription_state_event`/
+  `_record_payment_failure_event_time`/`_record_subscription_state_event_time`/
+  `get_payment_failure_state_event_time`/`set_payment_failure_state_event_time`/
+  `clear_payment_failure_reminder_sent_at`/`select_due_payment_failure_reminders`/
+  `select_due_payment_suspension_owner_notifications`/
+  `send_payment_suspension_owner_notifications`/`clear_payment_suspension_owner_
+  notified_at`/`get_payment_suspension_owner_notified_at`/
+  `mark_deletion_candidate_on_subscription_deleted`)をすべて抽出し、`prototype/`配下の
+  対応ファイル(stripe_webhook.py・cloud_function_webhook.py・firestore_usage_counter_
+  adapter.py・payment_recovery_notification.py・payment_failure_reminder_scheduler.py・
+  payment_suspension_owner_notification.py・deletion_candidate.py)にすべて現存すること を
+  grepで確認した。payment-failure-dunning-design.md自体も6節の残課題がすべて「解消済み」
+  注記付きであり、新たな陳腐化は見つからなかった(是正対象なし)。
+
+本フェーズは確認作業のみで文書修正・コード変更のいずれも伴わない。回帰確認として
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(963件)・`python3 -I
+schema/validate_test_cases.py`(22件)を独立実行で再検証し、いずれもパス(回帰なし)で
+あることを確認した。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションは本フェーズでは発生していない
+ため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加((1)小規模・自動起業可能:自社作成
+求人広告の「的確表示義務」〈改正職業安定法第42条、2022年10月1日施行〉一次チェック
+「きゅうじんひょうじパシャっと」、(2)投資・大規模につき要相談:旧耐震・老朽化した大規模
+住宅団地の再生〈用途転換・減築・建替え一体型〉事業プラットフォーム)もあわせて実施した。
+presentations.mdに(2)の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(53日目)。直近のオーナーへの直接プッシュ
+通知は2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-29 15:57 UTC)はそこから約11
+時間・24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+まだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-30
+04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
 次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)実LLM接続の
 承認後、rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)design.md
-陳腐化棚卸し2巡目を他の文書群(trial-end関連・payment-failure関連等)についても継続、
+陳腐化棚卸し2巡目を残りの文書群(LINE連携・インフラ関連等)についても継続、
 (4)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的
 に選定する運用を継続)。
-- 最終更新: 2026-12-29 08:57 UTC(フェーズ483: 詳細は上記。design.md陳腐化棚卸し2巡目を
-  上限接近通知まわり3文書に対して継続し、是正対象なしを確認。コード変更なし、既存テスト
-  963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加。運営方針
-  確認は53日目、前回プッシュ通知〈04:57 UTC〉から約4時間・24時間未満のため本サイクルの
-  再通知は見送り)
+- 最終更新: 2026-12-29 15:57 UTC(フェーズ484: 詳細は上記。design.md陳腐化棚卸し2巡目を
+  trial-end関連4文書・payment-failure関連4文書に対して継続し、いずれも是正対象なしを確認。
+  コード変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規
+  アイデア2件追加、presentations.mdに1件追記。運営方針確認は53日目、前回プッシュ通知
+  〈04:57 UTC〉から約11時間・24時間未満のため本サイクルの再通知は見送り)
