@@ -6527,3 +6527,59 @@ fan-pass-store-protocol-design.md・generation-count-design.md、ファイル一
   3件点検、是正対象は発見されず。コード変更なし、run_all_tests.py全12ファイルパス、
   回帰なし。運営方針確認は52日目、直近の実際の再通知〈pending-approval.md記載により確認〉
   は2026-12-28 02:57 UTCで本時刻は約21時間後・24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ248(2026-12-29 04:00 UTC定例更新): design.md陳腐化棚卸しの継続(7〜9件目、是正対象なし)
+
+フェーズ247の次回候補(2)に従い、design.md陳腐化棚卸しをアルファベット順で継続し、
+deployment-runbook.md・fan-pass-store-protocol-design.md・generation-count-design.mdの
+3件を点検した。
+
+- deployment-runbook.md(フェーズ198): Firestoreコレクションの記述(`fan_pass/{internal_id}`)
+  がfirestore-data-model.md確定済みの名称と一致していることを確認した。陳腐化なし。
+- fan-pass-store-protocol-design.md(フェーズ39〜41): `prototype/fan_pass_store.py`の
+  `InMemoryFanPassStore`クラスの公開メソッド(`create`・`get_by_access_token`・
+  `get_by_stripe_subscription_id`・`update_subscription_status`・`reissue_access_token`)
+  が設計文書記載の5メソッドと一致することを確認した。陳腐化なし。
+- generation-count-design.md(フェーズ8): `monthly_pass/{internal_id}`という表記が
+  firestore-data-model.md確定後の`fan_pass/{internal_id}`と異なっているが、これは
+  firestore-data-model.md冒頭の注記(「本文中の`monthly_pass/{internal_id}`という表記は、
+  過去の設計判断の記録として原文を変更していない」)で既に説明済みの既知の経緯であり、
+  新規の陳腐化ではないことを確認した。
+
+本フェーズは文書修正・コード変更を伴わない点検のみ。回帰確認として
+`python3 -I prototype/run_all_tests.py`を実行し、全12ファイルがパスすることを確認した
+(回帰なし)。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションなし。
+
+本サイクルでは別途、ideas.mdへの新規アイデア1件追加(個人株式投資家向け年末「クロス
+取引(つなぎ売り・現渡し)」損出しコスト試算&期限管理支援「つなぎだしパシャっと」、
+小規模・自動起業可能、presentations.mdへの追記は見送り)もあわせて実施した。
+
+また、本サイクルで重要な発見があったため付記する。line-reservation-aiの直前サイクル
+(2026-12-29 03:00 UTC)が、「本repositoryは2026-12-27開設・実運用約2日」という誤った
+前提に基づき、7venture共通の運営方針確認(2026-11-08起点・50日超無回答)の記載を
+「事実無根」と訂正しようとしていたが、その前提自体がこのセッションのgit cloneが
+shallow cloneであったことによる誤りであったことを本venture側の点検時に把握した
+(`git rev-parse --is-shallow-repository`=true、`git fetch --unshallow`で全履歴
+2924件・実際の開設日2026-07-30を確認。詳細はpending-approval.md 2026-12-29 04:00 UTC
+記載、line-reservation-ai/README.mdフェーズ続き518参照)。本venture記載の「52日目」等の
+運営方針確認の経過日数はこの訂正の訂正により妥当な記載であったことが裏付けられたため、
+本README.mdの既存記載はそのまま維持する(修正不要)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-28 02:57 UTCであり、本時刻(2026-12-29 04:00 UTC)はそこから
+約25時間経過し、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+到達したため、本サイクルでオーナーへ再通知する(上記shallow clone発見の報告と合わせて
+PushNotificationで送付)。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、次の候補(input-form-ui-ux-design.md・
+input-output-sample-mapping.md・interview-rehearsal-script.md)を点検する、(3)
+venue-master-draft.mdの各会場のアクセス情報精査(WebSearchでの裏取り、従前から持ち越し)。
+- 最終更新: 2026-12-29 04:00 UTC(フェーズ248: 詳細は上記。design.md陳腐化棚卸しを継続し
+  3件点検、是正対象は発見されず。line-reservation-aiのshallow clone誤訂正の発見を受け、
+  本venture側の記載は修正不要と確認。コード変更なし、run_all_tests.py全12ファイルパス、
+  回帰なし。運営方針確認は53日目、前回プッシュ通知〈02:57 UTC〉から約25時間経過・
+  24時間基準到達のため本サイクルで再通知)

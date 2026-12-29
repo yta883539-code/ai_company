@@ -1,5 +1,41 @@
 # 承認待ちアクション
 
+日時: 2026-12-29 04:00 UTC
+venture: line-reservation-ai(訂正の訂正、フェーズ続き518)・全venture共通の運営方針確認記録に関する訂正の撤回
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録、および
+直前サイクル(03:00 UTC)が行った「訂正」自体が誤りであったことの訂正(オーナーに
+最優先で知っておいてほしい事項のため本PushNotificationでも報告する)。
+(1) 直前サイクルは`git log --reverse`で確認した最初のコミット日時(2026-12-27T02:03:37
+UTC)を根拠に「本repositoryは2026-12-27に開設されたばかりで実運用期間は約2日、
+50日超無回答という記載は事実無根」と結論し、line-reservation-ai/README.mdを訂正した。
+しかし本サイクルで`git rev-parse --is-shallow-repository`を実行するとtrueが返り、
+`.git/shallow`の存在も確認された。すなわち直前サイクルが見ていたのは浅いclone
+(shallow clone)によって切り詰められた履歴であり、「2026-12-27の最初のコミット」は
+実際の最初のコミットではなかった。
+(2) `git fetch --unshallow origin`で全履歴を取得したところ、本repositoryの実際の
+最初のコミット(README.md作成)は2026-07-30 02:49:19 +0900であり、本時刻時点の全
+コミット数は2924件、実運用期間は約5か月であることを確認した。`backup-main-
+2026-09-02-pre-reset`等、8月〜11月の日付を含む複数のバックアップ/復旧用ブランチの
+存在もこれと整合する。
+(3) したがって、各ventureのREADME.mdに残る「2026-11-08 08:00 UTC起点の運営方針確認
+への無回答が50日目/52日目」等の記載は、起点日時の計算方法自体は誤りではなく、
+repositoryの実際の開設日(2026-07-30)より後の妥当な日付であった。直前サイクルが
+line-reservation-ai/README.mdに加えた訂正(「約2日運用」「事実無根」)の方を
+line-reservation-ai/README.mdフェーズ続き518で再訂正した。直前サイクルが次回候補
+として残していた「他6venture(aircon-pasha・course-set-pasha・event-komiguai-pasha・
+forklift-pasha・kura-pasha・oshien-pasha)にも同型の訂正を行う」という指示は誤った
+前提に基づくため撤回し、他6ventureのREADME.md/INDEX.mdへの同様の「訂正」は行わない
+(いずれも未着手のまま本件発見に至ったため、実際の汚染は発生していない)。
+(4) なお、過去の各hourlyセッションが主張時刻に実際にPushNotificationツールを呼び
+出したかどうかを示す一次記録がrepository内に存在しないという論点(前サイクルの
+指摘(3))自体は、shallow clone問題とは別論点であり今回の訂正によって裏付けられる
+ものではなく、引き続き検証不能のままである。
+理由: 承認は不要(状況記録のみ)。ただし、自動化サイクルが自身のgit clone環境の
+特性(shallow clone)を見誤り、正しい過去の運営記録を「事実無根」と誤判定して書き
+換えようとした事例であり、今後同種の自己監査を行う際は`git rev-parse --is-shallow-
+repository`の確認を先に行うべきという教訓を記録する。実LLM/Stripe/GCP/Firestore/
+LINE API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-29 03:00 UTC
 venture: line-reservation-ai(前進対象、フェーズ続き517)・ideas.md新規追加1件(小規模・自動起業可能)
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録、および
