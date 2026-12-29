@@ -6472,3 +6472,58 @@ customer-interview-design.md・data-retention-policy.md)を点検する、(3)他
   schema検証9件・会場マスタ整合性66件いずれもパス、回帰なし。運営方針確認は52日目、
   直近の実際の再通知〈pending-approval.md記載により確認〉は2026-12-28 02:57 UTCで
   本時刻は約14時間後・24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ247(2026-12-28 23:57 UTC定例更新): design.md陳腐化棚卸しの継続(4〜6件目、是正対象なし)
+
+フェーズ246の次回候補(2)に従い、design.md陳腐化棚卸しをアルファベット順で継続し、
+cloud-monitoring-alert-policy-design.md・customer-interview-design.md・
+data-retention-policy.mdの3件を点検した。
+
+- cloud-monitoring-alert-policy-design.md(フェーズ44・82で追記): 5節が設計する
+  `venue_match_conflict`構造化ログ(`extra={"json_fields": {"event": "venue_match_conflict",
+  **conflict}}`)について、`prototype/itinerary_draft_postprocessor.py`をgrepし、
+  同一のイベント名・フィールド構成が実コードに存在することを確認した。陳腐化なし。
+- customer-interview-design.md(フェーズ98): 実際のファンへの接触・謝礼支払いは
+  pending-approval.md記載のとおりオーナー承認待ちのままであり、本文書が前提とする
+  「未実施」の状態と矛盾しない。陳腐化なし。
+- data-retention-policy.md(フェーズ29): 前提とするデータ構造(都度プラン=永続レコード
+  なし、月額フリーパスのみ`monthly_pass/{internal_id}`・`generation_log`の2系統)を
+  `prototype/fan_pass_store.py`・`prototype/one_time_pass_store.py`の実装と突き合わせ、
+  矛盾がないことを確認した。陳腐化なし。
+
+フェーズ246の次回候補(3)についても確認した。`prototype/run_all_tests.py`(フェーズ103)は
+`discover`非互換の5ファイル(test_fan_pass_store.py・test_itinerary_draft_postprocessor.py・
+test_stripe_webhook.py・test_usage_counter.py・test_venue_matcher.py)を既に個別プロセス
+実行方式でカバーしており、kura-pasha等で発見された「discoverの集計対象に含まれない
+スクリプトの表記不正確さ」パターンには該当しないことを確認した(対応不要)。
+
+本フェーズは文書修正・コード変更を伴わない点検のみ。回帰確認として
+`python3 -I prototype/run_all_tests.py`を実行し、全12ファイル(テスト11件+会場マスタ
+整合性チェック)がパスすることを確認した(回帰なし)。実LLM/Stripe/GCP/Firestore/LINE
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+アクションなし。
+
+本サイクルではideas.mdへの新規アイデア追加(1件: Mitel MiCollab AWVコンポーネントの
+管理者権限SQLインジェクション等計8件〈MISA-2026-0015、2026年12月2日公表、既出の
+11月25日KEV分とは別CVE群〉対象該当性一次診断「マイコラボにかいめパシャっと」、小規模・
+自動起業可能、presentations.mdへの追記は見送り)もあわせて実施した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(52日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-28 02:57 UTC(pending-approval.md記載により確認)である。
+本時刻(2026-12-28 23:57 UTC)はそこから約21時間・24時間未満のため、established済みの
+「24時間以上無回答が続く場合に再通知する」基準にまだ達しておらず、本サイクルでの再通知は
+行わない(次回判断は24時間経過時点〈2026-12-29 02:57 UTC以降〉で改めて行う)。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、次の候補(deployment-runbook.md・
+fan-pass-store-protocol-design.md・generation-count-design.md、ファイル一覧の
+アルファベット順に依拠)を点検する、(3)venue-master-draft.mdの各会場のアクセス情報精査
+(WebSearchでの裏取り、従前から持ち越しの課題)。
+- 最終更新: 2026-12-28 23:57 UTC(フェーズ247: 詳細は上記。design.md陳腐化棚卸しを継続し
+  3件点検、是正対象は発見されず。コード変更なし、run_all_tests.py全12ファイルパス、
+  回帰なし。運営方針確認は52日目、直近の実際の再通知〈pending-approval.md記載により確認〉
+  は2026-12-28 02:57 UTCで本時刻は約21時間後・24時間未満のため本サイクルの再通知は見送り)
