@@ -8655,3 +8655,44 @@ landing-page-wireframe.md)を点検する、(3)他venture・アイデア領域�
   フェーズ270で実装済みにもかかわらず「未実装」と表記されたままだった〉を発見・是正。
   既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加
   〈presentations.mdへの追記なし〉)
+
+### フェーズ342(2026-12-29 05:57 UTC定例更新): isolated-module-wiring-audit.md(フェーズ324)の陳腐化棚卸し(陳腐化なし)
+
+フェーズ341次回候補(2)に沿い、ファイル名アルファベット順の陳腐化棚卸しを継続した。本フェーズ
+は次の4件のうち1件(isolated-module-wiring-audit.md)を点検した(残り3件〈kenkakyo-proposal-
+draft.md・landing-page-copy-draft.md・landing-page-wireframe.md〉は次回以降に持ち越し)。
+
+- isolated-module-wiring-audit.md(フェーズ324): 「27モジュール中、他ファイルから一切
+  参照されていない候補は`budget_cap_auto_disable.py`・`cloud_function_send_deletion_
+  confirmations.py`・`firestore_access_token_store.py`・`initial_registration_handler.py`・
+  `plan_selection_highlight.py`の5件」という記載を再検証した。`ls prototype/*.py`で
+  test_*.py・run_all_tests.pyを除く実モジュール数が27件のままであること、上記5件が
+  いずれも引き続き自ファイル・対応テストファイル以外から参照されていないこと(`grep -rl`で
+  0件)を機械的に再確認した。5件とも理由(GCP側トリガー起動のCloud Function本体である、
+  または上流の未確定事項〈Webフォームのルーティング未確定・実GCPプロジェクト未作成〉の
+  解消待ちである意図的な保留)に変化はなく、是正不要と判断した(陳腐化なし)。
+
+文書確認のみでコード変更なし。既存テスト148件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)・schema検証11件(`python3 -I schema/validate_test_cases.py`)を
+いずれも独立実行で再検証し、いずれもパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore
+API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも一切行っていない。承認が
+必要な新規アクションは発生していないため、pending-approval.mdには全venture共通の運営方針
+確認の無回答継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない。直近のオーナーへの直接プッシュ
+通知は2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-29 05:57 UTC)はそこから約1
+時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、
+本サイクルでの再通知は見送る。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)個別
+design.mdファイルの陳腐化棚卸しをファイル名アルファベット順で継続し、次の3件
+(kenkakyo-proposal-draft.md・landing-page-copy-draft.md・landing-page-wireframe.md)を
+点検する、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを
+次回以降も優先的に選定する運用を継続。oshien-pashaは2027-02-28まで選定優先度を下げたまま
+維持)。
+- 最終更新: 2026-12-29 05:57 UTC(フェーズ342: 詳細は上記。isolated-module-wiring-audit.md
+  〈フェーズ324〉の陳腐化棚卸しを実施、是正を要する陳腐化は見つからず。文書確認のみ、
+  コード変更なし、既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
+  アイデア2件追加〈presentations.mdへの追記なし〉)
