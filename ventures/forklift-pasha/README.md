@@ -8745,3 +8745,50 @@ ventureを次回以降も優先的に選定する運用を継続。oshien-pasha�
   済みの内容が「未着手」のまま残っていた〉を発見・是正。これで全design.mdファイルの初回
   一巡が完了。既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
   アイデア2件追加〈presentations.mdへの追記なし〉)
+
+### フェーズ344(2026-12-29 19:57 UTC定例更新): design.mdファイル二巡目を開始、access-token-store-firestore-adapter-design.mdのテスト件数誤記を発見・是正
+
+フェーズ343次回候補(2)に沿い、design.mdファイルのアルファベット順棚卸し二巡目を
+先頭(access-token-reissue-design.md)から開始した。本フェーズは先頭2件
+(access-token-reissue-design.md・access-token-store-firestore-adapter-design.md)を
+点検した(残り〈access-url-reissue-http-entry-point-design.md以降〉は既にフェーズ238・332
+で個別是正済みであることを確認した上で、二巡目としての再点検は次回以降に持ち越す)。
+
+- access-token-reissue-design.md(フェーズ96・98・99・101・102): 1節〜7節の設計内容と、
+  実際のfirestore-data-model.md(`internal_id`・`accessToken`・`lastAccessedAt`フィールド)・
+  web-form-mockup/settings.html(前回アクセス表示・再発行ボタン・新しいメールアドレス
+  任意入力欄)・prototype/browser_mockup_checks.js(settings.html検証)との対応関係を
+  grepで再確認したが、いずれも記載どおり反映済みであり陳腐化は見つからなかった。
+- **access-token-store-firestore-adapter-design.md(フェーズ159・186): 陳腐化を発見**。
+  フェーズ186の記録が「`test_firestore_access_token_store.py`に...テスト12件を追加」
+  「テスト12件追加」としていたが、`python3 -I -m unittest discover`で同ファイルを
+  独立再カウントしたところ実際には11件であった(`FirestoreAccessTokenStore`の
+  公開メソッド5件自体〈get_access_token/set_access_token/get_internal_id_by_access_token/
+  get_last_accessed_at/set_last_accessed_at〉に過不足はなく、テスト本数の表記のみの
+  誤記)。該当2箇所の件数表記を11件に是正した(実装・テスト内容自体の変更はなし)。
+
+2件中1件(access-token-store-firestore-adapter-design.md)で陳腐化〈誤記〉を発見・
+是正した(ドキュメントのみの修正、設計判断・コードの変更は伴わない)。既存テスト148件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証11件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、いずれも
+パス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント
+作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは
+発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続
+状況のみを記録する。あわせてideas.mdに新規アイデアを追加した(詳細はideas.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトル
+ネックとして残っている件)について、本時刻時点も回答は確認できていない(55日目)。
+直近のオーナーへの直接プッシュ通知は2026-12-29 04:57 UTCに実施済みであり、本時刻
+(2026-12-29 19:57 UTC)はそこから約15時間のため、established済みの「24時間以上
+無回答が続く場合に再通知する」基準に達しておらず、本サイクルでの再通知は見送る。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+ファイルのアルファベット順棚卸し二巡目を継続し、次はaccess-url-reissue-http-entry-point-
+design.md以降を点検する、(3)他venture・アイデア領域の前進(7venture中、最終更新が
+最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-29 19:57 UTC(フェーズ344: 詳細は上記。design.mdファイル二巡目を
+  開始し2件を点検、access-token-store-firestore-adapter-design.mdのテスト件数誤記
+  〈12件→実際は11件〉を発見・是正。既存テスト148件・schema検証11件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア追加〈presentations.mdへの追記はアイデアの分類に
+  応じて別途記載〉)

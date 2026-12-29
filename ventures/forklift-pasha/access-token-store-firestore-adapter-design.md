@@ -93,9 +93,15 @@ Firestore版はライブクエリのため、`accessToken`フィールドが新�
 `get_access_token`/`set_access_token`・`get_internal_id_by_access_token`・
 `get_last_accessed_at`/`set_last_accessed_at`の計5メソッド)を新規実装した。
 `firestore_fleet_operator_adapter.FirestoreFleetOperatorStore`と同じ軽量フェイク
-Firestoreクライアントを用いたテスト〈test_firestore_access_token_store.py〉12件を
+Firestoreクライアントを用いたテスト〈test_firestore_access_token_store.py〉11件を
 追加し、InMemoryAccessTokenStoreと観測可能な振る舞いが一致することを検証した。
 あわせて上記「FleetOperatorStoreProtocol自体の実Firestore接続アダプタはまだ存在しない」
 という陳腐化していた記述を是正した。コード変更あり、prototype全24ファイル
-(テスト12件追加、23→24ファイル)・schema検証11件〈変更なし〉いずれもパス。承認が
+(テスト11件追加、23→24ファイル)・schema検証11件〈変更なし〉いずれもパス。承認が
 必要なアクションは今回発生していないためpending-approval.mdへの追記なし。)
+
+最終更新: 2026-12-29 19:57 UTC(フェーズ344: 上記フェーズ186の記録にあった
+「テスト〈test_firestore_access_token_store.py〉12件を追加」「テスト12件追加」という
+件数が、実ファイルを`python3 -I -m unittest discover`で独立再カウントした結果いずれも
+11件であり、陳腐化〈誤記〉であったため是正した。テスト内容・実装自体に変更はなく、
+件数表記のみの修正。)
