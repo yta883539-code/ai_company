@@ -7028,3 +7028,45 @@ customer-interview-design.md・interview-rehearsal-script.md等)の陳腐化点�
   「次回候補」欄の陳腐化〈完了済み3件が未着手のまま残存〉を発見・是正。
   competitor-comparison.mdは是正対象なしを確認。コード変更なし、既存テスト252件・
   schema検証22件いずれもパス、回帰なし)
+
+## フェーズ246(2026-12-29 20:57 UTC定例更新): candidate-longlist-draft.mdの文章分断不整合の発見・是正
+
+7venture中、git上の最終更新が最も古かった本venture(前回更新フェーズ245・2026-12-29
+13:57 UTC)が再度選定された。フェーズ245「次回候補」(2)に沿い、INDEX.md「事業・市場・
+候補者開拓」節の残り文書のうちcandidate-longlist-draft.md・customer-interview-design.md・
+interview-rehearsal-script.mdの陳腐化点検を実施した。
+
+candidate-longlist-draft.mdの「第十四弾」(フェーズ55)の「最終更新」まとめ文が、文中の
+「実連絡・」で途切れたまま次節「第十五弾」(フェーズ72)の本文が始まっており、フェーズ55の
+文末「実発信は一切行っていない)」がフェーズ72側の段落末尾に孤立して紛れ込んでいるという
+文章分断の不整合を発見した。過去のいずれかのフェーズで「第十五弾」を後から挿入した際に
+フェーズ55のまとめ文が誤って分断されたまま今日まで残存していたと推定される(内容自体の
+誤り・事実誤認ではなく、文章構造上の分断)。該当2箇所を修正し、フェーズ55のまとめ文を
+「実連絡・実発信は一切行っていない)」として1文に復元し、フェーズ72側の段落末尾に
+誤って残っていた重複文言を削除した(内容・結論・既出の候補情報の記載自体に変更はなく、
+文章構造の是正のみ)。
+
+customer-interview-design.md・interview-rehearsal-script.mdは、記載内容(層1〜層3の状況、
+候補1〈奈良NEVER LAND〉の既知情報、S0〜S3の補足台本)がcandidate-longlist-draft.md側の
+最新状況(第二十九弾・フェーズ226時点)と矛盾しないことを確認し、是正対象なしと判断した。
+
+文書修正のみでコード変更は伴わないため、既存テスト252件(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I
+schema/validate_test_cases.py`)を独立実行で再検証しいずれもパス(回帰なし)を確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない。直近のオーナーへの直接
+プッシュ通知は2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-29 20:57 UTC)は
+そこから約16時間のため、established済みの「24時間以上無回答が続く場合に再通知する」
+基準に達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点
+〈2026-12-30 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)INDEX.md
+「インフラ・運用」節の文書(tech-stack.md・firebase.json・firestore.rules等)の陳腐化点検に
+着手する、(3)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-29 20:57 UTC(フェーズ246: 詳細は上記。candidate-longlist-draft.mdの
+  第十四弾〈フェーズ55〉まとめ文が第十五弾〈フェーズ72〉挿入時に分断されていた不整合を
+  発見・是正。customer-interview-design.md・interview-rehearsal-script.mdは是正対象なしを
+  確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし)
