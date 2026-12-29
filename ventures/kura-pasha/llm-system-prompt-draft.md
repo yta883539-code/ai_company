@@ -990,13 +990,56 @@ Protocol定義・呼び出し元配線(フェーズ428・431で完了済み)自�
 送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
 pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
 
-次の課題: (1)`_process_closure_period_registration_confirmation`の`context`辞書への
+次の課題: ~~(1)`_process_closure_period_registration_confirmation`の`context`辞書への
 `candidate_start_date`/`candidate_end_date`/`existing_start_date`/`existing_end_date`
-実配線(フェーズ431から持ち越し、3節のプロンプト文面が既に参照しているが未配線)、
-(2)7d(i)本文「具体的な文言は4節(b2)参照」の記述是正(フェーズ431から持ち越し)、
+実配線(フェーズ431から持ち越し、3節のプロンプト文面が既に参照しているが未配線)~~ →
+フェーズ437で対応済み(3節のプロンプト文面を実際に埋め込む関数を新設、詳細は後述)。
+残る課題: (2)7d(i)本文「具体的な文言は4節(b2)参照」の記述是正(フェーズ431から持ち越し)、
 (3)運営方針確認が得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
 
 最終更新: 2026-12-29 07:57 UTC(フェーズ436: 詳細は上記。`prompt_context_builder.py`
 新設により`{reference_date}`・`{existing_closure_period_start_date}`等の実際の
 プロンプトテンプレート埋め込み処理を実コード化。新規テスト8件を含め既存テスト399件・
 run_all_tests.py 30ファイル全件・schema検証40件いずれもパス、回帰なし)
+
+## 2026-12-29 14:57 UTC追記(フェーズ437): 3節(b2)`{candidate_start_date}`等の実際の
+プロンプトテンプレート埋め込み処理を実コード化
+
+フェーズ436「次の課題(1)」に着手し、3節((b2)休業期間登録・再確認応答検知)が参照して
+いた`{candidate_start_date}`/`{candidate_end_date}`/`{existing_start_date}`/
+`{existing_end_date}`の実際のプロンプトテンプレート文字列への埋め込み処理を実コード化した。
+
+`prototype/prompt_context_builder.py`に`build_closure_period_registration_
+confirmation_context_block()`を新設した。フェーズ436で新設した2関数(reference_date・
+existing_closure_period)は`_generate_with_api_retry()`の全呼び出し経路で常時渡される
+「常時引数」だったのに対し、本関数が扱う4値は`_process_closure_period_registration_
+confirmation`実行時(pending_closure_period_registration存在時)専用の強制文脈である
+ため、`build_closure_period_prompt_context()`には統合せず独立した関数とした。値が
+`None`の場合の扱いもフェーズ436までと同じ方針(ブロック自体は省略せず、値が無いことを
+示す箇所のみ明示的なプレースホルダ/日本語文に置き換える)を踏襲した
+(`candidate_start_date`/`candidate_end_date`は`_process_closure_period_registration_
+confirmation`実行時は常に非Noneのはずだが〈フェーズ432〉、本関数単体としては防御的に
+Noneでもクラッシュしない設計とした)。`context`辞書自体(`{"kind": ...}`)は引き続き
+変更していない(フェーズ432の決定を踏襲)。
+
+いずれも文字列組み立てのみで、実LLM API・実ネットワーク接続は行っていない。本関数も
+`LlmCallClient`実装側(実LLM接続後)がシステムプロンプトへ連結する想定のユーティリティ
+であり、`cloud_function_webhook.py`側の`LlmCallClient.generate()`Protocol定義・
+呼び出し元配線(フェーズ428・431・432で完了済み)自体には変更を加えていない。
+
+新規テスト4件(`test_prompt_context_builder.py`、既存期間なし/ありそれぞれでの完了報告
+文言への候補日・既存日の埋め込み確認、candidate値None時のプレースホルダ代替確認、3kind
+〈confirmed/cancelled/reconfirm_unclear〉の常時存在確認)。既存テスト399件→403件
+(discover、新規4件を反映)・`run_all_tests.py`30ファイル全件・`schema/validate_test_
+cases.py`40件いずれもパス(回帰なし)。実LLM/Stripe/GCP/Firestore/LINE/Billing API
+接続、支払い・アカウント作成・外部公開・送信は本フェーズでも一切行っていない。承認が
+必要な新規アクションは発生していないため、pending-approval.mdには全venture共通の
+運営方針確認の無回答継続状況のみ記録する。
+
+次の課題: (1)7d(i)本文「具体的な文言は4節(b2)参照」の記述是正(フェーズ431から持ち越し)、
+(2)運営方針確認が得られた場合はその着手を最優先、(3)他venture・アイデア領域の前進。
+
+最終更新: 2026-12-29 14:57 UTC(フェーズ437: 詳細は上記。`build_closure_period_
+registration_confirmation_context_block()`新設により3節(b2)の`{candidate_start_date}`等
+の実際のプロンプトテンプレート埋め込み処理を実コード化。新規テスト4件を含め既存テスト
+403件・run_all_tests.py 30ファイル全件・schema検証40件いずれもパス、回帰なし)

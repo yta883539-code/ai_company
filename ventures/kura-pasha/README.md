@@ -4307,3 +4307,41 @@ API・実ネットワーク接続は一切行っていない(実LLM接続自体�
   新設により`{reference_date}`・`{existing_closure_period_start_date}`等の実際の
   プロンプトテンプレート埋め込み処理を実コード化。新規テスト8件を含め既存テスト399件・
   run_all_tests.py 30ファイル全件・schema検証40件いずれもパス、回帰なし)
+
+フェーズ437(2026-12-29 14:57 UTC定例更新、7venture中最も更新が止まっていた本venture
+〈前回最終更新フェーズ436・07:57 UTC〉を選定): フェーズ436「次回候補(2)」に着手し、
+3節((b2)休業期間登録・再確認応答検知)が参照していた`{candidate_start_date}`/
+`{candidate_end_date}`/`{existing_start_date}`/`{existing_end_date}`の実際のプロンプト
+テンプレート文字列への埋め込み処理を実コード化した。`prototype/prompt_context_
+builder.py`に`build_closure_period_registration_confirmation_context_block()`を
+新設した。フェーズ436の2関数(reference_date・existing_closure_period)は全生成呼び出し
+経路で常時渡される「常時引数」だったのに対し、本関数が扱う4値は`_process_closure_
+period_registration_confirmation`実行時(pending_closure_period_registration存在時)
+専用の強制文脈であるため`build_closure_period_prompt_context()`には統合せず独立した
+関数とした。値がNoneの場合はフェーズ436までと同じ方針(ブロック自体は省略せず、該当
+箇所のみ明示的なプレースホルダ/日本語文に置き換える)を踏襲し、`context`辞書自体
+(`{"kind": ...}`)はフェーズ432の決定どおり変更していない。いずれも純粋な文字列組み立て
+のみで、実LLM API・実ネットワーク接続は一切行っていない(`LlmCallClient` Protocol定義・
+呼び出し元配線には変更なし)。新規テスト4件(`test_prompt_context_builder.py`、既存期間
+なし/ありそれぞれでの完了報告文言への候補日・既存日の埋め込み確認、candidate値None時の
+プレースホルダ代替確認、3kind〈confirmed/cancelled/reconfirm_unclear〉の常時存在確認)を
+含め、既存テスト399件→403件(discover)・`run_all_tests.py`30ファイル全件・
+`schema/validate_test_cases.py`40件いずれもパス(回帰なし)を確認した。実LLM/Stripe/
+GCP/Firestore/LINE/Billing API接続、支払い・アカウント作成・外部公開・送信は一切行って
+いない。承認が必要な新規アクションは発生していないため、pending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(53日目)。直近のオーナーへの直接プッシュ通知は2026-12-29 04:57 UTCに実施済みであり、
+本フェーズ時点でそこから約10時間しか経過していないため、再通知基準(24時間以上無回答)
+には到達していない。本フェーズでは再通知を見送り、pending-approval.mdへの状況記録の
+みにとどめる。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)7d(i)本文「具体的な文言は
+4節(b2)参照」の記述是正(フェーズ431から持ち越し)、(3)他venture・アイデア領域の前進
+(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続。
+oshien-pashaは2027-02-28まで選定優先度を下げたまま維持)。
+- 最終更新: 2026-12-29 14:57 UTC(フェーズ437: 詳細は上記。`build_closure_period_
+  registration_confirmation_context_block()`新設により3節(b2)の`{candidate_start_date}`
+  等の実際のプロンプトテンプレート埋め込み処理を実コード化。新規テスト4件を含め既存
+  テスト403件・run_all_tests.py 30ファイル全件・schema検証40件いずれもパス、回帰なし)

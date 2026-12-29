@@ -3,6 +3,14 @@
 コンテキストブロックの実際のプロンプトテンプレート文字列への埋め込み処理(フェーズ436で
 新規実装)。
 
+フェーズ437で、3節((b2)休業期間登録・再確認応答検知)の
+`{candidate_start_date}`/`{candidate_end_date}`/`{existing_start_date}`/
+`{existing_end_date}`についても同様の埋め込み処理を追加した
+(`build_closure_period_registration_confirmation_context_block()`)。こちらは
+`_process_closure_period_registration_confirmation`(cloud_function_webhook.py)
+専用の強制文脈であり、1a節・2a節の「常時引数」2ブロックとは生成タイミングが異なるため、
+`build_closure_period_prompt_context()`には統合せず独立した関数として追加した。
+
 本モジュールは純粋な文字列組み立てのみを行い、実LLM API・実ネットワーク接続は一切行わない
 (pending-approval.md記載の通り、実LLM接続自体は引き続きオーナー承認待ち)。
 `LlmCallClient`実装側(実LLM接続後)が、本モジュールの関数が返す文字列をシステム
@@ -22,6 +30,9 @@ from typing import Optional
 
 REFERENCE_DATE_CONTEXT_HEADER = "【コンテキスト: reference_date】"
 EXISTING_CLOSURE_PERIOD_CONTEXT_HEADER = "【コンテキスト: existing_closure_period】"
+CLOSURE_PERIOD_REGISTRATION_CONFIRMATION_CONTEXT_HEADER = (
+    "【コンテキスト: closure_period_registration_confirmation】"
+)
 
 
 def build_reference_date_context_block(reference_date: Optional[str]) -> str:
@@ -83,6 +94,61 @@ def build_existing_closure_period_context_block(
         "まで休業期間として登録されています。新しい期間(`{抽出した開始日}`から"
         "`{抽出した終了日}`まで)に置き換えます。よろしいですか?」(既存期間→新期間の"
         "語順で固定し、上書きされること自体を職人が見落とさないようにする)。"
+    )
+
+
+def build_closure_period_registration_confirmation_context_block(
+    candidate_start_date: Optional[str],
+    candidate_end_date: Optional[str],
+    existing_start_date: Optional[str],
+    existing_end_date: Optional[str],
+) -> str:
+    """llm-system-prompt-draft.md 3節(786〜816行目、文脈(b2))のプロンプト文言を、
+    実際の`candidate_start_date`/`candidate_end_date`/`existing_start_date`/
+    `existing_end_date`値を埋め込んで組み立てる。
+
+    `_process_closure_period_registration_confirmation`(cloud_function_webhook.py)
+    実行時はcandidate_start_date/candidate_end_dateが`pending_closure_period_
+    registration`由来で常に非Noneだが(フェーズ432)、本関数自体は他3関数と同様に
+    値が欠落した場合でも指示文自体を省略せず安全側の明示文に置き換える方針を踏襲する。
+    """
+    if candidate_start_date is None or candidate_end_date is None:
+        candidate_display = "渡されていません"
+        confirmed_new_phrase = "`{候補開始日}`から`{候補終了日}`まで"
+    else:
+        candidate_display = f"`{candidate_start_date}`〜`{candidate_end_date}`"
+        confirmed_new_phrase = f"`{candidate_start_date}`から`{candidate_end_date}`まで"
+
+    if existing_start_date is None:
+        existing_display = "未設定(null)"
+        overwrite_existing_phrase = "`{既存開始日}`から`{既存終了日}`まで"
+    else:
+        existing_display = f"`{existing_start_date}`〜`{existing_end_date}`"
+        overwrite_existing_phrase = f"`{existing_start_date}`から`{existing_end_date}`まで"
+
+    return (
+        f"{CLOSURE_PERIOD_REGISTRATION_CONFIRMATION_CONTEXT_HEADER}\n"
+        f"「休業期間登録の確認待ち(候補: {candidate_display}、既存の`closure_period`: "
+        f"{existing_display})」の文脈が付加されています(closure-period-input-flow-"
+        "design.md 3節の条件: `pending_closure_period_registration`が存在する場合のみ。"
+        "以下の指示は【できること】【厳守事項】1〜9・7a〜7dのすべてに優先し、通常の受注"
+        "メモ生成・7a〜7dの意図判定はいずれも行いません)。受信メッセージの内容を次の3"
+        "パターンのいずれかに分類し、対応するkind・bodyのみを出力してください。\n"
+        "- 登録を承認する意思が明確(「はい」「お願いします」「それで良いです」「進めて"
+        "ください」等)→ kind=closure_period_registration_confirmed。既存の`closure_"
+        f"period`が未設定の場合、body:「{confirmed_new_phrase}休業期間として登録しました」"
+        "相当の完了報告下書き。既存の`closure_period`が設定済みの場合、body:「休業期間を"
+        f"{overwrite_existing_phrase}から、{confirmed_new_phrase}に変更しました」相当の、"
+        "上書きされたことが分かる完了報告下書き(既存期間→新期間の順)。\n"
+        "- 登録を取りやめる意思が明確(「やめます」「やっぱりキャンセルで」「取り消して"
+        "ください」等)→ kind=closure_period_registration_cancelled。body:「休業期間の"
+        "登録を取り消しました」相当のキャンセル確認文言(既存設定の変更有無への補足は"
+        "付さない)。\n"
+        "- 上記いずれにも該当しない(話題を変えた、無関係な質問を返してきた等)→"
+        "kind=closure_period_registration_reconfirm_unclear。body:「休業期間の登録に"
+        "ついてのご返信でよろしいでしょうか?『はい』か『いいえ』でお知らせください」"
+        "という再確認一言のみ。\n"
+        "いずれの場合も文体は厳守事項8(ですます調・絵文字不使用)を維持してください。"
     )
 
 
