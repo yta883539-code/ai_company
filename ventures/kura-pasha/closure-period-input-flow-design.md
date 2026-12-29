@@ -205,7 +205,16 @@ transfer_notice.bodyの説明文と同じ設計思想で、上記2パターン�
   `existing_start_date`/`existing_end_date`を新設し、`_process_closure_period_
   registration_confirmation()`内で`workshop_store.get_pending_closure_period_
   registration()`(candidate値、常に非None)・`get_closure_period()`(existing値、
-  未設定ならNone)から算出して常時渡すよう配線した。プロンプトテンプレート本文への
+  未設定ならNone)から算出して常時渡すよう配線した。~~プロンプトテンプレート本文への
   実際の埋め込み処理(1a節と同様の反映)は、既存値がNoneかどうかで3節が元々
-  想定していた分岐文言を確定させる必要があり、引き続き次フェーズ以降の課題として残す。
+  想定していた分岐文言を確定させる必要があり、引き続き次フェーズ以降の課題として残す。~~
+  → フェーズ437で対応済み。`prototype/prompt_context_builder.py`に
+  `build_closure_period_registration_confirmation_context_block()`を新設し、
+  `candidate_start_date`/`candidate_end_date`/`existing_start_date`/
+  `existing_end_date`の4値をllm-system-prompt-draft.md 3節(b2)の実際のプロンプト
+  テンプレート文字列へ埋め込む処理を実コード化した(値がNoneの場合はブロック自体を
+  省略せず明示的なプレースホルダ文に置き換える方針、フェーズ436までと同様)。これにより
+  closure_period_registration機能一式(7d(i)判定・1a節確認依頼文言・3節完了報告文言・
+  各プロンプトテンプレート埋め込み)の実コード化は本フェーズ(437)時点で一通り完了した
+  (フェーズ438で本リストの陳腐化〈未完了のまま放置〉を発見・是正)。
 - 5節のpending状態の有効期限切れ処理の要否再検討(本フェーズ時点でも見送り継続)。
