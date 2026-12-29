@@ -4925,3 +4925,59 @@ LINE公式アカウント等の実アカウント作成が未承認のまま最�
   コード変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規
   アイデア2件追加、presentations.mdに1件追記。運営方針確認は53日目、前回プッシュ通知
   〈04:57 UTC〉から約11時間・24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ485(2026-12-29 22:57 UTC)
+
+フェーズ484次回候補(3)「design.mdファイルの『次回候補』陳腐化棚卸し2巡目を残りの
+文書群(LINE連携・インフラ関連等)についても継続」に沿い、7venture中最終更新が最も
+古かった本venture(前回更新2026-12-29 15:57 UTC・フェーズ484)を今回も選定した。
+
+LINE連携関連6文書(line-image-content-api-review.md・line-price-revision-2026-
+check.md・line-user-id-linking-design.md・line-webhook-event-id-idempotency-
+design.md・linking-code-purge-trigger-design.md・linking-code-reissue-command-
+design.md)を横断点検した。
+
+- line-user-id-linking-design.md「残課題」が参照する`FIRST_GENERATION_NOTICE_BODY`
+  (フェーズ432で3つ目のメッセージにも事前案内を反映したとする記載)が
+  `prototype/cloud_function_webhook.py`に実際に現存することをgrepで独立に再確認した。
+- linking-code-reissue-command-design.md「5. 既存ドキュメントとの整合」節の取り消し線
+  付き解消済み注記(フェーズ396棚卸しで解消済みと判明)についても、参照先の
+  line-user-id-linking-design.md 3節の記載内容と齟齬がないことを確認した。
+- line-webhook-event-id-idempotency-design.md「4. 未検証・残課題」が参照する
+  deployment-runbook.mdステップ4の記述(フェーズ368訂正済みの「タイムアウト内に収まる
+  想定は誤った前提だった」という訂正注記)が、deployment-runbook.md側に実際に反映済み
+  であることを確認した。
+- line-price-revision-2026-check.md・line-image-content-api-review.mdはいずれも
+  残課題・次回候補欄に未解消項目の記載が無く、是正対象なし。
+
+以上6文書いずれも陳腐化・記載不整合は発見されず、是正対象なしと判断した(文書修正・
+コード変更いずれも伴わない)。既存テスト963件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)
+を独立実行で再検証しいずれもパス、回帰なし。実LLM/Stripe/GCP/Firestore/LINE API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+本フェーズでは発生していないため、pending-approval.mdには全venture共通の運営方針確認の
+無回答継続状況のみ記録する。
+
+本サイクルでは別途、ideas.mdへの新規アイデア1件追加(小規模・自動起業可能:年末年始の
+帰省・長期不在前「宅配ボックス/置き配の容量超過」一次チェック「おきっぱパシャっと」)
+もあわせて実施した。投資・大規模版は該当なしのため、presentations.mdへの追記は見送った。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約52日目)。直近のオーナーへの直接プッシュ
+通知は2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-29 22:57 UTC)はそこから約18
+時間・24時間未満のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+まだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-30
+04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)実LLM接続の
+承認後、rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)design.md
+陳腐化棚卸し2巡目をインフラ関連文書群(firestore-provider-adapter-design.md・
+cloud-monitoring-alert-policy-design.md等)についても継続、(4)他venture・アイデア領域の
+前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-29 22:57 UTC(フェーズ485: 詳細は上記。design.md陳腐化棚卸し2巡目を
+  LINE連携関連6文書に対して継続し、いずれも是正対象なしを確認。コード変更なし、既存テスト
+  963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加。運営方針確認は
+  約52日目、前回プッシュ通知〈04:57 UTC〉から約18時間・24時間未満のため本サイクルの再通知は
+  見送り)
