@@ -6583,3 +6583,52 @@ venue-master-draft.mdの各会場のアクセス情報精査(WebSearchでの裏�
   本venture側の記載は修正不要と確認。コード変更なし、run_all_tests.py全12ファイルパス、
   回帰なし。運営方針確認は53日目、前回プッシュ通知〈02:57 UTC〉から約25時間経過・
   24時間基準到達のため本サイクルで再通知)
+
+## フェーズ249(2026-12-29 10:57 UTC定例更新): design.md陳腐化棚卸しの継続(10〜12件目、是正対象なし)
+
+フェーズ248の次回候補(2)に従い、design.md陳腐化棚卸しをアルファベット順で継続し、
+input-form-ui-ux-design.md・input-output-sample-mapping.md・interview-rehearsal-script.mdの
+3件を点検した。
+
+- input-form-ui-ux-design.md(フェーズ109〜200): 冒頭の「実HTML/JS実装は行わない」は
+  本ドキュメント自体の記述範囲についての注記であり、別途フェーズ115で作成された
+  `prototype/input-form.html`(非公開試作)と矛盾しないことを確認した。同ファイルの
+  内容(2,000文字上限・`.hashigo-hint`補足キャプション・access_token非表示・プレース
+  ホルダー文言)を`prototype/input-form.html`と照合し、いずれも一致することを確認した。
+  陳腐化なし。
+- input-output-sample-mapping.md: 記載の「validate_test_cases.pyでN1・N2・N3・
+  N4(join/skip)・E1〜E4の9件パス」を`python3 -I validate_test_cases.py`で独立に
+  再実行し、9件中9件パスで記載どおりであることを確認した。陳腐化なし。
+- interview-rehearsal-script.md(フェーズ117): 記載の価格感覚設問(Q4・Q5、都度480円・
+  月額980円)をpricing-plan.mdの現行価格(都度480円・月額フリーパス980円/月)と
+  突合し、一致していることを確認した。質問数「全12問」もcustomer-interview-design.md
+  記載と一致。陳腐化なし。
+
+本フェーズは文書確認のみでコード変更を伴わない。回帰確認として`python3 -I
+prototype/run_all_tests.py`を実行し、全12ファイルがパスすることを確認した(回帰なし)。
+実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。承認が必要な新規アクションなし。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(中小AIチャットボット運営者向け
+プロンプトインジェクション・セルフ健診キット「ちゃっとぼっとパシャっと」、フリーランス
+エンジニア向けAIコーディングツール利用規約×NDA突き合わせ「きやくつきあわせパシャっと」、
+いずれも小規模・自動起業可能)を実施した(line-reservation-aiフェーズ続き519にて追加済み、
+本venture側での重複作業ではない)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない。直近のオーナーへの直接プッシュ
+通知は2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-29 10:57 UTC)はそこから約6時間
+のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、
+本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-30 04:57 UTC以降〉で改めて
+行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、次の候補(landing-page-copy-draft.md・
+landing-page-wireframe.md・last-verified-date-update-criteria-design.md)を点検する、(3)
+venue-master-draft.mdの各会場のアクセス情報精査(WebSearchでの裏取り、従前から持ち越し)。
+- 最終更新: 2026-12-29 10:57 UTC(フェーズ249: 詳細は上記。design.md陳腐化棚卸しを継続し
+  3件点検、是正対象は発見されず。コード変更なし、run_all_tests.py全12ファイルパス、
+  回帰なし。運営方針確認は無回答継続、前回プッシュ通知〈04:57 UTC〉から約6時間のため
+  再通知基準〈24時間〉未到達)
