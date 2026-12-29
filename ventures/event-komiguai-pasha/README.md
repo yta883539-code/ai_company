@@ -6944,3 +6944,46 @@ mvp-flow-draft.md等)の陳腐化点検を継続する、(3)他venture・アイ�
   MVPスコープ記載陳腐化を発見〈注記追加は次回送り〉。あわせて運営方針確認に関する従来の
   日付・通知実施記録の食い違いを発見しpending-approval.mdに記録。コード変更なし、既存
   テスト252件・schema検証22件いずれもパス、回帰なし)
+
+## フェーズ244(2026-12-29 06:57 UTC定例更新): unit-economics-estimate.mdへのMVPスコープ注記追加、および「最初のコミット」食い違い指摘の撤回
+
+7venture中、git上の最終更新が最も古かった本venture(前回更新フェーズ243・2026-12-29
+01:57 UTC)が再度選定された。フェーズ243「次回候補」に沿い以下2点に対応した。
+
+(1) unit-economics-estimate.mdの「月額プランの基本料実質単価での粗利試算」節(見出し
+直後)に、pricing-plan.mdフェーズ227の決定(ライト・スタンダードプランはMVPスコープ外・
+現行MVPは単発利用のみ)を反映した注記を追加した。試算数値自体の変更はなし。
+
+(2) フェーズ243が指摘した「本repositoryの最初のコミットは2026-12-27 01:04 UTCであり
+2026-11-08時点では存在しない」という食い違い指摘について、line-reservation-ai/
+README.mdフェーズ続き518(2026-12-29 04:00 UTC)が既に、その指摘は`git rev-parse
+--is-shallow-repository`がtrueを返す浅いclone(shallow clone)による履歴切り詰めが
+原因の誤認だったと訂正していたことを確認した。本フェーズで本セッション自身も
+`git fetch --unshallow`を実行して独立に再検証し、本repositoryの実際の最初のコミット
+(README.md作成)は2026-07-30 02:49:19 +0900、全コミット数2927件であることを確認した
+(line-reservation-aiの訂正内容と一致)。したがって「2026-11-08 08:00 UTC起点の運営方針
+確認」という記載自体はrepository開設日より後の妥当な日付であり、フェーズ243が「事実
+無根」と疑った判断は撤回する。unit-economics-estimate.md内の該当段落も本フェーズで
+訂正済み。なお、過去の各hourlyセッションが実際にPushNotificationを呼び出したかどうかの
+一次記録が存在しないという別論点(line-reservation-aiフェーズ続き518(4)と同じ)は、
+shallow clone問題とは独立しており引き続き検証不能のまま残る。
+
+本フェーズは文書修正のみでコード変更は伴わない。既存テスト252件(`python3 -I -m
+unittest discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I
+schema/validate_test_cases.py`)を独立実行で再検証しいずれもパス(回帰なし)を確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない。承認が必要な新規アクション
+(支払い・アカウント作成・公開・送信等)は本フェーズでは発生していないため、
+pending-approval.mdには状況記録のみ追記する。実LLM/Stripe/GCP/Firestore/LINE API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)INDEX.md
+「事業・市場・候補者開拓」節の残り文書(market-research.md・competitor-comparison.md・
+mvp-flow-draft.md等)の陳腐化点検を継続する、(3)他venture・アイデア領域の前進を引き続き
+優先する。
+- 最終更新: 2026-12-29 06:57 UTC(フェーズ244: 詳細は上記。unit-economics-estimate.mdへ
+  MVPスコープ注記を追加し、フェーズ243の「最初のコミット2026-12-27」食い違い指摘が
+  shallow clone起因の誤認だったと確認・撤回。コード変更なし、既存テスト252件・schema
+  検証22件いずれもパス、回帰なし)
