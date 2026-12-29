@@ -698,8 +698,10 @@ closure_period_notice.bodyは以下のいずれかとしてください。
 そのまま埋め込む想定。reference_dateと同じく「kind別の強制文脈ではない常時引数」だが、
 (d)generation_request経路でのみ値が渡る(詳細はcloud_function_webhook.py
 `LlmCallClient.generate()`docstring参照)。実際のプロンプトテンプレート文字列への
-埋め込み処理・値が渡されない場合のコンテキストブロック省略方針は、2a節の
-`{reference_date}`と同様に次フェーズ以降の実装課題として残す。
+埋め込み処理・値が渡されない場合のコンテキストブロック省略方針は、フェーズ436で
+`prototype/prompt_context_builder.py`の`build_existing_closure_period_context_block()`
+として実コード化した(省略はせず、値が無いことを示す文に置き換える方針を採用。
+詳細は同モジュールdocstring・README.mdフェーズ436参照)。
 
 7a〜7cと同じく、実際の状態変更(pendingフィールドへの書き込み・`set_closure_period`の
 呼び出し)はPython側(`start_pending_closure_period_registration`/`apply_closure_
@@ -767,8 +769,11 @@ closure-period-input-flow-design.md 5節が「年を明示しない自由文か�
 
 実際のプロンプトテンプレート文字列への`{reference_date}`埋め込み処理、および値が`None`
 の場合に上記【コンテキスト: reference_date】ブロック自体をプロンプトから省略するか
-「渡されていません」等の明示値に置き換えるかの実装判断は、次フェーズ以降の実装課題と
-して残す(本フェーズはプロンプト文面の設計のみ)。
+「渡されていません」等の明示値に置き換えるかの実装判断は、フェーズ436で
+`prototype/prompt_context_builder.py`の`build_reference_date_context_block()`として
+実コード化した(ブロック自体は常に出力し、受信日を示す一文のみ「渡されていません」に
+置き換える方式を採用。項目4の安全側フォールバック指示文はブロックの存在を前提とするため、
+省略ではなく明示置き換えを選んだ。詳細は同モジュールdocstring・README.mdフェーズ436参照)。
 
 ### 3. 文脈(b2)休業期間登録・再確認応答検知のプロンプト新設
 
@@ -950,3 +955,48 @@ start_date/end_dateを`LlmCallClient.generate()`・`process_memo_event()`の(d)�
 実配線し、1a節に4節の確認依頼文言を実際のプロンプト指示文として反映。新規テスト4件を
 含め既存テスト391件・run_all_tests.py 29ファイル全件(576件)・schema検証40件いずれも
 パス、回帰なし)
+
+## 2026-12-29 07:57 UTC追記(フェーズ436): プロンプトテンプレートへの`{reference_date}`・
+`{existing_closure_period_start_date}`等の実際の埋め込み処理を実コード化
+
+フェーズ431「次の課題(3)」(2a節・1a節それぞれが「次フェーズ以降の実装課題」として
+残していた、`{reference_date}`・`{existing_closure_period_start_date}`/
+`{existing_closure_period_end_date}`の実際のプロンプトテンプレート文字列への埋め込み
+処理、および値が`None`の場合にコンテキストブロック自体を省略するか明示値に置き換えるかの
+実装判断)に着手した。
+
+`prototype/prompt_context_builder.py`を新設し、`build_reference_date_context_block()`・
+`build_existing_closure_period_context_block()`・両者を固定順(reference_date→
+existing_closure_period)で連結する`build_closure_period_prompt_context()`の3関数を
+実装した。値が`None`の場合の方針は「ブロック自体は省略せず、値が無いことを示す一文のみ
+明示的な日本語("渡されていません"/"ありません")に置き換える」で確定した(2a節項目4
+「`{reference_date}`が渡されていない場合は年の補完を行わず...安全側フォールバック」の
+指示文自体がブロックの存在を前提に書かれていること、design.md全体の「機械チェックより
+確認ステップを信頼する」方針〈過度な省略より明示を優先〉と整合させた判断。詳細は同
+モジュールdocstring)。いずれも文字列組み立てのみで、実LLM API・実ネットワーク接続は
+行っていない。
+
+本関数群は`LlmCallClient`実装側(実LLM接続後)がシステムプロンプトへ連結する想定の
+ユーティリティであり、`cloud_function_webhook.py`側の`LlmCallClient.generate()`
+Protocol定義・呼び出し元配線(フェーズ428・431で完了済み)自体には変更を加えていない
+(実LLM接続自体がオーナー承認待ちのため、Protocol実装側への配線は実接続後の課題として
+引き続き残す)。
+
+新規テスト8件(`test_prompt_context_builder.py`、値あり/なし双方での各ブロックの文面・
+安全側フォールバック指示文の常時存在・2パターン文言の常時存在・連結順序を検証)。既存
+テスト391件→399件(discover、新規8件を反映)・`run_all_tests.py`29→30ファイル全件
+(新規1ファイルを含め計算)・`schema/validate_test_cases.py`40件いずれもパス(回帰なし)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続、支払い・アカウント作成・外部公開・
+送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+次の課題: (1)`_process_closure_period_registration_confirmation`の`context`辞書への
+`candidate_start_date`/`candidate_end_date`/`existing_start_date`/`existing_end_date`
+実配線(フェーズ431から持ち越し、3節のプロンプト文面が既に参照しているが未配線)、
+(2)7d(i)本文「具体的な文言は4節(b2)参照」の記述是正(フェーズ431から持ち越し)、
+(3)運営方針確認が得られた場合はその着手を最優先、(4)他venture・アイデア領域の前進。
+
+最終更新: 2026-12-29 07:57 UTC(フェーズ436: 詳細は上記。`prompt_context_builder.py`
+新設により`{reference_date}`・`{existing_closure_period_start_date}`等の実際の
+プロンプトテンプレート埋め込み処理を実コード化。新規テスト8件を含め既存テスト399件・
+run_all_tests.py 30ファイル全件・schema検証40件いずれもパス、回帰なし)

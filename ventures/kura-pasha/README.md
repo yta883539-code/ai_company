@@ -4269,3 +4269,41 @@ ventureを次回以降も優先的に選定する運用を継続。oshien-pasha�
   「discover」テスト件数の過去の誤表記1箇所をREADME.md内で是正。文書修正のみでコード
   変更は伴わず、既存テスト391件(discover)・run_all_tests.py 29ファイル全件(589件)・
   schema検証40件いずれもパス、回帰なし)
+
+フェーズ436(2026-12-29 07:57 UTC定例更新、7venture中最も更新が止まっていた本venture
+〈前回最終更新フェーズ435・2026-12-28 22:57 UTC〉を選定): llm-system-prompt-draft.md
+2a節・1a節それぞれが「次フェーズ以降の実装課題」として残していた、`{reference_date}`・
+`{existing_closure_period_start_date}`/`{existing_closure_period_end_date}`の実際の
+プロンプトテンプレート文字列への埋め込み処理を実コード化した。新設した
+`prototype/prompt_context_builder.py`に`build_reference_date_context_block()`・
+`build_existing_closure_period_context_block()`・両者を固定順で連結する
+`build_closure_period_prompt_context()`の3関数を実装し、値が`None`の場合は
+コンテキストブロック自体を省略せず「渡されていません」/「ありません」という明示文に
+置き換える方針で確定した(詳細・判断理由は同モジュールdocstring・llm-system-prompt-
+draft.md追記〈2026-12-29 07:57 UTC〉参照)。いずれも純粋な文字列組み立てのみで、実LLM
+API・実ネットワーク接続は一切行っていない(実LLM接続自体は引き続きオーナー承認待ち、
+`LlmCallClient` Protocol定義・呼び出し元配線には変更なし)。新規テスト8件
+(`test_prompt_context_builder.py`)を含め、既存テスト391件→399件(discover)・
+`run_all_tests.py`29→30ファイル全件・`schema/validate_test_cases.py`40件いずれも
+パス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続、支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ
+記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(53日目)。直近のオーナーへの直接プッシュ通知は2026-12-29 04:57 UTCに実施済みであり、
+本フェーズ時点でそこから約3時間しか経過していないため、再通知基準(24時間以上無回答)
+には到達していない。本フェーズでは再通知を見送り、pending-approval.mdへの状況記録の
+みにとどめる。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)
+`_process_closure_period_registration_confirmation`の`context`辞書への
+`candidate_start_date`/`candidate_end_date`/`existing_start_date`/`existing_end_date`
+実配線(フェーズ431から持ち越し、3節のプロンプト文面が既に参照しているが未配線)、
+(3)7d(i)本文「具体的な文言は4節(b2)参照」の記述是正(フェーズ431から持ち越し)、
+(4)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+優先的に選定する運用を継続。oshien-pashaは2027-02-28まで選定優先度を下げたまま維持)。
+- 最終更新: 2026-12-29 07:57 UTC(フェーズ436: 詳細は上記。`prompt_context_builder.py`
+  新設により`{reference_date}`・`{existing_closure_period_start_date}`等の実際の
+  プロンプトテンプレート埋め込み処理を実コード化。新規テスト8件を含め既存テスト399件・
+  run_all_tests.py 30ファイル全件・schema検証40件いずれもパス、回帰なし)
