@@ -4424,3 +4424,44 @@ forklift-pasha〉で実施しているアルファベット順の体系的な棚
   billing-budget-cap-safeguard-design.mdの2件を点検、いずれも陳腐化なし。run_all_tests.py
   30ファイル全件・schema検証40件パス、回帰なし。運営方針確認は無回答継続〈約52日目〉、
   前回プッシュ通知〈2026-12-30 04:57 UTC〉から約1時間のため再通知基準〈24時間〉未到達)
+
+フェーズ440(2026-12-30 13:57 UTC定例更新、7venture中最も更新が止まっていた本venture
+〈前回最終更新フェーズ439・05:57 UTC〉を選定): フェーズ439の次回候補(3)で挙げた
+design.md陳腐化棚卸しのアルファベット順サイクルを本venture側でも開始し、
+api-call-failure-handling.md・billing-budget-cap-safeguard-design.mdに続く次の2件
+(blocked-but-billing-detection-design.md・blocked-but-billing-owner-notification-
+design.md)を点検した。(1)blocked-but-billing-detection-design.md: 記載されている
+`UserProfileStoreProtocol.get_is_following`/`set_is_following`・
+`list_blocked_but_billing_candidates()`・`BlockedButBillingCandidateWorkshopStoreProtocol`/
+`BlockedButBillingCandidateProfileStoreProtocol`はいずれも`prototype/usage_counter_
+workshop.py`・`prototype/blocked_but_billing_candidates.py`に実装済みで記載と一致しており
+陳腐化なし。(2)blocked-but-billing-owner-notification-design.md: 記載されている
+`select_new_blocked_but_billing_candidates_for_notification()`・`build_blocked_but_
+billing_owner_notification_message()`・`send_blocked_but_billing_owner_notifications()`・
+`get_blocked_but_billing_owner_notified_at`/`set_blocked_but_billing_owner_notified_at`
+もいずれも`prototype/blocked_but_billing_owner_notification.py`・`usage_counter_
+workshop.py`に実装済みで記載と一致しており陳腐化なし。いずれも是正対象は発見されなかった。
+独立実行で`python3 -I prototype/run_all_tests.py`(30ファイル全件)・`python3 -I schema/
+validate_test_cases.py`(40件)を再検証し、既存テスト403件を含めいずれもパス(回帰なし)を
+確認した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続、支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(約52日目)。直近のオーナーへの直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、
+本フェーズ時点でそこから約9時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準には本フェーズ時点でまだ到達していない。本フェーズでの再通知は見送る
+(次回判断は2026-12-31 04:57 UTC以降)。なお、ideas.md・pending-approval.mdの肥大化に
+ついては前回サイクル(2026-12-30 11:57 UTC、event-komiguai-pasha)で独自判断により
+オーナーへ別途プッシュ通知済みであり、本フェーズでは重複通知を避けるため追送しない。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)他venture・アイデア領域の
+前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)、
+(3)本venture側のdesign.mdアルファベット順棚卸しサイクルの継続(次はblocked-but-billing-
+owner-notification-design.mdの次、candidate-longlist-draft.md・candidate-readiness-
+summary.mdの2件を予定)。
+- 最終更新: 2026-12-30 13:57 UTC(フェーズ440: 詳細は上記。blocked-but-billing-detection-
+  design.md・blocked-but-billing-owner-notification-design.mdの2件を点検、いずれも陳腐化
+  なし。run_all_tests.py 30ファイル全件・schema検証40件パス、回帰なし。運営方針確認は
+  無回答継続〈約52日目〉、前回プッシュ通知〈2026-12-30 04:57 UTC〉から約9時間のため
+  再通知基準〈24時間〉未到達)
