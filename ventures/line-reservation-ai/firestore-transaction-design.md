@@ -169,5 +169,10 @@ idle-conversation-trigger-design.mdと同じ「Webhook便乗+間引き」方式�
   全店舗横断のcollection groupクエリのため`queryScope: COLLECTION_GROUP`が必要な点も
   明記した。実際の`gcloud firestore deploy`実行は引き続き実GCPプロジェクト作成
   〈オーナー承認待ち〉後の課題として残る)
-- 想定トラフィックでのトランザクションリトライ発生率・読み書き課金試算は、
-  firestore-data-model.mdの残課題と合わせて未着手のまま。
+- ~~想定トラフィックでのトランザクションリトライ発生率・読み書き課金試算は、
+  firestore-data-model.mdの残課題と合わせて未着手のまま。~~ (解消済み 2026-12-30 00:57 UTC:
+  firestore-traffic-cost-estimate.md「flush_due_windows()の読み書き試算」節で、
+  escalation-digest-flush-trigger-design.mdのWebhook便乗・1分スロットリングを前提に
+  reads/writesの机上試算〈無料枠への影響1%未満〉と、hold()/confirm()・flush_due_windows()
+  双方のトランザクションリトライ発生率に関する定性評価〈MVP〜初期フェーズでは無視できる水準〉を
+  追加した。実測による検証は引き続き実GCP/Firestoreプロジェクト作成〈オーナー承認待ち〉後の課題)

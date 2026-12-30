@@ -12326,8 +12326,44 @@ forklift-pasha・kura-pasha・oshien-pasha)にも同型の訂正を行うこと�
   継続)、(2)同様の「次回候補」記載陳腐化棚卸しを本venture配下の他のdesign.md
   (firestore-transaction-design.md・dunning-store-firestore-adapter-design.md等)
   にも継続する、(3)他venture・アイデア領域の前進。
-- 最終更新: 2026-12-29 16:57 UTC(フェーズ続き520: 詳細は上記。
-  subscription-store-firestore-adapter-design.md 4節の項目1・3・4・5の陳腐化
-  〈既に対応済みを未着手のまま記載〉を発見・是正、項目6を是正不要としてクローズ
-  〈文書修正のみ、コード変更なし〉。既存テスト1241件・schema検証28件再確認、回帰なし。
-  ideas.mdに新規アイデア2件追加)
+- フェーズ続き521(2026-12-30 00:57 UTC): 7venture中、最終更新が最も古かった本venture
+  (前回実質更新フェーズ続き520・2026-12-29 16:57 UTC)を選定し前進対象とした。
+  フェーズ続き520の「次回候補」(2)が挙げていた、本venture配下design.mdの「次回候補」
+  記載陳腐化棚卸しの継続として、firestore-transaction-design.md「残課題」節が未着手の
+  まま残していた「想定トラフィックでのトランザクションリトライ発生率・読み書き課金試算」
+  (firestore-data-model.mdの同種残課題と合わせて参照されていた項目)を点検した。
+  firestore-traffic-cost-estimate.md(2026-08-02作成)が既にhold()/confirm()等の
+  基本試算をカバーしていたが、escalationWindows(flush_due_windows())分の試算が
+  未カバーのまま残っていたことを発見し、同ファイルに新規節「flush_due_windows()
+  (エスカレーションまとめ通知ポーリング)の読み書き試算」を追加した。
+  escalation-digest-flush-trigger-design.mdで確定済みのWebhook便乗・1分スロットリング
+  設計を前提に、1回あたりのreads/writes(同時にアクティブなエスカレーションウィンドウ数
+  ≒全店舗合計で1桁〜高々二桁程度)と無料枠への影響(1%未満)を机上試算し、あわせて
+  hold()/confirm()・flush_due_windows()双方のトランザクションリトライ発生率についての
+  定性評価(MVP〜初期フェーズでは無視できる水準と推定)を追加した。
+  firestore-transaction-design.md・firestore-data-model.md双方の該当「残課題」項目に
+  取り消し線と解消済みである旨の注記を追加した(実測はGCPプロジェクト作成後の課題として
+  明記のまま残す)。文書追加・修正のみでコード変更は伴わず、既存テスト
+  (`python3 -I -m unittest discover -s prototype -p "test_*.py"`)1241件・schema検証
+  (`python3 -I schema/validate_test_cases.py`)28件を独立実行で再検証し、いずれもパス
+  (回帰なし)を確認した。
+  ideas.mdに新規アイデア1件を追加した(旅館・ホテル向けサイトコントローラ「らく通」
+  (JRS)不正アクセスによる緊急メンテナンス長期化対応一次整理「よやくとまったパシャっと」、
+  小規模・自動起業可能)。presentations.mdへの追記は該当なしのため見送った。
+  2026-11-08 08:00 UTC起点の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+  Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のボトルネック)への
+  無回答は本時刻時点で継続中(約52日目)。直近のオーナーへの直接プッシュ通知は
+  2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-30 00:57 UTC)はそこから約20時間の
+  ため、確立済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本
+  サイクルでの再通知は見送る(次回判断は2026-12-30 04:57 UTC以降)。承認が必要な新規
+  アクションは発生していないためpending-approval.mdには状況記録のみ追記する。実LLM/
+  Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は一切
+  行っていない。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)同様の「残課題」記載陳腐化棚卸しを本venture配下の他のdesign.md(dunning-store-
+  firestore-adapter-design.md等)にも継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-30 00:57 UTC(フェーズ続き521: 詳細は上記。
+  firestore-traffic-cost-estimate.mdにflush_due_windows()分の読み書き試算・
+  トランザクションリトライ発生率の定性評価を新規追加し、firestore-transaction-design.md・
+  firestore-data-model.mdの該当「残課題」を解消済みに更新〈文書追加・修正のみ、コード変更なし〉。
+  既存テスト1241件・schema検証28件再確認、回帰なし。ideas.mdに新規アイデア1件追加)

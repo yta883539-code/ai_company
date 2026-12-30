@@ -455,9 +455,12 @@ Firestoreトランザクションでの読み書きが必要になる可能性�
   置き換える際の実装(現状engine.pyは`dict`直接操作のため、Firestore
   クライアントライブラリの`transaction`デコレータへの書き換えが必要)は
   実装フェーズ(Cloud Functions雛形作成)の課題として残す。
-- Firestoreの読み書き課金・無料枠(1日あたりの読み取り/書き込み回数上限)が
+- ~~Firestoreの読み書き課金・無料枠(1日あたりの読み取り/書き込み回数上限)が
   想定トラフィックで収まるかの試算は、hosting-platform-selection.mdでは
-  定性的な比較に留めており、次の課題として残す。
+  定性的な比較に留めており、次の課題として残す。~~ (解消済み 2026-08-02 02:00 UTC
+  〈firestore-traffic-cost-estimate.md新設、hold()/confirm()等の基本試算〉、および
+  2026-12-30 00:57 UTC〈同ファイルにflush_due_windows()分の試算を追加し、escalation
+  Windows関連の読み書きも含めて網羅〉。実測はGCPプロジェクト作成後の課題として残る)
 - 実際のFirestoreデータベース作成・GCPプロジェクトの請求先設定は
   「アカウント作成」に該当するため、着手時に改めてオーナー承認が必要
   (pending-approval.md参照)。
