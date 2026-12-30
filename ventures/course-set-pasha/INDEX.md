@@ -102,7 +102,9 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 ## 顧客向け文面・法務
 - landing-page/ / landing-page-copy-draft.md / landing-page-wireframe.md
 - initial-contact-message-draft.md / onboarding-guide.md
-- owner-faq-routing-design.md / owner-operation-self-service-faq.md
+- owner-faq-routing-design.md / owner-operation-self-service-faq.md(フェーズ488で陳腐化
+  棚卸し2巡目として点検、`prototype/owner_faq_router.py`とのNFKC正規化実装一致を含め是正
+  対象なしを確認)
 - tone-and-manner-guideline.md / legal-notices-draft.md
 - restricted-mode-cancellation-message-copy-review.md
 - third-party-personal-info-inclusion-handling-design.md

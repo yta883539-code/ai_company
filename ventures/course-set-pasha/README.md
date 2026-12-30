@@ -5120,3 +5120,39 @@ readiness-checklist.mdの定期棚卸しは次回も概ね1〜2週間後を目�
   テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加。運営
   方針確認は約52日目、直近の通知〈04:57 UTC・11:57 UTC〉いずれからも24時間未満のため
   本サイクルの再通知は見送り)
+
+## フェーズ488(2026-12-30 21:57 UTC定例更新)
+
+design.md陳腐化棚卸し2巡目を継続し、「顧客向け文面・法務」カテゴリからowner-faq-routing-
+design.md・owner-operation-self-service-faq.mdの2件を点検した。owner-faq-routing-design.md
+が記載する`_normalize_command_text()`によるNFKC正規化(フェーズ221・フェーズ477で3venture
+横展開完了済みと記録)を`prototype/owner_faq_router.py`と直接grepで突き合わせ、記載通り実装
+済みであることを確認した。owner-operation-self-service-faq.mdのQ1〜Q6本文もowner-faq-
+routing-design.mdの導線設計・既存の課金/トライアル関連設計文書群との間で矛盾を発見せず、
+2件とも是正対象なしと判断した。コード変更なし、既存テスト963件(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_
+cases.py`)を独立再検証しいずれもパス、回帰なし。実LLM/Stripe/GCP/Firestore/LINE API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは本
+フェーズでは発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(小規模・自動起業可能: 成人式前撮り
+写真の確定・アルバム注文催促、年末年始休業を挟む時間逆算リマインド文面生成「まえどりかく
+ていパシャっと」/ 投資・大規模につき要相談: 確定申告繁忙期の税理士・記帳代行業者間相互
+キャパシティ共有・紹介プラットフォーム)も実施し、後者はpresentations.mdにも簡易プレゼンを
+追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの直接プッシュ
+通知は2026-12-30 04:57 UTCであり、本時刻(21:57 UTC)はそこから約17時間、24時間未満のため
+本サイクルでの再通知は見送る。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸し2巡目を他カテゴリ(事業・市場等)に継続、(3)他venture・アイデア領域の前進
+(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-30 21:57 UTC(フェーズ488: 詳細は上記。owner-faq-routing-design.md・
+  owner-operation-self-service-faq.mdの2件を棚卸しし、いずれも是正対象なしを確認。コード
+  変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア
+  2件追加、presentations.mdに1件追記。運営方針確認は約53日目、直近の通知〈04:57 UTC〉から
+  24時間未満のため本サイクルの再通知は見送り)
