@@ -19,7 +19,11 @@ line-reservation-ai(フェーズ続き286)・forklift-pasha・oshien-pashaと同
   ttl-expiry-result-delivery-refund-design.md)、冪等性キーの重複検出・書き込み競合制御
   (idempotency-key-duplicate-detection-firestore-query-design.md・
   idempotency-key-write-conflict-control-design.md)はいずれも設計・プロトタイプコード
-  (prototype/)・InMemory相当のモック/スタブによるテスト184件・schema検証22件まで完了。
+  (prototype/)・InMemory相当のモック/スタブによるテスト252件・schema検証22件まで完了
+  (2026-12-30 04:57 UTC時点で`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`・`python3 -I schema/validate_test_cases.py`を再実行し確認。フェーズ119
+  作成時点の「184件」という記載は、その後のフェーズで追加された新規テストファイル増分を
+  反映しておらず陳腐化していたため本フェーズで是正)。
 - LLMによるイベント告知文生成(llm-system-prompt-draft.md)・出力品質検証方針
   (llm-quality-verification-plan.md・output-samples-validation.md)、料金プラン
   (pricing-plan.md、月間開催件数ベース3プラン)・単価試算(unit-economics-estimate.md)は

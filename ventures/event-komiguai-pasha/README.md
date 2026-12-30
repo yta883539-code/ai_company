@@ -7070,3 +7070,45 @@ API接続・支払い・アカウント作成・外部公開・送信は一切�
   第十四弾〈フェーズ55〉まとめ文が第十五弾〈フェーズ72〉挿入時に分断されていた不整合を
   発見・是正。customer-interview-design.md・interview-rehearsal-script.mdは是正対象なしを
   確認。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし)
+
+## フェーズ247(2026-12-30 04:57 UTC定例更新): launch-readiness-checklist.mdのテスト件数記載の陳腐化を発見・是正
+
+7venture中、git上の最終更新が最も古かった本venture(前回更新フェーズ246・2026-12-29
+20:57 UTC)が再度選定された。フェーズ246「次回候補」(2)に沿い、INDEX.md「インフラ・
+運用」節の文書(tech-stack.md・firebase.json・firestore.rules・firestore-security-rules-
+draft.md・cloud-monitoring-alert-policy-design.md・ci-setup.md)の陳腐化点検を実施した。
+
+tech-stack.md(フェーズ234で既に是正済み)・firebase.json・firestore.rules・
+firestore-security-rules-draft.md(対象3コレクション・deny-allルールとも実ファイルと
+一致)・cloud-monitoring-alert-policy-design.md(対象4関数`submit_event_form`・
+`handle_stripe_webhook`・`get_result_page`・`submit_inquiry`がprototype/配下の実ファイル名
+`cloud_function_submit_event_form.py`等と一致)・ci-setup.md(discover方式のため新規
+テストファイル追加時の追従修正は不要である旨の記載が現状と整合)はいずれも是正対象なしを
+確認した。
+
+一方、launch-readiness-checklist.md(フェーズ119作成)が「プロトタイプコード・InMemory
+相当のモック/スタブによるテスト184件」と記載したままだったが、`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`を独立実行したところ実際は252件(フェーズ67以降に
+追加されたtest_budget_cap_auto_disable.py・test_checkout_session_creation.py等の増分が
+反映されていなかった)であることを確認し、記載を252件に是正した(`python3 -I
+schema/validate_test_cases.py`も22/22件パスを独立再確認、こちらは記載通りで是正不要)。
+コード変更は伴わず、既存テスト252件・schema検証22件いずれもパス、回帰なし。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約52日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-30 04:57 UTC)は
+そこからちょうど24時間が経過したため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準に達したと判断し、本サイクルでオーナーへの再通知(PushNotification)を
+実施する(本README追記後、セッション側で送信)。実LLM/Stripe/GCP/Firestore/LINE/Billing
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)INDEX.md
+「インフラ・運用」節の残り文書(one-time-draft-and-inquiry-store-firestore-adapter-
+design.md・data-retention-policy.md・vendor-breach-key-rotation-runbook.md・
+billing-budget-cap-safeguard-design.md・deployment-runbook.md)の陳腐化点検を継続する、
+(3)他venture・アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-30 04:57 UTC(フェーズ247: 詳細は上記。launch-readiness-checklist.mdの
+  テスト件数記載〈184件→252件〉の陳腐化を発見・是正。他5文書は是正対象なしを確認。
+  コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。運営方針確認が
+  未回答のまま24時間経過に達したためオーナーへの再通知を実施)
