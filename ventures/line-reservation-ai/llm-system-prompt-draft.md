@@ -195,8 +195,12 @@ tech-stack.md の「次のステップ候補」で挙げていた
   残課題だった「LLM側での`menu`未言及時の前提の明文化」に対応し、`menu`フィールドの説明に
   未言及時は必ずnullのまま返す旨(埋めようとせず、バックエンド側の聞き返しに委ねる)を
   追記した。あわせてintent-to-flow-mapping.mdの対応表にも同挙動の行を追加。change経由での
-  メニュー未言及時の専用文言は引き続き未対応(menu-unmentioned-vs-unregistered-design.md
-  「既知の限界」参照)。
+  メニュー未言及時の専用文言は本追記時点では未対応(menu-unmentioned-vs-unregistered-design.md
+  「既知の限界」参照)。(解消済み 2026-08-23 16:00 UTC・フェーズ128: 同日中に
+  `CHANGE_REASK_MENU_MESSAGE`として実装済み。`prototype/cloud_function_process_event.py`
+  `_start_new_booking()`がchange_context有無で`REASK_MENU_MESSAGE`/`CHANGE_REASK_MENU_MESSAGE`
+  を出し分ける。詳細はmenu-unmentioned-vs-unregistered-design.md「既知の限界・今回のスコープ外」
+  参照。本注記のみ「引き続き未対応」のまま陳腐化していたため2026-12-30 07:57 UTC是正。)
 - 2026-08-07 09:00 UTC: 「次のステップ候補」に残っていた、escalation-notification-templates.mdの
   通知文面を本ファイルの厳守事項6・10・9a未登録項目の説明文からリンク参照できるようにする作業を行った
   (2026-07-31 02:59 UTC改訂時点から未着手だったもの)。厳守事項6には6-a/6-b/6-c節、9aの未登録項目

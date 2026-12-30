@@ -299,3 +299,18 @@
   いずれも解消・クローズ済みとなった。
   次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
   (2)他venture・アイデア領域の前進。
+- (是正済み 2026-12-30 07:57 UTC、フェーズ続き517): design.md陳腐化棚卸しを本venture自身の
+  llm-system-prompt-draft.md・intent-to-flow-mapping.mdに適用し、両ファイルの
+  2026-08-23 06:00 UTC追記(change予約変更フロー経由でのメニュー未言及時専用文言は
+  「引き続き未対応」「次回以降の課題」とする記載)が、実際には同日2026-08-23 16:00 UTC・
+  フェーズ128で`CHANGE_REASK_MENU_MESSAGE`として既に実装済み(menu-unmentioned-vs-
+  unregistered-design.md「既知の限界・今回のスコープ外」に解消済み記録あり、
+  `prototype/cloud_function_process_event.py`・`prototype/test_cloud_function_process_event.py`
+  に実装・テストとも存在を確認)であったにもかかわらず、両ファイル側の記載のみ
+  「未対応」のまま陳腐化していたことを発見・是正した(解消済み注記を追記)。文書修正のみで
+  コード変更は伴わず、既存テスト1241件(`python3 -I -m unittest discover -s prototype
+  -p "test_*.py"`)・schema検証28件(`python3 -I schema/validate_test_cases.py`)いずれも
+  パス(回帰なし)。実GCP/Firestore/Stripe/LINE API接続・支払い・アカウント作成・外部公開・
+  送信は一切行っていない。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)他venture・アイデア領域の前進。

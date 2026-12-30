@@ -59,9 +59,10 @@ LLM構造化出力のスキーマ拡張は行わず、顧客の生返信テキ�
   あわせてllm-system-prompt-draft.mdの`menu`フィールド説明に、未言及の場合は無理に埋めず
   nullのまま返してよい旨(店舗側で聞き返すため)を追記した。change(予約変更)フロー経由で
   `menu`が未言及だった場合の専用文言(旧予約を解放済みである旨を含む聞き返し文言)は、
-  menu-unmentioned-vs-unregistered-design.md「既知の限界・今回のスコープ外」に記載の通り
-  未対応のまま残っており、実際にchange経由でのメニュー未言及が問題になった場合の
-  次回以降の課題とする。
+  本追記時点ではmenu-unmentioned-vs-unregistered-design.md「既知の限界・今回のスコープ外」に
+  記載の通り未対応だった。(解消済み 2026-08-23 16:00 UTC・フェーズ128: 同日中に
+  `CHANGE_REASK_MENU_MESSAGE`として実装済み。詳細は同design.md「既知の限界・今回のスコープ外」
+  参照。本注記のみ「次回以降の課題」のまま陳腐化していたため2026-12-30 07:57 UTC是正。)
 - (2026-08-24 03:00 UTC追記)フェーズ130で`resolve_candidate_selection()`に追加した
   「候補が1件のみの場合に限り、『それで』『その時間で』等の指示語のみの肯定的な返信を
   その1件として確定する」ロジック(`_is_single_candidate_affirmation()`、
