@@ -1,5 +1,13 @@
 # 承認待ちアクション
 
+日時: 2026-12-30 19:57 UTC
+venture: line-reservation-ai(前進対象、フェーズ続き523)・ideas.md新規追加2件(小規模・自動起業可能のみ)・presentations.md追記なし・全venture共通の運営方針確認・新規承認依頼ではない
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、最終更新が最も古かったline-reservation-ai(前回更新2026-12-30 12:57 UTC・フェーズ続き522)を選定した。フェーズ続き522の次回候補(2)に沿い、cancellation-store-firestore-adapter-design.md 5節の残る未解決項目(5.)を点検したところ、同design.mdが定義する`periodEndDate`・`lastSubscriptionUpdatedEventTime`・`blockedButBillingOwnerNotifiedAt`の3フィールドが実コード(`prototype/firestore_store_cancellation_state_adapter.py`、フェーズ続き471)では読み書きされているにもかかわらず、firestore-data-model.mdの`stores/{storeId}`スキーマ一覧には1件も反映されていなかった陳腐化(約12日間放置)を発見した。firestore-data-model.mdに3フィールドを追記し、cancellation-store-firestore-adapter-design.md 5節5.を対応済みに更新した。ドキュメント追記・修正のみでコード変更は伴わず、既存テスト(`python3 -I -m unittest discover -s prototype -p "test_*.py"`、1241件)・schema検証(`python3 -I schema/validate_test_cases.py`、28件)をいずれも独立実行で再検証しパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+(2) ideas.mdに新規アイデア2件を追加した。(a)兼務住職・兼業宮司向け、大晦日〜正月三が日の複数拠点行事(除夜の鐘・修正会・歳旦祭・初詣対応)日程重複一次整理&檀家・氏子向け案内文生成「けんむしょうがつパシャっと」(小規模・自動起業可能、既出の投資・大規模版「AI兼務寺院・後継者不足神社向け応援住職/巫女マッチング・多拠点運営管理プラットフォーム」〈2026-08-23提出〉とは対象範囲・提供価値が異なり重複しないことを確認)、(b)ふるさと納税返礼品提供事業者(地場産品の生産者・加工業者)向け、年末駆け込み注文殺到による発送遅延発生時の寄付者向け謝罪・発送時期案内文&自治体への遅延報告文生成「へんれいひんはっそうおくれパシャっと」(小規模・自動起業可能、初出)。いずれも投資・大規模版には該当せず、presentations.mdへの追記は見送った。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、本時刻(2026-12-30 19:57 UTC)はそこから約15時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-31 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-30 16:57 UTC
 venture: oshien-pasha(前進対象、フェーズ254)・ideas.md新規追加1件(小規模・自動起業可能のみ、投資・大規模分類なし)・presentations.md追記なし・全venture共通の運営方針確認・新規承認依頼ではない
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

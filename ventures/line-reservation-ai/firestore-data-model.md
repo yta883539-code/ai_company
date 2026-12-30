@@ -177,11 +177,30 @@ Firestoreのコレクション/ドキュメントとしてどう分割するか�
                                      // 続き458)で実装済みだったが、本スキーマ一覧への反映が
                                      // 漏れていた欠落をフェーズ続き463で解消(Timestamp |
                                      // 未設定、Stripeイベントのcreated時刻をそのまま書き込む)。
-  sentEventKeys: []                  // dunning-store-firestore-adapter-design.md 2節・3節。
+  sentEventKeys: [],                 // dunning-store-firestore-adapter-design.md 2節・3節。
                                      // 送信済みStripeイベントキーのstring配列(Firestoreの
                                      // array型、初期値は空配列)。書き込み時はsorted()してから
                                      // 保存する(dunning-store-firestore-adapter-design.md 3節)。
                                      // 同上の欠落をフェーズ続き463で解消。
+  periodEndDate: null,               // cancellation-store-firestore-adapter-design.md 2.3節。
+                                     // 請求期間終了日(文字列、ISO 8601等)。型・書き込み元が
+                                     // 異なる`currentPeriodEnd`(Timestamp)とは別フィールド
+                                     // (一本化すべきかは同design.md 5節6.で判断保留中)。
+                                     // FirestoreStoreCancellationStateStore(フェーズ続き471)
+                                     // が読み書きする。本スキーマ一覧への反映漏れを定例更新で解消。
+  lastSubscriptionUpdatedEventTime: null, // cancellation-store-firestore-adapter-design.md
+                                     // 2.4節。lastSubscriptionEventTimeと同型の新規フィールド
+                                     // (Timestamp | 未設定)。同上、反映漏れを定例更新で解消。
+  blockedButBillingOwnerNotifiedAt: null // cancellation-store-firestore-adapter-design.md
+                                     // 2.2節。store_profile_store側のset_blocked_but_billing_
+                                     // owner_notified_at()/clear_blocked_but_billing_owner_
+                                     // notified_at()と、cancellation_store経由のset_cancellation_
+                                     // state()の両方から書き込まれうる共有フィールド
+                                     // (Timestamp | null)。concurrent-webhook-store-document-
+                                     // write-race-design.md 9節(フェーズ続き493)で両経路とも
+                                     // 単一フィールドのみをmerge=Trueで書き込む設計であることを
+                                     // 確認済み(lost updateなし)。本スキーマ一覧への反映漏れを
+                                     // 定例更新で解消。
 }
 ```
 書き込み頻度は低く(オーナーが設定画面を更新した時、またはWebhookで決済状態が変化した時のみ)、

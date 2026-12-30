@@ -216,10 +216,13 @@ class FirestoreStoreCancellationStateStore:
    招かないため、本design.mdが対象とするlost update問題としては是正不要と判断した。
    検証はコード読解のみで、プロダクションコードの変更は行っていない。既存テスト1241件・
    schema検証28件を独立実行で再検証しいずれもパス(回帰なし)。
-5. firestore-data-model.mdの`stores/{storeId}`スキーマ一覧は、subscription-store-
-   firestore-adapter-design.md 4節7.で指摘済みのとおり実スキーマより古いままであり、
-   本設計が新規定義する`periodEndDate`・`lastSubscriptionUpdatedEventTime`も未反映となる。
-   一括更新は別フェーズの次回候補とする(既存の次回候補と統合)。
+5. [2026-12-30 19:57 UTC対応済み、フェーズ続き523] firestore-data-model.mdの
+   `stores/{storeId}`スキーマ一覧は、subscription-store-firestore-adapter-design.md
+   4節7.で指摘済みのとおり実スキーマより古いままであり、本設計が新規定義する
+   `periodEndDate`・`lastSubscriptionUpdatedEventTime`、および2.2節の共有フィールド
+   `blockedButBillingOwnerNotifiedAt`の3件がいずれも未反映であることを確認し、
+   firestore-data-model.md「1. `stores/{storeId}`」節に3件とも追記して解消した。
+   ドキュメント追記のみでコード変更は伴わない。
 6. 2.3節で触れた`periodEndDate`(string)と`currentPeriodEnd`(Timestamp)が同じ
    「請求期間終了日」を指しながら型・書き込み元が異なる点について、将来的に一本化すべきか
    どうかの検討(影響範囲が大きいため本フェーズでは判断を保留)。
