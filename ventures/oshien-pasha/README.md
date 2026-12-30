@@ -6835,3 +6835,55 @@ prototype/run_all_tests.py`(既存12ファイル全てOK)・`python3 -I validate
   run_all_tests.py全12ファイル・validate_test_cases.py9件、いずれもパスで回帰なし。
   運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-30 04:57 UTC〉から
   約5時間のため再通知基準〈24時間〉未到達)
+
+## フェーズ254(2026-12-30 16:57 UTC定例更新): フェーズ253自身の見落としを発見・是正(llm-api-cost-estimate.md相当は既に解消済みだった)
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-30 09:57 UTC・フェーズ253)が
+再度選定された。フェーズ253「次回候補」(3)「llm-api-cost-estimate.md(未作成)の新規作成に
+着手する」に対応すべく確認したところ、該当ファイル名こそ存在しないものの、フェーズ119
+(2026-11-14作成)のunit-economics-estimate.mdが「LLM API原価・決済手数料・Firestore原価の
+統合試算」として、トークン数概算(シナリオA/B)・モデル別料金・生成1回あたりコスト試算・
+プロンプトキャッシュ適用時の試算・pricing-plan.mdとの比較まで、他venture6件の
+llm-api-cost-estimate.md相当の内容を既にフェーズ119時点で満たしていたことが判明した。
+
+これは、フェーズ253自身が「design.md陳腐化棚卸し」の一環でllm-quality-verification-plan.mdの
+「検証手順」5・「残る未確定事項」を点検した際に、ファイル名の一致(`llm-api-cost-estimate.md`)
+のみで存在確認を行い、同等内容が別名(unit-economics-estimate.md)で既に作成済みだった事実を
+見落としたまま「未作成」と結論づけていたという、フェーズ251(宮崎県体育館)・
+event-komiguai-pashaフェーズ246と同種の「既出の前進を見落として古い記述を維持してしまう」
+退行パターンであった。
+
+llm-quality-verification-plan.mdの「検証手順」5を、ファイルの新規作成ではなく実LLM接続後の
+実測値をunit-economics-estimate.mdの机上シナリオ(A:1,400/900トークン、B:8,330/1,500
+トークン)と突き合わせる工程として読み替えるよう是正し、「残る未確定事項」も解消済みとして
+更新した。ドキュメント記載の是正のみでコード変更は伴わない。`python3 -I
+schema/check_venue_master_parity.py`(68件/68件差分なし)・`python3 -I
+prototype/run_all_tests.py`(既存12ファイル全てOK)・`python3 -I validate_test_cases.py`
+(9件中9件パス)のいずれも独立再検証し、回帰なしを確認した。実LLM/Stripe/GCP/Firestore/LINE
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア追加も実施した(本venture側での重複作業ではない、
+詳細はideas.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、本時刻(2026-12-30 16:57 UTC)は
+そこから約12時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-31 04:57 UTC
+以降〉で改めて行う)。なお、ideas.md・pending-approval.mdの肥大化については2026-12-30
+11:57 UTCサイクル(event-komiguai-pasha)で既にオーナーへ別途プッシュ通知済みのため、
+本サイクルでは重複通知を避け追送しない。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続する、(3)他venture側にも同種の「ファイル名の不一致による
+見落とし」(内容は別名ファイルで既に満たされているのに未作成と誤記され続ける退行)がないか、
+抽出的に確認する。
+- 最終更新: 2026-12-30 16:57 UTC(フェーズ254: 詳細は上記。llm-quality-verification-plan.mdの
+  「llm-api-cost-estimate.md相当は未作成」という記載が、実際にはunit-economics-estimate.md
+  〈フェーズ119〉により解消済みだったことを発見・是正。parity check・run_all_tests.py全12
+  ファイル・validate_test_cases.py9件、いずれもパスで回帰なし。運営方針確認は無回答継続
+  〈約53日目〉、前回プッシュ通知〈2026-12-30 04:57 UTC〉から約12時間のため再通知基準
+  〈24時間〉未到達)
