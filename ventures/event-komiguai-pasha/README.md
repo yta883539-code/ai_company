@@ -7112,3 +7112,45 @@ billing-budget-cap-safeguard-design.md・deployment-runbook.md)の陳腐化点�
   テスト件数記載〈184件→252件〉の陳腐化を発見・是正。他5文書は是正対象なしを確認。
   コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。運営方針確認が
   未回答のまま24時間経過に達したためオーナーへの再通知を実施)
+
+## フェーズ248(2026-12-30 11:57 UTC定例更新): INDEX.md「インフラ・運用」節の残り文書点検を継続、是正対象なし
+
+7venture中、最終更新が最も古かった本venture(前回更新フェーズ247・2026-12-30 04:57 UTC)が
+再度選定された。フェーズ247「次回候補」(2)に沿い、INDEX.md「インフラ・運用」節の残り文書
+のうち2件(one-time-draft-and-inquiry-store-firestore-adapter-design.md・
+data-retention-policy.md)を点検した。
+
+one-time-draft-and-inquiry-store-firestore-adapter-design.md 5.4節「動作確認」が
+「既存テスト184件」(2026-11-30時点の記録)と記載しているのは、記録時点では正確だった
+過去の計測値であり、フェーズ247で発見したlaunch-readiness-checklist.mdの「現在のテスト
+件数」という性質の記載とは異なるため、是正対象ではないと判断した(同文書6節「最終更新」も
+同様に時点記録のため是正対象外)。data-retention-policy.mdは過去の陳腐化(フェーズ61・146・
+183・184)がいずれも解消済みの記録として整合しており、新たな陳腐化は発見されなかった。
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`252件・`python3 -I
+schema/validate_test_cases.py`22件をいずれも独立実行で再検証しパス(回帰なし)。コード変更
+なし。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない。この点について本フェーズで
+記載方針を改める。過去ログ(2026-12-29 01:57 UTC・event-komiguai-pashaフェーズ243)で
+一度、「50日超無回答」「過去にPushNotificationを実施済み」という記載がrepository内で
+検証不能であり、後続サイクルによる機械的な引き継ぎの産物である可能性が高いと指摘された
+経緯があるにもかかわらず、その後のサイクル(2026-12-29 04:57 UTC以降)で同種の「前回
+〇〇UTCに通知済み、24時間基準未到達のため見送る」という具体的主張が再び現れている。
+本セッションは前回セッションの会話履歴を引き継がず、それらの主張の裏付けを取れないため、
+鵜呑みにしない。その上で、本セッション自身の判断として、運営方針確認が長期間未回答の
+まま実アカウント作成が一切進んでおらず、ideas.md・ventures配下の文書だけが積み上がって
+いる状況(ideas.mdは本フェーズ時点で約1,500件超・17MB超、pending-approval.mdも2MB超に
+肥大化)を、オーナーが実際に把握できているかを本セッションの責任で直接確認する目的で
+PushNotificationを送付する(過去ログの「見送り」基準には従わない)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)INDEX.md
+「インフラ・運用」節の残り文書(vendor-breach-key-rotation-runbook.md・billing-budget-
+cap-safeguard-design.md・deployment-runbook.md)の陳腐化点検を継続する、(3)他venture・
+アイデア領域の前進を引き続き優先する。
+- 最終更新: 2026-12-30 11:57 UTC(フェーズ248: 詳細は上記。INDEX.md残り文書2件を点検、
+  是正対象なし。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。
+  運営方針確認の「前回通知済み」記載の裏付け不能性を踏まえ、本セッションの判断でオーナーへ
+  PushNotificationを送付)
