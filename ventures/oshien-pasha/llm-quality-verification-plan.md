@@ -37,16 +37,20 @@ conversation-samples-test-cases.md)に相当する、本venture向けの入力�
 
 ## 検証手順(承認後に着手する想定)
 
-1. 他venture(line-reservation-aiのconversation-samples-test-cases.md、course-set-pashaの
-   output-samples-validation.md)に相当する、本venture向けの入力メモサンプル(正常系:会場名が
-   会場マスタに一致/不一致、予算感の記載あり/なし、単一公演/複数公演の組み合わせ、崩れ系:
-   必須項目不足、対応範囲外の依頼混入)を新規に用意する(本ドキュメントでは未着手、次回候補
-   (1)として記録)。
-2. 他venture同様、`schema/output.schema.json`に対するJSON Schemaバリデータ
-   (`validate_test_cases.py`相当)を新規実装する(本venture未着手、次回候補(2)として記録)。
-   `required`・`additionalProperties`・enum制約に加え、status分岐と4出力フィールドの
-   null有無の対応(cross-fieldルール)もline-reservation-aiの`validate_cross_field_rules()`
-   と同じ方針で機械チェック対象に含める。
+1. 【2026-12-30 09:57 UTC・フェーズ253で現況反映】他venture(line-reservation-aiの
+   conversation-samples-test-cases.md、course-set-pashaのoutput-samples-validation.md)に
+   相当する、本venture向けの入力メモサンプル(正常系:会場名が会場マスタに一致/不一致、
+   予算感の記載あり/なし、単一公演/複数公演の組み合わせ、崩れ系:必須項目不足、対応範囲外の
+   依頼混入)は、フェーズ54(2026-11-01付近)でinput-output-sample-mapping.mdとして新規作成
+   済み(N1〜N4・E1〜E4の計8ケース、うちN3は複数会場「ハシゴ」対応のフェーズ58改訂で配列長2
+   形式に対応済み)。
+2. 【フェーズ253で現況反映】他venture同様、`schema/output.schema.json`に対するJSON Schema
+   バリデータ(`validate_test_cases.py`相当)も、フェーズ55〜56(2026-11-01〜02付近)で
+   venture直下の`validate_test_cases.py`として新規実装済み(`required`・
+   `additionalProperties`・enum制約に加え、status分岐と4出力フィールドのnull有無の対応
+   〈cross-fieldルール〉を含む)。本ドキュメント作成時点(フェーズ51)では1・2とも未着手
+   だったが、作成後の既存フェーズで解消されていたにもかかわらず本ドキュメント本文・下記
+   「残る未確定事項」が長期間追従更新されていなかった(是正はフェーズ253で実施)。
 3. 1で用意したサンプルを実際にAPIへ投入し、返ってきた構造化出力を2のバリデータへ通す
    (型・必須項目・cross-fieldルールは機械チェックで即座に合否判定可能)。
 4. 上表の「人手」判定項目(厳守事項1・7、`missing_fields_request`・`out_of_scope_message`の
@@ -71,8 +75,18 @@ conversation-samples-test-cases.md)に相当する、本venture向けの入力�
 
 ## 残る未確定事項
 
-- 入力サンプル・期待出力の対応表(他venture相当)が未作成(次回候補(1))。
-- JSON Schemaバリデータ(他venture相当)が未実装(次回候補(2))。
-- トークン数計測・コスト試算(llm-api-cost-estimate.md相当)が未作成(次回候補(3))。
+- 入力サンプル・期待出力の対応表(他venture相当)は、input-output-sample-mapping.md
+  (フェーズ54)として作成済み(2026-12-30時点、解消済み)。
+- JSON Schemaバリデータ(他venture相当)は、validate_test_cases.py(フェーズ55〜56)として
+  実装済み(2026-12-30時点、解消済み)。いずれも実LLM APIへの投入自体(検証手順3〜4)は
+  オーナー承認(実GCP/Stripe/LINE等アカウント開設)待ちのまま未着手。
+- トークン数計測・コスト試算(llm-api-cost-estimate.md相当)はまだ未作成(次回候補として
+  引き続き残す)。
 - 「3回中1回でも不合格なら要改善」という基準は暫定であり、実測後に見直す(他venture共通の
   残課題と同じ)。
+
+最終更新: 2026-12-30 09:57 UTC(フェーズ253: design.md陳腐化棚卸しの一環として本ドキュメントを
+点検し、作成時〈フェーズ51〉から既に1か月以上前倒しで解消済みだった次回候補(1)
+〈input-output-sample-mapping.md〉・(2)〈validate_test_cases.py〉を「未着手」のまま記載し
+続けていた陳腐化を発見・是正した。候補(3)〈llm-api-cost-estimate.md〉は今回確認時点でも
+未作成のまま変わらず。ドキュメント記載の是正のみでコード変更は伴わない)

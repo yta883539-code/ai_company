@@ -6777,3 +6777,61 @@ llm-generation-failure-handling-design.md・llm-quality-verification-plan.md)を
   後退であった点を是正。parity check・run_all_tests.py全12ファイルパス、回帰なし。運営方針
   確認は無回答継続〈約53日目〉、前回プッシュ通知から約22時間のため再通知基準〈24時間〉
   未到達)
+
+## フェーズ253(2026-12-30 09:57 UTC定例更新): llm-quality-verification-plan.mdの長期陳腐化を発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-30 02:57 UTC・フェーズ252)が
+再度選定された。フェーズ252「次回候補」(2)に沿い、design.md陳腐化棚卸しをアルファベット順で
+継続し、legal-notices-draft.md・llm-generation-failure-handling-design.md・
+llm-quality-verification-plan.mdの3件を点検した。
+
+legal-notices-draft.md(フェーズ29・フェーズ33で最終更新)はpricing-plan.mdの現行プラン
+(都度480円/月額980円)・monthly-pass-trial-decision.mdの確定事項(トライアルなし)と
+整合しており、是正対象なしを確認した。llm-generation-failure-handling-design.md
+(フェーズ111)もgeneration_request_handler.py・result-display-wireframe.mdの現状記述との
+矛盾は見つからず、是正対象なしを確認した。
+
+一方、llm-quality-verification-plan.md(フェーズ51作成)は「検証手順」次回候補(1)
+「入力サンプル・期待出力対応表の新規作成」・(2)「JSON Schemaバリデータの新規実装」をいずれも
+「本venture未着手」と記載したままだったが、実際にはフェーズ54(2026-11-01付近)で
+input-output-sample-mapping.md、フェーズ55〜56(2026-11-01〜02付近)でvalidate_test_cases.py
+がそれぞれ新規作成・実装済みであり、作成からおよそ1か月以上にわたって本ドキュメントが
+追従更新されていなかった陳腐化(event-komiguai-pashaフェーズ246・本venture自身の
+フェーズ251〜252で発見されたものと同種の「既出の前進を見落としたまま古い記述が残存する」
+パターン)であることが判明した。「検証手順」1・2節および「残る未確定事項」節を、両候補が
+解消済みであることが分かるよう是正し、未解消のまま残る候補(3)「トークン数計測・
+コスト試算(llm-api-cost-estimate.md相当)」は実際に今回確認時点でも本venture配下に
+該当ファイルが存在しないことを確認した上でそのまま維持した。
+
+是正はドキュメント記載のみでコード変更は伴わない。`python3 -I
+schema/check_venue_master_parity.py`(68件/68件差分なし)・`python3 -I
+prototype/run_all_tests.py`(既存12ファイル全てOK)・`python3 -I validate_test_cases.py`
+(9件中9件パス、今回是正したドキュメントが指すスクリプト自体の健全性も合わせて確認)の
+いずれも独立再検証し、回帰なしを確認した。実LLM/Stripe/GCP/Firestore/LINE API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア1件追加(MM総研調査〈2026年12月28日公表〉の
+サイバー攻撃情報漏えい動向〈2026年12月25日時点で約8億7,490万件、前年比約17.7倍〉を踏まえた
+中小企業向け自社漏えいリスク年次ベンチマーク&委託先管理一次診断「ろうえいどうこう
+ベンチマークパシャっと」、小規模・自動起業可能)も実施した(本venture側での重複作業ではない)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、本時刻(2026-12-30 09:57 UTC)は
+そこから約5時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-31 04:57 UTC
+以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、次の候補(以降のアルファベット順の未点検ファイル)を
+点検する、(3)llm-api-cost-estimate.md(未作成)の新規作成に着手する。
+- 最終更新: 2026-12-30 09:57 UTC(フェーズ253: 詳細は上記。llm-quality-verification-plan.md
+  の次回候補(1)(2)がいずれも約1か月以上前に解消済みだったにもかかわらず「未着手」のまま
+  記載され続けていた長期陳腐化を発見・是正。legal-notices-draft.md・
+  llm-generation-failure-handling-design.mdは是正対象なしを確認。parity check・
+  run_all_tests.py全12ファイル・validate_test_cases.py9件、いずれもパスで回帰なし。
+  運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-30 04:57 UTC〉から
+  約5時間のため再通知基準〈24時間〉未到達)
