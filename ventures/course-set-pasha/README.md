@@ -5051,3 +5051,72 @@ ci-setup.md等の運用・リリース関連文書)についても継続、(4)�
   テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加。運営
   方針確認は約52日目、前回プッシュ通知〈2026-12-30 04:57 UTC〉から約2時間・24時間未満のため
   本サイクルの再通知は見送り)
+
+## フェーズ487(2026-12-30 14:57 UTC)
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-30 06:57 UTC・フェーズ486)を
+今回も選定した。フェーズ486次回候補(3)「design.mdファイルの『次回候補』陳腐化棚卸し2巡目を
+残りの文書群(deployment-runbook.md・launch-readiness-checklist.md・ci-setup.md等の運用・
+リリース関連文書)についても継続」に沿って対応した。
+
+- deployment-runbook.md: 「ステップ4」が列挙するデプロイ対象Cloud Functions計10関数
+  (HTTPトリガー5・Cloud Scheduler経由4・Pub/Subトリガー1)の各ファイル名を`prototype/`配下の
+  実ファイル一覧とgrepで突き合わせたところ、10件全て(cloud_function_webhook.py・
+  stripe_webhook.py・checkout_session.py・portal_session.py・
+  cloud_function_application_form_submission.py・cloud_function_send_trial_end_notifications.py・
+  cloud_function_send_payment_failure_reminders.py・
+  cloud_function_send_payment_suspension_owner_notifications.py・
+  cloud_function_send_deletion_candidate_final_confirmations.py・budget_cap_auto_disable.py)が
+  現存することを確認した。是正対象なし。
+- launch-readiness-checklist.md: 「定期棚卸し記録」最終項目(フェーズ411、2026-11-27 20:00 UTC)
+  が「次回の本棚卸しは概ね1〜2週間後(2026年12月上旬目安)を目安とする」と申し送っていたが、
+  本venture側で以降フェーズ486まで他文書の棚卸しを優先しており、約1か月間この再棚卸しが
+  実施されていなかったことを確認した(次回候補の先送りであり、記載自体の陳腐化ではない)。
+  本フェーズで実施し、承認待ち事項1〜6の日時アンカー(2026-08-09 01:00 UTC・2026-08-18
+  20:00 UTC・2026-08-23 09:00 UTC・2026-09-27 03:00 UTC・2026-09-28 20:00 UTC・2026-10-24
+  09:00 UTC)をpending-approval.md内でそれぞれ検索し、6件全てが`venture: ventures/
+  course-set-pasha/`として現存し、内容・件数に変更がないことを確認した(削除・改変なし)。
+  承認待ち事項1〜6の内容・件数に変更はない。
+- ci-setup.md: フェーズ227で「本ファイルの件数表記自体は追わず、最新件数は都度README.mdの
+  最終更新記載を参照する方針」と確定済みであり、`.github/workflows/course-set-pasha-tests.yml`
+  も実ファイルとして現存し記載内容(unittest discover方式・schema検証呼び出し)と一致している
+  ことを確認した。是正対象なし。
+
+以上3文書いずれも是正対象は発見されなかった(launch-readiness-checklist.mdは棚卸し実施記録の
+追記のみで、承認待ち事項自体の内容変更なし)。既存テスト963件(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)
+を独立実行で再検証しいずれもパス、回帰なし。コード変更なし。実LLM/Stripe/GCP/Firestore/LINE
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+本フェーズでは発生していないため、pending-approval.mdには全venture共通の運営方針確認の無回答
+継続状況のみ記録する。
+
+本サイクルでは別途、ideas.mdへの新規アイデア1件追加(小規模・自動起業可能:年末の同人誌
+即売会〈冬コミ等〉頒布後の同人作家向け、年間頒布収入の雑所得/事業所得区分一次判定&2027年
+確定申告準備チェックリスト生成「どうじんかくていパシャっと」)もあわせて実施した。投資・
+大規模版は該当なしのため、presentations.mdへの追記は見送った。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約52日目)。pending-approval.md記載によれば、
+直近のオーナーへの直接プッシュ通知は(a)24時間基準に基づく定期再通知として2026-12-30
+04:57 UTCに実施済み、(b)それとは別に、過去ログの「通知済み」「経過時間」という主張自体が
+本セッションから検証不能であることへの懸念、およびideas.md・pending-approval.md等の肥大化
+状況をオーナーが実際に把握できているかを直接確認する目的で、2026-12-30 11:57 UTCにも
+実施済み、とそれぞれ記録されている。本時刻(2026-12-30 14:57 UTC)はこの2件のいずれからも
+24時間未満(それぞれ約10時間・約3時間)であり、新たにオーナーに伝えるべき変化(新規の
+承認依頼、方針確認への回答、致命的な異常等)も本フェーズでは発生していないため、本サイクルでの
+再通知は見送る。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)実LLM接続の
+承認後、rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)launch-
+readiness-checklist.mdの定期棚卸しは次回も概ね1〜2週間後を目安とする、(4)他venture・
+アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を
+継続)。
+- 最終更新: 2026-12-30 14:57 UTC(フェーズ487: 詳細は上記。design.md陳腐化棚卸し2巡目を
+  運用・リリース関連文書3件〈deployment-runbook.md・launch-readiness-checklist.md・
+  ci-setup.md〉に対して継続し、いずれも是正対象なしを確認〈launch-readiness-checklist.mdは
+  約1か月ぶりの定期棚卸しを実施し承認待ち事項1〜6の現存を再確認〉。コード変更なし、既存
+  テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加。運営
+  方針確認は約52日目、直近の通知〈04:57 UTC・11:57 UTC〉いずれからも24時間未満のため
+  本サイクルの再通知は見送り)
