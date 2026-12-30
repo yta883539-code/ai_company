@@ -114,3 +114,10 @@ settings.html側(JS不使用のモックアップ)は、送信後の画面遷移
   〈136〉時点で既に机上実装済みであり、`main(request)`ラッパーも`access_url_reissue_
   handler.py`にフェーズ238で追加実装された〈`get_reissue_runtime_dependencies()`含む〉。
   本記述はフェーズ332時点まで未更新のまま残っていたため、本フェーズで是正した。)
+- (解消済み・フェーズ345〈2026-12-30 03:57 UTC〉: 2節末尾の計画段階の記述が、テストは
+  `test_access_url_reissue_handler.py`に`ReceiveReissueRequestTest`クラスを新設する想定の
+  まま残っていたが、実装(フェーズ238)では本venture既存テストファイル群(test_checkout_
+  session.py等)と同じ、`unittest.TestCase`を使わない手続き型の`main()`関数+`_check()`
+  ヘルパーによる検証スタイルが採用されており、記述と実装の形式が食い違っていた(テスト
+  観点自体は正常系・access_token欠落・無効token・不正email・main()経由の各ケースを全て
+  カバー済みで、不足はない)。本フェーズでこの形式の食い違いを記録として是正する。)

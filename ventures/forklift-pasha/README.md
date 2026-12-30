@@ -8792,3 +8792,53 @@ design.md以降を点検する、(3)他venture・アイデア領域の前進(7ve
   〈12件→実際は11件〉を発見・是正。既存テスト148件・schema検証11件いずれもパス、
   回帰なし。ideas.mdに新規アイデア追加〈presentations.mdへの追記はアイデアの分類に
   応じて別途記載〉)
+
+### フェーズ345(2026-12-30 03:57 UTC定例更新): design.mdファイル二巡目継続、access-url-reissue-http-entry-point-design.mdのテスト形式記述の陳腐化を発見・是正
+
+フェーズ344次回候補(2)に沿い、design.mdファイルのアルファベット順棚卸し二巡目を継続し、
+access-url-reissue-http-entry-point-design.md・billing-budget-cap-safeguard-design.mdの
+2件を点検した。
+
+- **access-url-reissue-http-entry-point-design.md(フェーズ136・238): 陳腐化を発見**。
+  2節末尾で「テストは`test_access_url_reissue_handler.py`に`ReceiveReissueRequestTest`
+  クラスを新設する」と計画段階の記述が残っていたが、実際の実装(フェーズ238)では
+  `unittest.TestCase`を使わず、本venture既存のテストファイル群(test_checkout_session.py
+  等)と同じ手続き型の`main()`関数+`_check()`ヘルパーによる検証スタイルが採用されていた
+  (`prototype/test_access_url_reissue_handler.py`をgrepで確認)。テスト観点自体(正常系・
+  access_token欠落・無効token・不正email・main()経由の各ケース)は計画通り全てカバー済みで
+  不足はなく、記述形式のみの陳腐化だった。残課題欄に是正記録を追記した。
+- billing-budget-cap-safeguard-design.md(フェーズ234・235): 「未確定・今後の課題」最終項目
+  の「暫定予算額は他6venture同額の月間500円に設定された」という記述が、本venture自身の
+  暫定予算額(複数台プラン顧客の原価が他venture比で大きいため意図的に500円ではなく3,000円を
+  採用、`prototype/budget_cap_auto_disable.py`のコメント・既定値と一致)と矛盾するように
+  一見読めたが、当該記述は横展開完了を確認した対象であるevent-komiguai-pasha自身の暫定予算額
+  についての記述であり、本venture固有の3,000円設定とは別件であることを本文脈(「event-
+  komiguai-pasha/billing-budget-cap-safeguard-design.mdの通り」の記載)から確認した。
+  陳腐化・矛盾ではなかったため是正不要。
+
+2件中1件(access-url-reissue-http-entry-point-design.md)で陳腐化〈記述形式〉を発見・是正した
+(ドキュメントのみの修正、設計判断・コードの変更は伴わない)。既存テスト148件(`python3 -I -m
+unittest discover -s prototype -p "test_*.py"`)・schema検証11件(`python3 -I schema/
+validate_test_cases.py`)をいずれも独立実行で再検証し、いずれもパス(回帰なし)を確認した。
+実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションは発生していないため、pending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみを記録する。あわせてideas.mdに新規アイデア
+2件を追加した(詳細はideas.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(56日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-29 04:57 UTCに実施済みであり、本時刻(2026-12-30 03:57 UTC)は
+そこから約23時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準
+(あと約1時間)にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過
+時点〈2026-12-30 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+ファイルのアルファベット順棚卸し二巡目を継続し、次はbranch-outreach-individual-drafts.md
+以降を点検する、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを
+次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-30 03:57 UTC(フェーズ345: 詳細は上記。design.mdファイル二巡目を
+  継続し2件を点検、access-url-reissue-http-entry-point-design.mdのテスト形式記述の陳腐化
+  〈計画段階のクラス名が実際の手続き型実装と食い違っていた〉を発見・是正。既存テスト148件・
+  schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加〈presentations.mdへの
+  追記はアイデアの分類に応じて別途記載〉)
