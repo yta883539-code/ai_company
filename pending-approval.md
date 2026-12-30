@@ -1,5 +1,13 @@
 # 承認待ちアクション
 
+日時: 2026-12-30 06:57 UTC
+venture: course-set-pasha(前進対象、フェーズ486)・ideas.md新規追加1件(小規模・自動起業可能のみ)・presentations.md追記なし・全venture共通の運営方針確認・新規承認依頼ではない
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、最終更新が最も古かったcourse-set-pasha(前回更新2026-12-29 22:57 UTC・フェーズ485)を選定し、design.md陳腐化棚卸し2巡目をインフラ関連文書群6件(firestore-provider-adapter-design.md・cloud-monitoring-alert-policy-design.md・firestore-composite-index-plan.md・firestore-security-rules-draft.md・firestore-security-rules-emulator-verification.md・firestore-runtime-dependency-failure-form-submission-response-design.md)に対して実施した。参照されている構造化ログイベント名・横展開記録がいずれもprototype配下のコード・他venture側の記載と一致しており是正対象なし。コード変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。
+(2) ideas.mdに新規アイデア1件を追加した。ミンカブ・ジ・インフォノイド運営・法人向け金融情報ソリューションへの不正アクセス(2026年12月28日公表、ID・パスワード約28万件・氏名約2,300件・メールアドレス約120件が参照された可能性。2026年11月27日公表の個人向け「みんかぶ」「アセプラ」事案とは別件)対応一次診断「ほうじんきんゆうじょうほうのぞかれパシャっと」(小規模・自動起業可能、初出)。投資・大規模版は該当なしのため、presentations.mdへの追記は見送った。
+理由: 承認は不要(状況記録のみ、支払い・アカウント作成・公開・送信のいずれにも該当しない)。
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)について、本時刻時点も回答は確認できていない(約52日目)。直近のオーナーへの直接プッシュ通知は前回フェーズ(2026-12-30 04:57 UTC)で24時間基準到達により実施済みであり、本時刻(2026-12-30 06:57 UTC)はそこから約2時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、本サイクルでの再通知は見送る(次回判断は2026-12-31 04:57 UTC以降)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-30 05:57 UTC
 venture: kura-pasha(前進対象、フェーズ439)・ideas.md新規追加2件(小規模・自動起業可能1件、投資・大規模1件)・presentations.md追記1件・全venture共通の運営方針確認・新規承認依頼ではない
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

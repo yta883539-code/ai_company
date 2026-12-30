@@ -4981,3 +4981,73 @@ cloud-monitoring-alert-policy-design.md等)についても継続、(4)他venture
   963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加。運営方針確認は
   約52日目、前回プッシュ通知〈04:57 UTC〉から約18時間・24時間未満のため本サイクルの再通知は
   見送り)
+
+## フェーズ486(2026-12-30 06:57 UTC)
+
+フェーズ485次回候補(3)「design.mdファイルの『次回候補』陳腐化棚卸し2巡目をインフラ関連
+文書群(firestore-provider-adapter-design.md・cloud-monitoring-alert-policy-design.md等)
+についても継続」に沿い、7venture中最終更新が最も古かった本venture(前回更新2026-12-29
+22:57 UTC・フェーズ485)を今回も選定した。
+
+インフラ関連文書群6件(firestore-provider-adapter-design.md・cloud-monitoring-
+alert-policy-design.md・firestore-composite-index-plan.md・firestore-security-
+rules-draft.md・firestore-security-rules-emulator-verification.md・firestore-
+runtime-dependency-failure-form-submission-response-design.md)を横断点検した。
+
+- cloud-monitoring-alert-policy-design.md: 5節が参照する構造化ログイベント名
+  `firestore_runtime_dependency_construction_failed`(フェーズ417で擬似コードへの反映を
+  完了したと記載)が、runtime-dependency-switching-design.md 5.2節の擬似コードに実際に
+  現存することをgrepで確認した。6節が参照するイベント名`enqueue_fallback_occurred`も
+  `prototype/cloud_function_webhook.py`(1行)・`prototype/test_cloud_function_webhook.py`
+  (アサーション1件)の双方に現存することを確認した。6.3節の横展開記録(aircon-pasha・
+  kura-pashaへの横展開が解消済みである旨)も既に是正済みの記載のままであり、新たな
+  陳腐化は見つからなかった。
+- firestore-provider-adapter-design.md: 全1799行のうち、22〜29節の「次回候補」群は
+  フェーズ441(2026-12-08)時点で既にINDEX.md「インフラ・運用」節全体の陳腐化棚卸しを
+  行い、本ファイル自身を含む15文書について「残課題」節がいずれも実Firestore/実GCP接続
+  承認待ちである旨の既知事項の反復か、既に解消済みの記載のみであることを確認済みと記載
+  されていた。本フェーズでは当該記載以降(2026-12-08〜2026-12-29)に本ファイルへの追記が
+  発生していないことをgit logで確認した上で、29節の結論(トライアル再開時は`trial_
+  start_at`不変の既存仕様を維持、新たな防止ロジック追加は不要)が`usage_counter`関連の
+  現行実装(`prototype/firestore_usage_counter_adapter.py`等)と矛盾しないことを再確認
+  した。是正対象は発見されなかった。
+- firestore-composite-index-plan.md・firestore-security-rules-draft.md・
+  firestore-security-rules-emulator-verification.md・firestore-runtime-dependency-
+  failure-form-submission-response-design.mdの4件はいずれも「残課題」「次回候補」欄に
+  未解消項目の記載が無く(firestore-security-rules-draft.md 4節「未検証・残課題(解消済み)」
+  ・firestore-security-rules-emulator-verification.md 5節いずれも「横展開作業としての
+  残課題はない」旨を明記)、是正対象なし。
+
+以上6文書いずれも陳腐化・記載不整合は発見されず、是正対象なしと判断した(文書修正・
+コード変更いずれも伴わない)。既存テスト963件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)
+を独立実行で再検証しいずれもパス、回帰なし。実LLM/Stripe/GCP/Firestore/LINE API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+本フェーズでは発生していないため、pending-approval.mdには全venture共通の運営方針確認の
+無回答継続状況のみ記録する。
+
+本サイクルでは別途、ideas.mdへの新規アイデア1件追加(小規模・自動起業可能:ミンカブ・
+ジ・インフォノイド運営・法人向け金融情報ソリューションへの不正アクセス〈2026年12月28日
+公表、ID・パスワード約28万件等が参照された可能性〉対応一次診断「ほうじんきんゆうじょうほう
+のぞかれパシャっと」)もあわせて実施した。投資・大規模版は該当なしのため、presentations.md
+への追記は見送った。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約52日目)。直近のオーナーへの直接プッシュ
+通知は2026-12-30 04:57 UTCに実施済み(24時間基準到達による再通知)であり、本時刻(2026-12-30
+06:57 UTC)はそこから約2時間・24時間未満のため、established済みの「24時間以上無回答が
+続く場合に再通知する」基準にまだ達しておらず、本サイクルでの再通知は見送る(次回判断は
+24時間経過時点〈2026-12-31 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/
+LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)実LLM接続の
+承認後、rendered-output-sample-gallery.mdのG1・G2・G5を実生成結果に差し替える、(3)design.md
+陳腐化棚卸し2巡目を残りの文書群(deployment-runbook.md・launch-readiness-checklist.md・
+ci-setup.md等の運用・リリース関連文書)についても継続、(4)他venture・アイデア領域の前進
+(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-30 06:57 UTC(フェーズ486: 詳細は上記。design.md陳腐化棚卸し2巡目を
+  インフラ関連文書群6件に対して継続し、いずれも是正対象なしを確認。コード変更なし、既存
+  テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加。運営
+  方針確認は約52日目、前回プッシュ通知〈2026-12-30 04:57 UTC〉から約2時間・24時間未満のため
+  本サイクルの再通知は見送り)
