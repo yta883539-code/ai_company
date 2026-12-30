@@ -135,10 +135,17 @@ class FirestoreStoreDunningStateStore:
    **完了**(フェーズ続き457、6節)。
 2. ~~`subscription_store`(`StoreSubscriptionStateStoreProtocol`)のFirestoreアダプタ設計。~~
    **完了**(subscription-store-firestore-adapter-design.md、2026-12-14 08:57 UTC)。
-3. `cancellation_store`(`StoreCancellationStateStoreProtocol`)のFirestoreアダプタ設計
+3. ~~`cancellation_store`(`StoreCancellationStateStoreProtocol`)のFirestoreアダプタ設計
    (`subscription_store`とはフィールド構成が異なる別クラスである点に注意、
-   subscription-deleted-event-routing-design.md 3節)。
-4. 1.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線。
+   subscription-deleted-event-routing-design.md 3節)。~~ **完了**(cancellation-store-
+   firestore-adapter-design.md、フェーズ続き470〜471、2026-12-18)。
+4. ~~1.の実コード化後、`get_stripe_webhook_runtime_dependencies()`への結線。~~ **完了**
+   (`dunning_store`・`subscription_store`・`cancellation_store`いずれも
+   `prototype/stripe_webhook_entry_point.py`の`get_stripe_webhook_runtime_dependencies()`
+   に結線済み。`dunning_store`自体はフェーズ続き457時点〈6節〉で既に結線されていたが、
+   `subscription_store`はフェーズ続き469、`cancellation_store`はフェーズ続き472で
+   それぞれ孤立モジュール監査により結線漏れが発見・是正されるまで未結線のままだった。
+   本節は長期間この完了を反映していなかった〈8節、フェーズ続き522で是正〉)。
 5. ~~`last_payment_event_time`(payment-failure-detected-at-event-order-guard-design.md、
    本設計〈2節・3節〉より後に`StoreDunningState`へ追加されたフィールド)のFirestore
    永続化設計。~~ **完了**(フェーズ続き458、7節)。
@@ -197,3 +204,30 @@ order-guard-design.md)が再起動をまたいで有効になることの実機�
 Firestore永続化〈`lastPaymentEventTime`〉を実装。新規テスト、既存1141件+新規1件=
 1142件全件パス、schema検証28件パス、回帰なし。5節の次回候補はすべて解消し、
 残るは5節2.〜4.〈subscription_store・cancellation_store・結線〉のみ)。
+
+## 8. 5節残課題3.・4.の陳腐化是正(フェーズ続き522)
+
+他venture配下の同種design.mdに対する「残課題」記載陳腐化棚卸し(aircon-pasha・
+oshien-pasha・forklift-pashaが継続実施中の手法)を本ドキュメントにも適用した。5節
+3.(`cancellation_store`のFirestoreアダプタ設計)・4.(結線)はいずれも既に完了
+していたにもかかわらず、本ドキュメント側の5節が更新されないまま長期間(3.は
+約12日、4.は約11日)放置されていたことを発見した。
+
+- 3.: cancellation-store-firestore-adapter-design.mdが2026-12-18 11:57〜18:57 UTC
+  (フェーズ続き470・471)で新規設計・実コード化済みであることをコード
+  (`prototype/firestore_store_cancellation_state_adapter.py`)で確認した。
+- 4.: `prototype/stripe_webhook_entry_point.py`の
+  `get_stripe_webhook_runtime_dependencies()`を確認したところ、`dunning_store`
+  (本フェーズ続き457で結線済み)・`subscription_store`(フェーズ続き469で結線漏れを
+  発見・是正)・`cancellation_store`(フェーズ続き472で同様に結線漏れを発見・是正)の
+  3ストアすべてが現状`FirestoreStore*State Store`へ実際に結線されていることを確認した。
+
+5節の該当2項目に取り消し線と完了根拠を追記した(上記)。コード変更は伴わない
+ドキュメント是正のみ。`python3 -I -m unittest discover -s prototype -p "test_*.py"`
+(1241件)・`python3 -I schema/validate_test_cases.py`(28件)をいずれも独立実行で
+再検証し、差分なし(回帰なし)であることを確認した。実GCPプロジェクト自体は依然
+未作成(オーナー承認待ち)のため、実Firestore環境での動作確認自体は引き続き未着手。
+
+最終更新: 2026-12-30 12:57 UTC(フェーズ続き522: 5節残課題3.・4.が既に完了済みで
+あったにもかかわらず未反映のまま放置されていた陳腐化を発見・是正。ドキュメント
+修正のみでコード変更なし。既存テスト1241件・schema検証28件再確認、回帰なし)。

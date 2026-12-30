@@ -12367,3 +12367,50 @@ forklift-pasha・kura-pasha・oshien-pasha)にも同型の訂正を行うこと�
   トランザクションリトライ発生率の定性評価を新規追加し、firestore-transaction-design.md・
   firestore-data-model.mdの該当「残課題」を解消済みに更新〈文書追加・修正のみ、コード変更なし〉。
   既存テスト1241件・schema検証28件再確認、回帰なし。ideas.mdに新規アイデア1件追加)
+
+## 2026-12-30 12:57 UTC追記(フェーズ続き522): dunning-store-firestore-adapter-design.md 5節の陳腐化是正
+
+フェーズ続き521の次回候補(2)「同様の『残課題』記載陳腐化棚卸しを本venture配下の
+他のdesign.mdにも継続する」に対応し、dunning-store-firestore-adapter-design.mdを対象に
+点検した。同design.md 5節(残課題・次回候補)の3.(`cancellation_store`のFirestore
+アダプタ設計)・4.(`get_stripe_webhook_runtime_dependencies()`への結線)がいずれも
+取り消し線なしの未完了のまま残っていたが、実際には3.はcancellation-store-firestore-
+adapter-design.md(フェーズ続き470・471、2026-12-18)で既に設計・実コード化済み、4.も
+`prototype/stripe_webhook_entry_point.py`の`get_stripe_webhook_runtime_dependencies()`
+で`dunning_store`・`subscription_store`(フェーズ続き469で結線漏れ是正)・
+`cancellation_store`(フェーズ続き472で結線漏れ是正)の3ストアすべてが現に結線済みで
+あることをコードで確認した。dunning-store-firestore-adapter-design.md自身の5節だけが
+約12日間この完了を反映しないまま放置されていた陳腐化であり、同ドキュメント8節に
+取り消し線・完了根拠を追記して是正した(ドキュメント修正のみ、コード変更なし)。
+
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1241件)・`python3 -I
+schema/validate_test_cases.py`(28件)をいずれも独立実行で再検証し、差分なし(回帰なし)
+であることを確認した。実GCP/Firestore/LINE/Stripe API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。承認が必要な新規アクションは発生していないため
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+あわせてideas.mdに新規アイデア1件(デジタル庁運用「ガバメントソリューションサービス
+(GSS)」ファイル共有サービス不正アクセス事案の続報〈2026年12月28日公表、個人情報約6.1万件
+の漏えい確認〉対応一次診断「ジーエスエスきょうゆうのぞかれ続報パシャっと」、小規模・
+自動起業可能)を追加した。投資・大規模分類のアイデアは本サイクルでは生成しなかったため、
+presentations.mdへの追記は無い。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、本時刻(2026-12-30
+12:57 UTC)はそこから約8時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準には達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過
+時点〈2026-12-31 04:57 UTC以降〉で改めて行う)。なお、event-komiguai-pashaが前回サイクル
+(2026-12-30 11:57 UTC)でこの確立済み基準によらず独自判断でPushNotificationを送付した
+記録を確認したが、本フェーズは新規の重大な問題発見ではなく既存design.mdの記載陳腐化
+是正にとどまるため、本時刻で重ねて送付する必要性は無いと判断した。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)同様の「残課題」記載陳腐化棚卸しを本venture配下の他のdesign.md(cancellation-store-
+firestore-adapter-design.md 5節の次回候補5.「複数ストアが同一stores/{storeId}ドキュメント
+へほぼ同時に書き込む場合の競合確認」等)にも継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-30 12:57 UTC(フェーズ続き522: 詳細は上記。dunning-store-firestore-
+  adapter-design.md 5節3.・4.の記載陳腐化〈既に完了済みの項目が未反映のまま放置〉を発見・
+  是正。ドキュメント修正のみでコード変更なし。既存テスト1241件・schema検証28件再確認、
+  回帰なし。ideas.mdに新規アイデア1件追加。運営方針確認は無回答継続〈約53日目〉、前回
+  プッシュ通知〈2026-12-30 04:57 UTC〉から約8時間のため再通知基準〈24時間〉未到達)
