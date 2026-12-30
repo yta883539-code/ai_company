@@ -102,11 +102,11 @@ web-form-hosting-selection.md選択肢Aの方針通り、フォーム配信(GET)
 いずれも2nd gen、Python 3.xランタイム、prototype/配下のコードをそのままエントリポイント
 として使える設計)。
 
-1. **申込フォーム**(GET `/`・POST `/submit-event`): inquiry-form-http-entry-point-
-   design.md・submit-event-form-http-entry-point-design.md相当
-   (prototype/inquiry_form_http_entry.py・cloud_function_submit_event_form.py)。
+1. **申込フォーム**(GET `/`・POST `/submit-event`): submit-event-form-http-entry-point-
+   design.md相当
+   (prototype/checkout_session_http_entry.py・cloud_function_submit_event_form.py)。
 2. **問い合わせフォーム**(POST `/inquiry`): inquiry-form-http-entry-point-design.md相当
-   (prototype/cloud_function_submit_inquiry.py)。
+   (prototype/inquiry_form_http_entry.py・prototype/cloud_function_submit_inquiry.py)。
 3. **Stripe Webhook受信**(POST `/webhook/stripe`): handle-stripe-webhook-http-entry-
    point-design.md(prototype/cloud_function_handle_stripe_webhook.py・
    stripe_webhook.py)。署名検証(ステップ3のWebhook署名シークレット使用)→冪等性チェック

@@ -7154,3 +7154,26 @@ cap-safeguard-design.md・deployment-runbook.md)の陳腐化点検を継続す�
   是正対象なし。コード変更なし、既存テスト252件・schema検証22件いずれもパス、回帰なし。
   運営方針確認の「前回通知済み」記載の裏付け不能性を踏まえ、本セッションの判断でオーナーへ
   PushNotificationを送付)
+
+- 最終更新: 2026-12-30 18:57 UTC(フェーズ249: deployment-runbook.mdステップ4「Cloud Run
+  functionsデプロイ(5関数)」のうち関数1(申込フォーム)・関数2(問い合わせフォーム)の
+  実装ファイル対応表記載に陳腐化を発見・是正。実際にはcloud_function_submit_event_form.py
+  (関数1)はcheckout_session_http_entry.pyの`receive_event_form_submission()`を呼び出し、
+  cloud_function_submit_inquiry.py(関数2)はinquiry_form_http_entry.pyの
+  `receive_inquiry_form_submission()`を呼び出す配線になっている(いずれもimport文で確認)が、
+  旧記載では逆に関数1側にinquiry_form_http_entry.pyを誤って記載し、関数2側の
+  inquiry_form_http_entry.pyへの言及自体が欠落していた。承認後に実デプロイ手順書を参照
+  しながら作業する際、実際のファイル対応と食い違ったまま進めてしまうリスクがあるため、
+  本フェーズで両項目の参照ファイル名を実際のimport関係に合わせて修正した。ドキュメントのみの
+  是正でコード変更なし。既存テスト252件(`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)いずれも
+  独立再検証しパス、回帰なし。実LLM/Stripe/GCP/Firestore/Billing API接続・支払い・
+  アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは今回
+  発生していない。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-30
+  04:57 UTC〉・独自判断による追加通知〈同日11:57 UTC〉のいずれからも24時間未満のため
+  本サイクルでの再通知は見送る(次回判断は2026-12-31 04:57 UTC以降)。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)
+deployment-runbook.mdの他ステップ(ステップ5以降)・他ventureのdeployment-runbook.mdにも
+同種のファイル対応表記載ミスがないか横展開確認する、(3)他venture・アイデア領域の前進
+(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
