@@ -12583,3 +12583,49 @@ store設定系)にも広げて継続する、(3)他venture・アイデア領域�
   なし。既存テスト1241件・schema検証28件再確認、回帰なし。ideas.mdに新規アイデア2件追加、
   presentations.mdに1件追記。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知
   〈2026-12-31 04:57 UTC〉から約8時間のため再通知基準〈24時間〉未到達)
+
+## 2026-12-31 18:57 UTC追記(フェーズ続き526): design.md陳腐化棚卸しをbookingRecordsスキーマ領域に拡張(是正対象なし)
+
+7venture中、最終更新が最も古かった本venture(前回フェーズ続き525は2026-12-31 12:57 UTC)が
+再度選定された。フェーズ続き525の次回候補(2)に沿い、design.md陳腐化棚卸しの対象を
+escalationWindows以外のスキーマ領域へ広げ、まずbookingRecords(予約確定履歴コレクション)を
+点検した。
+
+firestore-data-model.md 6節が定義するスキーマ(`slotKey`・`bookingDate`・`startMinutes`・
+`customerName`・`menu`・`statusOverride`・`reminderReplied`の7フィールド)と、実コード
+`prototype/firestore_booking_record_adapter.py`の`record_confirmed()`書き込み内容・
+`record_visited()`等の読み出しロジックを突き合わせたところ、フィールド名・型とも完全一致
+しており乖離は無かった。あわせて、firestore-composite-index-plan.md索引#6(`statusOverride`
+ASC, `bookingDate` ASC、COLLECTIONスコープ)と`firestore.indexes.json`44-50行目の実際の
+索引定義も内容が一致していることを確認し、firestore-security-rules-draft.mdは
+`stores/{storeId}`配下を`{subcollection=**}`の包括ルールで扱う設計のため、bookingRecordsも
+escalationWindowsと同様に個別記載なく既にカバーされていることを確認した。
+firestore-transaction-design.md・firestore-security-rules-emulator-verification.mdには
+bookingRecordsへの言及自体が無い(トランザクション化を要する設計ではなく、エミュレータ
+検証も未認証アクセスのdeny-all確認に留まるため対象外)ことも確認した。いずれも是正対象は
+見つからなかった(クリーン)。
+
+ドキュメント・コードの変更は伴わない点検のみ。`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`(1241件)・`python3 -I schema/validate_test_cases.py`(28件)をいずれも
+独立実行で再検証し、差分なし(回帰なし)であることを確認した。実GCP/Firestore/LINE/Stripe
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+アクションは発生していないためpending-approval.mdには全venture共通の運営方針確認の無回答
+継続状況のみ記録する。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近の
+オーナーへの直接プッシュ通知は本日2026-12-31 04:57 UTCに実施済みであり、本時刻(18:57 UTC)
+はそこから約14時間のため、established済みの「24時間以上無回答が続く場合に再通知する」
+基準にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点
+〈2027-01-01 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)design.md陳腐化棚卸しの対象をstore設定系(stores/{storeId}本体のフィールド群)にも
+広げて継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-31 18:57 UTC(フェーズ続き526: 詳細は上記。design.md陳腐化棚卸しを
+  bookingRecordsスキーマ領域〈firestore-data-model.md・firestore-composite-index-plan.md・
+  firestore.indexes.json・firestore-security-rules-draft.md〉に拡張点検し、いずれも
+  是正対象なし〈クリーン〉であることを確認。ドキュメント・コード変更なし。既存テスト
+  1241件・schema検証28件再確認、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回
+  プッシュ通知〈2026-12-31 04:57 UTC〉から約14時間のため再通知基準〈24時間〉未到達)
