@@ -175,8 +175,16 @@ message event側から呼び出す配線)は、本フェーズでは対象外と
   記載漏れとして発見・訂正。
 - ~~トライアル終了通知メッセージ自体(上記2(a))は本venture未設計。次の課題として残す。~~
   → フェーズ59(2026-09-09 08:00 UTC)でtrial-end-notification-design.mdとして設計した。
-  実コード実装・(B)期間到達経路用の日次スケジューラ本体は同ドキュメント6節の通り次の
-  課題として残る。
+  ~~実コード実装・(B)期間到達経路用の日次スケジューラ本体は同ドキュメント6節の通り次の
+  課題として残る。~~ → フェーズ444(本フェーズ)で発見・訂正: (B)期間到達経路用の
+  日次スケジューラは既にフェーズ112でdaily-scheduler-design.mdとして設計され、
+  `prototype/daily_scheduler.py`に`is_trial_end_report_due()`/
+  `select_due_trial_end_reports()`として実装済み(trial-end-notification-design.md
+  6節1点目で訂正済み)であり、本ドキュメントの記載だけが約335フェーズにわたり
+  旧状態(フェーズ59時点)のまま取り残されていた長期陳腐化だった。なお実際の
+  Cloud Function本体・LINE Push送信配線自体は引き続き次の課題として残る
+  (trial-end-notification-design.md 6節参照、実LINE Messaging API接続がオーナー
+  承認待ちのため)。
 - ~~意図検知(「有料プランを始めたい」等)のllm-system-prompt-draft.mdへの厳守事項追加
   (解約意図検知の厳守事項7aと対になる新規項目)は本ドキュメントでは未着手。~~
   → フェーズ57(2026-09-09 06:00 UTC)でllm-system-prompt-draft.mdに厳守事項7bとして

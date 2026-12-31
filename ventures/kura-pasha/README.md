@@ -4581,11 +4581,46 @@ presentations.mdの肥大化については過去サイクルで既に別途通�
 
 次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)他venture・アイデア領域の
 前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)、
-(3)本venture側のdesign.mdアルファベット順棚卸しサイクルの継続(次はchatbot-intent-
-classification-llm-prompt-draft.mdの次、chatbot-intent-classification-wiring-design.md・
-checkout-initiation-flow-design.mdの2件を予定)。
+(3)本venture側のdesign.mdアルファベット順棚卸しサイクルの継続(次は
+checkout-session-completed-plan-event-order-guard-design.mdを予定)。
 - 最終更新: 2026-12-31 09:57 UTC(フェーズ443: 詳細は上記。chatbot-intent-classification-
   design.md・chatbot-intent-classification-llm-prompt-draft.mdの2件を点検、後者の
   「残課題」節の長期陳腐化〈約3か月〉を発見・是正。run_all_tests.py 30ファイル全件・
   schema検証40件パス、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知
   〈2026-12-31 04:57 UTC〉から約5時間のため再通知基準〈24時間〉未到達)
+
+フェーズ444(2026-12-31 16:57 UTC): design.mdアルファベット順棚卸しサイクルを継続し、
+chatbot-intent-classification-wiring-design.md・checkout-initiation-flow-design.mdの
+2件を点検した。前者は是正対象なし(6節の残課題は実LLM接続待ちの範囲のみで整合)。
+後者「残課題」節に約335フェーズ(2026-09-09 フェーズ59時点から現在まで)取り残されて
+いた長期陳腐化を発見・是正: 「(B)期間到達経路用の日次スケジューラ本体は次の課題として
+残る」という記載が、実際にはフェーズ112でdaily-scheduler-design.mdとして設計・
+`prototype/daily_scheduler.py`の`is_trial_end_report_due()`/
+`select_due_trial_end_reports()`として実装済み(参照先のtrial-end-notification-
+design.md 6節自体は当時既に訂正済みだったが、本ドキュメント側の記載だけが旧状態の
+まま残っていた)。取り消し線と解消先ドキュメント・現状(実際のCloud Function本体・
+LINE Push送信配線は引き続きオーナー承認待ちで次の課題)への参照を付記して是正した。
+ドキュメントのみの修正でコード変更なし。既存テスト30ファイル(`python3 -I
+prototype/run_all_tests.py`)・schema検証40件(`python3 -I
+schema/validate_test_cases.py`)いずれもパス、回帰なし。実LLM/Stripe/GCP/Firestore/
+LINE/Billing API接続、支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションは発生していないためpending-approval.mdへの新規追記は
+行わない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(約53日目)。直近のオーナーへの直接プッシュ通知は2026-12-31 04:57 UTCに実施済みであり、
+本フェーズ時点でそこから約12時間のため、established済みの「24時間以上無回答が続く
+場合に再通知する」基準には本フェーズ時点でまだ到達していない。本フェーズでの再通知は
+見送る(次回判断は2026-12-31 04:57 UTC+24時間以降)。ideas.md・pending-approval.md・
+presentations.mdの肥大化については過去サイクルで既に別途通知済みのため、本フェーズ
+では重複通知を避けるため追送しない。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)他venture・アイデア領域の
+前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)、
+(3)本venture側のdesign.mdアルファベット順棚卸しサイクルの継続(次は
+checkout-session-completed-plan-event-order-guard-design.mdを予定)。
+- 最終更新: 2026-12-31 16:57 UTC(フェーズ444: 詳細は上記。chatbot-intent-classification-
+  wiring-design.md・checkout-initiation-flow-design.mdの2件を点検、後者の「残課題」節の
+  長期陳腐化〈約335フェーズ〉を発見・是正。run_all_tests.py 30ファイル全件・schema検証
+  40件パス、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知
+  〈2026-12-31 04:57 UTC〉から約12時間のため再通知基準〈24時間〉未到達)
