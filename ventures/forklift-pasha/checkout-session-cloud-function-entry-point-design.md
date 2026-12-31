@@ -42,6 +42,12 @@ access-url-reissue-http-entry-point-design.mdの既存方針があればそれ�
 
 ## 3. `create_checkout_session()`
 
+**(フェーズ349で現状の`prototype/checkout_session.py`実装に合わせて更新。当初案は
+`checkout_session_params`をJSONでそのまま返す設計だったが、フェーズ143
+`plan-selection-submission-wiring-design.md`・フェーズ144での先行実装により
+`checkout_session_creator`経由でCheckout URLを取得し`redirect_url`を返す方式へ変更済み。
+以下は現状のコードと同期した内容。)**
+
 ```python
 def create_checkout_session(
     access_token: "str | None",
@@ -49,6 +55,7 @@ def create_checkout_session(
     *,
     access_token_store: AccessTokenStoreProtocol,
     operator_store: FleetOperatorStoreProtocol,
+    checkout_session_creator: CheckoutSessionCreatorProtocol,
 ) -> CheckoutSessionResult:
     if not access_token:
         return CheckoutSessionResult(status_code=404, error="access_token_not_found")
@@ -64,57 +71,68 @@ def create_checkout_session(
         email=operator_store.get_email(internal_id),
         existing_stripe_customer_id=operator_store.get_stripe_customer_id(internal_id),
     )
-    return CheckoutSessionResult(status_code=200, checkout_session_params=params)
+    session = checkout_session_creator.create(params)
+    return CheckoutSessionResult(
+        status_code=200, checkout_session_params=params, redirect_url=session.url
+    )
 ```
 
 - `build_checkout_session_params()`(フェーズ124、既存の純粋関数)はそのまま流用し、本関数が
   追加するのは「access_tokenからinternal_idを解決する」「email/stripe_customer_idを
-  operator_storeから読む」「plan_idの事前チェック」の3点のみ。
+  operator_storeから読む」「plan_idの事前チェック」「`checkout_session_creator`経由での
+  Checkout URL取得」の4点。
 - `internal_id`が未知の値でも`build_checkout_session_params()`自体はエラーにしない
   (`internal_id`の形式チェックのみ)ため、`access_token_store`側で事前に実在確認する
   本関数の役割が必須となる。
 - email・stripe_customer_idが共に`None`の場合(新規・未設定)でも
   `build_checkout_session_params()`は両方未設定のまま呼べる(既存の`Optional`仕様通り)。
+- `checkout_session_creator`は実Stripe接続(オーナー承認待ち)までの間`MockCheckoutSessionCreator`
+  (ダミーのCheckout URLを組み立てるのみ、課金・外部送信は発生しない)を使う(フェーズ144)。
 
 ## 4. `main(request)`
 
+**(フェーズ349で現状の`prototype/checkout_session.py`実装に合わせて更新。当初案のJSON
+返却〈200〉から、フェーズ144でStripe Checkout URLへの303リダイレクト返却に変更済み。)**
+
 ```python
-def main(request):
+def main(request, *, runtime_dependencies=None):
     access_token = request.args.get("access_token")
     plan_id = request.args.get("plan")
     result = create_checkout_session(
         access_token,
         plan_id,
-        **get_checkout_runtime_dependencies(),
+        **(runtime_dependencies if runtime_dependencies is not None else get_checkout_runtime_dependencies()),
     )
     if result.status_code == 200:
-        return result.checkout_session_params, 200
+        return "", 303, {"Location": result.redirect_url}
     return (result.error or "error"), result.status_code
 ```
 
 course-set-pasha/line-reservation-aiの`main()`と異なり、LIFF未登録による`NotImplementedError`
 処理(501)は不要(本venture認証方式に`verify_id_token`相当の外部サービス未接続ステップが
-無いため)。
+無いため)。`runtime_dependencies`引数はフェーズ145で追加された(テスト・簡易ローカル
+サーバーが事前にaccess_token・operatorを登録済みのストアを注入できるようにするため。実Cloud
+Functions環境ではキーワード引数を渡さない限り従来どおりの挙動)。
 
 `get_checkout_runtime_dependencies()`は`stripe_webhook.get_stripe_runtime_dependencies()`と
-対称の構成で、`InMemoryAccessTokenStore()`・`InMemoryFleetOperatorStore()`をそれぞれ1つ
-生成する(実Firestore接続後は同一インスタンスをプロセス間で共有する構成に差し替える、
-他venture既知の限界と同様)。
+対称の構成で、`InMemoryAccessTokenStore()`・`InMemoryFleetOperatorStore()`・
+`MockCheckoutSessionCreator()`をそれぞれ1つ生成する(実Firestore接続後は同一インスタンスを
+プロセス間で共有する構成に差し替える、他venture既知の限界と同様)。
 
 ## 5. 残課題
 
-- `checkout_session_params`を実際にStripe Checkout Session作成APIへ渡し、返り値のURLを
-  レスポンスとして返す処理は、実Stripeアカウント接続(オーナー承認待ち、pending-
-  approval.md 2026-10-06 22:00 UTC記載)後の課題として残る。
-- `plan-selection.html`側のボタン(現在`disabled`固定)から本エンドポイントへの実際の
-  送信配線(`access_token`をどう取得するか、URLパス`/f/{accessToken}`からの抽出を含む)は
-  次回候補とする→フェーズ143`plan-selection-submission-wiring-design.md`で設計済み
-  (結論: JSのfetch呼び出しは不要、サーバー側レンダリング+プレーンな`<a href>`、かつ
-  `main()`はJSON返却からStripe Checkout URLへのHTTPリダイレクト返却に変更する方式)。
-  実HTML・実装への反映は実Stripe接続待ちのため次回以降の課題として残る。
+- `MockCheckoutSessionCreator`を実際の`stripe.checkout.sessions.create(**params)`呼び出しに
+  差し替える処理(`CheckoutSessionCreatorProtocol`を実装する実クラスへの切り替え)は、実Stripe
+  アカウント接続(オーナー承認待ち、pending-approval.md 2026-10-06 22:00 UTC記載)後の課題
+  として残る。
+- `plan-selection.html`側のボタン(現在`disabled`固定)を実際の`<a href>`に差し替える作業
+  (設計はフェーズ143`plan-selection-submission-wiring-design.md`で確定済み)自体は、実
+  Stripe接続待ちのため次回以降の課題として残る。
 - 実Cloud Functionsデプロイ・実ドメイン確定はオーナー承認待ちの範囲内(tech-stack.md
   「未検証・残課題」参照)。
 
-最終更新: 2026-10-12 19:00 UTC(フェーズ142: Webフォームバックエンドのルーティング方針
-〈1Cloud Function=1エンドポイント、多重化ルーターは不要〉を確定し、Checkout Session発行
-エンドポイントの認証方式〈LIFF IDトークンではなく既存のaccess_token機構を流用〉を設計した)
+最終更新: 2026-12-31 08:57 UTC(フェーズ349: 本ファイル3節・4節のコード例が、フェーズ144・
+145で`prototype/checkout_session.py`に実際に反映済みだった`checkout_session_creator`経由の
+303リダイレクト方式・`runtime_dependencies`引数に追従しておらず、フェーズ142時点のJSON返却
+案のまま約2.5か月間放置されていた陳腐化を発見・是正した。コード変更は伴わず、既存の
+`prototype/checkout_session.py`実装とドキュメントの記載を一致させる修正のみ)

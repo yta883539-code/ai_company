@@ -68,8 +68,18 @@ plan_id同期が本来の事業者に届かなくなる可能性がある。
   (`canceled_at`書き込み)と`customer.subscription.created`(`canceled_at`クリア)は、
   解約後の即時再契約時に配信順序が入れ替わった場合、再契約後に遅延配信された解約イベントが
   `canceled_at`を誤って再設定してしまう可能性があり、同種の欠落が疑われるため優先度が高い。
+  **(解消済み フェーズ214・subscription-lifecycle-event-order-guard-design.md:
+  `handle_customer_subscription_deleted()`/`handle_customer_subscription_created()`双方に
+  event_timeベースのガードを追加し、解約直後の再契約シナリオでの誤った`canceled_at`再設定を
+  防止済み。`invoice.payment_failed`/`invoice.payment_succeeded`はpayment-failure-event-
+  order-guard-design.mdで別フィールド〈`payment_failure_detected_at`〉を扱う独立ガードとして
+  後続フェーズで対応済み。)**
 - event-komiguai-pasha・oshien-pasha(いずれもStripe決済導線自体が設計途上)の同種ガード
   有無の確認は未実施。
+  **(解消済み stripe-event-idempotency-design.md・payment-failure-event-order-guard-
+  design.md: event-komiguai-pashaは結合実装待ち、oshien-pashaはWebhook未実装のため、両
+  venture側の横展開確認自体がそれぞれの実装着手後の課題として持ち越されることを確認・
+  明記済み〈未実施のまま放置されていたわけではなく、確認不能な理由が記録済みの状態〉。)**
 
 ## 5. テスト
 

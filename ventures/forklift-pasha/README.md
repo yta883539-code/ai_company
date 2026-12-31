@@ -8986,11 +8986,64 @@ LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作
 一切行っていない。
 
 次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
-のアルファベット順棚卸しを継続し、次はcheckout-session-cloud-function-entry-point-design.md
-以降を点検する、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを
-次回以降も優先的に選定する運用を継続)。
+のアルファベット順棚卸しを継続し、次はchannel-partner-exploration.mdの次
+(checkout-session-completed-event-order-guard-design.mdの次、ci-setup.md以降)を点検する、
+(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に
+選定する運用を継続)。
 - 最終更新: 2026-12-31 00:57 UTC(フェーズ348: 詳細は上記。channel-partner-exploration.md・
   checkout-runtime-dependency-failure-applicant-message-design.mdの2件を点検、いずれも
   是正対象なし。既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
   アイデア2件追加、presentations.mdに1件追記。運営方針確認は無回答継続〈約53日目〉、前回
   プッシュ通知〈2026-12-30 04:57 UTC〉から約20時間のため再通知基準〈24時間〉未到達)
+
+本フェーズ(349)では、アルファベット順棚卸しを継続し、checkout-session-cloud-function-
+entry-point-design.md・checkout-session-completed-event-order-guard-design.mdの2件を点検
+した。
+
+- **checkout-session-cloud-function-entry-point-design.md(フェーズ142)**: 3節
+  `create_checkout_session()`・4節`main(request)`のコード例が、フェーズ144・145で
+  `prototype/checkout_session.py`に実際に反映済みだった`checkout_session_creator`経由の
+  Checkout URL取得・303リダイレクト返却方式・`runtime_dependencies`引数に追従しておらず、
+  フェーズ142時点のJSON返却案のまま約2.5か月間放置されていた長期陳腐化を発見した。実装
+  コード自体は既にフェーズ144・145で先行実装済みでありコード変更は不要だったため、ドキュメント
+  側のコード例・残課題節を現状の実装(`prototype/checkout_session.py`)に合わせて修正した。
+- **checkout-session-completed-event-order-guard-design.md(フェーズ213)**: 「4. スコープ外」
+  節が「次回以降の棚卸し候補」としていた(1)`customer.subscription.deleted`/`created`への
+  同種ガード横展開は、実際には直後のフェーズ214(subscription-lifecycle-event-order-guard-
+  design.md)で既に実装済みであり、(2)event-komiguai-pasha・oshien-pashaの同種ガード確認も
+  後続のstripe-event-idempotency-design.md・payment-failure-event-order-guard-design.mdで
+  「各venture側の実装着手待ち」として整理済みであることを確認した。いずれも実質的には解消済み
+  (または確認不能な理由が記録済み)にもかかわらず本ファイルの記載が未解消のまま残っていた
+  陳腐化のため、該当箇所に解消済み注記を追記した。
+
+2件とも実装コード自体に変更はなく、ドキュメントの記載を既存実装・既存後続フェーズの結論に
+一致させる修正のみ(新たなWebSearch・候補発掘・対外接触は伴わない)。既存テスト148件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証11件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、いずれもパス
+(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・外部
+公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する(新規
+記載は追加していない)。あわせてideas.mdに新規アイデア2件(元日「初日の出」バスツアーを
+催行する個人〜小規模の貸切バス事業者・旅行代理店向け荒天時催行可否判断&中止・代替案内文
+生成「はつひのでツアーパシャっと」小規模・自動起業可能、その発展版の全国横断気象連動催行
+判断&代替配車ネットワーク投資・大規模)を追加し、presentations.mdに後者のプレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知はoshien-pashaフェーズ256(2026-12-31 04:57 UTC)に実施済みであり、本時刻
+(08:57 UTC)はそこから約4時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準には達しておらず、本サイクルでの再通知は見送る(次回判断は2026-12-31
+04:57 UTCから24時間後の2027-01-01 04:57 UTC以降)。実LLM/Stripe/GCP/Firestore/LINE/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
+のアルファベット順棚卸しを継続し、次はci-setup.md以降を点検する、(3)他venture・アイデア
+領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-31 08:57 UTC(フェーズ349: 詳細は上記。checkout-session-cloud-function-
+  entry-point-design.md・checkout-session-completed-event-order-guard-design.mdの2件を
+  点検、いずれも長期陳腐化〈実装は既に先行/後続フェーズで解消済みだがドキュメント記載が
+  未追従〉を発見・是正。コード変更なし、既存テスト148件・schema検証11件いずれもパス、
+  回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追記。運営方針確認は
+  無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉から約4時間のため再通知
+  基準〈24時間〉未到達)
