@@ -7326,3 +7326,66 @@ Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公
   252件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加。運営方針確認は
   無回答継続〈約53日目〉、前回プッシュ通知〈04:57 UTC〉から約10時間のため再通知基準未到達、
   見送り)
+
+## フェーズ253(2026-12-31 21:57 UTC定例更新): billing-budget-cap-safeguard-design.md横展開確認の継続、forklift-pasha・course-set-pashaの2venture側文書に同種の長期陳腐化を発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新フェーズ252・2026-12-31 14:57 UTC)が
+再度選定された。フェーズ252「次回候補」(2)に沿い、他6venture(line-reservation-ai・
+kura-pasha・oshien-pasha・course-set-pasha・aircon-pasha・forklift-pasha)側の
+billing-budget-cap-safeguard-design.mdに、本venture側で発見したのと同種の「他venture閾値記載
+の事実関係」誤りがないか横展開確認した。
+
+- line-reservation-ai・kura-pasha・oshien-pasha: 自venture自身の暫定値(500円)をline-
+  reservation-aiの値と照合する記載のみで、aircon-pasha・forklift-pashaの実際の値(約52,000円・
+  3,000円)について誤った言及はないことを確認(是正対象なし)。
+- forklift-pasha: 2箇所で同種の長期陳腐化を発見・是正した。(1)「提案」節1が、本venture自身の
+  閾値(3,000円)を他venture比較する際にaircon-pashaを「暫定値500円採用venture」の一つとして
+  挙げていたが、aircon-pashaは本文書作成(2026-11-13 23:00 UTC)より前のフェーズ378
+  (2026-11-13 01:00 UTC)で既に独自の約52,000円へ変更済みであり、作成当初から事実と異なって
+  いた。(2)「未確定・今後の課題」最終項目が「(event-komiguai-pashaの)暫定予算額は他6venture
+  同額の月間500円に設定された」と記載していたが、これは本venture自身(3,000円)・aircon-pasha
+  (約52,000円)の2ventureを誤って500円グループに含めており、作成当初(2026-11-14 07:00 UTC)
+  から約48日間事実と異なっていた。いずれもforklift-pasha側で該当箇所を訂正した。
+- course-set-pasha: 「提案」節1が、本venture自身の閾値(500円)を「他ventureと同じ」とだけ
+  記載し、その直前の背景節でaircon-pashaを含む4venture名を列挙していたため、aircon-pashaも
+  500円であるかのように読める記載になっていた。aircon-pashaは本文書作成(2026-11-13 22:00 UTC)
+  より前のフェーズ378(2026-11-13 01:00 UTC)で既に約52,000円へ変更済みであり、作成当初から
+  事実と異なっていた長期陳腐化(約48日間)であったため、対象venture名(line-reservation-ai・
+  kura-pasha・oshien-pasha)を明記する形に訂正した。
+
+いずれもドキュメントの記載訂正のみでコード変更は伴わない。forklift-pasha側で既存テスト
+(`python3 -I prototype/run_all_tests.py`、29ファイル全パス)・schema検証(`python3 -I
+schema/validate_test_cases.py`、11件中11件パス)、course-set-pasha側で既存テスト(`python3 -I
+-m unittest discover -s prototype -p "test_*.py"`、963件パス)・schema検証(`python3 -I
+schema/validate_test_cases.py`、22件中22件パス)をそれぞれ独立再検証し、いずれもパス(回帰なし)
+を確認した。本venture自身も既存テスト252件(`python3 -I -m unittest discover -s prototype -p
+"test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を再検証しパス
+(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・外部公開・
+送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する。あわせて
+ideas.mdに新規アイデア2件(個人経営の居酒屋・バー・酒販店向け「鏡開き」樽酒イベントの発注量・
+会費集計・進行表生成「かがみびらきパシャっと」〈小規模・自動起業可能〉、その発展版〈投資・
+大規模〉)を追加し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-31 04:57 UTCに実施済みであり、本時刻(21:57 UTC)はそこから約17時間
+のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には達しておらず、
+本サイクルでの再通知は見送る(次回判断は2027-01-01 04:57 UTC以降)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)本フェーズで
+billing-budget-cap-safeguard-design.mdの横展開確認(7venture全て)が完了したため、次は別種の
+横展開監査(例: 各ventureのcloud-monitoring-alert-policy-design.md記載のアラート閾値・対象
+関数件数の横並び比較)の着手を検討する、(3)他venture・アイデア領域の前進(7venture中、最終
+更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-31 21:57 UTC(フェーズ253: billing-budget-cap-safeguard-design.md横展開
+  確認を完了。forklift-pasha〈2箇所〉・course-set-pasha〈1箇所〉で、aircon-pasha・forklift-pasha
+  自身を誤って「500円採用venture」に含めていた長期陳腐化〈最長約48日間〉を発見・是正。
+  line-reservation-ai・kura-pasha・oshien-pashaは是正対象なし。本venture側コード変更なし、
+  既存テスト252件・schema検証22件、forklift-pasha側29ファイル・schema11件、course-set-pasha側
+  963件・schema22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに
+  1件追記。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知〈04:57 UTC〉から約17時間の
+  ため再通知基準未到達、見送り)
+(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。

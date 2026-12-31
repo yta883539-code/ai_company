@@ -39,10 +39,16 @@ line-reservation-ai(2026-11-11 04:00 UTC、フェーズ続き386)が、約19日�
 ## 提案: Billing Budget(予算アラート)+ 閾値到達時の自動停止による上限保証
 line-reservation-aiのbilling-budget-cap-safeguard-design.md(2026-11-11 04:00 UTC)と同じ構成を
 本venture用に採用する。ただし上記の通り本ventureは顧客単位の最大原価(複数台プラン1件あたり
-最大約598円/月)が他venture(line-reservation-ai・kura-pasha・aircon-pasha・oshien-pasha・
-course-set-pashaが採用した暫定値500円)より大きいため、暫定予算額は500円ではなく、複数台プラン
+最大約598円/月)が他venture(line-reservation-ai・kura-pasha・oshien-pasha・course-set-pashaが
+採用した暫定値500円)より大きいため、暫定予算額は500円ではなく、複数台プラン
 顧客が数件立ち上がっても即座に閾値へ達しない水準として暫定的に月間3,000円を採用する(50%・90%・
-100%到達時にオーナー宛メール通知)。
+100%到達時にオーナー宛メール通知)。(2026-12-31 21:57 UTC〈フェーズ253、event-komiguai-pasha
+側セッション〉是正: 本節はaircon-pashaも500円採用venture側として挙げていたが、aircon-pashaは
+1顧客あたりのLLM原価がさらに重い(契約業者の繁忙期対応プランで最大約1,732.5円/月)ことを理由に
+本ventureより前のフェーズ378〈2026-11-13 01:00 UTC〉時点で既に独自の約52,000円へ変更済みで
+あり、本文書作成〈2026-11-13 23:00 UTC〉より前から事実と異なっていた。aircon-pashaを比較対象
+から除外し、500円を採用しているのはline-reservation-ai・kura-pasha・oshien-pasha・
+course-set-pashaの4ventureのみである旨を訂正した。)
 
 1. GCPプロジェクト作成・Blazeプランへのアップグレード直後に、請求先アカウント単位でBilling
    Budgetを作成する。暫定予算額は月間3,000円(複数台プラン顧客が最大5件程度稼働しても閾値に
@@ -94,9 +100,15 @@ course-set-pashaが採用した暫定値500円)より大きいため、暫定予
   (2026-11-14 05:00 UTC)で既に横展開が完了していたことをフェーズ235(2026-11-14 07:00 UTC)で
   確認した。event-komiguai-pasha/billing-budget-cap-safeguard-design.mdの通り、単発生成・
   Stripe one-time payment向けの決済モデルでもBilling Budgetの前提(GCP側の月次コスト監視、顧客
-  からの収益認識モデルとは独立)が揺るがないことが確認され、暫定予算額は他6venture同額の月間
+  からの収益認識モデルとは独立)が揺るがないことが確認され、event-komiguai-pasha自身の暫定予算額は
   500円に設定された。これにより7venture全ての横展開が完了しており、本venture側に残る検討課題は
-  ない。
+  ない。(2026-12-31 21:57 UTC〈フェーズ253、event-komiguai-pasha側セッション〉是正: 「暫定予算額は
+  他6venture同額の月間500円に設定された」という記載は、本venture自身〈3,000円〉・aircon-pasha
+  〈約52,000円〉の2ventureが実際には500円ではないため事実と異なっていた長期陳腐化〈作成当初
+  2026-11-14 07:00 UTCから約48日間〉であり、「他6venture」という表現を削除し
+  event-komiguai-pasha自身の値のみを指す記載に訂正した。500円を採用しているのはline-
+  reservation-ai・kura-pasha・oshien-pasha・course-set-pasha・event-komiguai-pashaの5venture、
+  独自の高い値を採用しているのはaircon-pasha〈約52,000円〉・本venture〈3,000円〉の2venture。)
 
 最終更新: 2026-11-13 23:00 UTC(新規作成: line-reservation-aiのbilling-budget-cap-
 safeguard-design.mdをforklift-pasha向けに横展開。当初の横展開対象5venture全ての設計が完了。
@@ -104,3 +116,8 @@ safeguard-design.mdをforklift-pasha向けに横展開。当初の横展開対�
 最終更新: 2026-11-14 07:00 UTC(フェーズ235: 上記「未確定・今後の課題」最終項目が、
 event-komiguai-pasha側フェーズ118〈2026-11-14 05:00 UTC〉で既に解消済みだった陳腐化記載である
 ことを発見・是正。コード変更なし、文書訂正のみ。)
+最終更新: 2026-12-31 21:57 UTC(event-komiguai-pasha側フェーズ253: 本文書内の2箇所
+〈「提案」節の暫定値比較、「未確定・今後の課題」節の7venture横展開完了記載〉が、いずれも
+aircon-pasha〈約52,000円〉・本venture自身〈3,000円〉を誤って「500円」のグループに含めていた
+長期陳腐化を発見・是正。500円採用はline-reservation-ai・kura-pasha・oshien-pasha・
+course-set-pasha・event-komiguai-pashaの5ventureのみ。本venture側コード変更なし、文書訂正のみ。)
