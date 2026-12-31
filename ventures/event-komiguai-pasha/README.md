@@ -7226,4 +7226,52 @@ forklift-pasha・oshien-pasha)に継続する、(3)他venture・アイデア領�
   line-reservation-ai側〉。kura-pasha・course-set-pashaは是正対象なし。本venture側コード
   変更なし、既存テスト252件・schema検証22件再確認、回帰なし。運営方針確認は無回答継続
   〈約53日目〉、本セッションの判断でオーナーへ直接状況を要約通知する)
+
+## フェーズ251(2026-12-31 07:57 UTC定例更新): deployment-runbook.mdファイル対応表の横展開確認を完了(残り3venture、是正対象なし)
+
+7venture中、最終更新が最も古かった本venture(前回更新フェーズ250・2026-12-31 01:57 UTC)が
+再度選定された。フェーズ250「次回候補」(2)に沿い、deployment-runbook.mdファイル対応表の
+横展開確認を残り3venture(aircon-pasha・forklift-pasha・oshien-pasha)に対して実施した。
+
+- aircon-pasha: ステップ4記載の6関数(cloud_function_webhook.py・budget_cap_auto_disable.py・
+  stripe_webhook.py・cloud_function_application_form_submission.py・
+  cloud_function_run_daily_checks.py・cloud_function_send_deletion_candidate_final_
+  confirmations.py)がいずれもprototype/配下に実在することを確認。記載ミスなし。
+- forklift-pasha: ステップ4記載の8関数相当(checkout_session.py・stripe_webhook.py・
+  cloud_function_send_trial_end_emails.py・cloud_function_send_payment_failure_
+  reminders.py・cloud_function_send_deletion_confirmations.py・budget_cap_auto_disable.py・
+  form_submission_flow.py・access_url_reissue_handler.py)がいずれもprototype/配下に実在
+  することを確認。記載ミスなし。
+- oshien-pasha: ステップ4記載の5関数(generation_request_handler.py・stripe_webhook.py・
+  checkout_result_page_handler.py・access_url_resend_handler.py・
+  budget_cap_auto_disable.py)がいずれもprototype/配下に実在することを確認。記載ミスなし。
+
+フェーズ250で発見したline-reservation-aiの記載漏れのような「関数とデプロイ対象ファイル名の
+対応表記載ミス」は、残り3venture(aircon-pasha・forklift-pasha・oshien-pasha)のいずれにも
+存在しないことを確認した。これにより、7venture全てのdeployment-runbook.mdファイル対応表の
+横展開確認が完了した(line-reservation-ai・kura-pasha・course-set-pasha・aircon-pasha・
+forklift-pasha・oshien-pashaの6venture確認済み、本venture自身は横展開確認の起点でありファイル
+対応表の自己点検対象外)。
+
+本venture自身のコード変更は伴わないが、既存テスト252件(`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)を
+いずれも独立再検証しパス(回帰なし)を確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)に
+ついて、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの直接プッシュ通知は
+2026-12-31 04:57 UTCに実施済みであり、本時刻(07:57 UTC)はそこから約3時間のため、established
+済みの「24時間以上無回答が続く場合に再通知する」基準には達しておらず、本サイクルでの再通知は
+見送る(次回判断は24時間経過時点〈2027-01-01 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)
+deployment-runbook.mdファイル対応表の横展開確認が全venture完了したため、次は別種の横展開監査
+(例: 各ventureのbilling-budget-cap-safeguard-design.md記載の予算アラート閾値設定の横並び比較
+等)の着手を検討する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-31 07:57 UTC(フェーズ251: deployment-runbook.mdファイル対応表の横展開
+  確認を残り3venture〈aircon-pasha・forklift-pasha・oshien-pasha〉に対して実施、いずれも記載
+  ミスなしを確認し全venture横展開確認を完了。本venture側コード変更なし、既存テスト252件・
+  schema検証22件再確認、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知
+  〈04:57 UTC〉から約3時間のため再通知基準未到達、見送り)
 (7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
