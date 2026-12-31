@@ -397,12 +397,29 @@ stores/{storeId}/notificationLogEntries
 EscalationConsolidator の `_Window`(集約通知の時間窓管理)に対応する。
 ```
 {
-  windowStartAt: <Timestamp>,
-  countInWindow: 0,
+  windowOpenedAt: <Timestamp>,
+  lastEventAt: <Timestamp>,
   reopenCount: 0,       // escalation-consolidation-logic.md「再発火3回目で都度通知」用
-  lastEventAt: <Timestamp>
+  queued: [],           // ウィンドウ内に貯めたイベント本体(まとめ通知の送信元データ)
+  queuedCount: 0        // queuedの件数を複製した数値フィールド。Firestoreは配列の
+                         // 非空判定を効率的にクエリできないため、flush_due_windows()の
+                         // 横断クエリ(`queuedCount > 0 AND windowOpenedAt < ...`)用に
+                         // queuedと同時に更新する(firestore-transaction-design.md
+                         // 「flush_due_windows()のクエリ設計」準拠)
 }
 ```
+(訂正 2026-12-31 05:57 UTC: 上記は従来`windowStartAt`・`countInWindow`という
+フィールド名で記載されていたが、本ファイルより後に作成されたfirestore-transaction-
+design.md(2026-08-01 23:00 UTC新規作成、README.md参照)が`flush_due_windows()`の
+横断クエリ実現のため`queued`配列+`queuedCount`数値フィールドを並存させる設計に
+具体化し、firestore-composite-index-plan.md・firestore-traffic-cost-estimate.mdも
+いずれも`windowOpenedAt`/`queuedCount`の名称で複合インデックス・課金試算を整理
+済みだったにもかかわらず、本ファイルの元のスキーマ記載だけが更新時の名称変更・
+フィールド追加に追従しないまま残っていた〈`countInWindow`という実体の無いフィールド
+名も含め、EscalationConsolidatorの`_Window`データクラス〈window_opened_at・
+last_event_at・refire_count・queued〉とも不整合だった〉。今回、authoritativeな
+firestore-transaction-design.md側の名称・構造に合わせて是正した。)
+
 書き込み頻度は集約対象になるエスカレーション発生時のみで、`bookingSlots`と同様
 Firestoreトランザクションでの読み書きが必要になる可能性が高い
 (同一顧客からの連続イベントが短時間に重なるケースがあるため)。

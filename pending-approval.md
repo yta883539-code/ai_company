@@ -1,5 +1,15 @@
 # 承認待ちアクション
 
+日時: 2026-12-31 05:57 UTC
+venture: line-reservation-ai(前進対象)・ideas.md新規追加2件(小規模・自動起業可能1件、投資・大規模1件)・presentations.md追記1件・全venture共通の運営方針確認・新規承認依頼ではない
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(0) 本サイクル開始時、本コンテナのgitがdetached HEAD(1a1c0d7、前回04:57 UTCのcommit)で起動していることを発見した。`git rev-parse`でlocalのmain branchがbffa1f9(1つ前のcommit)を指したまま取り残されていたため、origin/mainを確認したところ既にorigin側は1a1c0d7まで反映済み(前回サイクルのpushは実際には成功していた)であることを確認し、データ損失は無いと判断した。`git checkout main`→`git merge --ff-only 1a1c0d7`でローカルのmain branchをorigin/mainに追従させたのみで、新たなpush・force操作は行っていない。
+(1) 7venture中、最終更新が最も古かったline-reservation-ai(前回更新2026-12-30 20:57 UTC台続き521〜・直近は2026-12-31 01:57 UTCの外部発見是正)を選定した。firestore-transaction-design.md「flush_due_windows()のクエリ設計」節が定義する`queued`配列+`queuedCount`数値フィールドの設計(firestore-composite-index-plan.md・firestore-traffic-cost-estimate.mdもこの名称で複合インデックス・課金試算を整理済み)と、firestore-data-model.md「5. stores/{storeId}/escalationWindows/{sessionId}」節のスキーマ記載(`windowStartAt`・`countInWindow`という、他のどのdesign.mdにも実コード〈EscalationConsolidatorの`_Window`データクラス〉にも存在しないフィールド名)が食い違っていることを発見した。firestore-transaction-design.md側が後から作成された(2026-08-01 23:00 UTC)authoritativeな設計であるにもかかわらず、firestore-data-model.md側のスキーマ記載がその後の名称変更・フィールド追加(`queued`/`queuedCount`の新設)に追従しないまま残っていた長期陳腐化と判断し、firestore-data-model.md側を`windowOpenedAt`/`reopenCount`/`queued`/`queuedCount`に是正した。ドキュメント修正のみでコード変更は伴わない。`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1241件)・`python3 -I schema/validate_test_cases.py`(28件)をいずれも独立実行で再検証し、回帰なしを確認した。
+(2) ideas.mdに新規アイデア2件を追加した。(a)個人経営の酒屋・米屋・燃料店(灯油配達)・豆腐店等、今なお常連客に「つけ払い(掛け売り)」を認めている業態向け、大晦日「掛け取り」訪問先リスト・声掛け文案生成「かけとりパシャっと」(小規模・自動起業可能。ideas.md内を「掛け取り」「掛け売り」「つけ払い」「掛け帳」で検索し0件〈初出〉を確認し、既出の「えんりょがちパシャっと」〈学習塾等の月謝督促、毎月の継続督促が対象〉とは対象業態・集金タイミングが異なり重複しないことを確認した。第三者からの債権回収代行〈要許可業務〉には該当しない設計である旨を明記)、(b)上記の発展版、掛け帳OCR化・複数世代経営店横断の「つけ払い」債権管理クラウド(投資・大規模、手書き文字認識の専用OCRモデル開発・決済事業者との提携交渉という小規模版のLLM API従量課金のみでは賄えない規模の投資を要するため投資版として分離)。
+(3) presentations.mdに(b)の簡易プレゼン(課題・機会・必要投資概算・リスク・推奨アクション)を追記した。
+(4) 2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの直接プッシュ通知は本日2026-12-31 04:57 UTCに実施済みであり、本時刻(05:57 UTC)はそこから約1時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には全く達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-31 28:57 UTC相当、すなわち2027-01-01 04:57 UTC以降〉で改めて行う)。
+理由: 承認は不要(状況記録のみ)。(0)はローカルgit状態の確認・追従のみでpush先・履歴内容に変更は無い。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-31 04:57 UTC
 venture: oshien-pasha(前進対象、フェーズ256)・ideas.md新規追加1件(小規模・自動起業可能のみ、投資・大規模分類なし)・全venture共通の運営方針確認・新規承認依頼ではない
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。

@@ -12471,3 +12471,62 @@ firestore-data-model.md自身の他セクション等)にも継続する、(3)�
   監査で発見され、本venture側のdeployment-runbook.mdにファイル名を追記する形で是正した。
   コード変更は伴わない。本venture自身の定例フェーズ選定サイクル(前進対象の持ち回り)とは
   別枠の外部発見による是正のため、フェーズ番号は進めない。
+
+## 2026-12-31 05:57 UTC追記(フェーズ続き524): firestore-data-model.mdのescalationWindowsスキーマがfirestore-transaction-design.mdの設計変更に追従していなかった陳腐化を発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回フェーズ続き523は2026-12-30 19:57 UTC、
+直近2026-12-31 01:57 UTCに外部発見の軽微な追記あり)が再度選定された。フェーズ続き523の
+次回候補(2)「firestore-transaction-design.md・firestore-data-model.md自身の他セクションへの
+記載陳腐化棚卸しの継続」に沿い、firestore-data-model.md「5. `stores/{storeId}/
+escalationWindows/{sessionId}`」節を点検したところ、同節のスキーマ例が`windowStartAt`・
+`countInWindow`という2フィールドを記載していたが、この名称・構造はfirestore-transaction-
+design.md「`flush_due_windows()`のクエリ設計」節(2026-08-01 23:00 UTC新規作成時点から
+一貫)が定義する`windowOpenedAt`・`reopenCount`・`queued`(配列)・`queuedCount`(数値、
+配列の非空判定をクエリ可能にするための複製フィールド)という設計、およびfirestore-
+composite-index-plan.md索引#1・firestore-traffic-cost-estimate.md「flush_due_windows()の
+読み書き試算」節がいずれも`queuedCount`+`windowOpenedAt`の名称で参照している実装前提、
+さらに実コードのEscalationConsolidatorの`_Window`データクラス(`window_opened_at`・
+`last_event_at`・`refire_count`・`queued: list`)のいずれとも一致していなかった。
+`countInWindow`というフィールドはどのdesign.md・実コードにも対応する実体が存在せず、
+`queued`(まとめ通知の送信元データそのもの)が丸ごと欠落していた。firestore-data-model.md
+のこの節は本venture初期(firestore-transaction-design.md作成より前)に書かれたまま、
+後続の設計変更に追従していなかったとみられる長期陳腐化と判断した。
+
+firestore-data-model.mdのスキーマ例を`windowOpenedAt`・`lastEventAt`・`reopenCount`・
+`queued`・`queuedCount`に是正し、firestore-transaction-design.md側が後から具体化した
+authoritativeな設計である旨と、是正前の記載が実体の無い`countInWindow`を含め実コード・
+他design.mdと不整合だった経緯を訂正注記として追記した。ドキュメント修正のみでコード
+変更は伴わない。`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1241件)・
+`python3 -I schema/validate_test_cases.py`(28件)をいずれも独立実行で再検証し、差分なし
+(回帰なし)であることを確認した。実GCP/Firestore/LINE/Stripe API接続・支払い・アカウント
+作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは発生していないため
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+あわせてideas.mdに新規アイデア2件(小規模・自動起業可能1件「かけとりパシャっと」、その
+投資版1件)を追記し、presentations.mdに投資版の簡易プレゼンを追記した(詳細はそれぞれ
+ideas.md・presentations.md参照)。
+
+本サイクル開始時、本コンテナのgitがdetached HEAD(前回04:57 UTCのcommit)で起動していた
+ことを発見したが、origin/mainには既に当該commitが反映済みで実データ損失は無く、ローカル
+branchをorigin/mainへ追従させる操作(fast-forward)のみで解消した(push先・履歴内容への
+変更は無い。詳細はpending-approval.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近の
+オーナーへの直接プッシュ通知は本日2026-12-31 04:57 UTCに実施済みであり、本時刻(05:57 UTC)
+はそこから約1時間のため、established済みの「24時間以上無回答が続く場合に再通知する」
+基準には全く達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点以降で
+改めて行う)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)同様の記載陳腐化棚卸しを本venture配下の他のdesign.md(firestore-security-rules-draft.md・
+firestore-security-rules-emulator-verification.md等、escalationWindowsに関連するセキュリティ
+ルール側の記載も今回の是正に追従できているか)にも継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-31 05:57 UTC(フェーズ続き524: 詳細は上記。firestore-data-model.mdの
+  escalationWindowsスキーマ〈`windowStartAt`・`countInWindow`〉がfirestore-transaction-
+  design.md側の設計変更〈`windowOpenedAt`・`queued`・`queuedCount`等〉に追従していなかった
+  陳腐化を発見・是正。ドキュメント修正のみでコード変更なし。既存テスト1241件・schema検証
+  28件再確認、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追記。運営
+  方針確認は無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉から約1時間の
+  ため再通知基準〈24時間〉未到達)
