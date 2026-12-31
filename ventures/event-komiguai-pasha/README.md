@@ -7275,3 +7275,54 @@ deployment-runbook.mdファイル対応表の横展開確認が全venture完了�
   schema検証22件再確認、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知
   〈04:57 UTC〉から約3時間のため再通知基準未到達、見送り)
 (7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+
+## フェーズ252(2026-12-31 14:57 UTC定例更新): billing-budget-cap-safeguard-design.mdの横展開先閾値記載の長期陳腐化を発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新フェーズ251・2026-12-31 07:57 UTC)が
+再度選定された。フェーズ251次回候補(2)「別種の横展開監査(例: 各ventureのbilling-budget-
+cap-safeguard-design.md記載の予算アラート閾値設定の横並び比較等)」に沿い、7venture全ての
+billing-budget-cap-safeguard-design.mdを横並びで比較した。
+
+その結果、本venture側のbilling-budget-cap-safeguard-design.md「提案」節1が「暫定予算額500円を
+他5venture(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha)・
+line-reservation-aiと同額で揃える」と記していたのに対し、実際にはaircon-pasha(フェーズ378、
+2026-11-13 01:00 UTC)は1顧客あたりのLLM原価が重い(契約業者の繁忙期対応プランで最大約
+1,732.5円/月)ことを理由に約52,000円、forklift-pasha(フェーズ234、2026-11-13 23:00 UTC)も
+同様の理由(複数台プラン1顧客あたり最大約598.4円/月)で3,000円を、それぞれ独自の暫定値として
+採用していることを発見した。いずれも本venture側の文書作成(2026-11-14 05:00 UTC)より前の
+時点で既に500円から変更済みであり、「同額で揃える」という記述は作成当初から事実と異なって
+いた長期陳腐化(他venture横展開先の「存在確認」〈フェーズ154が確認した「7venture横展開は
+フェーズ68時点で全完了」〉と、横展開先の「閾値の値」自体の確認が別軸であることが見落とされて
+いたパターン)であったため、本フェーズで該当箇所を事実関係(course-set-pasha・kura-pasha・
+oshien-pasha・line-reservation-aiの4ventureのみ同額500円、aircon-pasha・forklift-pashaは
+原価構造の違いにより独自の高い暫定値)に合わせて訂正し、「未確定・今後の課題」節にも発見・
+訂正の経緯を追記した。本venture自身の想定コスト構造(1顧客あたり最大47.1円、単発利用も1件
+あたり4.71円)は他2ventureより低原価側であることに変わりはなく、500円という閾値自体の見直しは
+不要と判断した。ドキュメントの記載訂正のみでコード変更は伴わない。既存テスト252件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I
+schema/validate_test_cases.py`)をいずれも独立再検証し、いずれもパス(回帰なし)を確認した。
+実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも
+一切行っていない。承認が必要な新規アクションは発生していないため、pending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみを記録する。あわせてideas.mdに新規アイデア
+2件を追加した(詳細はideas.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-31 04:57 UTCに実施済みであり、本時刻(14:57 UTC)はそこから約10時間
+のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には達しておらず、
+本サイクルでの再通知は見送る(次回判断は2027-01-01 04:57 UTC以降)。実LLM/Stripe/GCP/
+Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)他venture
+(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・line-reservation-ai)
+側のbilling-budget-cap-safeguard-design.mdにも、本venture側と同種の「他venture閾値記載の
+事実関係」誤りがないか横展開確認する、(3)他venture・アイデア領域の前進(7venture中、最終更新が
+最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-31 14:57 UTC(フェーズ252: billing-budget-cap-safeguard-design.md「提案」
+  節1の「他5venture・line-reservation-aiと同額500円で揃える」という記載が、実際にはaircon-pasha
+  〈約52,000円〉・forklift-pasha〈3,000円〉の2ventureで作成当初から事実と異なっていた長期
+  陳腐化を発見・是正。本venture自身の閾値〈500円〉の見直しは不要。コード変更なし、既存テスト
+  252件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加。運営方針確認は
+  無回答継続〈約53日目〉、前回プッシュ通知〈04:57 UTC〉から約10時間のため再通知基準未到達、
+  見送り)

@@ -58,8 +58,14 @@ pending-approval.md 2026-10-21 03:00 UTC記載の承認待ちの段階、実顧�
 
 1. GCPプロジェクト作成・Blazeプランへのアップグレード直後に、請求先アカウント単位でBilling
    Budgetを作成する。暫定予算額は月間500円(50%・90%・100%到達時にオーナー宛メール通知)とし、
-   他5venture(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha)・
-   line-reservation-aiと同額で揃える。立ち上げ初期の低稼働を踏まえた暫定値であり、単発利用・
+   course-set-pasha・kura-pasha・oshien-pasha・line-reservation-aiの4ventureと同額で揃える
+   (【フェーズ252で訂正】aircon-pasha〈約52,000円、契約業者数に比例し1顧客あたり原価が
+   最大約1,732.5円/月と重いため〉・forklift-pasha〈3,000円、複数台プラン1顧客あたり最大約
+   598.4円/月と重いため〉の2ventureは、本venture・line-reservation-ai等より1顧客あたりの
+   LLM原価が構造的に大きいことを理由に、500円より高い暫定値を独自に採用しており同額ではない。
+   本venture自身は上記「本venture固有の前提確認」節の試算〈1顧客あたり最大47.1円、単発利用も
+   1件あたり4.71円〉のとおりkura-pasha・line-reservation-ai同様に低原価側のため、500円という
+   閾値自体の妥当性に変更はない)。立ち上げ初期の低稼働を踏まえた暫定値であり、単発利用・
    月額プラン利用者が増え実際の利用件数がこれを超える見込みとなった場合は、オーナー確認の上で
    引き上げる前提とする。
 2. 閾値到達時に請求先アカウントを自動デタッチして課金を機械的に停止する`budget-cap-
@@ -83,6 +89,15 @@ pending-approval.md 2026-10-21 03:00 UTC記載の承認待ちの段階、実顧�
 - 月間500円という暫定閾値は、立ち上げ初期の低稼働(単発利用の件数が読みにくい・月額プラン利用者
   が少数)を前提とした置きの値であり、実顧客ヒアリング(market-research.md候補1の初回コンタクト
   がオーナー承認待ちのため未実施)を踏まえた精緻化は今後の課題として残す。
+- [フェーズ252で訂正] 本書「提案」節1は、本venture新規作成時(フェーズ、2026-11-14 05:00 UTC)
+  に「暫定予算額500円を他5venture(aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・
+  oshien-pasha)・line-reservation-aiと同額で揃える」と記していたが、実際にはaircon-pasha
+  (フェーズ378、2026-11-13 01:00 UTC・約52,000円)・forklift-pasha(フェーズ234、2026-11-13
+  23:00 UTC・3,000円)の2ventureは、いずれも本venture作成より前の時点で既に1顧客あたりの
+  LLM原価の重さを理由に500円より高い独自の暫定値へ更新済みであり、作成当初から事実と異なる
+  記述だった長期陳腐化であることを発見した。本venture自身の想定コスト構造(上記試算のとおり
+  低原価側)に変更はなく500円という閾値自体の是正は不要なため、「提案」節1の該当箇所のみを
+  事実に合わせて訂正した(コード変更なし)。
 - `budget-cap-auto-disable`用Cloud Functionの判定ロジックは、他6venture(aircon-pasha・
   course-set-pasha・forklift-pasha・kura-pasha・oshien-pasha・line-reservation-ai)と同様、
   prototype/budget_cap_auto_disable.py(InMemoryBillingAccountProviderによる検証のみ、実
