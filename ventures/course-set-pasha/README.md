@@ -5244,3 +5244,47 @@ runtime-dependency-switching-design.md・vendor-breach-key-rotation-runbook.md�
   変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア
   2件追加。運営方針確認は約53日目、直近の通知〈2026-12-31 04:57 UTC〉から24時間未満のため
   本サイクルの再通知は見送り)
+
+## フェーズ491(2026-12-31 17:57 UTC定例更新): design.md陳腐化棚卸し2巡目継続(インフラ・運用カテゴリ2件、1件是正)
+
+7venture中、最終更新が最も古かった本venture(前回更新フェーズ490・2026-12-31 10:57 UTC)が
+再度選定された。フェーズ490次回候補(2)「design.mdファイルの『次回候補』陳腐化棚卸し2巡目を
+『インフラ・運用』の残りに継続」に沿い、INDEX.md「インフラ・運用」節のうち2巡目未点検だった
+firestore-security-rules-draft.md・vendor-breach-key-rotation-runbook.mdの2件を点検した。
+
+- firestore-security-rules-draft.md: 2節のルール草案(5コレクションdeny-all)が実際の
+  `firestore.rules`と一致することを`diff`相当の目視比較で確認した。一方、3節「検証方針」
+  の項目3が参照する既存テスト件数「全761件」が、本ドキュメント作成当時の件数のまま、
+  その後のテスト追加(現在963件、`python3 -I -m unittest discover -s prototype -p
+  "test_*.py"`で独立再確認)に追従していなかった陳腐化記載であることを発見し、963件に
+  是正した。
+- vendor-breach-key-rotation-runbook.md: フェーズ415で是正済みの「未検証・残課題」節の
+  内容が現状と矛盾しないことを確認した。本ファイルが前提とする他venture側の横展開完了
+  状況(aircon-pasha・forklift-pasha・event-komiguai-pasha)についても記載通りであることを
+  確認し、是正対象なし。
+
+2件中1件(firestore-security-rules-draft.md)で陳腐化記載を発見・是正した。コード変更なし、
+既存テスト963件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証22件(`python3 -I schema/validate_test_cases.py`)を独立再検証しいずれもパス、
+回帰なし。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。承認が必要な新規アクションは本フェーズでは発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(詳細はideas.md参照)も実施した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの直接プッシュ
+通知は2026-12-31 04:57 UTCであり、本時刻(17:57 UTC)はそこから約13時間、24時間未満のため
+本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2027-01-01 04:57 UTC以降〉で
+改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸し2巡目を「インフラ・運用」の残り(runtime-dependency-switching-design.md・
+billing-budget-cap-safeguard-design.md等)に継続、(3)他venture・アイデア領域の前進
+(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-31 17:57 UTC(フェーズ491: 詳細は上記。firestore-security-rules-
+  draft.md・vendor-breach-key-rotation-runbook.mdの2件を棚卸しし、前者の既存テスト件数
+  陳腐化記載〈761件→963件〉を是正。コード変更なし、既存テスト963件・schema検証22件
+  いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加。運営方針確認は約53日目、直近の
+  通知〈2026-12-31 04:57 UTC〉から24時間未満のため本サイクルの再通知は見送り)

@@ -86,7 +86,10 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 
 ## インフラ・運用
 - tech-stack.md / firebase.json / firestore.rules / firestore.indexes.json
-- firestore-security-rules-draft.md / firestore-security-rules-emulator-verification.md
+- firestore-security-rules-draft.md(フェーズ491で陳腐化棚卸し2巡目として点検、`firestore.
+  rules`との5コレクションdeny-all一致は確認したが、検証方針節の既存テスト件数「全761件」が
+  現在963件に追従していなかった陳腐化を発見・是正) / firestore-security-rules-
+  emulator-verification.md
 - firestore-composite-index-plan.md / firestore-provider-adapter-design.md
 - firestore-runtime-dependency-failure-form-submission-response-design.md
 - runtime-dependency-switching-design.md / api-call-failure-handling.md
@@ -95,6 +98,8 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
   ログイベント名との整合を確認し是正対象なし)
 - data-retention-policy.md(フェーズ490で陳腐化棚卸し2巡目として点検、`user_profile.email`
   収集経路の実装一致を確認し是正対象なし) / vendor-breach-key-rotation-runbook.md
+  (フェーズ491で陳腐化棚卸し2巡目として点検、フェーズ415時点の是正内容と矛盾しないことを
+  確認し是正対象なし)
 - billing-budget-cap-safeguard-design.md
 - deployment-runbook.md / launch-readiness-checklist.md / ci-setup.md
 - schema/ (output.schema.json, validate_test_cases.py) / prototype/ (InMemoryスタブ実装・テスト)

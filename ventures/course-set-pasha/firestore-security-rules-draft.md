@@ -86,9 +86,12 @@ kura-pasha版と同じ方針を踏襲する。
    クライアントSDK相当のモック認証無しリクエストが全コレクションに対し`PERMISSION_
    DENIED`になることを確認するテストを追加する(他venture・prototype配下のInMemory
    実装テストとは別系統の、ルール自体の検証テスト)。
-3. Cloud Functions(Admin SDK経由)の既存テスト(prototype配下、全761件)は本ルールの
+3. Cloud Functions(Admin SDK経由)の既存テスト(prototype配下、全963件)は本ルールの
    影響を受けない(Admin SDKはルールをバイパスするため)ことを確認済みの前提として
-   明記する。
+   明記する。[2026-12-31 17:57 UTCフェーズ491追記: 「全761件」は本ドキュメント作成当時の
+   件数のまま、その後のテスト追加(現在963件、`python3 -I -m unittest discover -s
+   prototype -p "test_*.py"`で独立再確認)に追従していなかった陳腐化記載だったため
+   是正した。]
 
 ## 4. 未検証・残課題(解消済み)
 
