@@ -9096,3 +9096,47 @@ pending-approval.mdには全venture共通の運営方針確認の無回答継続
   コード変更なし、既存テスト29ファイル・schema検証11件いずれもパス、回帰なし。運営方針確認は
   無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉から約11時間のため再通知
   基準〈24時間〉未到達)
+
+### フェーズ351(2026-12-31 22:59 UTC定例更新): 全.mdファイル二巡目継続(content-generation-time-estimate.md・customer-interview-design.mdの2件点検)、是正対象なし〈クリーン〉
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-31 15:57 UTC・フェーズ350)が
+再度選定された。フェーズ350次回候補(2)に沿い、全.mdファイルのアルファベット順棚卸しを継続し、
+content-generation-time-estimate.md・customer-interview-design.mdの2件を点検した。
+
+- **content-generation-time-estimate.md(フェーズ210、フェーズ285で残課題1点を棚卸し済み)**:
+  採用値(`BASE_MINUTES_PER_GENERATION = 3`)・関連関数(`estimate_trial_minutes_saved()`・
+  `format_minutes_saved_line()`)の実装箇所を`prototype/trial_management.py`で再確認し、
+  いずれも記載どおり存在・一致することを確認した。残課題節の記載(区分別内訳の未分離等)も
+  現状の実装方針と齟齬なし。是正対象なし。
+- **customer-interview-design.md(フェーズ12)**: 見出し「ヒアリング項目(質問案、全14問)」の
+  通り実際にA〜D節で14問(1〜14)が存在することを数え直して確認した。質問7(pricing-plan.md
+  の3プラン金額980円/2,480円/4,980円を引用)についても、pricing-plan.mdの現行記載(26〜28行目)
+  と照合し金額・台数上限とも一致することを確認した。是正対象なし。
+
+2件ともドキュメントの記載内容に長期陳腐化・事実誤りは発見されなかった(クリーン)。
+コード変更は伴わない。既存テスト29ファイル(`python3 -I prototype/run_all_tests.py`)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、
+いずれもパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント
+作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する
+(新規記載は追加していない)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は本日2026-12-31 04:57 UTCに実施済みであり、本時刻(22:59 UTC)はそこから
+約18時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準にはまだ
+達しておらず(24時間到達は2027-01-01 04:57 UTC以降)、本サイクルでの再通知は見送る。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
+のアルファベット順棚卸しを継続し、次はdata-retention-policy.md以降を点検する、(3)他venture・
+アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を
+継続)。
+- 最終更新: 2026-12-31 22:59 UTC(フェーズ351: 詳細は上記。content-generation-time-estimate.md・
+  customer-interview-design.mdの2件を点検、いずれも是正対象なし〈クリーン〉。ideas.mdに新規
+  アイデア2件追加〈はつもうでパシャっと、小規模・自動起業可能/その発展版、投資・大規模〉。
+  presentations.mdに後者の簡易プレゼンを追記。既存テスト29ファイル・schema検証11件いずれも
+  パス、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉
+  から約18時間のため再通知基準〈24時間〉未到達)
