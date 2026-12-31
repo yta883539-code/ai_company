@@ -108,13 +108,18 @@ fan-pass-store-protocol-design.md等で設計済みのデータ永続化部分)�
 - 厳守事項2b(フェーズ178で追加)は「地名表現からprefectureを推定し直さない」という
   抑制側の指示だったが、フェーズ179でvenue_matcher.py側に`detect_prefecture_mismatch()`
   (不一致検知の本体ロジック)を実装した(venue-matcher-prefecture-mismatch-detection.md
-  参照)。ただしapply_venue_match_postprocessing()への結線(自由記述メモ全文を伝播させる
-  データフロー変更を伴う)はまだ行っておらず、本プロンプトのLLM生成フローに不一致検知
-  結果が反映されるのは次回以降となる。
+  参照)。その後フェーズ180でapply_venue_match_postprocessing()への結線(自由記述メモ
+  全文を伝播させるデータフロー変更含む)も完了しており(prototype/
+  itinerary_draft_postprocessor.py冒頭コメント・test_itinerary_draft_postprocessor.py
+  フェーズ180コメント参照)、不一致検知結果はvenue_info_caution_noteへの追記という形で
+  LLM生成フローの後処理に既に反映されている(フェーズ255で、本項目が解消済みのまま
+  「次回以降」と記載され続けていた陳腐化を発見・是正)。
 - 上記はプロンプト文面の設計のみであり、実LLM呼び出しでの安定生成(特に`venue_matched`
-  判定・`hashigo_check`の移動時間目安)の検証は未実施。実装着手時にllm-quality-
-  verification-plan.md相当の検証計画を別途作成する必要がある(本venture未作成、
-  本フェーズのcross-venture parity調査で判明した別の残課題として記録)。
+  判定・`hashigo_check`の移動時間目安)の検証は未実施。llm-quality-verification-plan.md
+  (フェーズ51作成、以降フェーズ253・254でも内容を更新)が本venture向けの検証計画に該当
+  するため、「本venture未作成」としていた旧記載は誤りだった(フェーズ255で是正)。実LLM
+  接続後の実測値との突き合わせは同ファイルの「検証手順」記載どおり、実装着手時まで未実施
+  のまま残る。
 - 月額フリーパス利用者向けの追加文言(複数公演をまとめて入力する際の案内等)は、
   生成回数カウンタ設計(tech-stack.mdコンポーネント7、未着手)と合わせて次回以降検討する。
 - 実LLM呼び出し・外部サービスへの接続自体はオーナー承認が必要なアクションに該当するため、

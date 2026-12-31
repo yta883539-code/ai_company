@@ -6887,3 +6887,59 @@ API接続・支払い・アカウント作成・外部公開・送信は一切�
   ファイル・validate_test_cases.py9件、いずれもパスで回帰なし。運営方針確認は無回答継続
   〈約53日目〉、前回プッシュ通知〈2026-12-30 04:57 UTC〉から約12時間のため再通知基準
   〈24時間〉未到達)
+
+## フェーズ255(2026-12-30 23:57 UTC定例更新): llm-system-prompt-draft.mdの「残課題」2点の長期陳腐化を発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-30 16:57 UTC・フェーズ254)が
+再度選定された。フェーズ254「次回候補」(2)に沿い、design.md陳腐化棚卸しをアルファベット順で
+継続し、llm-quality-verification-plan.mdの次(llm-system-prompt-draft.md・market-research.md)
+を点検した。
+
+llm-system-prompt-draft.md(フェーズ50作成)の「残課題・次回候補」節に、以下2点の陳腐化を
+発見した。(1)「`detect_prefecture_mismatch()`のapply_venue_match_postprocessing()への
+結線はまだ行っておらず、反映は次回以降」という記載が残っていたが、実際にはフェーズ180
+(venue-matcher-prefecture-mismatch-detection.md 4節の残課題1点目)で結線が完了しており
+(prototype/itinerary_draft_postprocessor.py冒頭コメント・test_itinerary_draft_
+postprocessor.pyのフェーズ180コメントで確認)、以降74フェーズにわたって解消済みの記載が
+放置されていた。(2)「llm-quality-verification-plan.md相当の検証計画は本venture未作成」
+という記載も残っていたが、同ファイルはフェーズ51(本ファイルの1フェーズ後)に作成済みで
+あり、フェーズ253・254でも内容が更新されている。いずれも、本venture自身がフェーズ251
+(宮崎県体育館)・フェーズ252・フェーズ253〜254で繰り返し発見してきた「既出の前進を見落として
+古い記述が残存する」のと同種のパターンであった。market-research.mdは現行のpricing-plan.md
+(都度480円/月額980円)・monthly-pass-trial-decision.md(トライアルなし)との矛盾はなく、
+是正対象なしを確認した。
+
+是正はドキュメント記載のみでコード変更は伴わない。`python3 -I
+schema/check_venue_master_parity.py`(68件/68件差分なし)・`python3 -I
+prototype/run_all_tests.py`(既存12ファイル全てOK)・`python3 -I validate_test_cases.py`
+(9件中9件パス)のいずれも独立再検証し、回帰なしを確認した。実LLM/Stripe/GCP/Firestore/LINE
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+今回発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(自治会・町内会向け防犯カメラ設置費用
+按分案・住民説明資料下書き支援「ぼうはんカメラパシャっと」〈小規模・自動起業可能〉、その
+発展版である全国市区町村向け補助金マッチング・保守一括管理プラットフォーム〈投資・大規模〉)
+・presentations.mdへの簡易プレゼン追記も実施した(本venture側での重複作業ではない)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、本時刻(2026-12-30 23:57 UTC)は
+そこから約19時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+依然達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-31
+04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、market-research.mdの次(monthly-pass-identity-
+design.md以降)を点検する、(3)ideas.md・pending-approval.md・presentations.mdが数MB〜
+17MB規模まで肥大化しており、将来的なセッションの読み込み負荷・リポジトリサイズの観点で
+分割・アーカイブ運用の検討が必要になってきている点を、次回のpending-approval.md記録で
+改めて明示する。
+- 最終更新: 2026-12-30 23:57 UTC(フェーズ255: 詳細は上記。llm-system-prompt-draft.mdの
+  「残課題」2点〈prefecture不一致検知の結線未了・検証計画未作成〉が、実際にはそれぞれ
+  フェーズ180・フェーズ51で解消済みだったにもかかわらず放置されていた長期陳腐化を発見・
+  是正。market-research.mdは是正対象なしを確認。parity check・run_all_tests.py全12
+  ファイル・validate_test_cases.py9件、いずれもパスで回帰なし。運営方針確認は無回答継続
+  〈約53日目〉、前回プッシュ通知〈2026-12-30 04:57 UTC〉から約19時間のため再通知基準
+  〈24時間〉未到達)
