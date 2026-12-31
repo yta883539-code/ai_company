@@ -5156,3 +5156,45 @@ LINE公式アカウント等の実アカウント作成が未承認のまま最�
   変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア
   2件追加、presentations.mdに1件追記。運営方針確認は約53日目、直近の通知〈04:57 UTC〉から
   24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ489(2026-12-31 03:57 UTC定例更新)
+
+design.md陳腐化棚卸し2巡目を継続し、「顧客向け文面・法務」カテゴリからrestricted-mode-
+cancellation-message-copy-review.md・third-party-personal-info-inclusion-handling-
+design.mdの2件を点検した。restricted-mode-cancellation-message-copy-review.mdが記載する
+現行文言(案A)を`prototype/subscription_cancellation_notification.py`の
+`render_subscription_cancellation_scheduled_message()`と直接grepで突き合わせ、記載通り
+実装済みであることを確認した。third-party-personal-info-inclusion-handling-design.mdに
+ついては、厳守事項10(`llm-system-prompt-draft.md`)・`third_party_names`フィールド
+(`schema/output.schema.json`)・`check_no_third_party_name_leak_in_public_posts()`
+(`prototype/post_generation_checks.py`)・onboarding-guide.mdの入力時留意事項の4点を
+個別にgrepで再確認し、いずれもフェーズ423時点の記載通り反映済みであることを確認した。
+2件とも是正対象なしと判断した。コード変更なし、既存テスト963件(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_
+cases.py`)を独立再検証しいずれもパス、回帰なし。実LLM/Stripe/GCP/Firestore/LINE API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+本フェーズでは発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(小規模・自動起業可能: 中小企業・
+個人事業主の経営者向け、仕事始めの社員向け年頭訓示・取引先向け年始挨拶状の文案生成
+「ねんとうあいさつパシャっと」/ 投資・大規模につき要相談: 企業向け統合コミュニケーション
+文書プラットフォーム「エグゼクティブレターズ」)も実施し、後者はpresentations.mdにも
+簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの直接プッシュ
+通知は2026-12-30 04:57 UTCであり、本時刻(03:57 UTC)はそこから約23時間、24時間未満のため
+本サイクルでの再通知は見送る(次回判断は24時間経過時点〈04:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸し2巡目を他カテゴリ(インフラ・運用等、残り)に継続、(3)他venture・アイデア
+領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-31 03:57 UTC(フェーズ489: 詳細は上記。restricted-mode-cancellation-
+  message-copy-review.md・third-party-personal-info-inclusion-handling-design.mdの2件を
+  棚卸しし、いずれも是正対象なしを確認。コード変更なし、既存テスト963件・schema検証22件
+  いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追記。
+  運営方針確認は約53日目、直近の通知〈2026-12-30 04:57 UTC〉から24時間未満のため本サイクル
+  の再通知は見送り)

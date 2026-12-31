@@ -106,8 +106,12 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
   棚卸し2巡目として点検、`prototype/owner_faq_router.py`とのNFKC正規化実装一致を含め是正
   対象なしを確認)
 - tone-and-manner-guideline.md / legal-notices-draft.md
-- restricted-mode-cancellation-message-copy-review.md
-- third-party-personal-info-inclusion-handling-design.md
+- restricted-mode-cancellation-message-copy-review.md(フェーズ489で陳腐化棚卸し2巡目として
+  点検、`prototype/subscription_cancellation_notification.py`との実装一致を確認し是正
+  対象なし)
+- third-party-personal-info-inclusion-handling-design.md(フェーズ489で陳腐化棚卸し2巡目
+  として点検、厳守事項10・schema・post_generation_checks.py・onboarding-guide.mdの4点の
+  反映を再確認し是正対象なし)
 
 ## 既知の運営課題
 - 実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウントの作成が未承認で

@@ -1,5 +1,14 @@
 # 承認待ちアクション
 
+日時: 2026-12-31 03:57 UTC
+venture: course-set-pasha(前進対象、フェーズ489)・ideas.md新規追加2件(小規模・自動起業可能1件、投資・大規模1件)・presentations.md追記1件・全venture共通の運営方針確認・新規承認依頼ではない
+内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
+(1) 7venture中、最終更新が最も古かったcourse-set-pasha(前回更新2026-12-30 21:57 UTC・フェーズ488)を選定し、design.md陳腐化棚卸し2巡目を「顧客向け文面・法務」カテゴリで継続してrestricted-mode-cancellation-message-copy-review.md・third-party-personal-info-inclusion-handling-design.mdの2件を点検した。前者は現行文言(案A)を`prototype/subscription_cancellation_notification.py`の`render_subscription_cancellation_scheduled_message()`と突き合わせ実装一致を確認、後者は厳守事項10(llm-system-prompt-draft.md)・`third_party_names`フィールド(schema/output.schema.json)・`check_no_third_party_name_leak_in_public_posts()`(prototype/post_generation_checks.py)・onboarding-guide.mdの入力時留意事項の4点をいずれも反映済みと再確認した。2件とも是正対象なし。コード変更なし、既存テスト963件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、いずれもパス(回帰なし)を確認した。
+(2) ideas.mdに新規アイデア2件を追加した。(a)中小企業・個人事業主の経営者向け、仕事始め(御用始め)の社員向け年頭訓示・取引先向け年始挨拶状の文案生成「ねんとうあいさつパシャっと」(小規模・自動起業可能。ideas.md内を「年頭挨拶」「年頭所感」「訓示」「社長挨拶」で検索し0件〈初出〉を確認し、既出の「新年会」「名刺交換」「商工会議所」関連アイデア〈イベント運営・名刺管理・会員制度が主眼〉や年末年始の個人向け文面生成アイデア群〈宛先が一般消費者〉とは対象・論点が異なり重複しないことを確認した)、(b)上記の発展版、企業向け統合コミュニケーション文書プラットフォーム「エグゼクティブレターズ」(投資・大規模、企業固有のコーポレートアイデンティティ学習基盤・社内承認ワークフロー・文書管理システム/IR代理店との有償連携・エンタープライズセキュリティ対応という小規模版のLLM API従量課金のみでは賄えない規模の投資を要するため投資版として分離)。
+(3) presentations.mdに(b)の簡易プレゼン(課題・機会・必要投資概算・リスク・推奨アクション)を追記した。
+(4) 2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、本時刻(2026-12-31 03:57 UTC)はそこから約23時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準にまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2026-12-31 04:57 UTC以降〉で改めて行う)。
+理由: 承認は不要(状況記録のみ)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
 日時: 2026-12-31 02:57 UTC
 venture: kura-pasha(前進対象、フェーズ442)・ideas.md新規追加2件(小規模・自動起業可能1件、投資・大規模1件)・presentations.md追記1件・全venture共通の運営方針確認・新規承認依頼ではない
 内容: 支払い・アカウント作成・公開・送信などの新規承認依頼ではない。状況記録のみ。
