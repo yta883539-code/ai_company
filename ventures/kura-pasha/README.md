@@ -4547,3 +4547,45 @@ classification-llm-prompt-draft.mdの2件を予定)。
   長期陳腐化〈約3か月以上〉を発見・是正。run_all_tests.py 30ファイル全件・schema検証
   40件パス、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-30
   04:57 UTC〉から約22時間のため再通知基準〈24時間〉未到達)
+
+フェーズ443(2026-12-31 09:57 UTC定例更新、7venture中最も更新が止まっていた本venture
+〈前回最終更新フェーズ442・02:57 UTC〉を選定): フェーズ442次回候補(3)のdesign.md
+アルファベット順棚卸しサイクルを継続し、chatbot-intent-classification-design.md・
+chatbot-intent-classification-llm-prompt-draft.mdの2件を点検した。(1)chatbot-intent-
+classification-design.md: 記載されている`faq_intent_to_code()`・`append_faq_followup_
+hint()`・`send_chatbot_escalation_notification()`・`route_chatbot_intent()`はいずれも
+`prototype/chatbot_intent_router.py`に実装済みで記載と一致しており陳腐化なし。
+(2)chatbot-intent-classification-llm-prompt-draft.md: 「残課題」最後の項目
+(line-reservation-aiに同種のチャットボット一次受付・意図分類モジュールが存在するかは
+本フェーズ〈当時フェーズ200〉では未確認のため次回以降の確認候補とする)が、実際には
+同日2026-09-29のline-reservation-ai/chatbot-first-response-architecture-comparison.md
+(フェーズ続き289)で既にクローズ済み(line-reservation-aiは`intent-to-flow-mapping.md`
+のintent値に`faq`・`escalation`を含む設計を2026-07-30時点から独自に確立済みであり、
+同ドキュメントが「移植・横展開の対象ではない」と結論していた)であるにもかかわらず、
+本venture側のドキュメントだけが「次回以降の確認候補」のまま約3ヶ月間取り残されていた
+長期陳腐化を発見し、取り消し線と解消先ドキュメントへの参照を付記して是正した。
+ドキュメントのみの是正でコード変更なし、既存テスト30ファイル(`python3 -I
+prototype/run_all_tests.py`)・schema検証40件(`python3 -I schema/
+validate_test_cases.py`)を独立実行で再検証しいずれもパス、既存テスト403件を含め
+回帰なしを確認した。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続、支払い・
+アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+発生していないため、pending-approval.mdへの新規追記は行わない。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通)への無回答は本時刻時点で継続中
+(約53日目)。直近のオーナーへの直接プッシュ通知は2026-12-31 04:57 UTCに実施済みであり、
+本フェーズ時点でそこから約5時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準には本フェーズ時点でまだ到達していない。本フェーズでの再通知は見送る
+(次回判断は2026-12-31 04:57 UTC+24時間以降)。ideas.md・pending-approval.md・
+presentations.mdの肥大化については過去サイクルで既に別途通知済みのため、本フェーズでは
+重複通知を避けるため追送しない。
+
+次回候補: (1)運営方針確認が得られた場合はその着手を最優先、(2)他venture・アイデア領域の
+前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)、
+(3)本venture側のdesign.mdアルファベット順棚卸しサイクルの継続(次はchatbot-intent-
+classification-llm-prompt-draft.mdの次、chatbot-intent-classification-wiring-design.md・
+checkout-initiation-flow-design.mdの2件を予定)。
+- 最終更新: 2026-12-31 09:57 UTC(フェーズ443: 詳細は上記。chatbot-intent-classification-
+  design.md・chatbot-intent-classification-llm-prompt-draft.mdの2件を点検、後者の
+  「残課題」節の長期陳腐化〈約3か月〉を発見・是正。run_all_tests.py 30ファイル全件・
+  schema検証40件パス、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知
+  〈2026-12-31 04:57 UTC〉から約5時間のため再通知基準〈24時間〉未到達)

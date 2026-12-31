@@ -159,7 +159,13 @@ chatbot-intent-classification-design.md(フェーズ167)「残課題」が次回
   `route_chatbot_intent()`・`cloud_function_webhook.py`への実結線まで実装済みである
   ことを確認した(本venture・course-set-pasha・aircon-pashaの3venture間で横展開が
   出そろったことを確認したのみで、line-reservation-aiに同種のモジュールが存在するかは
-  本フェーズでは未確認のため次回以降の確認候補とする)。
+  本フェーズでは未確認のため次回以降の確認候補とする)。~~ → line-reservation-ai/
+  chatbot-first-response-architecture-comparison.md(同日2026-09-29、フェーズ続き289)
+  で既にクローズ済みであることを本フェーズ(443)で確認した。line-reservation-aiは
+  `intent-to-flow-mapping.md`のintent値に`faq`・`escalation`を含む設計を2026-07-30
+  時点から独自に確立済みであり、同ドキュメントが「移植・横展開の対象ではない」と
+  結論していたため、本venture側に残っていた「次回以降の確認候補」という記載は
+  約3ヶ月間の長期陳腐化であった。
 - ~~`faq_contractor_transfer_overview`側について、名指しを含む具体的な譲渡依頼
   (「契約者を交代したい、田中さんにお願いします」等)が誤って本カテゴリに分類
   されないか、contractor-transfer-design.md 3節の語彙パターンとの再検証が未着手~~
@@ -169,6 +175,15 @@ chatbot-intent-classification-design.md(フェーズ167)「残課題」が次回
 
 実装・実LLM呼び出し・実LINE接続・実際の顧客対応は一切行っていない。
 
+最終更新: 2026-12-31 03:57 UTC(フェーズ443: design.mdアルファベット順棚卸しサイクルの
+継続として、本ドキュメントとchatbot-intent-classification-design.mdの2件を点検。後者は
+陳腐化なし。本ドキュメントの「残課題」最後の項目(line-reservation-aiに同種モジュールが
+存在するかの確認)が、実際には同日2026-09-29のline-reservation-ai/chatbot-first-response-
+architecture-comparison.md(フェーズ続き289)で既にクローズ済みであったにもかかわらず
+「次回以降の確認候補」のまま約3ヶ月間取り残されていた陳腐化を発見・是正した。ドキュメント
+のみの是正でコード変更なし。独立実行で`python3 -I prototype/run_all_tests.py`(30ファイル
+全件)・`python3 -I schema/validate_test_cases.py`(40件)を再検証し、既存テスト403件を
+含めいずれもパス(回帰なし)を確認した)
 最終更新: 2026-09-29 09:00 UTC(フェーズ200: 「残課題」のうち、`faq_intent_to_code()`
 マッピング層・エスカレーション通知送信ヘルパー・memo_processing_request判定時への
 一言追加の3件が実際にはフェーズ170で実装済み(配線もフェーズ171・174で完了済み)、
