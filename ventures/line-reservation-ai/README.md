@@ -12462,3 +12462,12 @@ firestore-data-model.md自身の他セクション等)にも継続する、(3)�
   追記・修正のみでコード変更なし。既存テスト1241件・schema検証28件再確認、回帰なし。
   ideas.mdに新規アイデア追加。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知
   〈2026-12-30 04:57 UTC〉から約15時間のため再通知基準〈24時間〉未到達)
+
+- 追記(2026-12-31 01:57 UTC、event-komiguai-pashaフェーズ250の横展開確認による外部発見):
+  deployment-runbook.mdステップ4「Function C」の記載に、実デプロイ対象のCloud Function
+  ファイル名(cloud_function_send_reminders.py)への言及が欠落していた(Function A・B・D
+  は実デプロイファイル名を明記していたのに対し、Function Cのみ業務ロジック側ファイル
+  〈reminder_scheduler.py〉のみを記載)。event-komiguai-pashaのdeployment-runbook.md横展開
+  監査で発見され、本venture側のdeployment-runbook.mdにファイル名を追記する形で是正した。
+  コード変更は伴わない。本venture自身の定例フェーズ選定サイクル(前進対象の持ち回り)とは
+  別枠の外部発見による是正のため、フェーズ番号は進めない。

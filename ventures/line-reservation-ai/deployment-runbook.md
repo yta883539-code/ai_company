@@ -72,9 +72,17 @@ LINE Webhook系(当初の3関数、変更なし):
 2. **Function B(`ConversationEventProcessor`, cloud_function_process_event.py)**:
    Cloud Tasksからディスパッチされる本処理。LLM呼び出し・状態遷移・LINE Push送信を行う。
    Cloud Tasksトリガー(またはHTTPターゲットとしてCloud Tasksから叩く構成)。
-3. **Function C(`reminder_scheduler.py`のselect_due_initial_reminders/select_due_resends
-   呼び出し元)**: 前日リマインド・再通知の定期実行。Cloud Schedulerトリガー(cron、
+3. **Function C(`send_reminders()`, cloud_function_send_reminders.py)**: `reminder_
+   scheduler.py`のselect_due_initial_reminders/select_due_resendsとengine.pyのメッセージ
+   整形関数・LinePushClientを実際に呼び出して配線した本体(フェーズ続き時点で実コード化
+   済み)。前日リマインド・再通知の定期実行。Cloud Schedulerトリガー(cron、
    reminder-scheduler-design.md通り5〜15分間隔を想定)。
+   (フェーズ続き524で是正: 本項目が実デプロイ対象のCloud Functionファイル名
+   〈cloud_function_send_reminders.py〉を記載せず、呼び出し先の業務ロジックファイル
+   〈reminder_scheduler.py〉のみを記載していたため、Function A・B・Dが実デプロイファイル名を
+   明記しているのに対し本項目だけ揃っていなかった陳腐化。prototype/配下を確認し
+   cloud_function_send_reminders.py `send_reminders()`が実際のデプロイ対象であることを
+   確認して追記した)
 
 Stripe課金系(フェーズ続き159以降に追加、当初本ステップに未記載だったため追記):
 4. **Function D(`stripe_webhook_receiver`, stripe_webhook_entry_point.pyの

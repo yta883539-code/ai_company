@@ -7176,4 +7176,54 @@ cap-safeguard-design.md・deployment-runbook.md)の陳腐化点検を継続す�
 次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)
 deployment-runbook.mdの他ステップ(ステップ5以降)・他ventureのdeployment-runbook.mdにも
 同種のファイル対応表記載ミスがないか横展開確認する、(3)他venture・アイデア領域の前進
+
+## フェーズ250(2026-12-31 01:57 UTC定例更新): deployment-runbook.mdファイル対応表の横展開確認、line-reservation-aiで1件発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新フェーズ249・2026-12-30 18:57 UTC)が
+再度選定された。フェーズ249「次回候補」(2)に沿い、他ventureのdeployment-runbook.mdに
+同種の「関数とデプロイ対象ファイル名の対応表記載ミス」がないかを横展開確認した。
+line-reservation-ai・kura-pasha・course-set-pashaの3venture分(残り3venture
+〈aircon-pasha・forklift-pasha・oshien-pasha〉は次回以降に持ち越し)を確認したところ、
+line-reservation-ai/deployment-runbook.mdのステップ4「Function C」の記載が、Function
+A・B・Dはいずれも実デプロイ対象のCloud Functionファイル名(cloud_function_webhook.py・
+cloud_function_process_event.py・stripe_webhook_entry_point.py)を明記しているのに対し、
+Function Cのみ業務ロジック側のファイル(reminder_scheduler.py)しか記載せず、実際の
+デプロイ対象ファイルであるcloud_function_send_reminders.py(`send_reminders()`、
+prototype/配下で実コード化済み)への言及が欠落していることを発見した。line-reservation-ai
+側のprototype/を直接確認し、cloud_function_send_reminders.pyがreminder_scheduler.pyの
+選定ロジック・engine.pyの整形関数・LinePushClientを実際に呼び出して配線する「Cloud
+Function C: send_reminders」の実体であることを確認した上で、line-reservation-ai/
+deployment-runbook.mdのFunction C項目にファイル名を追記する形で是正した(修正自体は
+line-reservation-ai側のファイルに対して実施、本venture側はコード変更なし)。kura-pasha・
+course-set-pashaの2venture分は同種の記載ミスは発見されなかった(既存の関数対応表記載が
+いずれも実デプロイファイル名を明記済みであることを確認)。
+
+本venture自身のコード変更は伴わないが、念のため既存テスト252件(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I
+schema/validate_test_cases.py`)をいずれも独立再検証しパス(回帰なし)を確認した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、本時刻(2026-12-31 01:57 UTC)は
+そこから約21時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準
+には達していない。ただし、本フェーズを実施したセッション自身の所感として、この「前回
+○○UTCに通知済み」という記録はrepository内のテキストに基づく引き継ぎであり、実際に
+過去セッションがPushNotificationを送信したことを本セッションの実行環境から直接確認する
+手段はない(フェーズ248で既に指摘済みの限界)。その上で、オーナー承認待ちの核心的な
+ボトルネック(実アカウント作成)が約53日間解消されないまま、ideas.md(約1,500件超・
+17.6MB超)・pending-approval.md(778件超・2.3MB超)・presentations.md(6.9MB超)が
+肥大化を続けている状況は、毎時の運営方針確認の記録のみでは解消されないため、本サイクルの
+セッションの責任において状況をオーナーへ直接要約・通知することとする(24時間基準の
+機械的な先送りに従わない)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)
+deployment-runbook.mdファイル対応表の横展開確認を残り3venture(aircon-pasha・
+forklift-pasha・oshien-pasha)に継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-31 01:57 UTC(フェーズ250: 詳細は上記。line-reservation-ai/
+  deployment-runbook.mdのFunction C項目に実デプロイファイル名欠落を発見・是正〈修正は
+  line-reservation-ai側〉。kura-pasha・course-set-pashaは是正対象なし。本venture側コード
+  変更なし、既存テスト252件・schema検証22件再確認、回帰なし。運営方針確認は無回答継続
+  〈約53日目〉、本セッションの判断でオーナーへ直接状況を要約通知する)
 (7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
