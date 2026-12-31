@@ -5198,3 +5198,49 @@ LINE公式アカウント等の実アカウント作成が未承認のまま最�
   いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追記。
   運営方針確認は約53日目、直近の通知〈2026-12-30 04:57 UTC〉から24時間未満のため本サイクル
   の再通知は見送り)
+
+## フェーズ490(2026-12-31 10:57 UTC定例更新): design.md陳腐化棚卸し2巡目継続(インフラ・運用カテゴリ2件、是正対象なし)
+
+7venture中、最終更新が最も古かった本venture(前回更新フェーズ489・2026-12-31 03:57 UTC)が
+再度選定された。フェーズ489次回候補(2)「design.mdファイルの『次回候補』陳腐化棚卸し2巡目を
+他カテゴリ(インフラ・運用等、残り)に継続」に沿い、INDEX.md「インフラ・運用」節のうち
+2巡目未点検だったcloud-monitoring-alert-policy-design.md・data-retention-policy.mdの2件を
+点検した。
+
+- cloud-monitoring-alert-policy-design.md: 本ファイルが前提とするログイベント名
+  `chatbot_intent_classification_failed`・`enqueue_fallback_occurred`が
+  `prototype/cloud_function_webhook.py`に実在することを`grep`で直接確認した
+  (`firestore_runtime_dependency_construction_failed`は本ファイル自身が「擬似コード段階の
+  反映のみ、実結合実装はGCPプロジェクト作成後」と明記しており、未実装であることも記載通り
+  であることを確認)。是正対象なし。
+- data-retention-policy.md: 「代替経路」節が参照する`user_profile.email`の収集経路について、
+  `prototype/application_form_submission_flow.py`・`prototype/user_id_linking.py`を`grep`で
+  直接確認し、記載通り`user_profile/{user_id}.email`として実装済みであることを確認した。
+  「今後の課題」節の解消済み注記3件も内容と矛盾しないことを確認した。是正対象なし。
+
+2件とも是正対象なしと判断した。コード変更なし、既存テスト963件(`python3 -I -m unittest
+discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I schema/validate_test_
+cases.py`)を独立再検証しいずれもパス、回帰なし。実LLM/Stripe/GCP/Firestore/LINE API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規アクションは
+本フェーズでは発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(詳細はideas.md参照)も実施した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの直接プッシュ
+通知は2026-12-31 04:57 UTCであり、本時刻(10:57 UTC)はそこから約6時間、24時間未満のため
+本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2027-01-01 04:57 UTC以降〉で
+改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸し2巡目を「インフラ・運用」の残り(firestore-security-rules-draft.md・
+runtime-dependency-switching-design.md・vendor-breach-key-rotation-runbook.md等)に継続、
+(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+優先的に選定する運用を継続)。
+- 最終更新: 2026-12-31 10:57 UTC(フェーズ490: 詳細は上記。cloud-monitoring-alert-policy-
+  design.md・data-retention-policy.mdの2件を棚卸しし、いずれも是正対象なしを確認。コード
+  変更なし、既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア
+  2件追加。運営方針確認は約53日目、直近の通知〈2026-12-31 04:57 UTC〉から24時間未満のため
+  本サイクルの再通知は見送り)

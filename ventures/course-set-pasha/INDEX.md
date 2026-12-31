@@ -91,7 +91,10 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 - firestore-runtime-dependency-failure-form-submission-response-design.md
 - runtime-dependency-switching-design.md / api-call-failure-handling.md
 - cloud-functions-generation-decision.md / cloud-monitoring-alert-policy-design.md
-- data-retention-policy.md / vendor-breach-key-rotation-runbook.md
+  (フェーズ490で陳腐化棚卸し2巡目として点検、`prototype/cloud_function_webhook.py`の
+  ログイベント名との整合を確認し是正対象なし)
+- data-retention-policy.md(フェーズ490で陳腐化棚卸し2巡目として点検、`user_profile.email`
+  収集経路の実装一致を確認し是正対象なし) / vendor-breach-key-rotation-runbook.md
 - billing-budget-cap-safeguard-design.md
 - deployment-runbook.md / launch-readiness-checklist.md / ci-setup.md
 - schema/ (output.schema.json, validate_test_cases.py) / prototype/ (InMemoryスタブ実装・テスト)
