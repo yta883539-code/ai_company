@@ -95,22 +95,35 @@ course-set-pashaの整理と共通する部分(意図分類精度が低い場合
 
 ## 残課題
 
-- 意図分類プロンプトの具体的な設計(分類カテゴリの定義、契約者譲渡の専用フローとの
+- ~~意図分類プロンプトの具体的な設計(分類カテゴリの定義、契約者譲渡の専用フローとの
   分岐順序、修理可否判断の境界ケースをフェイルセーフで人的対応に倒す方針の明文化)は
   次回以降の課題とする。course-set-pashaのchatbot-intent-classification-escalation-
   design.mdを土台としつつ、本venture固有の境界ケース(上記トレードオフ節)を追加で
-  設計する必要がある。
-- FAQ該当と分類された場合のエスカレーション導線(人的対応が必要な場合の運営者通知
+  設計する必要がある。~~ → フェーズ167(chatbot-intent-classification-design.md)・
+  フェーズ168(chatbot-intent-classification-llm-prompt-draft.md)で着手・完了済み
+  (分類カテゴリ定義・契約者譲渡の専用フローとの分岐順序・修理可否判断の境界ケースを
+  「その他(人的対応が必要)」側に倒すフェイルセーフ方針いずれも明文化済み)。
+- ~~FAQ該当と分類された場合のエスカレーション導線(人的対応が必要な場合の運営者通知
   方法)の設計は未着手。course-set-pashaのchatbot-intent-router-webhook-wiring-
   design.mdの配線設計(process_memo_event()相当の関数への意図分類・エスカレーション
   クライアントの受け渡し)を本venture側の`prototype/cloud_function_webhook.py`
-  相当の構成に合わせて移植する検討が必要。
+  相当の構成に合わせて移植する検討が必要。~~ → フェーズ171(chatbot-intent-
+  classification-wiring-design.md)で配線設計まで完了済み。
 - 実際の意図分類精度は、実LLM呼び出し・実顧客からの問い合わせサンプルなしには検証
   できず、机上検討の限界がある。実LINE公式アカウント接続はpending-approval.md記載の
-  通りオーナー承認待ちのため、本フェーズでは技術構成の検討のみに留める。
-- aircon-pashaについても本venture・course-set-pashaと同様の横展開検討が未着手のまま
-  残る(course-set-pashaフェーズ248の申し送り事項)。
+  通りオーナー承認待ちのため、本フェーズでは技術構成の検討のみに留める。(未解消のまま
+  継続。実アカウント開設がオーナー承認待ちのため本フェーズ時点でも検証不能)
+- ~~aircon-pashaについても本venture・course-set-pashaと同様の横展開検討が未着手のまま
+  残る(course-set-pashaフェーズ248の申し送り事項)。~~ → aircon-pashaフェーズ258〜260
+  (2026-09-25)で`prototype/chatbot_intent_router.py`等への実結線まで実装済みであることを
+  chatbot-intent-classification-design.md(フェーズ200訂正)で確認済み。
 
 実装・実LLM呼び出し・実LINE接続・実際の顧客対応は一切行っていない。
 
-最終更新: 2026-09-23 09:00 UTC(フェーズ166: 本ドキュメント新規作成)
+最終更新: 2026-12-30 21:57 UTC(フェーズ442: 「残課題」節のうち3点〈意図分類プロンプト
+設計・エスカレーション導線設計・aircon-pashaへの横展開〉が、本ドキュメント作成
+〈フェーズ166〉の直後のフェーズ167・168・171・200(いずれも本venture・chatbot-intent-
+classification-design.md系列)および aircon-pashaフェーズ258〜260で実際には解消済み
+であったにもかかわらず「次回以降の課題」「未着手」のまま約3か月以上記載が取り残されて
+いた長期陳腐化を発見・是正した。実装・コード変更は伴わないドキュメント訂正のみ。
+元々 2026-09-23 09:00 UTC(フェーズ166)に本ドキュメントは新規作成された)
