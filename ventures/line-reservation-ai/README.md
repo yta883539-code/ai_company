@@ -12530,3 +12530,56 @@ firestore-security-rules-emulator-verification.md等、escalationWindowsに関�
   28件再確認、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追記。運営
   方針確認は無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉から約1時間の
   ため再通知基準〈24時間〉未到達)
+
+## 2026-12-31 12:57 UTC追記(フェーズ続き525): escalationWindows関連のセキュリティルール側・トーン検証網羅表の棚卸し(いずれも是正対象なし)
+
+7venture中、最終更新が最も古かった本venture(前回フェーズ続き524は2026-12-31 05:57 UTC)が
+再度選定された。フェーズ続き524の次回候補(2)に沿い、firestore-security-rules-draft.md・
+firestore-security-rules-emulator-verification.mdの2点を点検した。両ファイルとも
+`escalationWindows`サブコレクションを`{subcollection=**}`の包括ルールブロックで扱う記載に
+留まり、是正済みのフィールド名(`windowStartAt`・`countInWindow`)を個別に参照していなかった
+ため、今回のスキーマ是正への追従漏れは無いことを確認した(`grep -ln "windowStartAt|countInWindow" *.md`
+を本venture配下全ファイルに対して実行し、ヒットしたのはREADME.md〈本ログの経緯説明〉と
+firestore-data-model.md〈是正前の記載を訂正注記として残す記述〉の2件のみで、いずれも意図した
+記載であり生きた参照ではないことを確認した)。
+
+あわせて、fixed-vocabulary-tone-check-design.mdの「残る課題」2項目目(将来`format_*_message()`系の
+新規関数を追加する際、`FixedVocabularyInvariantAcrossTonesTest.TONE_FUNCTIONS`テーブルへの追加を
+忘れないようにする旨)についても、現在のprototype/engine.py側のtone引数を持つ関数が
+test_engine.py側のTONE_FUNCTIONSテーブル(17関数)と過不足なく一致しているかを点検した。
+engine.py内の`format_*message*`系関数全22個のうち、tone引数を持たない5関数
+(`format_candidates_message`・`format_escalation_digest_message`・
+`format_first_booking_self_check_message`・`format_monthly_booking_limit_notice_message`・
+`format_reconfirm_message`、いずれもescalation-notification-templates.mdの「オーナー向け通知は
+主語をAI/システムにしてよい」規約に基づくオーナー向け固定文面でトーン出し分けの対象外)を
+除いた17関数がTONE_FUNCTIONSテーブルと完全一致することを確認し、
+`test_table_covers_every_tone_rendering_function`のハードコード件数(17)も現状と乖離していない
+ことを確認した。いずれも是正対象なし。ドキュメント・コードの変更は伴わない点検のみ。
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(1241件)・`python3 -I
+schema/validate_test_cases.py`(28件)をいずれも独立実行で再検証し、差分なし(回帰なし)で
+あることを確認した。実GCP/Firestore/LINE/Stripe API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。承認が必要な新規アクションは発生していないためpending-approval.mdには
+全venture共通の運営方針確認の無回答継続状況のみ記録する。
+
+あわせてideas.mdに新規アイデア2件(小規模・自動起業可能1件「せいきゅうもれパシャっと」、その
+投資版1件)を追記し、presentations.mdに投資版の簡易プレゼンを追記した(詳細はそれぞれ
+ideas.md・presentations.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近の
+オーナーへの直接プッシュ通知は本日2026-12-31 04:57 UTCに実施済みであり、本時刻(12:57 UTC)
+はそこから約8時間のため、established済みの「24時間以上無回答が続く場合に再通知する」
+基準にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点
+〈2027-01-01 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)design.md陳腐化棚卸しの対象をescalationWindows以外のスキーマ領域(例:bookingRecords・
+store設定系)にも広げて継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2026-12-31 12:57 UTC(フェーズ続き525: 詳細は上記。firestore-security-rules-
+  draft.md・firestore-security-rules-emulator-verification.mdのescalationWindows記載、および
+  fixed-vocabulary-tone-check-design.mdが課題とした将来のTONE_FUNCTIONSテーブル網羅漏れの
+  2点を点検し、いずれも是正対象なし〈クリーン〉であることを確認。ドキュメント・コード変更
+  なし。既存テスト1241件・schema検証28件再確認、回帰なし。ideas.mdに新規アイデア2件追加、
+  presentations.mdに1件追記。運営方針確認は無回答継続〈約53日目〉、前回プッシュ通知
+  〈2026-12-31 04:57 UTC〉から約8時間のため再通知基準〈24時間〉未到達)
