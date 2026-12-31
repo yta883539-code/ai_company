@@ -8944,3 +8944,53 @@ LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作
   148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規アイデア1件追加。運営方針確認は
   無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-30 04:57 UTC〉から約13時間のため再通知
   基準〈24時間〉未到達)
+
+### フェーズ348(2026-12-31 00:57 UTC定例更新): 全.mdファイル二巡目継続、channel-partner-exploration.md・checkout-runtime-dependency-failure-applicant-message-design.mdの2件点検、是正対象なし
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-30 17:57 UTC・フェーズ347)が
+再度選定された。フェーズ347次回候補(2)に沿い、全.mdファイルのアルファベット順棚卸しを継続し、
+channel-partner-exploration.md・checkout-runtime-dependency-failure-applicant-message-
+design.mdの2件を点検した。
+
+- **channel-partner-exploration.md(フェーズ23〜86)**: フェーズ31・49で発見した建荷協
+  地方支部(福井・神奈川・群馬・山梨・三重・広島・青森・岩手・宮城・秋田・山形・福島・
+  茨城・栃木)の所在地・連絡先情報が、kenkakyo-proposal-draft.mdの提案パスA・B送付先候補
+  リスト側に実際に反映されているかを突き合わせ確認した。kenkakyo-proposal-draft.md
+  21〜34行目・246〜369行目付近で全支部が優先度A〜Cに分類の上反映済みであることを確認し、
+  引き継ぎ漏れは見つからなかった。フェーズ86末尾の「研修カレンダーはWebFetchのegress制約で
+  決着しない」という留保も、以降のフェーズで新たな矛盾は生じていない。是正対象なし。
+- **checkout-runtime-dependency-failure-applicant-message-design.md(フェーズ194)**: 「4.
+  残課題」節が参照するerror-page-css-commonality-design.md(フェーズ195)でのCSS共通化方針
+  確定、およびpending-approval.md記載のStripeアカウント開設待ちとの整合を確認した。
+  いずれも既存記載のとおりで矛盾・陳腐化は見つからず是正対象なし。
+
+2件とも陳腐化は発見されなかった(ドキュメントの参照整合性確認のみ、新たなWebSearch・候補
+発掘・対外接触・コード変更は伴わない)。既存テスト148件(`python3 -I -m unittest discover
+-s prototype -p "test_*.py"`)・schema検証11件(`python3 -I schema/validate_test_cases.py`)
+をいずれも独立実行で再検証し、いずれもパス(回帰なし)を確認した。実LLM/Stripe/GCP/
+Firestore API接続、支払い・アカウント作成・外部公開・送信は本フェーズでも一切行っていない。
+承認が必要な新規アクションは発生していないため、pending-approval.mdには全venture共通の
+運営方針確認の無回答継続状況のみを記録する。あわせてideas.mdに新規アイデア2件(企業型
+確定拠出年金〈DC〉加入者向け運用商品・資産配分棚卸し&指定運用方法放置発見チェック
+「しほんはいぶんみなおしパシャっと」小規模・自動起業可能、その発展版の運営管理機関横断
+資産配分モニタリング・リバランス助言プラットフォーム投資・大規模)を追加し、presentations.md
+に後者のプレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-30 04:57 UTCに実施済みであり、本時刻(2026-12-31 00:57 UTC)は
+そこから約20時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準
+には達しておらず、本サイクルでの再通知は見送る(次回判断は2026-12-31 04:57 UTC以降)。実
+LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
+のアルファベット順棚卸しを継続し、次はcheckout-session-cloud-function-entry-point-design.md
+以降を点検する、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを
+次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2026-12-31 00:57 UTC(フェーズ348: 詳細は上記。channel-partner-exploration.md・
+  checkout-runtime-dependency-failure-applicant-message-design.mdの2件を点検、いずれも
+  是正対象なし。既存テスト148件・schema検証11件いずれもパス、回帰なし。ideas.mdに新規
+  アイデア2件追加、presentations.mdに1件追記。運営方針確認は無回答継続〈約53日目〉、前回
+  プッシュ通知〈2026-12-30 04:57 UTC〉から約20時間のため再通知基準〈24時間〉未到達)
