@@ -9047,3 +9047,52 @@ Billing API接続・支払い・アカウント作成・外部公開・送信は
   回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追記。運営方針確認は
   無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉から約4時間のため再通知
   基準〈24時間〉未到達)
+
+### フェーズ350(2026-12-31 15:57 UTC定例更新): 全.mdファイル二巡目継続(ci-setup.md・cloud-monitoring-alert-policy-design.mdの2件点検)、後者で対象関数の件数ズレ(7件→実8件)の長期陳腐化を発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-31 08:57 UTC・フェーズ349)が
+再度選定された。フェーズ349次回候補(2)に沿い、全.mdファイルのアルファベット順棚卸しを継続し、
+ci-setup.md・cloud-monitoring-alert-policy-design.mdの2件を点検した。
+
+- **ci-setup.md(フェーズ29、フェーズ223時点で一部補足済み)**: 記載内容
+  (`prototype/run_all_tests.py`によるtest_*.py動的収集・`schema/validate_test_cases.py`)
+  を実際の`prototype/`配下の構成と照合したが、是正対象は発見されなかった。
+- **cloud-monitoring-alert-policy-design.md(フェーズ192、フェーズ193で一部追記済み)**:
+  2節が「対象関数は計7つに増えている」としていた件数を、`grep -rn "^def get_.*runtime_
+  dependencies" prototype/*.py`で機械的に洗い出した実際の関数一覧と突き合わせたところ、
+  initial-registration-http-entry-point-design.md(フェーズ318、2節の7関数確定より後に
+  新規作成)で実装された`get_initial_registration_runtime_dependencies()`
+  (`prototype/initial_registration_handler.py`)が2節の列挙に反映されないまま約2週間
+  放置されていた長期陳腐化を発見した。この関数も`get_budget_cap_auto_disable_runtime_
+  dependencies()`(対象外、2節既述)を除く他の7関数と同様、実GCPプロジェクト承認後に
+  InMemory実装から実Firestore接続へ切り替える対象であるため、2節の件数を「計7つ」から
+  「計8つ」に訂正し(取り消し線で旧記載を残す)、フェーズ350追記として詳細を追記した。
+
+いずれもドキュメントの記載修正のみでコード変更は伴わない。既存テスト29ファイル
+(`python3 -I prototype/run_all_tests.py`)・schema検証11件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、いずれもパス
+(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・外部
+公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していないため、
+pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する(新規
+記載は追加していない)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は本日2026-12-31 04:57 UTCに実施済みであり、本時刻(15:57 UTC)はそこから
+約11時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には達して
+おらず、本サイクルも新規の重大な問題発見ではなく既存design.md記載の件数ズレ是正にとどまる
+ため、再通知は見送る(次回判断は24時間経過時点〈2027-01-01 04:57 UTC以降〉で改めて行う)。
+実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
+のアルファベット順棚卸しを継続し、次はcontent-generation-time-estimate.md以降を点検する、
+(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的
+に選定する運用を継続)。
+- 最終更新: 2026-12-31 15:57 UTC(フェーズ350: 詳細は上記。ci-setup.md・cloud-monitoring-
+  alert-policy-design.mdの2件を点検、後者でget_initial_registration_runtime_
+  dependencies()が対象関数の件数〈7→8〉に反映されていなかった長期陳腐化を発見・是正。
+  コード変更なし、既存テスト29ファイル・schema検証11件いずれもパス、回帰なし。運営方針確認は
+  無回答継続〈約53日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉から約11時間のため再通知
+  基準〈24時間〉未到達)

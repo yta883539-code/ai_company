@@ -65,14 +65,17 @@ LINE非依存・Webフォーム+メール通知構成でchatbot自体が無い�
   http-entry-point-design.md)・`get_payment_failure_reminder_runtime_
   dependencies()`(payment-failure-reminder-scheduler-design.md)・
   `get_form_submission_runtime_dependencies()`(web-form-raw-text-assembly-
-  design.md)の3つを合わせた計7つに増えている(本フェーズで発見・是正した陳腐化
-  記載。`get_budget_cap_auto_disable_runtime_dependencies()`〈billing-budget-
-  cap-safeguard-design.md〉は実Firestore接続ではなく実Billing API接続の切替のみを
-  扱うため対象外)。ログベース指標・アラートポリシーはいずれも1節の共通`event`名で
-  検知するため、関数ごとに個別の指標・ポリシーを分ける必要はない(kura-pashaが
-  意図分類失敗とFirestore構築失敗の2指標に分けた理由は検知対象の種類が異なるため
-  であり、本venture側の7関数はいずれも検知対象が同一〈Firestoreランタイム依存
-  構築失敗〉であるため、kura-pashaとは異なり1指標に集約する)。
+  design.md)の3つを合わせた計~~7つ~~**8つ**(`get_initial_registration_runtime_
+  dependencies()`〈initial-registration-http-entry-point-design.md、フェーズ318〉
+  を追加。フェーズ350で発見・是正した陳腐化記載、詳細はフェーズ350追記を参照)に
+  増えている(本フェーズで発見・是正した陳腐化記載。`get_budget_cap_auto_disable_
+  runtime_dependencies()`〈billing-budget-cap-safeguard-design.md〉は実Firestore
+  接続ではなく実Billing API接続の切替のみを扱うため対象外)。ログベース指標・
+  アラートポリシーはいずれも1節の共通`event`名で検知するため、関数ごとに個別の
+  指標・ポリシーを分ける必要はない(kura-pashaが意図分類失敗とFirestore構築失敗の
+  2指標に分けた理由は検知対象の種類が異なるためであり、本venture側の8関数はいずれも
+  検知対象が同一〈Firestoreランタイム依存構築失敗〉であるため、kura-pashaとは異なり
+  1指標に集約する)。
 
 ## 3. スコープ外(引き続き次回以降の課題)
 
@@ -104,3 +107,22 @@ forklift-pashaの4venture全てにFirestoreランタイム依存構築失敗ア�
 のみ」は解消済みであり、本設計(Firestoreランタイム依存構築失敗アラート)は
 kura-pasha・aircon-pasha・course-set-pasha・forklift-pasha・line-reservation-aiの
 5venture全てに揃った。詳細はREADME.mdフェーズ193を参照。
+
+追記(フェーズ350・2026-12-31 15:57 UTC): 2節が「対象関数は計7つに増えている」と
+記載していた件数が、現状のprototype/配下の実装と乖離していたことを発見した。
+`grep -rln "^def get_.*runtime_dependencies" prototype/*.py`で全件を機械的に
+洗い出したところ、initial-registration-http-entry-point-design.md(フェーズ318・
+2節の7関数確定より後に新規作成)で実装された`get_initial_registration_runtime_
+dependencies()`(prototype/initial_registration_handler.py)が2節の列挙から
+漏れていた。この関数も他の7関数と同じく、実GCPプロジェクト承認後にInMemory実装から
+実Firestore接続へ切り替える対象(現状は`InMemoryAccessTokenStore`・
+`InMemoryFleetOperatorStore`を返す)であり、`get_budget_cap_auto_disable_
+runtime_dependencies()`(実Billing API接続のみを扱うため対象外、2節既述)とは異なり
+対象に含めるべき関数である。したがって2節の「計7つ」は「計8つ」が正しく、本ログ
+ベース指標・アラートポリシーの検知対象関数は結合実装フェーズで8関数目として
+`initial_registration_handler.py`側のログ出力にも`event`フィールドの構造化反映
+(3節既述の対応)を行う必要がある。ドキュメントの記載修正のみでコード変更は伴わず、
+既存テスト29ファイル(`python3 -I prototype/run_all_tests.py`)・schema検証11件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証しパス
+(回帰なし)を確認した。実GCP/Firestore/Stripe API接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。
