@@ -6994,3 +6994,59 @@ trial-decision.md以降)を点検する、(3)ideas.md・pending-approval.md・pr
   validate_test_cases.py9件、いずれもパスで回帰なし。運営方針確認は無回答継続〈約53日目〉、
   前回プッシュ通知〈2026-12-30 04:57 UTC〉からちょうど24時間経過したため再通知基準に到達し、
   本サイクルでオーナーへ直接プッシュ通知を実施)
+
+## フェーズ257(2026-12-31 11:57 UTC定例更新): monthly-pass-trial-decision.md・monthly-pass-user-identification-design.mdの長期陳腐化を発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-31 04:57 UTC・フェーズ256)が
+再度選定された。フェーズ256「次回候補」(2)に沿い、design.md陳腐化棚卸しをアルファベット順で
+継続し、monthly-pass-identity-design.mdの次の2件(monthly-pass-trial-decision.md・
+monthly-pass-user-identification-design.md)を点検した。
+
+- monthly-pass-trial-decision.md(フェーズ33)「次のステップ候補」(1)「決済方法〈都度課金と
+  サブスクの併用設計、LINE LIFF経由かWeb単体か〉の技術的な検証」は、実際にはフェーズ33より
+  前のフェーズ5(payment-method-design.md)・フェーズ11(plan-change-billing-design.md)で
+  既に解消済みだったにもかかわらず「引き続き残課題」として約2か月間記載され続けていた長期
+  陳腐化であった。是正した。
+- monthly-pass-user-identification-design.md(フェーズ34)「4. 残課題・次回候補」4項目は
+  いずれも、本ファイルの直後のフェーズ35(fan-pass-canceled-access-block-design.md)・
+  フェーズ36(firestore-data-model.md)・フェーズ37(usage-counter-store-protocol-
+  design.md)で順次解消済みだったにもかかわらず約2か月以上「次回候補」として記載され続けて
+  いた長期陳腐化であった。会場アクセス情報精査のみ完全解消ではなく継続中の調査(京セラ
+  ドーム大阪の命名権満了日等は現在も未確定)だが、「未着手のまま持ち越し」という記載は
+  実際の進捗と乖離していたため、現状に合わせて修正した。
+- なお京セラドーム大阪の命名権契約満了日については、フェーズ94(2026-11-07)時点の調査が
+  最新で以降の進捗がないことを確認した。真に未解決の項目であり、是正(誤った「解決済み」
+  表記への修正)ではなく現状維持とした上で、naming-rights-review-due-reconfirmation-rule.md
+  の一般ルールの対象として引き続き追跡する旨を明記した。
+
+是正はドキュメント記載のみでコード変更は伴わない。`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`(66件)・`python3 -I validate_test_cases.py`(9件)・`python3 -I
+schema/check_venue_master_parity.py`(68件/68件差分なし)のいずれも独立再検証し、回帰なしを
+確認した。実LLM/Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は
+一切行っていない。承認が必要な新規アクションは今回発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア追加(個人絵本作家向け構成支援「えほんこうせい
+パシャっと」小規模・自動起業可能、その発展版の投資版)も実施した(前サイクル〈course-set-
+pasha選定時〉の作業であり、本venture側での重複作業ではない)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約53日目)。直近のオーナーへの
+直接プッシュ通知は2026-12-31 04:57 UTCに実施済みであり、本時刻(2026-12-31 11:57 UTC)は
+そこから約7時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には
+達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2027-01-01 04:57 UTC
+以降〉で改めて行う)。ideas.md・pending-approval.md・presentations.mdの肥大化〈17.7MB・
+2.3MB・6.9MB規模、いずれも前サイクルより微増〉についても状況は継続中(前回04:57 UTCサイクル
+で既に言及済みのため重複言及は行わない)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、monthly-pass-user-identification-design.mdの次
+(multi-venue-hashigo-schema-design.md以降)を点検する、(3)京セラドーム大阪の命名権契約
+満了日について、WebSearch以外の確認手段(オーナー自身による公式サイト・プレスリリース確認等)
+を次回以降検討する。
+- 最終更新: 2026-12-31 11:57 UTC(フェーズ257: 詳細は上記。monthly-pass-trial-decision.md・
+  monthly-pass-user-identification-design.mdの長期陳腐化〈前者1点・後者4点〉を発見・是正。
+  unittest discover 66件・validate_test_cases.py 9件・venue parityいずれもパスで回帰なし。
+  運営方針確認は無回答継続〈約53日目〉だが前回プッシュ通知〈04:57 UTC〉から約7時間のため
+  再通知基準〈24時間〉未到達、見送り)

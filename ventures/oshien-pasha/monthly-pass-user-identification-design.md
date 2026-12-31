@@ -64,17 +64,48 @@ forklift-pashaはB2B(事業者が1組織1トークン)だが、本ventureはB2C(
 
 ## 4. 残課題・次回候補
 
-- 上記3節(2)の解約後ブロック分岐の詳細設計(aircon-pashaのsubscription-canceled-
-  immediate-block-design.mdを参照した具体化)。
-- firestore-data-model.md相当の文書が本ventureに未作成のため、`fan_pass/{internal_id}`
+- ~~上記3節(2)の解約後ブロック分岐の詳細設計(aircon-pashaのsubscription-canceled-
+  immediate-block-design.mdを参照した具体化)。~~ **完了**(fan-pass-canceled-access-
+  block-design.md、フェーズ35、2026-10-31。`subscription_canceled_at`フィールド+
+  `_is_fan_pass_canceled()`判定を他判定より優先してチェックする設計で確定)。
+- ~~firestore-data-model.md相当の文書が本ventureに未作成のため、`fan_pass/{internal_id}`
   コレクション(`accessToken`・`stripeCustomerId`・`subscriptionStatus`・
-  `currentPeriodEnd`等)の定義を新規作成する必要がある(次回候補)。
-- course-set-pashaのusage_counter(`UsageCounterProtocol`)と同様の生成回数カウンタ設計
+  `currentPeriodEnd`等)の定義を新規作成する必要がある(次回候補)。~~ **完了**
+  (firestore-data-model.md、フェーズ36、2026-10-31。本文書・generation-count-design.md
+  〈フェーズ8〉・fan-pass-canceled-access-block-design.md〈フェーズ35〉の3文書を
+  `fan_pass`コレクション定義として統合、表記揺れ〈`monthly_pass`/`fan_pass`〉も
+  `fan_pass`に一本化)。
+- ~~course-set-pashaのusage_counter(`UsageCounterProtocol`)と同様の生成回数カウンタ設計
   (tech-stack.mdコンポーネント7で保留していた論点)は、本フェーズで識別方法が確定した
-  ことにより着手可能になった(次回候補)。
-- venue-master-draft.mdの各会場のアクセス情報精査、会場名表記揺れの名寄せ方法の検討
-  (README.md既出の残課題、未着手のまま持ち越し)。
+  ことにより着手可能になった(次回候補)。~~ **完了**(usage-counter-store-protocol-
+  design.md、フェーズ37、2026-10-31。`UsageCounterStoreProtocol`相当のインターフェース
+  定義を確定)。
+- ~~venue-master-draft.mdの各会場のアクセス情報精査、会場名表記揺れの名寄せ方法の検討
+  (README.md既出の残課題、未着手のまま持ち越し)。~~ **完了**(表記揺れの名寄せ方法は
+  venue-name-normalization-design.mdで4分類に整理済み。各会場のアクセス情報精査は
+  venue-master-draft.md・schema/venue-master.jsonの`verification_note`としてフェーズ12
+  以降継続的に裏取りが進み、本時刻時点で68件中大半が検証済み〈京セラドーム大阪の命名権
+  満了日等、一部は現在も個別に調査継続中〉)。
 
 実LLM呼び出し・Stripe等決済代行サービスとの実接続、実際のGCPプロジェクト・Firestore
 データベース・Stripeアカウントの開設自体はオーナー承認が必要なアクションに該当するため、
 本メモは設計・仮説の検討に留める(コード実装・外部サービスへの接続は一切行っていない)。
+
+## 5. 是正記録(フェーズ257)
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-31 04:57 UTC・フェーズ256)が
+再度選定された。フェーズ256「次回候補」(2)に沿い、design.md陳腐化棚卸しをアルファベット順で
+継続し、monthly-pass-identity-design.mdの次(monthly-pass-trial-decision.md・本ファイル)を
+点検した。
+
+4節「残課題・次回候補」の4項目はいずれも、本ファイル(フェーズ34、2026-10-29作成)の直後の
+フェーズ35〜37で順次解消済みだったにもかかわらず、約2か月以上「次回候補」として記載され
+続けていた長期陳腐化であった。会場アクセス情報精査のみ完全解消ではなく継続中の調査だが、
+「未着手のまま持ち越し」という記載は実際の進捗(フェーズ12以降継続的に裏取りが進んでいる
+こと)と乖離していたため、現状に合わせて修正した。
+
+是正はドキュメント記載のみでコード変更は伴わない。`python3 -I -m unittest discover -s
+prototype -p "test_*.py"`(66件)・`python3 -I validate_test_cases.py`(9件)・`python3 -I
+schema/check_venue_master_parity.py`のいずれも独立再検証し、回帰なしを確認した。実LLM/
+Stripe/GCP/Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は一切行って
+いない。承認が必要な新規アクションは今回発生していない。

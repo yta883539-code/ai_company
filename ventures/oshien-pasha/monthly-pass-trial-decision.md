@@ -36,13 +36,23 @@ README.mdフェーズ29・32の次回候補(1)「月額フリーパスの無料�
 
 ## 次のステップ候補
 
-- 決済方法(都度課金とサブスクの併用設計、LINE LIFF経由かWeb単体か)の技術的な検証
-  (pricing-plan.md未検証事項、引き続き残課題)。
+- ~~決済方法(都度課金とサブスクの併用設計、LINE LIFF経由かWeb単体か)の技術的な検証
+  (pricing-plan.md未検証事項、引き続き残課題)。~~ **完了**(payment-method-design.md、
+  フェーズ5、2026-10-29作成。併用可否〈プラン選択に応じて`mode=payment`/`mode=subscription`
+  のいずれかを都度生成する分岐で対応可能〉とWeb単体〈LINE非依存〉方針をいずれも本フェーズ
+  〈フェーズ33〉より前に確定済み。残る「プラン変更時の扱い」のみが別途plan-change-
+  billing-design.md〈フェーズ11〉で解消済み)。
 - 京セラドーム大阪の命名権契約満了日の確認手段の検討(WebSearch以外、フェーズ25以来の
-  引き継ぎ課題)。
+  引き継ぎ課題)は、フェーズ94時点(2026-11-07)でも現行契約の正式な満了日は未確定のまま
+  (直近情報は日本語版Wikipediaの2017年3月までの更新履歴止まり)。個別事案への場当たり的
+  対応に代え、再確認の優先順位・頻度を定めたnaming-rights-review-due-reconfirmation-rule.md
+  (venue-master-draft.mdフェーズ130)が一般ルールとして整備済みであり、本件もそのルールの
+  対象として引き続き追跡する(確認手段自体は未解決のため残課題のまま維持)。
 - `match_confidence`拡張・`venue_operational_status_note`追加・`closed_permanent`/
   `closed_temporary`細分類・`recognition_priority`注釈を全てセットにしたテストケース仕様の
-  具体化(実API接続後)。
+  具体化(実API接続後)は、実API接続(オーナー承認が必要なアクション)が前提のため現時点でも
+  未着手のまま(個別の設計要素自体はvenue-match-confidence-and-staleness-design.md等で
+  既に整理済み、本項目が指すのは「実接続後の統合テストケース化」であり対象が異なる)。
 
 本フェーズは料金方針の確定(ドキュメント整理)のみであり、コード実装・外部サービス接続・
 実Stripeアカウントの開設は一切行っていない。承認が必要なアクション(支払い・アカウント
@@ -52,3 +62,15 @@ README.mdフェーズ29・32の次回候補(1)「月額フリーパスの無料�
 最終更新: 2026-10-31 09:00 UTC(フェーズ33: 月額フリーパスは無料トライアルを設けない
 〈申込時点から課金開始〉方針に確定した。都度プランの初回無料体験に「試す」導線を一本化
 する理由を整理し、legal-notices-draft.md・pricing-plan.mdへの反映方針を示した)
+
+追記: 2026-12-31 11:57 UTC(フェーズ257: 「次のステップ候補」3項目のうち(1)決済方法の
+技術的検証は、本フェーズより前のフェーズ5〈payment-method-design.md〉・フェーズ11
+〈plan-change-billing-design.md〉で既に解消済みだったにもかかわらず「引き続き残課題」
+として約2か月間記載され続けていた長期陳腐化であったため是正した。(2)京セラドーム大阪の
+命名権契約満了日は現時点でも真に未確定であることを確認し、naming-rights-review-due-
+reconfirmation-rule.mdの一般ルールの対象として引き続き追跡する旨を明記した。(3)は実API
+接続前提のため現状維持(是正対象なし)。ドキュメント記載のみでコード変更は伴わない。
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`〈66件〉・`python3 -I
+validate_test_cases.py`〈9件〉・`python3 -I schema/check_venue_master_parity.py`を
+いずれも独立再検証し、回帰なしを確認した。実LLM/Stripe/GCP/Firestore/LINE API接続・
+支払い・アカウント作成・外部公開・送信は一切行っていない。)
