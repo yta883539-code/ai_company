@@ -342,3 +342,25 @@
   次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
   (2)design.md陳腐化棚卸しの対象をnotificationLogEntries等の残りのスキーマ領域にも
   広げて継続する、(3)他venture・アイデア領域の前進。
+- (確認・是正不要 2027-01-01 14:57 UTC、フェーズ続き529): 上記次回候補(2)に対応し、
+  design.md陳腐化棚卸しの対象をfirestore-data-model.md 4節`notificationLogEntries`
+  スキーマ領域に広げて点検した。同節が定義するフィールド(date/sessionId/topic/category/
+  escalationReason/resolved/createdAt)と、現行の集計ロジック`engine.py`
+  `NotificationLogAggregator.record()`を突き合わせた結果、(i)`record()`の引数名は
+  `user_id`だが、これはchannel-agnostic-session-id.md「セッションIDの生存期間・
+  タイムアウト定義」節で確認済みの設計方針(現行MVPはLINE単独提供のためuserId固定、
+  永続化時の汎用フィールド名`sessionId`にLINEのuserIdをそのまま値として入れる想定)と
+  整合しており陳腐化ではないこと、(ii)`category:"auto_handled_faq"`(resolved:true、
+  `faq_segments[].resolved:true`由来)がdedup(`notificationLogUniqueTopics`書き込み)
+  対象外である設計と、`record()`が`auto_handled_faq_count`を無条件加算する実装が
+  一致していること、(iii)`category:"unimplemented_feature"`/`"consultation"`/
+  `"system_event"`各分岐で`resolved`値はスキーマ上`null`が入る想定であり、これらの
+  カテゴリが`resolved`を持つFAQセグメントとは別経路(`output.get("escalation_reason")`/
+  `intent`判定)で加算されている実装とも矛盾しないこと、の3点を確認し、是正不要と
+  判断した。コード変更は伴わず、既存テスト1241件(`python3 -I -m unittest discover
+  -s prototype -p "test_*.py"`)・schema検証28件(`python3 -I schema/validate_test_cases.py`)
+  を独立実行で再検証しいずれもパス(回帰なし)。実GCP/Firestore/Stripe/LINE API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)design.md陳腐化棚卸しの対象を`notificationLogUniqueTopics`コレクション自体の
+  TTL・削除方針(棚卸し未実施)に広げて継続する、(3)他venture・アイデア領域の前進。
