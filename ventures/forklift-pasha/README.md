@@ -9187,3 +9187,51 @@ schema検証11件(`python3 -I schema/validate_test_cases.py`)をいずれも独�
   presentations.mdに後者の簡易プレゼンを追記。既存テスト29ファイル・schema検証11件いずれも
   パス、回帰なし。運営方針確認は無回答継続〈約54日目〉、前回プッシュ通知〈2027-01-01 04:57 UTC〉
   から約1時間のため再通知基準〈24時間〉未到達)
+
+### フェーズ353(2027-01-01 12:57 UTC定例更新): 全.mdファイル二巡目継続(deletion-candidate-query-consolidation-decision.md・deletion-candidate-unreachable-reason-design.mdの2件点検)、是正対象なし〈クリーン〉
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-01 05:57 UTC・フェーズ352)が
+再度選定された。フェーズ352次回候補(2)に沿い、全.mdファイルのアルファベット順棚卸しを継続し、
+deletion-candidate-query-consolidation-decision.md・deletion-candidate-unreachable-reason-design.md
+の2件を点検した。
+
+- **deletion-candidate-query-consolidation-decision.md(フェーズ163)**: 本ファイルが
+  firestore-composite-index-plan.mdに追記したと記載する複合インデックス#3
+  (`deletionConfirmationSentAt` ASC, `deletionConfirmationUnreachableAt` ASC,
+  `canceledAt` ASC)の実在をgrepで再確認し、記載どおり一致することを確認した。是正対象なし。
+- **deletion-candidate-unreachable-reason-design.md(フェーズ157)**: 記載する
+  `UNREACHABLE_REASON_NO_EMAIL`・`UNREACHABLE_REASON_SEND_FAILED`の2定数、
+  `_UNREACHABLE_REASON_LABELS`辞書、`unreachable_reason_label`プロパティが
+  `prototype/deletion_candidate.py`に記載どおり存在すること、`firestore-data-model.md`に
+  `deletionConfirmationUnreachableReason`フィールドが反映済みであることをgrepで確認した。
+  是正対象なし。
+
+2件ともドキュメントの記載内容に長期陳腐化・事実誤りは発見されなかった(クリーン)。
+コード変更は伴わない。既存テスト29ファイル(`python3 -I prototype/run_all_tests.py`)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、
+いずれもパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント
+作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する
+(新規記載は追加していない)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約54日目)。直近のオーナーへの
+直接プッシュ通知は本日2027-01-01 04:57 UTCに実施済みであり、本時刻(12:57 UTC)はそこから
+約8時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には達して
+おらず、本サイクルも新規の重大な問題発見ではなく既存design.mdの定例棚卸し(是正対象なし)・
+新規アイデア追加にとどまるため、再通知は見送る(次回判断は24時間経過時点
+〈2027-01-02 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API
+接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
+のアルファベット順棚卸しを継続し、次はdeletion-confirmation-sent-unreachable-firestore-adapter-
+design.md以降を点検する、(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古い
+ventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2027-01-01 12:57 UTC(フェーズ353: 詳細は上記。deletion-candidate-query-
+  consolidation-decision.md・deletion-candidate-unreachable-reason-design.mdの2件を点検、
+  いずれも是正対象なし〈クリーン〉。ideas.mdに新規アイデア2件追加〈だいかんじこみパシャっと、
+  小規模・自動起業可能/その発展版、投資・大規模〉。presentations.mdに後者の簡易プレゼンを
+  追記。既存テスト29ファイル・schema検証11件いずれもパス、回帰なし。運営方針確認は無回答
+  継続〈約54日目〉、前回プッシュ通知〈2027-01-01 04:57 UTC〉から約8時間のため再通知基準
+  〈24時間〉未到達)
