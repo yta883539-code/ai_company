@@ -12801,3 +12801,62 @@ Stripeアカウント・LINE公式アカウント等の実アカウント作成�
   〈クリーン〉を確認。既存テスト1241件・schema検証28件再確認、回帰なし。ideas.mdに
   新規アイデア2件追加、presentations.mdに1件追記。運営方針確認は無回答継続〈約54日目〉、
   前回プッシュ通知〈2027-01-01 04:57 UTC〉から約11時間のため再通知基準〈24時間〉未到達)
+
+## 2027-01-01 22:57 UTC追記(フェーズ続き530): design.md陳腐化棚卸しをescalationWindows(5節)に拡張、是正対象なしを確認
+
+7venture中、最終更新が最も古かった本venture(前回フェーズ続き529は2027-01-01 15:57 UTC)が
+再度選定された。フェーズ続き529の次回候補(2)に沿い、design.md陳腐化棚卸しの対象を
+firestore-data-model.md 5節(`stores/{storeId}/escalationWindows/{sessionId}`、
+EscalationConsolidatorの集約通知時間窓管理)へ広げ、実コードと突き合わせた。
+
+確認した項目:
+- `windowOpenedAt`/`lastEventAt`/`reopenCount`/`queued`/`queuedCount`の5フィールドは、
+  `prototype/engine.py`の`_Window`データクラス(82-86行目: `window_opened_at`・
+  `last_event_at`・`refire_count`・`queued`)と`EscalationConsolidator`の実装
+  (115-144行目)に1対1で対応し、記載どおりであることを確認した(5節自体は2026-12-31
+  05:57 UTCの訂正で`windowStartAt`/`countInWindow`という実体の無い旧フィールド名から
+  是正済みであることも確認した)。
+- `reopenCount`(「再発火3回目で都度通知」用)は`REFIRE_LIMIT = 3`(engine.py 102行目)、
+  `windowOpenedAt`/`lastEventAt`の30分リセット挙動は`RESET_AFTER = timedelta(minutes=30)`
+  (同101行目)と対応し、escalation-consolidation-logic.md「再発火3回で都度通知に切り替え」
+  「30分途絶えでリセット」の記載ともいずれも整合していることを確認した。
+- `queuedCount`(queued配列の非空判定をFirestoreで効率的にクエリするための複製数値
+  フィールド、flush_due_windows()の横断クエリ用)については、実Firestore接続用アダプタ
+  (`prototype/firestore_escalation_adapter.py`等)自体がまだ存在せず(オーナー承認待ちの
+  実Firestore接続後に結合実装フェーズへ持ち越す設計、5節本文に明記済み)、現時点では
+  コード側に参照箇所が無いことを確認した。これは「未実装」であって「記載漏れ・不整合」
+  ではないため是正対象ではない(4節のNotificationLogAggregator同様、オンメモリ集計の
+  ままであることが設計どおりであることの確認)。
+
+いずれも記載と実コードに齟齬はなく是正対象なし(クリーン)。5節は前回(2026-12-31
+05:57 UTC)の訂正後に今回初めて棚卸し対象としたが、訂正自体が適切に反映されていることも
+あわせて確認した。
+
+ドキュメント確認のみでコード変更は伴わない。`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`(1241件)・`python3 -I schema/validate_test_cases.py`(28件)をいずれも
+独立実行で再検証し、差分なし(回帰なし)であることを確認した。実GCP/Firestore/LINE/Stripe
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+アクションは発生していないためpending-approval.mdには全venture共通の運営方針確認の無回答
+継続状況のみ記録する。
+
+あわせてideas.mdに新規アイデア2件(小規模・自動起業可能1件「ふりそであずかりパシャっと」、
+その投資版1件)を追記し、presentations.mdに投資版の簡易プレゼンを追記した(詳細はそれぞれ
+ideas.md・presentations.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約54日目)。直近の
+オーナーへの直接プッシュ通知は2027-01-01 04:57 UTCに実施済みであり、本時刻(2027-01-01
+22:57 UTC)はそこから約18時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過
+時点〈2027-01-02 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)design.md陳腐化棚卸しの対象をbookingRecords節(6節)以降の残りスキーマ領域にも
+広げて継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2027-01-01 22:57 UTC(フェーズ続き530: 詳細は上記。design.md陳腐化棚卸しを
+  escalationWindowsスキーマ領域〈5節〉に拡張、是正対象なし〈クリーン〉を確認。既存テスト
+  1241件・schema検証28件再確認、回帰なし。ideas.mdに新規アイデア2件追加〈ふりそであずかり
+  パシャっと、小規模・自動起業可能/その発展版、投資・大規模〉、presentations.mdに1件追記。
+  運営方針確認は無回答継続〈約54日目〉、前回プッシュ通知〈2027-01-01 04:57 UTC〉から
+  約18時間のため再通知基準〈24時間〉未到達)
