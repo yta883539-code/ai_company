@@ -134,4 +134,7 @@ candidate-longlist-draft.md第八弾(フェーズ124)で、会場情報サイト
    台本に沿って実施する(未着手、承認待ち)。
 6. 上記「capacity入力時のヘルプテキスト方針」をweb-form-ui-design.md相当の主催者向け
    入力画面の実UI設計(フィールド配置・文言の確定)に反映する。(フェーズ125で方針文書化、
-   UI実装自体は未着手)
+   フェーズ126でevent-form-ui-draft.mdの`capacity`欄仕様として文言を確定、フェーズ129で
+   landing-page/event-form.html〈capacity入力欄直下の`<p class="hint">`〉に実装済みと
+   本フェーズ〈フェーズ続き256〉で確認。2027-01-01 19:57 UTC時点で「UI実装自体は未着手」
+   という記載が既に事実と異なる長期陳腐化であったため本行を是正した)
