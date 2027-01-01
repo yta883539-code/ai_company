@@ -9235,3 +9235,60 @@ ventureを次回以降も優先的に選定する運用を継続)。
   追記。既存テスト29ファイル・schema検証11件いずれもパス、回帰なし。運営方針確認は無回答
   継続〈約54日目〉、前回プッシュ通知〈2027-01-01 04:57 UTC〉から約8時間のため再通知基準
   〈24時間〉未到達)
+
+### フェーズ354(2027-01-01 20:57 UTC定例更新): 全.mdファイル二巡目継続(deletion-confirmation-sent-unreachable-firestore-adapter-design.md・deployment-runbook.mdの2件点検)、前者で行番号引用の陳腐化3件を発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-01 12:57 UTC・フェーズ353)が
+再度選定された。フェーズ353次回候補(2)に沿い、全.mdファイルのアルファベット順棚卸しを継続し、
+deletion-confirmation-sent-unreachable-firestore-adapter-design.md・deployment-runbook.mdの
+2件を点検した。
+
+- **deletion-confirmation-sent-unreachable-firestore-adapter-design.md(フェーズ164)**:
+  本文が挙げる参照行番号を`prototype/trial_management.py`・`prototype/deletion_candidate.py`
+  の実ファイルとgrepで突き合わせたところ、記述していた振る舞い(「常に上書き」「`None`なら
+  キー削除」「送達成功/失敗で排他的に一方だけ設定」)自体はいずれも実装と一致していたが、
+  具体的な行番号引用3箇所が以降のフェーズでの追記によるズレで陳腐化していることを発見した。
+  `InMemoryFleetOperatorStore.set_deletion_confirmation_sent_at()`は
+  「trial_management.py:232-233」ではなく実際には358-359行目、
+  `set_deletion_confirmation_unreachable_reason()`は「246-252」ではなく372-378行目、
+  `send_deletion_candidate_final_confirmations()`内の3箇所の呼び出しは
+  「deletion_candidate.py:108/111/117」ではなく実際には120/123/129行目であることを確認し、
+  いずれも本文を実際の行番号に是正した(本フェーズで3箇所修正。内容面の誤りではなく行番号の
+  陳腐化のみ)。
+- **deployment-runbook.md(フェーズ292・293)**: 本文が参照する暫定予算額「月間3,000円」を
+  billing-budget-cap-safeguard-design.mdと、Webフォームの`main(request)`エントリポイントの
+  実装済み記載を`prototype/form_submission_flow.py`(519行目)・
+  `prototype/access_url_reissue_handler.py`(227行目)とそれぞれgrepで突き合わせ、いずれも
+  記載どおり一致することを確認した。是正対象なし〈クリーン〉。
+
+行番号引用の是正1件を除き、ドキュメントの記載内容に事実誤りは発見されなかった。コード変更は
+伴わない。既存テスト29ファイル(`python3 -I prototype/run_all_tests.py`)・schema検証11件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、いずれもパス
+(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・外部公開・
+送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生していない。あわせて
+ideas.mdに新規アイデア2件(企業・商店会・学校等向け「だるまの目入れ式」進行表・目標スローガン
+文言・告知文生成、年末「満願目入れ」リマインド「だるまめいれパシャっと」〈小規模・自動起業
+可能〉、その発展版〈投資・大規模につき要相談〉)を追加し、presentations.mdに後者の簡易
+プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約55日目)。直近のオーナーへの
+直接プッシュ通知は本日2027-01-01 04:57 UTCに実施済みであり、本時刻(20:57 UTC)はそこから
+約16時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に達しておらず、
+本サイクルも新規の重大な問題発見ではなく既存design.mdの行番号引用是正・新規アイデア追加に
+とどまるため、再通知は見送る(次回判断は24時間経過時点〈2027-01-02 04:57 UTC以降〉で改めて
+行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
+のアルファベット順棚卸しを継続し、次はerror-page-css-commonality-design.md以降を点検する、
+(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も優先的に
+選定する運用を継続)。
+- 最終更新: 2027-01-01 20:57 UTC(フェーズ354: 詳細は上記。deletion-confirmation-sent-
+  unreachable-firestore-adapter-design.mdの行番号引用3箇所の陳腐化を発見・是正(内容面の
+  誤りなし)。deployment-runbook.mdは点検の結果是正対象なし〈クリーン〉。ideas.mdに新規
+  アイデア2件追加〈だるまめいれパシャっと、小規模・自動起業可能/その発展版、投資・大規模〉。
+  presentations.mdに後者の簡易プレゼンを追記。既存テスト29ファイル・schema検証11件いずれも
+  パス、回帰なし。運営方針確認は無回答継続〈約55日目〉、前回プッシュ通知〈2027-01-01
+  04:57 UTC〉から約16時間のため再通知基準〈24時間〉未到達)

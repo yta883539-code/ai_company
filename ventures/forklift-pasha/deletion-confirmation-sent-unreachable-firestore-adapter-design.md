@@ -22,9 +22,9 @@ fleet-operator-store-firestore-adapter-design.md(フェーズ160)「4. 未検証
 `get_deletion_confirmation_sent_at`/`set_deletion_confirmation_sent_at`は
 `deletionConfirmationSentAt`フィールドへの単純なget/update。
 `InMemoryFleetOperatorStore.set_deletion_confirmation_sent_at()`
-(trial_management.py:232-233)は常に値(非`None`)を書き込むだけで上書き制約を持たない
+(trial_management.py:358-359)は常に値(非`None`)を書き込むだけで上書き制約を持たない
 (送信試行のたびに最新の送信日時へ更新してよい)。唯一の呼び出し元
-`send_deletion_candidate_final_confirmations()`(deletion_candidate.py:108)は
+`send_deletion_candidate_final_confirmations()`(deletion_candidate.py:120)は
 メール送達に成功した場合にのみ本メソッドを呼ぶため、`trialStartAt`のような
 「既に設定済みなら上書きしない」規約は不要。
 
@@ -37,9 +37,9 @@ doc_ref.update({"deletionConfirmationSentAt": value})
 
 `get_deletion_confirmation_unreachable_at`/`set_deletion_confirmation_unreachable_at`も
 同様に`deletionConfirmationUnreachableAt`フィールドへの単純なget/update。呼び出し元
-(deletion_candidate.py:111)はメール送達失敗時(`email is None`を含む)にのみ呼ばれ、
+(deletion_candidate.py:123)はメール送達失敗時(`email is None`を含む)にのみ呼ばれ、
 `sent_at`と`unreachable_at`は同じ呼び出しの中で排他的に一方だけが設定される
-(deletion_candidate.py:102-117の分岐)ため、Firestore側で両フィールドの整合性を保つ
+(deletion_candidate.py:119-129の分岐)ため、Firestore側で両フィールドの整合性を保つ
 特別な制御(トランザクション等)は不要。
 
 ```python
@@ -59,9 +59,9 @@ doc_ref.update({"deletionConfirmationUnreachableAt": value})
 `get_deletion_confirmation_unreachable_reason`/
 `set_deletion_confirmation_unreachable_reason`は`deletionConfirmationUnreachableReason`
 フィールドへのget/update。`InMemoryFleetOperatorStore.
-set_deletion_confirmation_unreachable_reason()`(trial_management.py:246-252)は
+set_deletion_confirmation_unreachable_reason()`(trial_management.py:372-378)は
 `value`が`None`の場合に辞書からキーを削除する分岐を持つが、本番コードの唯一の呼び出し元
-(deletion_candidate.py:117、`send_deletion_candidate_final_confirmations()`内の
+(deletion_candidate.py:129、`send_deletion_candidate_final_confirmations()`内の
 送達失敗分岐)は常に`UNREACHABLE_REASON_NO_EMAIL`/`UNREACHABLE_REASON_SEND_FAILED`の
 いずれかの非`None`値を渡し、`None`を渡す呼び出しは2.2節で述べた通りクリア経路が
 本ventureに存在しないため実際には発生しない(テスト・リセット用途のみ)。
