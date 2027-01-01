@@ -248,3 +248,46 @@ schema検証21件いずれも変更なしでパス)
 最終更新: 2026-11-03 10:00 UTC (フェーズ349: 詳細は上記。残課題「残る2venture」が
 forklift-pasha・line-reservation-ai自身により既に解消済みであることを確認し、次回
 候補から除去。コード変更なし、テスト863件・schema検証21件いずれも変更なしでパス)
+
+## 追記(2027-01-01 02:57 UTC・フェーズ492): 1節の棚卸しが`liff_status_endpoint.py`の
+新規関数を反映しないまま陳腐化していたことを発見・是正
+
+`grep -rn "^def get_.*_runtime_dependencies" prototype/*.py`で機械的に実関数一覧を
+洗い出したところ、1節が「8つ」として列挙した時点(フェーズ297、2026-10-XX)より後の
+フェーズ459(liff-status-http-entry-point-design.md作成)で新設された
+`liff_status_endpoint.get_liff_status_runtime_dependencies()`が1節・3節・5節いずれの
+棚卸しにも反映されないまま約2.5ヶ月放置されていた長期陳腐化を発見した。
+
+- `get_liff_status_runtime_dependencies()`は`user_profile_store`(`InMemoryUserProfileStore()`)・
+  `usage_counter`(`InMemoryUsageCounter()`)・`verify_id_token`(LIFF実登録待ちのプレース
+  ホルダ、対象外)・`now`・`current_month`を返す。`user_profile_store`を持つ点で
+  3.2節の`get_checkout_runtime_dependencies()`と対称構成であり、`usage_counter`を持つ点で
+  3.4節のライフサイクル通知系と同型のため、両節と同じ理由でFirestore切り替え設計の対象と
+  すべきだが、これまで未反映だった。3.2節・3.4節と同じパターン
+  (`_firestore_enabled()`が真の場合のみ`user_profile_store`・`usage_counter`をFirestore版に
+  差し替え、`verify_id_token`・`now`・`current_month`は対象外のまま)を本関数にもそのまま
+  適用する設計とする。5節の例外処理方針(ログ+re-raise、InMemory自動フォールバック禁止)も
+  同様に適用対象に加える。呼び出し元`liff_status_endpoint.main(request)`はHTTPトリガーの
+  ため、例外伝播後の挙動は3.2節のcheckout・portalエントリポイントと同じ(5xxとして表面化、
+  LIFF側実装はオーナー承認後)。
+- 一方`budget_cap_auto_disable.get_budget_cap_auto_disable_runtime_dependencies()`
+  (フェーズ424新設)は`provider`(`InMemoryBillingAccountProvider()`、実Google Cloud
+  Billing API接続用)のみを返し、Firestoreストアを一切含まないため、本設計書の対象
+  (Firestore関連のストア切り替えのみ、2節)には該当しない。Stripe・LIFF ID検証と同様に
+  「本設計の対象外」である旨を確認した(新規の対象外リストへの追記は不要、2節の既存の
+  対象外方針がそのまま当てはまる)。
+
+本フェーズはドキュメントの棚卸し・是正のみでコード変更は伴わない。既存テスト963件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立再検証し、回帰なしを確認した。
+承認が必要なアクション(支払い・アカウント作成・外部公開・送信等)は本フェーズでは
+発生していない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)本追記の
+結合実装(`liff_status_endpoint.py`への`_firestore_enabled()`分岐反映)はFirestore承認後の
+結合実装フェーズに持ち越す、(3)他venture・アイデア領域の前進。
+
+最終更新: 2027-01-01 02:57 UTC (フェーズ492: 詳細は上記。liff_status_endpoint.pyの
+`get_liff_status_runtime_dependencies()`が1節棚卸しに未反映だった長期陳腐化〈約2.5ヶ月〉を
+発見・是正。budget_cap_auto_disable.py側は対象外と確認。ドキュメント是正のみでコード変更
+なし、既存テスト963件・schema検証22件いずれもパス、回帰なし)

@@ -5288,3 +5288,59 @@ billing-budget-cap-safeguard-design.md等)に継続、(3)他venture・アイデ�
   陳腐化記載〈761件→963件〉を是正。コード変更なし、既存テスト963件・schema検証22件
   いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加。運営方針確認は約53日目、直近の
   通知〈2026-12-31 04:57 UTC〉から24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ492(2027-01-01 02:57 UTC)
+
+7venture中、最終更新が最も古かった本venture(前回更新2026-12-31 17:57 UTC・フェーズ491)が
+再度選定された。フェーズ491次回候補(2)「design.md陳腐化棚卸し2巡目を『インフラ・運用』の
+残り(runtime-dependency-switching-design.md・billing-budget-cap-safeguard-design.md等)に
+継続」に沿い、両ファイルを点検した。
+
+`grep -rn "^def get_.*_runtime_dependencies" prototype/*.py`で実関数一覧を機械的に洗い出し
+runtime-dependency-switching-design.md 1節の棚卸しと突き合わせたところ、フェーズ459
+(liff-status-http-entry-point-design.md作成)で新設された
+`liff_status_endpoint.get_liff_status_runtime_dependencies()`が1節・3節・5節いずれにも
+反映されないまま約2.5ヶ月放置されていた長期陳腐化を発見した。同関数は`user_profile_store`・
+`usage_counter`を返す点で既存の3.2節(checkout)・3.4節(ライフサイクル通知系)と同型のため
+Firestore切り替え設計・例外処理方針(5節)の対象に加えるべき旨を追記した。一方
+`budget_cap_auto_disable.get_budget_cap_auto_disable_runtime_dependencies()`
+(フェーズ424新設)はFirestoreストアを一切含まず(Billing API接続用`provider`のみ)、
+本設計書の対象(Firestore関連のストア切り替えのみ)には該当しないことを確認した
+(詳細はruntime-dependency-switching-design.md追記〈フェーズ492〉参照)。
+billing-budget-cap-safeguard-design.mdは点検の結果、是正対象となる陳腐化は発見されなかった
+(クリーン)。
+
+ドキュメントの棚卸し・是正のみでコード変更は伴わない。既存テスト963件(`python3 -I -m
+unittest discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I
+schema/validate_test_cases.py`)をいずれも独立再検証し、回帰なしを確認した。承認が必要な
+新規アクションは本フェーズでは発生していないためpending-approval.mdへの追記なし(全venture
+共通の運営方針確認状況のみ記録)。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(個人経営のペットトリミングサロン・
+ペット写真館向け「ペット正月撮影会」予約枠管理・衣装適合チェック・SNS告知文生成
+「ペットしょうがつパシャっと」〈小規模・自動起業可能〉、その発展版〈投資・大規模〉)も
+実施し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約54日目)。直近のオーナーへの直接プッシュ
+通知は2026-12-31 04:57 UTCであり、本時刻(2027-01-01 02:57 UTC)はそこから約22時間、
+established済みの「24時間以上無回答が続く場合に再通知する」基準にはまだ達しておらず
+本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2027-01-01 04:57 UTC以降〉で
+改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・
+外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)本フェーズの
+追記(liff_status_endpoint.pyのFirestore切り替え設計対象化)の結合実装はFirestore承認後の
+結合実装フェーズに持ち越す、(3)他venture(line-reservation-ai・kura-pasha・aircon-pasha・
+forklift-pasha・event-komiguai-pasha・oshien-pasha)側にも`liff_status_endpoint.py`相当の
+後発エントリポイントがruntime-dependency-switching-design.md(相当文書)の棚卸しから漏れて
+いないかの横展開確認、(4)他venture・アイデア領域の前進(7venture中、最終更新が最も古い
+ventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2027-01-01 02:57 UTC(フェーズ492: 詳細は上記。runtime-dependency-switching-
+  design.mdの1節棚卸しに`liff_status_endpoint.get_liff_status_runtime_dependencies()`が
+  未反映だった長期陳腐化〈約2.5ヶ月〉を発見・是正。budget_cap_auto_disable.py側は対象外と
+  確認。billing-budget-cap-safeguard-design.mdは点検の結果クリーン。コード変更なし、既存
+  テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、
+  presentations.mdに1件追記。運営方針確認は約54日目、直近の通知〈2026-12-31 04:57 UTC〉
+  から24時間未満のため本サイクルの再通知は見送り)
