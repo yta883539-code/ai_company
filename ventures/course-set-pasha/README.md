@@ -5344,3 +5344,57 @@ ventureを次回以降も優先的に選定する運用を継続)。
   テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加、
   presentations.mdに1件追記。運営方針確認は約54日目、直近の通知〈2026-12-31 04:57 UTC〉
   から24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ493(2027-01-01 09:57 UTC)
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-01 02:57 UTC・フェーズ492)が
+再度選定された。フェーズ492次回候補(3)「他venture側にも`liff_status_endpoint.py`相当の
+後発エントリポイントがruntime-dependency-switching-design.md(相当文書)の棚卸しから漏れて
+いないかの横展開確認」に沿い、他6venture(line-reservation-ai・kura-pasha・aircon-pasha・
+forklift-pasha・event-komiguai-pasha・oshien-pasha)を対象に機械的な横展開調査を実施した
+(cross-venture-runtime-dependency-switching-entry-point-audit.md新規作成、詳細は同文書
+参照)。
+
+結論: (1)本venture同様の「status系後発エンドポイントの記載漏れ」と全く同型の事例(ファイル名
+`*status_endpoint*`)は他ventureには存在しないことを確認した(是正対象なし)。(2)oshien-pasha
+のみ`runtime-dependency-switching-design.md`相当文書自体が存在しないことを確認したが、
+これが正当な対象外なのか単なる未作成なのかは本venture側からは判定できないため、oshien-pasha
+自身が次回選定された際の確認事項として持ち越す。(3)他venture自身の`*_webhook.py`・
+`*_handler.py`等のファイル名が各々の設計書に文字列として言及されていない事例が複数件
+見つかったが、文字列不一致が直ちに陳腐化を意味するとは限らない(本venture過去フェーズの
+budget_cap_auto_disable.pyのように正当に対象外のケースがある)ため、各venture自身の
+次回棚卸しサイクルの候補として一覧化の上で持ち越した(本ventureから代理での是正は行わない)。
+
+本調査はドキュメント横断の文字列調査のみであり、他ventureのコード・文書には一切変更を
+加えていない。本venture側もドキュメント新規作成のみでコード変更は伴わず、既存テスト963件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立再検証し、回帰なしを確認した。
+承認が必要な新規アクションは本フェーズでは発生していないためpending-approval.mdへの追記は
+全venture共通の運営方針確認状況の記録のみとする。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(個人経営の裁縫・和裁・着付け教室講師向け
+2月8日「針供養」(使い古した・折れた針を豆腐やこんにゃくに刺して感謝し供養する行事)開催案内・
+供養対象の針本数集計・生徒への案内文生成「はりくようパシャっと」〈小規模・自動起業可能〉、
+その発展版〈投資・大規模〉)も実施し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe・
+LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして残っている件)
+について、本時刻時点も回答は確認できていない(約54日目)。直近のオーナーへの直接プッシュ
+通知は2027-01-01 04:57 UTCに実施済みであり、本時刻(09:57 UTC)はそこから約5時間のため、
+established済みの「24時間以上無回答が続く場合に再通知する」基準には達しておらず、本
+サイクルでの再通知は見送る(次回判断は24時間経過時点〈2027-01-02 04:57 UTC以降〉で改めて
+行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)上記調査で
+見つかった他venture側の言及0件項目(各venture自身の次回選定時に個別精査)、(3)oshien-pasha
+のruntime-dependency-switching-design.md相当文書の不在の要否確認(oshien-pasha自身が次回
+選定された際)、(4)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを
+次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2027-01-01 09:57 UTC(フェーズ493: 詳細は上記。他6venture横展開調査を実施し
+  cross-venture-runtime-dependency-switching-entry-point-audit.md新規作成。本venture同型の
+  事例は他に存在せず是正対象なし。oshien-pashaの文書不在・他venture言及0件項目は各venture
+  自身の次回棚卸しに持ち越し。コード変更なし、既存テスト963件・schema検証22件いずれも
+  パス、回帰なし。ideas.mdに新規アイデア2件追加〈針供養〉、presentations.mdに1件追記。
+  運営方針確認は約54日目、直近の通知〈2027-01-01 04:57 UTC〉から24時間未満のため本
+  サイクルの再通知は見送り)

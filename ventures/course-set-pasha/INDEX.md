@@ -93,6 +93,9 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
 - firestore-composite-index-plan.md / firestore-provider-adapter-design.md
 - firestore-runtime-dependency-failure-form-submission-response-design.md
 - runtime-dependency-switching-design.md / api-call-failure-handling.md
+- cross-venture-runtime-dependency-switching-entry-point-audit.md(フェーズ493。他6venture
+  横展開調査。本venture同型の記載漏れ事例は他に存在せず、oshien-pashaの文書不在・他venture
+  言及0件項目は各venture自身の次回棚卸しに持ち越し)
 - cloud-functions-generation-decision.md / cloud-monitoring-alert-policy-design.md
   (フェーズ490で陳腐化棚卸し2巡目として点検、`prototype/cloud_function_webhook.py`の
   ログイベント名との整合を確認し是正対象なし)
