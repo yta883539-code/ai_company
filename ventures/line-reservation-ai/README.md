@@ -12742,3 +12742,62 @@ Stripeアカウント・LINE公式アカウント等の実アカウント作成�
   再確認、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追記。運営方針
   確認は無回答継続〈約54日目〉、前回プッシュ通知〈2027-01-01 04:57 UTC〉から約3時間の
   ため再通知基準〈24時間〉未到達)
+
+## 2027-01-01 15:57 UTC追記(フェーズ続き529): design.md陳腐化棚卸しをnotificationLogEntries/notificationLogUniqueTopicsスキーマ領域に拡張、是正対象なしを確認
+
+7venture中、最終更新が最も古かった本venture(前回フェーズ続き528は2027-01-01 07:57 UTC)が
+再度選定された。フェーズ続き528の次回候補(2)に沿い、design.md陳腐化棚卸しの対象を
+firestore-data-model.md 4節(`notificationLogEntries`/`notificationLogUniqueTopics`、
+NotificationLogAggregatorの永続化予定スキーマ)へ広げ、実コードと突き合わせた。
+
+確認した項目:
+- `category`の5区分(`unresolved_faq`/`unimplemented_feature`/`consultation`/
+  `system_event`/`auto_handled_faq`)は、`prototype/engine.py`の`NotificationLogAggregator.
+  record()`が行う分類ロジック(`unimplemented_feature_count`/`consultation_count`/
+  `system_event_counts`/`auto_handled_faq_count`/`topic_counts`の5系統)と1対1で対応し、
+  記載どおりであることを確認した。
+- 顧客識別子を4節内でも`sessionId`と表記している点は、firestore-data-model.md冒頭の
+  設計方針(channel-agnostic-session-id.mdに合わせ全コレクションで`sessionId`に統一、
+  LINEの場合は現状のuserIdをそのまま使う)どおりの意図的な命名統一であり、
+  `record(self, user_id: str, ...)`(engine.py)・duplicate-topic-notification-log-
+  rule.md(「顧客の識別はLINEのuserId単位」)との不整合ではないことを確認した
+  (陳腐化ではない)。
+- トライアル期間(14日)を跨いだ`auto_handled_faq_count`集計クエリが要求する
+  `(category ASC, createdAt ASC)`複合インデックスは、firestore-composite-index-plan.md
+  3行目に記載どおり登録済みであることを確認した。
+- `notificationLogEntries`/`notificationLogUniqueTopics`の2コレクション名は、
+  `prototype/store_deletion_execution.py`の削除対象サブコレクション一覧にも記載どおり
+  含まれていることを確認した。
+
+いずれも記載と実コードに齟齬はなく是正対象なし(クリーン)。`NotificationLogAggregator`
+自体はfirestore-data-model.md 4節が明記する通り、実Firestore接続(オーナー承認待ち)後に
+結合実装フェーズへ持ち越す設計であり、現時点でもオンメモリ集計のままであることも
+想定どおりであることを確認した。
+
+ドキュメント確認のみでコード変更は伴わない。`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`(1241件)・`python3 -I schema/validate_test_cases.py`(28件)をいずれも
+独立実行で再検証し、差分なし(回帰なし)であることを確認した。実GCP/Firestore/LINE/Stripe
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+アクションは発生していないためpending-approval.mdには全venture共通の運営方針確認の無回答
+継続状況のみ記録する。
+
+あわせてideas.mdに新規アイデア2件(小規模・自動起業可能1件「せわにんパシャっと」、その
+投資版1件)を追記し、presentations.mdに投資版の簡易プレゼンを追記した(詳細はそれぞれ
+ideas.md・presentations.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約54日目)。直近の
+オーナーへの直接プッシュ通知は2027-01-01 04:57 UTCに実施済みであり、本時刻(2027-01-01
+15:57 UTC)はそこから約11時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過
+時点〈2027-01-02 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)design.md陳腐化棚卸しの対象をescalationWindows節(5節)以降の残りスキーマ領域にも
+広げて継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2027-01-01 15:57 UTC(フェーズ続き529: 詳細は上記。design.md陳腐化棚卸しを
+  notificationLogEntries/notificationLogUniqueTopicsスキーマ領域に拡張、是正対象なし
+  〈クリーン〉を確認。既存テスト1241件・schema検証28件再確認、回帰なし。ideas.mdに
+  新規アイデア2件追加、presentations.mdに1件追記。運営方針確認は無回答継続〈約54日目〉、
+  前回プッシュ通知〈2027-01-01 04:57 UTC〉から約11時間のため再通知基準〈24時間〉未到達)
