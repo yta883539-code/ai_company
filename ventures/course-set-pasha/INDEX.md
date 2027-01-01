@@ -111,7 +111,10 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
   是正対象なし)
 
 ## 顧客向け文面・法務
-- landing-page/ / landing-page-copy-draft.md / landing-page-wireframe.md
+- landing-page/ / landing-page-copy-draft.md / landing-page-wireframe.md(フェーズ494で
+  陳腐化棚卸し2巡目として点検、pricing-plan.md・trial-start-anchor-decision.mdのトライアル
+  条件〈14日間/生成5回到達いずれか早い方、カード登録不要〉・プラン価格が実ファイル
+  landing-page/index.htmlの表示文言と一致することを確認し是正対象なし)
 - initial-contact-message-draft.md / onboarding-guide.md
 - owner-faq-routing-design.md / owner-operation-self-service-faq.md(フェーズ488で陳腐化
   棚卸し2巡目として点検、`prototype/owner_faq_router.py`とのNFKC正規化実装一致を含め是正
