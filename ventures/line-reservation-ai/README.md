@@ -12686,3 +12686,59 @@ Stripeアカウント・LINE公式アカウント等の実アカウント作成�
   schema検証28件再確認、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件
   追記。運営方針確認は無回答継続〈約54日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉
   から約20時間のため再通知基準〈24時間〉未到達)
+
+## 2027-01-01 07:57 UTC追記(フェーズ続き528): design.md陳腐化棚卸しをconversationSessionsのprocessorCacheスキーマ領域に拡張、changeContextフィールドの記載漏れを是正
+
+7venture中、最終更新が最も古かった本venture(前回フェーズ続き527は2027-01-01 00:57 UTC)が
+再度選定された。フェーズ続き527の次回候補(2)に沿い、design.md陳腐化棚卸しの対象を
+`stores/{storeId}/conversations/{sessionId}`(conversationSessions、顧客側会話状態
+ドキュメント)のスキーマ領域へ広げ、firestore-data-model.md 3節の記載を実コードと
+突き合わせた。
+
+その結果、3節の`processorCache`サブフィールド一覧(`candidates`/`heldLabel`/
+`searchContext`/`pendingNewBookingContext`の4フィールドのみ記載)から、実際には
+5番目のサブフィールドとして存在する`changeContext`(真偽値)が完全に抜け落ちていた
+記載漏れを発見した。`candidate-selection-details-suspension-recheck-design.md`
+(フェーズ続き277)が定義した、change経由(予約変更、旧予約を既に解放済み)で候補提示が
+始まったかどうかを示す状態で、`prototype/cloud_function_process_event.py`の
+`_export_processor_cache_for_user()`/`_import_processor_cache_for_user()`
+(787-841行目)に他4フィールドと同じ書き込み・読み出し分岐が実装済みであり、
+`test_change_context_persists_across_fresh_processor_instances`等のテストでも
+永続化が確認されていることをコードで確認した。firestore-data-model.mdの
+`processorCache`ブロック末尾に`changeContext`フィールドを追記して是正した。
+
+`stage`等の_ConversationState由来フィールド(stage/slotKey/name/menu/candidates/
+reconfirmCount/lastActivityAt/emojiUsedLast)および`reminderSentAt`等4フィールドに
+ついては`export_state_for_persistence()`/`import_state_from_persistence()`
+(engine.py 1481-1545行目)の実装と突き合わせ、いずれも記載どおりで是正対象
+なしであることを確認した。
+
+ドキュメント修正のみでコード変更は伴わない。`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`(1241件)・`python3 -I schema/validate_test_cases.py`(28件)をいずれも
+独立実行で再検証し、差分なし(回帰なし)であることを確認した。実GCP/Firestore/LINE/Stripe
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+アクションは発生していないためpending-approval.mdには全venture共通の運営方針確認の無回答
+継続状況のみ記録する。
+
+あわせてideas.mdに新規アイデア2件(小規模・自動起業可能1件「はつかしょうがつパシャっと」、
+その投資版1件)を追記し、presentations.mdに投資版の簡易プレゼンを追記した(詳細は
+それぞれideas.md・presentations.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約54日目)。直近の
+オーナーへの直接プッシュ通知は2027-01-01 04:57 UTCに実施済みであり、本時刻(2027-01-01
+07:57 UTC)はそこから約3時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過
+時点〈2027-01-02 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)design.md陳腐化棚卸しの対象をnotificationLogEntries等の残りのスキーマ領域にも
+広げて継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2027-01-01 07:57 UTC(フェーズ続き528: 詳細は上記。design.md陳腐化棚卸しを
+  conversationSessionsのprocessorCacheスキーマ領域に拡張し、firestore-data-model.mdの
+  processorCache一覧から`changeContext`フィールドが完全に抜け落ちていた記載漏れを
+  発見・是正。ドキュメント修正のみでコード変更なし。既存テスト1241件・schema検証28件
+  再確認、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件追記。運営方針
+  確認は無回答継続〈約54日目〉、前回プッシュ通知〈2027-01-01 04:57 UTC〉から約3時間の
+  ため再通知基準〈24時間〉未到達)

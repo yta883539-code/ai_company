@@ -293,7 +293,15 @@ plain dictの形と一致する(下記スキーマは同メソッドの実装が
                                           // (present_candidates()未実行のケース、下記参照)。
       output: { /* LLM構造化出力 */ },
       setAt: <Timestamp>
-    }
+    },
+    changeContext: true                  // candidate-selection-details-suspension-recheck-design.md
+                                          // (フェーズ続き277)準拠、5番目のprocessorCacheサブ
+                                          // フィールド。change経由(予約変更、旧予約を既に解放済み)
+                                          // で候補提示が始まったかどうかの真偽値。Cloud Function
+                                          // 再起動を挟んでもこの識別状態が失われず、suspension
+                                          // 中の誤再チェックでブロックされないようにするため
+                                          // `_change_context_by_user`と同じタイミングで永続化する
+                                          // (該当エントリが無ければキー自体を省略)。
   }
 }
 ```

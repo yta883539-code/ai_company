@@ -329,3 +329,16 @@
   送信は一切行っていない。
   次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
   (2)他venture・アイデア領域の前進。
+- (是正済み 2027-01-01 07:57 UTC、フェーズ続き528): design.md陳腐化棚卸しの対象を
+  conversationSessions(`stores/{storeId}/conversations/{sessionId}`)の
+  processorCacheスキーマ領域に広げ、firestore-data-model.md 3節の`processorCache`
+  サブフィールド一覧(candidates/heldLabel/searchContext/pendingNewBookingContextの
+  4件のみ記載)から、candidate-selection-details-suspension-recheck-design.md
+  (フェーズ続き277)で追加済みの5番目のサブフィールド`changeContext`が完全に抜け落ちて
+  いた記載漏れを発見・是正した。`prototype/cloud_function_process_event.py`の
+  `_export_processor_cache_for_user()`/`_import_processor_cache_for_user()`
+  (787-841行目)の実装を根拠とし、文書修正のみでコード変更は伴わない。既存テスト1241件・
+  schema検証28件を独立実行で再検証しいずれもパス(回帰なし)。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)design.md陳腐化棚卸しの対象をnotificationLogEntries等の残りのスキーマ領域にも
+  広げて継続する、(3)他venture・アイデア領域の前進。
