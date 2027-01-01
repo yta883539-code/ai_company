@@ -90,6 +90,10 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - tech-stack.md / firebase.json / firestore.rules
 - firestore-security-rules-draft.md / firestore-security-rules-emulator-verification.md
 - runtime-dependency-switching-design.md / cloud-monitoring-alert-policy-design.md
+- alert-threshold-function-count-cross-venture-audit.md(フェーズ254。7venture全ての
+  アラート閾値・対象関数件数の横並び監査、齟齬なし)
+- notification-channel-placeholder-cross-venture-audit.md(フェーズ255。7venture全ての
+  `OWNER_ALERT_EMAIL_PLACEHOLDER`用途説明文言の横並び監査、齟齬なし)
 - one-time-draft-and-inquiry-store-firestore-adapter-design.md
 - data-retention-policy.md / vendor-breach-key-rotation-runbook.md / ci-setup.md
 - billing-budget-cap-safeguard-design.md
