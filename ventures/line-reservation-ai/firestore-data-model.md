@@ -27,8 +27,22 @@ Firestoreのコレクション/ドキュメントとしてどう分割するか�
 に対応する。
 ```
 {
-  businessHours: [{start: "09:00", end: "18:00"}, ...],       // business-hours-lunch-break.md: 複数区間対応
-  weekdayBusinessHours: {"5": [{start:"10:00", end:"15:00"}]}, // weekday-specific-business-hours.md、曜日は0=月〜6=日
+  businessHoursRaw: "09:00-12:00,15:00-19:00", // business-hours-raw-to-searcher-assembly-design.md
+                                     // 2節で確定した生値書式(カンマ区切りで複数区間対応、
+                                     // business-hours-lunch-break.mdの昼休憩対応はこの生値を
+                                     // AvailabilitySearcher構築時に構造化してから反映される)。
+                                     // 本フィールド名は実装当初(store-settings-save-flow-
+                                     // design.md)から`businessHoursRaw`(文字列)であり、
+                                     // 構造化後の`list[tuple[int,int]]`は保存しない。
+                                     // 旧記載`businessHours`(構造化配列)は実際のFirestore
+                                     // フィールド名と一致しない陳腐化だったため本フェーズで是正。
+  weekdayBusinessHoursRaw: {"5": "10:00-15:00", "6": "定休日"}, // weekday-specific-business-hours.md
+                                     // (曜日は0=月〜6=日)の生値版。firestore_store_settings_
+                                     // store.pyではFirestoreのmap型キー制約によりキーを文字列化
+                                     // して保存し、読み出し時にint(key)へ戻す(同ファイル
+                                     // docstring参照)。旧記載`weekdayBusinessHours`(構造化
+                                     // map)も実際のフィールド名と一致しない陳腐化だったため
+                                     // 本フェーズで是正。
   closedWeekdays: [0],                                          // availability-closed-weekday-support.md
   messageTone: "standard",                                      // message-tone-variants.md: formal|standard|casual
   faqInfo: {address: "...", parking: "...", paymentMethods: [...]}, // faq-response-templates.md 9a用

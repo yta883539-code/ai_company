@@ -12629,3 +12629,60 @@ Stripeアカウント・LINE公式アカウント等の実アカウント作成�
   是正対象なし〈クリーン〉であることを確認。ドキュメント・コード変更なし。既存テスト
   1241件・schema検証28件再確認、回帰なし。運営方針確認は無回答継続〈約53日目〉、前回
   プッシュ通知〈2026-12-31 04:57 UTC〉から約14時間のため再通知基準〈24時間〉未到達)
+
+## 2027-01-01 00:57 UTC追記(フェーズ続き527): design.md陳腐化棚卸しをstore設定系フィールドに拡張、businessHours/weekdayBusinessHoursの旧フィールド名記載を是正
+
+7venture中、最終更新が最も古かった本venture(前回フェーズ続き526は2026-12-31 18:57 UTC)が
+再度選定された。フェーズ続き526の次回候補(2)に沿い、design.md陳腐化棚卸しの対象を
+store設定系(`stores/{storeId}`本体のフィールド群)へ広げ、firestore-data-model.md
+「1. `stores/{storeId}`」節の記載を実コードと突き合わせた。
+
+その結果、同節冒頭の`businessHours: [{start: "09:00", end: "18:00"}, ...]`・
+`weekdayBusinessHours: {"5": [{start:"10:00", end:"15:00"}]}`という記載が、実際の
+Firestoreフィールド名(`businessHoursRaw`・`weekdayBusinessHoursRaw`、いずれも構造化前の
+生値をそのまま保存する文字列/文字列キーmap)と一致していない陳腐化を発見した。
+`business-hours-raw-to-searcher-assembly-design.md`2節が確定した生値書式(カンマ区切り
+複数区間対応)、`prototype/firestore_store_settings_store.py`の実装(`get_business_hours_
+raw()`/`set_business_hours_raw()`・`get_weekday_business_hours_raw()`/`set_weekday_
+business_hours_raw()`)、`prototype/store_settings_save_flow.py`112-114行目のフィールド名
+列挙をいずれも根拠として確認した上で、firestore-data-model.mdの当該2行を実際のフィールド名
+(`businessHoursRaw`・`weekdayBusinessHoursRaw`)へ是正し、旧記載が構造化後の論理的な形を
+誤って生フィールド名として示していた経緯を注記した。
+
+あわせて`slotIntervalMinutes`・`concurrentCapacity`・`businessName`・`regionName`・
+`cancelAtPeriodEnd`等、同節の他フィールドについても`firestore_store_settings_store.py`の
+モジュールdocstring(実装済み5フィールドのみ明記する方針)・`store_profile_store.py`の
+`StoreProfileStoreProtocol`と突き合わせたが、これらはdocstringが明示する通り
+「store-settings-save-flow-design.md側のGAS WebhookエントリポイントからのFirestore結線は
+未着手」という既知の制約であり新たな陳腐化ではないため是正対象とせず、是正は
+`businessHours`/`weekdayBusinessHours`の2フィールドに限定した。
+
+ドキュメント修正のみでコード変更は伴わない。`python3 -I -m unittest discover -s prototype
+-p "test_*.py"`(1241件)・`python3 -I schema/validate_test_cases.py`(28件)をいずれも
+独立実行で再検証し、差分なし(回帰なし)であることを確認した。実GCP/Firestore/LINE/Stripe
+API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。承認が必要な新規
+アクションは発生していないためpending-approval.mdには全venture共通の運営方針確認の無回答
+継続状況のみ記録する。
+
+あわせてideas.mdに新規アイデア2件(小規模・自動起業可能1件「がしこうかんパシャっと」、その
+投資版1件)を追記し、presentations.mdに投資版の簡易プレゼンを追記した(詳細はそれぞれ
+ideas.md・presentations.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約54日目)。直近の
+オーナーへの直接プッシュ通知は2026-12-31 04:57 UTCに実施済みであり、本時刻(2027-01-01
+00:57 UTC)はそこから約20時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過
+時点〈2027-01-01 04:57 UTC以降〉で改めて行う)。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)design.md陳腐化棚卸しの対象をstore設定系の残り(conversationSessions等、顧客側セッション
+ドキュメントのスキーマ領域)にも広げて継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2027-01-01 00:57 UTC(フェーズ続き527: 詳細は上記。design.md陳腐化棚卸しを
+  store設定系フィールドに拡張し、firestore-data-model.mdの`businessHours`/
+  `weekdayBusinessHours`が実フィールド名`businessHoursRaw`/`weekdayBusinessHoursRaw`と
+  不一致だった陳腐化を発見・是正。ドキュメント修正のみでコード変更なし。既存テスト1241件・
+  schema検証28件再確認、回帰なし。ideas.mdに新規アイデア2件追加、presentations.mdに1件
+  追記。運営方針確認は無回答継続〈約54日目〉、前回プッシュ通知〈2026-12-31 04:57 UTC〉
+  から約20時間のため再通知基準〈24時間〉未到達)

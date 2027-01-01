@@ -299,6 +299,21 @@
   いずれも解消・クローズ済みとなった。
   次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
   (2)他venture・アイデア領域の前進。
+- (是正済み 2027-01-01 00:57 UTC、フェーズ続き527): design.md陳腐化棚卸しの対象を
+  store設定系(`stores/{storeId}`本体のフィールド群)に広げ、firestore-data-model.md
+  「1. `stores/{storeId}`」節の`businessHours`・`weekdayBusinessHours`という記載が、
+  実際のFirestoreフィールド名(`businessHoursRaw`・`weekdayBusinessHoursRaw`、
+  business-hours-raw-to-searcher-assembly-design.md 2節の生値書式のまま保存)と
+  一致していなかった陳腐化を発見・是正した。`prototype/firestore_store_settings_store.py`・
+  `prototype/store_settings_save_flow.py`のフィールド名を根拠に、該当2行を実フィールド名へ
+  修正した。他フィールド(slotIntervalMinutes・concurrentCapacity・businessName・
+  regionName等)はfirestore_store_settings_store.pyのdocstringが明示する既知の未結線
+  (store-settings-save-flow-design.md側のGAS Webhookエントリポイント自体が未実装)であり
+  新たな陳腐化ではないため是正対象外とした。文書修正のみでコード変更は伴わず、既存テスト
+  1241件・schema検証28件を独立実行で再検証しいずれもパス(回帰なし)。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)design.md陳腐化棚卸しの対象をconversationSessions(顧客側セッションドキュメント)の
+  スキーマ領域にも広げて継続する、(3)他venture・アイデア領域の前進。
 - (是正済み 2026-12-30 07:57 UTC、フェーズ続き517): design.md陳腐化棚卸しを本venture自身の
   llm-system-prompt-draft.md・intent-to-flow-mapping.mdに適用し、両ファイルの
   2026-08-23 06:00 UTC追記(change予約変更フロー経由でのメニュー未言及時専用文言は
