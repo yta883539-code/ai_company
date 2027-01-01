@@ -53,6 +53,9 @@ line-reservation-ai・aircon-pashaと同様にテーマ別の索引を作成し�
 - subscription-updated-event-order-guard-preemptive-note.md
 - subscription-updated-past-due-grace-period-reconsideration.md
 - usage-counter-store-protocol-design.md
+- one-time-plan-access-token-design.md / one-time-pass-expiry-unconsumed-no-refund-design.md
+  (都度プランの`one_time_pass`永続化・1回使用後の失効設計、および期限切れ未消費時は
+  返金対象外とする方針。フェーズ260)
 
 ## アクセストークン・再送・通知
 - access-token-client-storage-design.md / access-url-resend-api-design.md

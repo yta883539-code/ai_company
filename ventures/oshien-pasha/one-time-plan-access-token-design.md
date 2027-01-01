@@ -108,21 +108,30 @@ subscription経路専用のメソッドとしてそのまま残し、`CombinedPa
 
 ## 5. 残課題
 
-- 本設計のプロトタイプ実コード化(`prototype/one_time_pass_store.py`新規作成、
-  `fan_pass_store.py`と同型のインメモリ実装・テスト)。
-- `CombinedPassLookupProtocol`・`PassLookupResult`の実コード化と、既存
+- ~~本設計のプロトタイプ実コード化(`prototype/one_time_pass_store.py`新規作成、
+  `fan_pass_store.py`と同型のインメモリ実装・テスト)。~~: フェーズ106までに実コード化済み。
+  フェーズ104時点の本節記載がそのまま残課題として据え置かれていた長期陳腐化であったため、
+  one-time-pass-expiry-unconsumed-no-refund-design.md(フェーズ260)で発見・是正した。
+- ~~`CombinedPassLookupProtocol`・`PassLookupResult`の実コード化と、既存
   `checkout_result_page_handler.py`・`test_checkout_result_page_handler.py`への組み込み
-  (破壊的変更を避けるリファクタリング手順の検討を含む)。
+  (破壊的変更を避けるリファクタリング手順の検討を含む)。~~: 上記と同様、フェーズ106までに
+  `checkout_result_page_handler.py`・`generation_request_handler.py`へ実コード化済み
+  (フェーズ260で確認)。
 - 都度プラン・初回無料体験(決済なし)の経路設計(1節で対象外とした残課題。決済が発生しない
   ため`stripeCheckoutSessionId`を鍵にできず、別の識別手段〈Cookieの一時セッションID等〉が
-  必要になる可能性がある)。
-- `expiresAt`超過かつ未消費(`consumedAt`が null)のまま期限切れとなった場合の返金方針
-  (event-komiguai-pashaのttl-expiry-result-delivery-refund-design.mdが同種の論点を解決済み
-  のため、同パターンの適用可否を次回検討する)。
+  必要になる可能性がある)。引き続き未着手(次回候補)。
+- ~~`expiresAt`超過かつ未消費(`consumedAt`が null)のまま期限切れとなった場合の返金方針~~:
+  one-time-pass-expiry-unconsumed-no-refund-design.md(フェーズ260)で解消。
+  event-komiguai-pashaの自動全額返金パターン(サービス側起因の生成失敗が対象)はそのまま
+  転用せず、利用者側の不作為による未消費は返金対象外とする方針を確定した。
 - 実Firestore接続・実Stripe Webhook登録はオーナー承認が必要なアクション(既存の承認待ち
   事項の範囲内)のため、本メモは設計の検討に留める(コード実装・外部サービスへの接続は
   一切行っていない)。承認が必要なアクション(支払い・アカウント作成・外部公開・送信等)は
   本フェーズでは発生していないためpending-approval.mdへの新規追記は不要。
+
+追記: 2027-01-01 08:57 UTC(フェーズ260: 本節の残課題棚卸し。1・2点目は既にフェーズ106までに
+実コード化済みだった長期陳腐化を発見・是正し、4点目(返金方針)を
+one-time-pass-expiry-unconsumed-no-refund-design.mdで解消した。3点目のみ未解決で残存)
 
 最終更新: 2026-11-09 14:00 UTC(フェーズ104: フェーズ102・3節の残課題に対応し、都度プラン用
 `one_time_pass`コレクション・`consumedAt`による1回使用後の失効設計・`CombinedPassLookupProtocol`
