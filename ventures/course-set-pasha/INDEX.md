@@ -108,7 +108,13 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
   `course-set-pasha-budget`・`handle_budget_alert()`のbudget_display_name検証・
   `main(cloud_event, ...)`エントリポイントがいずれも本文書フェーズ426・435の記載と
   一致することを確認し是正対象なし)
-- deployment-runbook.md / launch-readiness-checklist.md / ci-setup.md
+- deployment-runbook.md(フェーズ497で陳腐化棚卸し2巡目として点検、「Firestoreは
+  usage_counter専用の最小構成」という記載が、firestore-security-rules-draft.md・
+  firestore.rules・firestore.indexes.jsonが示す実際の5コレクション構成〈usage_counter・
+  user_profile・stripe_customer_index・pending_links・processed_stripe_events〉に
+  追従していなかった長期陳腐化を発見・是正。ステップ4の関数列挙・ステップ2の複合
+  インデックス件数は実ファイルと一致していたため是正対象外) / launch-readiness-
+  checklist.md / ci-setup.md
 - schema/ (output.schema.json, validate_test_cases.py) / prototype/ (InMemoryスタブ実装・テスト)
 - emulator-test/
 - index-content-consistency-check.md(フェーズ482。INDEX.md⇔実ファイル一覧の整合性点検。

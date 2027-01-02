@@ -29,9 +29,17 @@ webhook-processing-flow-design.md・limit-approaching-notification-design.md等)
   是正した。line-reservation-aiのFunction C〈リマインド定期実行〉に相当するものが不要、
   という従来の記載も誤りで、実際には本venture側にもCloud Scheduler経由のライフサイクル
   通知関数が複数存在する〈後述〉)。
-- 永続データストア(Firestore)は、月間生成回数カウント(`usage_counter`、コレクション
-  「ユーザー1人=1ドキュメント、フィールドはmonth・countのみ」)専用の最小構成に限られる。
-  予約枠・会話状態・通知ログ等の複雑なコレクションは存在しない。
+- 永続データストア(Firestore)は、予約枠・会話状態の保持は不要である(2027-01-02 15:57 UTC
+  訂正: 本節作成時点〈フェーズ94前後〉では「月間生成回数カウント〈`usage_counter`〉専用の
+  最小構成に限られ、複雑なコレクションは存在しない」としていたが、その後のフェーズで
+  Stripe決済・LINE連携・削除候補確定処理等が設計・実装され、firestore-security-rules-
+  draft.md(フェーズ489時点の記載)のとおり実際には`usage_counter`(契約状態・プラン・
+  月次利用回数カウンタ等)・`user_profile`(LINEユーザー連携状態・削除候補系フィールド)・
+  `stripe_customer_index`(Stripe Customer ID逆引き)・`pending_links`(連携コード保留状態)・
+  `processed_stripe_events`(Stripe Webhookべき等性チェック)の計5コレクションが存在する。
+  旧「usage_counter専用の最小構成」という記載は、デプロイ構成がline-reservation-aiより
+  単純である点〈会話状態を持たない〉を指したものだったが、コレクション数自体への言及が
+  その後の実装追加に追従できていなかった陳腐化だったため本フェーズで是正した)。
 
 ## 手順
 

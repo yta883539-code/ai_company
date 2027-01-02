@@ -5549,3 +5549,59 @@ UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API�
   パス、回帰なし。ideas.mdに新規アイデア2件追加〈かんぎょうパシャっと〉、presentations.md
   に1件追記。運営方針確認は約56日目、直近の通知〈2027-01-02 04:57 UTC〉から24時間未満の
   ため本サイクルの再通知は見送り)
+
+## フェーズ497(2027-01-02 15:57 UTC)
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-02 07:57 UTC・フェーズ496)が
+再度選定された。フェーズ496次回候補(4)に沿い、「インフラ・運用」領域の2巡目陳腐化棚卸しを
+継続し、同領域でまだ対象になっていなかったdeployment-runbook.mdを点検した。
+
+点検内容: 同文書冒頭「line-reservation-aiとの構成上の違い」節が「永続データストア
+(Firestore)は、月間生成回数カウント(`usage_counter`コレクション)専用の最小構成に限られ、
+予約枠・会話状態・通知ログ等の複雑なコレクションは存在しない」としていた記載を、
+firestore-security-rules-draft.md(フェーズ489時点の記載、5コレクション表)・
+`firestore.rules`(5コレクションのdeny-all)・`firestore.indexes.json`(usage_counter
+3件・user_profile 1件の計4複合インデックス)と突き合わせたところ、実際には
+`usage_counter`・`user_profile`・`stripe_customer_index`・`pending_links`・
+`processed_stripe_events`の計5コレクションが存在しており、「usage_counter専用の最小構成」
+という記載が、その後のStripe決済・LINE連携・削除候補確定処理等の実装追加に追従できて
+いなかった長期陳腐化(作成時点のフェーズ94前後から継続)であることを発見した。なお
+ステップ4(Cloud Functionsデプロイ、10関数)の列挙は`prototype/`配下の実ファイル名と
+1対1で一致しており、ステップ2の複合インデックス計4件という件数自体も
+firestore.indexes.jsonと一致していたため、是正が必要だったのは上記コレクション数の
+記載のみだった。deployment-runbook.md該当箇所を実際の5コレクション構成に是正した。
+
+ドキュメントのみの訂正でコード変更は伴わず、既存テスト963件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立再検証し、回帰なしを確認した。
+承認が必要な新規アクションは本フェーズでは発生していないためpending-approval.mdへの追記は
+全venture共通の運営方針確認状況の記録のみとする。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(耳鼻咽喉科・小児科クリニック向け、
+1月のインフルエンザ/感染性胃腸炎同時流行期の発熱外来電話問い合わせ殺到時の受付トリアージ
+メモ・保育園/小学校提出用「登園届・登校届」記入例生成「はつねつウォッチパシャっと」
+〈小規模・自動起業可能〉、その発展版〈投資・大規模〉)も実施し、presentations.mdに後者の
+簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約56日目)。直近のオーナー
+への直接プッシュ通知は2027-01-02 04:57 UTCに実施済みであり、本時刻(15:57 UTC)はそこから
+約11時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には
+達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2027-01-03 04:57
+UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)フェーズ493
+調査で見つかった他venture側の言及0件項目(各venture自身の次回選定時に個別精査)、
+(3)oshien-pashaのruntime-dependency-switching-design.md相当文書の不在の要否確認
+(oshien-pasha自身が次回選定された際)、(4)「インフラ・運用」領域2巡目棚卸しの残り
+(launch-readiness-checklist.md・ci-setup.mdが未着手)、(5)他venture・アイデア領域の
+前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2027-01-02 15:57 UTC(フェーズ497: 詳細は上記。deployment-runbook.mdの
+  2巡目陳腐化棚卸しを実施、「usage_counter専用の最小構成」という記載が実際の5コレクション
+  構成〈usage_counter・user_profile・stripe_customer_index・pending_links・
+  processed_stripe_events〉に追従していなかった長期陳腐化を発見・是正。コード変更なし、
+  既存テスト963件・schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加
+  〈はつねつウォッチパシャっと〉、presentations.mdに1件追記。運営方針確認は約56日目、
+  直近の通知〈2027-01-02 04:57 UTC〉から24時間未満のため本サイクルの再通知は見送り)
