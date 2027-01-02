@@ -9343,3 +9343,55 @@ presentations.mdに後者の簡易プレゼンを追記した。
   schema検証11件いずれもパス、回帰なし。運営方針確認は無回答継続〈約55日目〉、前回プッシュ
   通知〈2027-01-01 04:57 UTC〉から約23時間のため再通知基準〈24時間〉に僅かに未到達、
   次回04:57 UTC以降に改めて判断)
+
+### フェーズ356(2027-01-02 10:57 UTC定例更新): 全.mdファイル二巡目継続(firebase.json・firestore.rules・firestore.indexes.jsonの3件点検)、是正対象なし〈クリーン〉
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-02 03:57 UTC・フェーズ355)が
+再度選定された。フェーズ355次回候補(2)に沿い、INDEX.md「インフラ・運用」節のfirebase.json
+以降のアルファベット順棚卸しを継続し、firebase.json・firestore.rules・firestore.indexes.json
+の3件を点検した。
+
+- **firebase.json**: `firestore.rules`を`firestore.rules`ファイルに向け、emulator設定で
+  firestoreポート8080を指定している記載が、実ファイル構成(firestore.rules・
+  `emulator-test/run_rules_check.sh`がポート8080を前提)と一致することを確認した。
+- **firestore.rules**: 明示的にdeny-allとしている3コレクション(`fleet_operator`・
+  `vehicle`・`usage_counter`)が、firestore-data-model.md「コレクション構成」が定義する
+  3コレクションと過不足なく一致することをgrepで突き合わせ確認した。
+- **firestore.indexes.json**: 定義されている3つの複合インデックス
+  (`vehicle`の`operatorInternalId`+`vehicleLabel`、`fleet_operator`の
+  `trialStartAt`+`trialEndNotifiedAt`、`fleet_operator`の`deletionConfirmationSentAt`+
+  `deletionConfirmationUnreachableAt`+`canceledAt`)の各フィールドが、firestore-data-
+  model.mdが定義する`fleet_operator`・`vehicle`ドキュメントの実フィールド名
+  (vehicle_registry.pyのdocstring記載と合わせて確認)と一致することを確認した。
+
+3件ともインフラ設定ファイルの記載内容に長期陳腐化・事実誤りは発見されなかった(クリーン)。
+コード変更は伴わない。既存テスト29ファイル(`python3 -I prototype/run_all_tests.py`)・
+schema検証11件(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、
+いずれもパス(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント
+作成・外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを記録する
+(新規記載は追加していない)。あわせてideas.mdに新規アイデア2件(富山県氷見・新湊、石川県
+能登、新潟県佐渡等の寒ブリ漁協直売所・魚問屋・鮮魚店向け、「ブリ一本送り」受注ヒアリング
+整理・のし表書き確認・配送遅延時代替連絡文案生成「ぶりいっぽんパシャっと」〈小規模・
+自動起業可能〉、その発展版〈投資・大規模につき要相談〉)を追加し、presentations.mdに後者の
+簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約56日目)。直近のオーナーへの
+直接プッシュ通知は2027-01-02 04:57 UTCに実施済みであり、本時刻(10:57 UTC)はそこから
+約6時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に未到達で
+あり、再通知は見送る(次回判断は2027-01-02 04:57 UTC以降の定例実行で改めて行う)。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
+のアルファベット順棚卸しを継続し、次はfirestore-composite-index-plan.md以降(INDEX.md
+「インフラ・運用」節)を点検する、(3)他venture・アイデア領域の前進(7venture中、最終更新が
+最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2027-01-02 10:57 UTC(フェーズ356: 詳細は上記。firebase.json・firestore.rules・
+  firestore.indexes.jsonの3件を点検、いずれも是正対象なし〈クリーン〉。ideas.mdに新規
+  アイデア2件追加〈ぶりいっぽんパシャっと、小規模・自動起業可能/その発展版、投資・大規模〉。
+  presentations.mdに後者の簡易プレゼンを追記。既存テスト29ファイル・schema検証11件いずれも
+  パス、回帰なし。運営方針確認は無回答継続〈約56日目〉、前回プッシュ通知〈2027-01-02
+  04:57 UTC〉から約6時間のため再通知基準〈24時間〉未到達、見送り)
