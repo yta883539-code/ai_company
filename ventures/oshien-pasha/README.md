@@ -7377,3 +7377,81 @@ ideas.md内を「鏡開き」で検索し9件ヒットしたが、既出の「�
   大規模〉。presentations.mdに後者の簡易プレゼンを追記。運営方針確認は無回答継続〈約55
   日目〉、前回プッシュ通知〈04:57 UTC〉から約19時間のため再通知基準〈24時間〉未到達、
   見送り)
+
+## フェーズ263(2027-01-02 06:57 UTC定例更新): run_all_tests.py未実行の運用退行が解消されず継続していたことを発見・是正
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-01 23:57 UTC・フェーズ262)が
+再度選定された。フェーズ262次回候補(2)に沿い、design.md陳腐化棚卸しをアルファベット順で
+継続し、pricing-plan.mdの次のファイル
+(regression-check-run-all-tests-coverage-gap-audit.md、フェーズ233作成)を点検した。
+
+同ファイルは、フェーズ224以降の回帰確認記録が「unittest discover(66件)」のみに後退し、
+test_venue_matcher.py等6ファイル(check()/PASS/FAIL形式でunittest.TestCase未使用のため
+discoverで収集されない)が検証されないまま「回帰なし」と記録され続けていた運用退行を
+フェーズ233で発見し、「今後の定例フェーズでは`python3 -I prototype/run_all_tests.py`
+(discoverの66件+test_venue_matcher.py等6件+schema/check_venue_master_parity.py、計12
+ファイル)を直接呼び出すことを再開する」ことを推奨事項として明記していた。
+
+ところが、フェーズ233以降フェーズ262に至るまでの回帰確認記録を通読したところ、実際には
+一度も`run_all_tests.py`を呼び出した記録がなく、「unittest discover 66件・
+validate_test_cases.py 9件・venue parity 68件」という組み合わせが引き続き使われ続けていた
+ことが判明した(validate_test_cases.py・venue parityはdiscover非対象のcheck()形式を
+一部補っていたが、test_fan_pass_store.py・test_itinerary_draft_postprocessor.py・
+test_one_time_pass_store.py・test_stripe_webhook.py・test_usage_counter.pyの5ファイルは
+validate_test_cases.py・venue parityのいずれにも含まれず、フェーズ233の是正後も約29
+フェーズにわたり未検証のまま「回帰なし」と記録され続けていたことになる)。すなわち
+フェーズ233自身が「対応済み」と記録した推奨事項が、その後一度も実行されないまま
+29フェーズ分「解消済み」として扱われ続けていた二重の運用退行である。
+
+本フェーズで`python3 -I prototype/run_all_tests.py`を実際に呼び出したところ、
+`12 files run, 12 passed, 0 failed`(test_access_url_resend_handler.py・
+test_budget_cap_auto_disable.py・test_checkout_result_page_handler.py・
+test_fan_pass_store.py・test_generation_request_handler.py・
+test_itinerary_draft_postprocessor.py・test_one_time_pass_store.py・
+test_post_generation_checks.py・test_stripe_webhook.py・test_usage_counter.py・
+test_venue_matcher.py・schema/check_venue_master_parity.pyの全12ファイル)であることを
+確認し、現時点で実害(未検出の回帰)は発生していないことを確認した。
+regression-check-run-all-tests-coverage-gap-audit.mdに本フェーズでの発見・是正内容を
+追記し、フェーズ264以降の回帰確認では`run_all_tests.py`(12ファイル)の実行結果を
+明記する運用に改める。
+
+いずれもドキュメントの記載是正・運用手順の明確化のみでコード変更は伴わない。
+`python3 -I prototype/run_all_tests.py`(12ファイル全件パス)に加え、参考として
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(66件パス)・
+`python3 -I validate_test_cases.py`(9件パス)・`python3 -I schema/check_venue_master_parity.py`
+(68件差分なし)も独立再検証し、いずれもパス・回帰なしを確認した。実LLM/Stripe/GCP/
+Firestore/LINE API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションは今回発生していない。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(天満宮・天神社向け、鷽替え神事の
+頒布数量試算・由来/交換作法案内文・古鷽お焚き上げ告知文生成「うそかえパシャっと」、
+小規模・自動起業可能。その発展版の全国天満宮・天神社連合・木彫り職人組合・観光協会向け
+鷽人形製作共同発注+開催日程横断集約+参拝者周遊プラットフォーム、投資・大規模)も実施した
+(本venture側での重複作業ではない)。ideas.md内を「鷽」「木うそ」「うそ替え」「うそかえ」
+「鷽替え」でそれぞれ検索しいずれも0件であることを確認した上で、既出の「初天神」関連
+アイデア(天神様の縁日一般の参拝混雑・出店者向け)とは対象・論点が異なることを確認し、
+重複しないことを確認した。投資・大規模分類のアイデアについてはpresentations.mdに簡易
+プレゼン(課題・機会・必要投資概算・リスク・推奨アクション)を追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約56日目)。直近のオーナーへの
+直接プッシュ通知は本日2027-01-02 04:57 UTCに実施済みであり、本時刻(06:57 UTC)はそこから
+約2時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には
+まだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2027-01-02
+04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)design.md
+陳腐化棚卸しをアルファベット順で継続し、regression-check-run-all-tests-coverage-gap-audit.md
+の次(result-display-page-generation-request-design.md以降)を点検する、(3)フェーズ264
+以降の回帰確認記録を実際に`run_all_tests.py`(12ファイル)ベースに統一できているか次回
+フェーズで再確認する、(4)都度プラン・初回無料体験(決済なし)の識別手段(Cookie等)の
+本格検討に着手する(フェーズ260から持ち越し)。
+- 最終更新: 2027-01-02 06:57 UTC(フェーズ263: 詳細は上記。フェーズ233の推奨事項
+  〈run_all_tests.py 12ファイルの定例実行再開〉がフェーズ234〜262の29フェーズにわたり
+  一度も実行されないまま「対応済み」として扱われ続けていた二重の運用退行を発見し是正、
+  本フェーズで12ファイル全件パスを確認。ideas.mdに新規アイデア2件追加〈うそかえパシャっと、
+  小規模・自動起業可能/その発展版、投資・大規模〉。presentations.mdに後者の簡易プレゼンを
+  追記。運営方針確認は無回答継続〈約56日目〉、前回プッシュ通知〈04:57 UTC〉から約2時間の
+  ため再通知基準〈24時間〉未到達、見送り)
