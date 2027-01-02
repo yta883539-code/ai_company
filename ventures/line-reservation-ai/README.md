@@ -12881,9 +12881,39 @@ Stripeアカウント・LINE公式アカウント等の実アカウント作成�
 (2)design.md陳腐化棚卸しを次の対象文書(firestore-data-model.md以外の未棚卸し文書、
 または他venture同様のアルファベット順全文書二巡目)に広げて継続する、(3)他venture・
 アイデア領域の前進。
-- 最終更新: 2027-01-02 05:57 UTC(フェーズ続き531: 詳細は上記。firestore-data-model.md
-  6節〈bookingRecords〉の棚卸しを完了し全6コレクションの一巡棚卸しサイクルを完了、是正
-  対象なし〈クリーン〉。既存テスト1241件・schema検証28件再確認、回帰なし。ideas.mdに
-  新規アイデア2件追加〈はついちパシャっと、小規模・自動起業可能/その発展版、投資・大規模〉、
-  presentations.mdに1件追記。運営方針確認は無回答継続〈約56日目〉、前回プッシュ通知
-  〈2027-01-02 04:57 UTC〉から約1時間のため再通知基準〈24時間〉未到達)
+
+2027-01-02 12:57 UTC追記(フェーズ続き532): 上記次回候補(2)に対応し、design.md陳腐化
+棚卸しの対象をfirestore-data-model.md以外の設計文書に広げ、archive-trigger-unification-
+design.md(フェーズ続き202、Cloud Function C〈send_reminders〉からのarchive実行統一設計)
+を点検した。同文書が定義する`ARCHIVE_AFTER_VISIT_DAYS`定数(1)・`select_confirmed_to_archive()`
+の実装内容を、`prototype/reminder_scheduler.py`(190-212行目)・`prototype/engine.py`の
+`ARCHIVE_AFTER_VISIT = timedelta(days=1)`(1424行目)と突き合わせた結果、両者は完全に一致
+しており是正対象なし(クリーン)であることを確認した。ドキュメント確認のみでコード変更は
+伴わない。既存テスト1241件(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・
+schema検証28件(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、
+差分なし(回帰なし)であることを確認した。実GCP/Firestore/LINE/Stripe API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+あわせてideas.mdに新規アイデア2件(小規模・自動起業可能1件「ふゆちゅうしゃパシャっと」、
+その投資版1件)を追記し、presentations.mdに投資版の簡易プレゼンを追記した(詳細はそれぞれ
+ideas.md・presentations.md参照)。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripeアカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネック
+として残っている件)について、本時刻時点も回答は確認できていない(約56日目)。直近の
+オーナーへの直接プッシュ通知は2027-01-02 04:57 UTCに実施済みであり、本時刻(2027-01-02
+12:57 UTC)はそこから約8時間のため、established済みの「24時間以上無回答が続く場合に
+再通知する」基準にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過
+時点〈2027-01-03 04:57 UTC以降〉で改めて行う)。あわせてideas.md・presentations.md・
+pending-approval.mdの肥大化(前回記載時点でそれぞれ約18MB/約7MB/約2.4MB)が依然解消して
+いない点にも言及する。
+
+次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+(2)design.md陳腐化棚卸しをfirestore-data-model.md以外の残りの設計文書(アルファベット順)
+に引き続き広げて継続する、(3)他venture・アイデア領域の前進。
+- 最終更新: 2027-01-02 12:57 UTC(フェーズ続き532: 詳細は上記。archive-trigger-
+  unification-design.mdの棚卸しを実施、是正対象なし〈クリーン〉。既存テスト1241件・
+  schema検証28件再確認、回帰なし。ideas.mdに新規アイデア2件追加〈ふゆちゅうしゃパシャっと、
+  小規模・自動起業可能/その発展版、投資・大規模〉、presentations.mdに1件追記。運営方針
+  確認は無回答継続〈約56日目〉、前回プッシュ通知〈2027-01-02 04:57 UTC〉から約8時間の
+  ため再通知基準〈24時間〉未到達)
