@@ -28,6 +28,7 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 ## LLM・出力品質
 - llm-system-prompt-draft.md / llm-api-cost-estimate.md
 - llm-quality-verification-plan.md / output-samples-validation.md
+- (フェーズ258。4文書全ての陳腐化点検を実施、いずれも是正対象なし。本節の棚卸しは一区切り)
 
 ## 申込フォーム・UI・LP
 - inquiry-form-ui-draft.md / inquiry-handling-design.md

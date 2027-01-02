@@ -7574,4 +7574,62 @@ llm-quality-verification-plan.md・output-samples-validation.md)の陳腐化点�
   presentations.mdに1件追記。運営方針確認は無回答継続〈約55日目〉、前回プッシュ通知
   〈2027-01-01 04:57 UTC〉から約22時間のため再通知基準〈24時間〉に僅かに未到達、見送り
   (次回判断は2027-01-02 04:57 UTC以降))
+
+## フェーズ258追記(2027-01-02 09:57 UTC定例更新): 「LLM・出力品質」節の棚卸し
+
+フェーズ257で「事業・市場・候補者開拓」節の棚卸しが一区切りしたことを受け、次回候補(2)の
+通り「LLM・出力品質」節(INDEX.md)の4文書(llm-system-prompt-draft.md・
+llm-api-cost-estimate.md・llm-quality-verification-plan.md・output-samples-validation.md)の
+陳腐化点検を実施した。
+
+- llm-system-prompt-draft.md(フェーズ3): 厳守事項10件の記載が、schema/output.schema.json
+  (フェーズ5)の`status`3値・`fee_inquiry_note`・`includes_road_use_permit_note`等の
+  フィールド定義と一致していることを確認、是正対象なし。
+- llm-api-cost-estimate.md: フェーズ50で現行モデル表記をSonnet 5.6・Opus 5.6に更新済み
+  (入出力単価はSonnet/Opus 5.5と同額のため金額据え置きと明記)であり、本フェーズ時点でも
+  この表記は引き続き現行と一致していることを確認、是正対象なし。
+- llm-quality-verification-plan.md(フェーズ23、フェーズ44で棚卸し済み): 記載の
+  `TEST_CASES`12件(G1〜G9・OOS1〜2・II1)構成、`post_generation_checks.run_all_checks()`の
+  3段階検証への結線状況が実コード(`prototype/mock_llm_client.py`)と一致していることを
+  再確認、是正対象なし。
+- output-samples-validation.md(フェーズ31、フェーズ43で追記済み): 記載のサンプル22件
+  (G1〜G9・OOS1〜2・II1・NEG1〜10)の内訳が`schema/validate_test_cases.py`の実ケース数と
+  一致していることを確認、是正対象なし。
+
+4文書いずれも是正対象なし(クリーン)。これにより「インフラ・運用」節・「顧客対応・文面・
+法務・横断レビュー」節の一部・「事業・市場・候補者開拓」節に続き、「LLM・出力品質」節の
+棚卸しも一区切りとなった。コード変更なし(点検のみ)。既存テスト252件(`python3 -I -m
+unittest discover -s prototype -p "test_*.py"`)・schema検証22件(`python3 -I
+schema/validate_test_cases.py`)をいずれも独立再実行しパス(回帰なし)を確認した。実LLM/
+Stripe/GCP/Firestore API接続、支払い・アカウント作成・外部公開・送信は一切行っていない。
+承認が必要な新規アクションは発生していない。あわせてideas.mdに新規アイデア2件(宍道湖・
+神通川・十三湖・網走湖等のヤマトシジミ漁協・直売所・鮮魚店向け、冬場に旨味が増す「寒しじみ」
+の漁獲状況お知らせ・レシピ案内・景品表示法/健康増進法を意識した健康言及表現チェック生成
+「かんしじみパシャっと」〈小規模・自動起業可能〉、その発展版〈投資・大規模〉)を追加し、
+presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約56日目)。直近のオーナーへの
+直接プッシュ通知は本日2027-01-02 04:57 UTCに実施済みであり、本時刻(2027-01-02 09:57 UTC)は
+そこから約5時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に
+未到達(次回判断点は2027-01-03 04:57 UTC以降)。本サイクルも新規の重大な問題発見ではなく
+既存文書の定例棚卸し(是正対象なし)・新規アイデア追加にとどまるため、再通知は見送る。実LLM/
+Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・送信は一切
+行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)INDEX.md
+「申込フォーム・UI・LP」節・「決済・Stripe」節・「冪等性・重複/衝突制御」節・
+「Cloud Run functions HTTPエントリポイント」節・「ドラフト生成・結果配信・TTL」節はまだ
+陳腐化棚卸しに着手していないため、次回以降は「申込フォーム・UI・LP」節から着手する、
+(3)他venture・アイデア領域の前進(7venture中、最終更新が最も古いventureを次回以降も
+優先的に選定する運用を継続)。
+- 最終更新: 2027-01-02 09:57 UTC(フェーズ258: 詳細は上記。INDEX.md「LLM・出力品質」節の
+  4文書〈llm-system-prompt-draft.md・llm-api-cost-estimate.md・
+  llm-quality-verification-plan.md・output-samples-validation.md〉の陳腐化点検を実施、
+  いずれも是正対象なし(クリーン)。コード変更なし、既存テスト252件・schema検証22件いずれも
+  パス、回帰なし。ideas.mdに新規アイデア2件追加〈かんしじみパシャっと、小規模・自動起業
+  可能/その発展版、投資・大規模〉、presentations.mdに1件追記。運営方針確認は無回答継続
+  〈約56日目〉、前回プッシュ通知〈2027-01-02 04:57 UTC〉から約5時間のため再通知基準
+  〈24時間〉未到達、見送り(次回判断は2027-01-03 04:57 UTC以降))
 (7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
