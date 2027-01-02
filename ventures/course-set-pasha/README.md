@@ -5450,3 +5450,54 @@ established済みの「24時間以上無回答が続く場合に再通知する�
   schema検証22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加〈つららパシャっと〉、
   presentations.mdに1件追記。運営方針確認は約54日目、直近の通知〈2027-01-01 04:57 UTC〉
   から24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ495(2027-01-02 00:57 UTC)
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-01 17:57 UTC・フェーズ494)が
+再度選定された。フェーズ494次回候補(4)「他venture・アイデア領域の前進」に沿い、本venture
+自身の「顧客向け文面・法務」領域でlegal-notices-draft.md⇔third-party-personal-info-
+inclusion-handling-design.mdの整合性を点検した。
+
+点検内容: legal-notices-draft.md 2.6節が「third-party-personal-info-inclusion-handling-
+design.mdの結論を実装完了後に本節へ反映する」という未実装時点の記載のまま残っていたが、
+同ドキュメント側は2026-09-29 04:00 UTCにllm-system-prompt-draft.md(厳守事項10)・
+schema/output.schema.json(`sns_post.third_party_names`・`line_web_notice.
+third_party_names`)・prototype/post_generation_checks.py
+(`check_no_third_party_name_leak_in_public_posts()`)いずれも実装済みであることを
+実ファイルで確認した(grep実査)。third-party-personal-info-inclusion-handling-design.md
+自身は既にフェーズ423(2026-12-01)で同種の「未実装のまま」という陳腐化記載を是正
+済みだったが、参照元であるlegal-notices-draft.md 2.6節側への反映が漏れたまま約3か月
+(フェーズ423時点から本フェーズまで)放置されていたことを発見し是正した。
+
+是正内容はlegal-notices-draft.md 2.6節の記載を「実装完了後に反映する」→「実装済みで
+あることを確認した」という事実関係の更新のみであり、コード変更は伴わない。
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`(963件全件パス)・
+`python3 -I schema/validate_test_cases.py`(22件全件パス)をいずれも独立再検証し、
+回帰なしを確認した。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(積雪地域の雪まつり・かまくら祭り
+〈横手のかまくら等〉運営事務局向け、積雪量・天候に応じた会場状況・開催可否お知らせ文
+生成「ゆきまつりパシャっと」〈小規模・自動起業可能〉、その発展版〈投資・大規模〉)も
+実施し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約55日目)。直近のオーナー
+への直接プッシュ通知は2027-01-01 04:57 UTCに実施済みであり、本時刻(2027-01-02 00:57
+UTC)はそこから約20時間のため、established済みの「24時間以上無回答が続く場合に再通知
+する」基準にはまだ達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過
+時点〈2027-01-02 04:57 UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/
+Billing API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)フェーズ493
+調査で見つかった他venture側の言及0件項目(各venture自身の次回選定時に個別精査)、
+(3)oshien-pashaのruntime-dependency-switching-design.md相当文書の不在の要否確認
+(oshien-pasha自身が次回選定された際)、(4)他venture・アイデア領域の前進(7venture中、
+最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2027-01-02 00:57 UTC(フェーズ495: 詳細は上記。legal-notices-draft.md 2.6節の
+  「実装完了後に反映する」という陳腐化記載〈third-party-personal-info-inclusion-
+  handling-design.md側は2026-09-29実装済み・フェーズ423で是正済みだったが参照元への
+  反映漏れが約3か月継続〉を発見・是正。コード変更なし、既存テスト963件・schema検証
+  22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加〈ゆきまつりパシャっと〉、
+  presentations.mdに1件追記。運営方針確認は約55日目、直近の通知〈2027-01-01 04:57 UTC〉
+  から24時間未満のため本サイクルの再通知は見送り)

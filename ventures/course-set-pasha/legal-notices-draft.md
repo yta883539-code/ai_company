@@ -126,7 +126,14 @@ web調査結果は、サービス形態(月額課金のLINE/SNS向けテキス�
   対外発信された場合の影響範囲は広い。対応方針の詳細は
   third-party-personal-info-inclusion-handling-design.md(本フェーズ新規作成)を参照。
   同ドキュメントの結論(自動マスキングは不採用、プロンプト側の明示的指示〈厳守事項
-  10案〉+限定的な機械チェックの組み合わせ)を、実装完了後に本節へ反映する。
+  10案〉+限定的な機械チェックの組み合わせ)は、2026-09-29 04:00 UTCに
+  llm-system-prompt-draft.md(厳守事項10)・schema/output.schema.json
+  (`sns_post.third_party_names`・`line_web_notice.third_party_names`)・
+  prototype/post_generation_checks.py(`check_no_third_party_name_leak_in_public_posts()`)
+  へ実際に反映済み(2027-01-02追記: 本節が「実装完了後に本節へ反映する」という
+  未反映時点の記載のまま約3か月放置されていた陳腐化を発見し是正。third-party-
+  personal-info-inclusion-handling-design.md側は既にフェーズ423〈2026-12-01〉で
+  同種の陳腐化記載を是正済みだったが、本節への反映が漏れていた)。
 
 ## 次のステップ候補
 
