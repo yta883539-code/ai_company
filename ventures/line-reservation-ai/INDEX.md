@@ -364,3 +364,21 @@
   次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
   (2)design.md陳腐化棚卸しの対象を`notificationLogUniqueTopics`コレクション自体の
   TTL・削除方針(棚卸し未実施)に広げて継続する、(3)他venture・アイデア領域の前進。
+- (確認・是正不要 2027-01-02 14:57 UTC、フェーズ続き530): 上記次回候補(2)に対応し、
+  `notificationLogUniqueTopics`コレクションのTTL・削除方針の棚卸しを実施した。
+  data-retention-policy.md 48-50行目の保存期間表を確認した結果、`notificationLogEntries`
+  (生ログ)・`notificationLogUniqueTopics`(ユニーク化補助データ)はいずれも**6か月**で
+  揃えて削除する方針が既に明記されており、「棚卸し未実施」としていた前回の認識は、
+  firestore-data-model.md側(4節)にTTL記載が無いことと混同していたもので、実際には
+  別文書(data-retention-policy.md)側で既に方針策定済みであったと判明した。さらに
+  同文書102-141行目の削除実行方式(MVPでは専用の削除バッチジョブを実装せず、
+  削除候補の洗い出しのみ低頻度バッチ化し、実削除はオーナーとの個別対話判断に委ねる
+  運用とする方針)とも矛盾がないことを確認し、是正対象なしと判断した。文書修正・
+  コード変更いずれも伴わず、既存テスト1241件(`python3 -I -m unittest discover
+  -s prototype -p "test_*.py"`)・schema検証28件(`python3 -I schema/validate_test_cases.py`)
+  を独立実行で再検証しいずれもパス(回帰なし)。実GCP/Firestore/Stripe/LINE API接続・
+  支払い・アカウント作成・外部公開・送信は一切行っていない。
+  次回候補: (1)実GCP/Firestoreプロジェクト自体の作成(オーナー承認待ち、持ち越し継続)、
+  (2)firestore-data-model.md 4節に`notificationLogEntries`・`notificationLogUniqueTopics`
+  双方へdata-retention-policy.md側のTTL方針への参照リンクを追記し、今回のような
+  文書間の認識齟齬の再発を防ぐ小さな改善を検討する、(3)他venture・アイデア領域の前進。
