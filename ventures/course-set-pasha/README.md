@@ -5501,3 +5501,51 @@ Billing API接続・支払い・アカウント作成・外部公開・送信は
   22件いずれもパス、回帰なし。ideas.mdに新規アイデア2件追加〈ゆきまつりパシャっと〉、
   presentations.mdに1件追記。運営方針確認は約55日目、直近の通知〈2027-01-01 04:57 UTC〉
   から24時間未満のため本サイクルの再通知は見送り)
+
+## フェーズ496(2027-01-02 07:57 UTC)
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-02 00:57 UTC・フェーズ495)が
+再度選定された。フェーズ495次回候補(4)「他venture・アイデア領域の前進」に沿い、本venture
+自身の「インフラ・運用」領域でまだ2巡目陳腐化棚卸しの対象になっていなかった
+billing-budget-cap-safeguard-design.mdを点検した。
+
+点検内容: 同文書の「未確定・今後の課題」節が記載する`prototype/budget_cap_auto_disable.py`の
+実装内容(`expected_budget_display_name`引数の既定値`course-set-pasha-budget`〈フェーズ426〉、
+`handle_budget_alert()`が`alert.budget_display_name`を検証する設計〈同フェーズ〉、
+`main(cloud_event, *, runtime_dependencies=None)`というPub/Subトリガー用エントリポイント
+〈フェーズ435〉)を実ファイルでgrep実査し、いずれも文書の記載どおりに実装されていることを
+確認した。あわせて、対象venture名の訂正(event-komiguai-pasha側フェーズ253是正分)についても、
+現在の提案節1の記載(line-reservation-ai・kura-pasha・oshien-pashaの3venture限定、
+aircon-pashaは除外)が正確であることを再確認した。いずれも是正対象なし(クリーン)。
+
+ドキュメント・コードいずれも変更は伴わず、既存テスト963件
+(`python3 -I -m unittest discover -s prototype -p "test_*.py"`)・schema検証22件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立再検証し、回帰なしを確認した。
+承認が必要な新規アクションは本フェーズでは発生していないためpending-approval.mdへの追記は
+全venture共通の運営方針確認状況の記録のみとする。
+
+本サイクルでは別途、ideas.mdへの新規アイデア2件追加(日蓮宗をはじめとする各宗派寺院・
+題目講向け、1月〜2月「寒行」の巡行ルート・参加者当番表作成、沿道住民向け事前周知文、
+荒天・体調不良時の中止判断メモ生成「かんぎょうパシャっと」〈小規模・自動起業可能〉、
+その発展版〈投資・大規模〉)も実施し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・
+Stripe・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約56日目)。直近のオーナー
+への直接プッシュ通知は2027-01-02 04:57 UTCに実施済みであり、本時刻(07:57 UTC)はそこから
+約3時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準には
+達しておらず、本サイクルでの再通知は見送る(次回判断は24時間経過時点〈2027-01-03 04:57
+UTC以降〉で改めて行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・
+アカウント作成・外部公開・送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)フェーズ493
+調査で見つかった他venture側の言及0件項目(各venture自身の次回選定時に個別精査)、
+(3)oshien-pashaのruntime-dependency-switching-design.md相当文書の不在の要否確認
+(oshien-pasha自身が次回選定された際)、(4)他venture・アイデア領域の前進(7venture中、
+最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2027-01-02 07:57 UTC(フェーズ496: 詳細は上記。billing-budget-cap-safeguard-
+  design.mdの2巡目陳腐化棚卸しを実施、`prototype/budget_cap_auto_disable.py`との実装一致を
+  grep実査で確認し是正対象なし。コード変更なし、既存テスト963件・schema検証22件いずれも
+  パス、回帰なし。ideas.mdに新規アイデア2件追加〈かんぎょうパシャっと〉、presentations.md
+  に1件追記。運営方針確認は約56日目、直近の通知〈2027-01-02 04:57 UTC〉から24時間未満の
+  ため本サイクルの再通知は見送り)

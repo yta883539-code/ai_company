@@ -103,7 +103,11 @@ pending-approval.md 2026-11-08 08:00 UTC記載の「整理(重複排除・要約
   収集経路の実装一致を確認し是正対象なし) / vendor-breach-key-rotation-runbook.md
   (フェーズ491で陳腐化棚卸し2巡目として点検、フェーズ415時点の是正内容と矛盾しないことを
   確認し是正対象なし)
-- billing-budget-cap-safeguard-design.md
+- billing-budget-cap-safeguard-design.md(フェーズ496で陳腐化棚卸し2巡目として点検、
+  `prototype/budget_cap_auto_disable.py`の`expected_budget_display_name`既定値
+  `course-set-pasha-budget`・`handle_budget_alert()`のbudget_display_name検証・
+  `main(cloud_event, ...)`エントリポイントがいずれも本文書フェーズ426・435の記載と
+  一致することを確認し是正対象なし)
 - deployment-runbook.md / launch-readiness-checklist.md / ci-setup.md
 - schema/ (output.schema.json, validate_test_cases.py) / prototype/ (InMemoryスタブ実装・テスト)
 - emulator-test/
