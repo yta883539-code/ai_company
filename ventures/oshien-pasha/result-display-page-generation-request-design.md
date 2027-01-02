@@ -68,7 +68,15 @@ monthly-pass-identity-design.md(フェーズ7)時点から統合を後回しに�
 
 ## 4. 残課題
 
-- 3節の都度プラン用access_tokenの永続化・1回使用後の失効設計。
+- (対応済み・フェーズ104)3節の都度プラン用access_tokenの永続化・1回使用後の失効設計は、
+  one-time-plan-access-token-design.mdで`one_time_pass/{internal_id}`コレクション新設・
+  `consumedAt`による1回使用後の失効方針として確定済み。期限切れ未消費時の返金方針も
+  フェーズ260で確定済み(one-time-pass-expiry-unconsumed-no-refund-design.md)。
+  `prototype/one_time_pass_store.py`としてプロトタイプ実コード化済みで、
+  test_one_time_pass_store.pyが`run_all_tests.py`(12ファイル)に含まれ継続的にパスしている
+  (フェーズ263で確認)。本項目は発見時点(フェーズ102)から約161フェーズ、解消自体
+  (フェーズ104)からも約159フェーズにわたり本節が未更新のまま残っていた長期陳腐化であり、
+  フェーズ264で是正した。
 - 入力フォーム自体のUI/UX(HTML/JS、実デプロイはオーナー承認待ち)。
 - (対応済み・フェーズ111)LLM呼び出し失敗時(タイムアウト・Structured Outputs不整合等)の
   処理方針はllm-generation-failure-handling-design.mdで確定し、generation_request_handler.py
