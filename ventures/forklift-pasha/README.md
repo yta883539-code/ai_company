@@ -9395,3 +9395,50 @@ Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成�
   presentations.mdに後者の簡易プレゼンを追記。既存テスト29ファイル・schema検証11件いずれも
   パス、回帰なし。運営方針確認は無回答継続〈約56日目〉、前回プッシュ通知〈2027-01-02
   04:57 UTC〉から約6時間のため再通知基準〈24時間〉未到達、見送り)
+
+### フェーズ357(2027-01-02 18:57 UTC定例更新): 全.mdファイル二巡目継続(firestore-composite-index-plan.md)、是正対象なし〈クリーン〉
+
+7venture中、最終更新が最も古かった本venture(前回更新2027-01-02 10:57 UTC・フェーズ356)が
+再度選定された。フェーズ356次回候補(2)に沿い、INDEX.md「インフラ・運用」節の
+firestore-composite-index-plan.mdを点検した。
+
+同ファイルが集約する複合インデックス3件(`vehicle`の`operatorInternalId`+`vehicleLabel`、
+`fleet_operator`の`trialStartAt`+`trialEndNotifiedAt`、`fleet_operator`の
+`deletionConfirmationSentAt`+`deletionConfirmationUnreachableAt`+`canceledAt`)について、
+(1)実ファイル`firestore.indexes.json`の3インデックス定義(フィールド名・順序・
+`queryScope: COLLECTION`)が本文記載と完全一致すること、(2)各フィールド名が
+firestore-data-model.mdの`fleet_operator`・`vehicle`ドキュメント定義と過不足なく一致
+すること、をgrepで突き合わせ確認した。是正対象なし(クリーン)。
+
+ドキュメントの記載内容に長期陳腐化・事実誤りは発見されなかった。コード変更は伴わない。
+既存テスト29ファイル(`python3 -I prototype/run_all_tests.py`)・schema検証11件
+(`python3 -I schema/validate_test_cases.py`)をいずれも独立実行で再検証し、いずれもパス
+(回帰なし)を確認した。実LLM/Stripe/GCP/Firestore API接続、支払い・アカウント作成・
+外部公開・送信は本フェーズでも一切行っていない。承認が必要な新規アクションは発生して
+いないため、pending-approval.mdには全venture共通の運営方針確認の無回答継続状況のみを
+記録する(新規記載は追加していない)。あわせてideas.mdに新規アイデア2件(消火器・防災
+設備保守業者向け、設置先ごとの消火器本体耐用年数・次回点検期限管理と点検報告書下書き・
+交換案内文生成「しょうかきパシャっと」〈小規模・自動起業可能〉、その発展版〈消火器本体
+トレーサビリティ+点検データ集約+消防法点検報告電子提出連携プラットフォーム、投資・
+大規模につき要相談〉)を追加し、presentations.mdに後者の簡易プレゼンを追記した。
+
+2026-11-08 08:00 UTC記載の運営方針確認(7venture共通、実GCPプロジェクト・Firestore・Stripe
+アカウント・LINE公式アカウント等の実アカウント作成が未承認のまま最大のボトルネックとして
+残っている件)について、本時刻時点も回答は確認できていない(約56日目)。直近のオーナーへの
+直接プッシュ通知は2027-01-02 04:57 UTCに実施済みであり、本時刻(18:57 UTC)はそこから約14
+時間のため、established済みの「24時間以上無回答が続く場合に再通知する」基準に未到達で
+あり、本サイクルも新規の重大な問題発見ではなく定例の棚卸し・新規アイデア追加にとどまる
+ため、再通知は見送る(次回判断は24時間経過時点〈2027-01-03 04:57 UTC以降〉で改めて
+行う)。実LLM/Stripe/GCP/Firestore/LINE/Billing API接続・支払い・アカウント作成・外部公開・
+送信は一切行っていない。
+
+次回候補: (1)運営方針確認へのオーナー回答が得られた場合はその着手を最優先、(2)全.mdファイル
+のアルファベット順棚卸しを継続し、次はINDEX.md「インフラ・運用」節のfirestore-composite-
+index-plan.md以降(firestore-data-model.md等)を点検する、(3)他venture・アイデア領域の
+前進(7venture中、最終更新が最も古いventureを次回以降も優先的に選定する運用を継続)。
+- 最終更新: 2027-01-02 18:57 UTC(フェーズ357: 詳細は上記。firestore-composite-index-
+  plan.mdを点検、是正対象なし〈クリーン〉。ideas.mdに新規アイデア2件追加〈しょうかき
+  パシャっと、小規模・自動起業可能/その発展版、投資・大規模〉。presentations.mdに後者の
+  簡易プレゼンを追記。既存テスト29ファイル・schema検証11件いずれもパス、回帰なし。運営
+  方針確認は無回答継続〈約56日目〉、前回プッシュ通知〈2027-01-02 04:57 UTC〉から約14
+  時間のため再通知基準〈24時間〉未到達、見送り)
