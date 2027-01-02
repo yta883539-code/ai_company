@@ -12,6 +12,8 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - market-research.md / competitor-comparison.md / mvp-flow-draft.md
 - pricing-plan.md / unit-economics-estimate.md / candidate-longlist-draft.md
 - customer-interview-design.md / interview-rehearsal-script.md
+- (フェーズ257。market-research.md・competitor-comparison.md・candidate-longlist-draft.md
+  の陳腐化点検を実施、いずれも是正対象なし。本節の棚卸しは一区切り)
 - subscription-plan-future-design.md(フェーズ229。継続課金プラン〈ライト・
   スタンダード〉将来実装時のアカウント登録・accessToken識別方式・Webhookハンドラ分岐の
   机上先行設計。実装着手は未確定)
