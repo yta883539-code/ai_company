@@ -20,10 +20,14 @@ aircon-pasha・course-set-pasha・forklift-pasha・kura-pasha・line-reservation
    ではなく自動検出だが、導入時点(本フェーズ以前)の「計63件・6ファイル」という
    記載はフェーズ67以降に新規追加されたtest_budget_cap_auto_disable.py・
    test_checkout_session_creation.py・test_checkout_session_http_entry.py等
-   (現在20ファイル)の増分を反映しておらず陳腐化していたため、本フェーズ(フェーズ165)
-   で是正した。2026-12-04 10:00 UTC時点の実行件数は206件(20ファイル、
+   の増分を反映しておらず陳腐化していたため、フェーズ165で「20ファイル・206件」に
+   是正していたが、その後もtest_draft_generation_fn.py・test_firestore_idempotency_
+   key_index_adapter.py・test_firestore_inquiry_adapter.py等が追加され続けており、
+   フェーズ165時点の数値自体が再び陳腐化していたため、本フェーズ(フェーズ259)で
+   再点検・是正した。2027-01-02 17:57 UTC時点の実行件数は252件(23ファイル、
    `python3 -I -m unittest discover -s prototype -p "test_*.py"`で確認)。ワークフロー
-   自体は自動検出のため新規テストファイル追加時の追従修正は不要。
+   自体は自動検出のため新規テストファイル追加時の追従修正は不要(本節の数値記載こそが
+   繰り返し陳腐化する箇所であることが今回も確認された)。
 2. `schema/validate_test_cases.py`によるoutput.schema.jsonの期待出力22件の机上検証
 
 本venture配下のprototype/test_*.pyは全て`unittest.TestCase`ベースで記述されており、
@@ -49,4 +53,15 @@ kura-pashaのような独自check()/PASS/FAILスクリプト形式(discover非�
   このワークフローに追加するかを検討する。
 - line-reservation-ai・course-set-pashaで過去に発生した「テストファイル個別列挙による
   新規ファイル未反映バグ」は、本ventureでは当初から`discover -p "test_*.py"`方式を
-  採用しているため発生しない。
+  採用しているため発生しない(ただし本文中の件数・ファイル数表記自体は自動更新されない
+  ため、今回のように新規テストファイル追加のたびに手動記載が再陳腐化しうる。次回以降も
+  INDEX.md棚卸し対象に含め、都度実カウントと突き合わせる)。
+
+最終更新: 2027-01-02 17:57 UTC(フェーズ259: 「実施内容」1.の実行件数・ファイル数表記が
+フェーズ165是正時点(206件・20ファイル)から据え置かれたまま、その後追加された
+test_draft_generation_fn.py等により再陳腐化していたことを発見し、現況(252件・23ファイル、
+`python3 -I -m unittest discover -s prototype -p "test_*.py"`実測)に更新した。ドキュメント
+のみの是正でコード変更なし。deployment-runbook.md・billing-budget-cap-safeguard-design.mdの
+2件も併せて点検し、こちらは記載内容と実コード(prototype/以下のファイル名・定数・環境変数名)が
+一致しており是正対象なし(クリーン)。既存テスト252件・schema検証22件いずれもパス、回帰なし。
+実LLM/Stripe/GCP API接続・支払い・アカウント作成・外部公開・送信は一切行っていない。)

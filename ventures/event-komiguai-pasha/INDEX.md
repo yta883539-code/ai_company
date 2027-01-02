@@ -98,10 +98,15 @@ aircon-pasha/INDEX.mdと同型)。新しいトピックに着手する前に、�
 - notification-channel-placeholder-cross-venture-audit.md(フェーズ255。7venture全ての
   `OWNER_ALERT_EMAIL_PLACEHOLDER`用途説明文言の横並び監査、齟齬なし)
 - one-time-draft-and-inquiry-store-firestore-adapter-design.md
-- data-retention-policy.md / vendor-breach-key-rotation-runbook.md / ci-setup.md
+- data-retention-policy.md / vendor-breach-key-rotation-runbook.md
 - billing-budget-cap-safeguard-design.md
 - launch-readiness-checklist.md
-- deployment-runbook.md
+- ci-setup.md(フェーズ259。本文中の実行件数・ファイル数表記〈フェーズ165時点の
+  206件・20ファイルのまま据え置かれていた〉が再陳腐化していたのを発見・是正
+  〈現況252件・23ファイル〉。deployment-runbook.md・billing-budget-cap-safeguard-
+  design.mdの2件も併せて点検し是正対象なし)
+- deployment-runbook.md(フェーズ259で記載内容〈ステップ4の5関数構成・参照ファイル名・
+  環境変数名〉と実コードの突き合わせ点検、是正対象なし)
 
 ## コード・スキーマ・テスト(ディレクトリ)
 - prototype/ (実装コード・テスト) / schema/ (スキーマ検証) / emulator-test/
